@@ -1,13 +1,14 @@
 ---
 tipo: referencia
 estado: vigente
-actualizado: 2026-11-10
+actualizado: 2026-11-27
 ---
 # Inventario de lambdas y Step Functions (código desplegado)
 
 ## Evidencia de uso 2026-11-10 (manda sobre lo de abajo)
 Clasificación completa en `Docs\06-brechas\limpieza-dev-recursos.md`; datos en `EvidenciasAws\dev-uso-recursos\` (ignorada).
-- **G3 ya no lee el stream:** los dos mappings de `programador-configuraciones` están `Disabled`. Se corrige el riesgo de doble ejecución de abajo.
+- ~~G3 ya no lee el stream~~ **Corregido el 2026-11-27: G3 volvió a leerlo.** El mapping de `niif-dev-programador-configuraciones` está `Enabled` (código y configuración del 18 nov; mapa `EMISIONES` → `configuration-general`, las demás mallas → `configurador-*`). Compite con `manager-configuration` por el mismo schedule (ARQ-69). Dueño: *por confirmar*.
+- **Configuradoras en PRD (consola, 27 nov):** `niif-prd-configuration-general` más las 6 por malla (ARL, Rentas, Endosos, RVI, ARP, Auxilios). No existe `configuration-emisiones` ni `programador-configuraciones`.
 - **G2 sigue activo:** stream de `niif-dev-programacion-cargues` `Enabled` (79 inv, 18 err) y finalizador 39/53 errores.
 - **Dos API:** `datalake-dev-niif-api-gtw` (Terraform, con WAF; `/r`, `/post_login`, `/certify`, `/not_certify`) es el vigente. `Certificación API` (viejo, sin WAF) sigue con tráfico en `postLogin` (46): **SEG-14**.
 - Vigentes de la cadena: `niif-dev-short-link-redirect`, `niif-post-login` (sin etiquetas de Terraform), `niif-dev-certification`, trigger, copy, move, composite, `datalake-dev-niif-send-via-sftp` (0 inv: **ARQ-30**, hipótesis).

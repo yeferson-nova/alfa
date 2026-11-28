@@ -1,7 +1,7 @@
 ---
 tipo: repo
 estado: vigente
-actualizado: 2026-11-25
+actualizado: 2026-11-27
 repo: sc-datalake-niif-configuration-general
 categoria: lambda
 paso: "2 · Bodega NIIF 17 (configura y arranca la malla)"
@@ -31,14 +31,12 @@ malla: transversal
 - Pruebas: `tests/test_lambda_function.py` y `tests/test_conf_modulos.py` (~165 con mocks, umbral 70 %). El README es una plantilla sin completar y nombra un archivo fuente que no existe.
 
 ## Estado
-- En Alfa: `origin/quality`, commit `9c669bf` (2026-11-07). Jenkins `lambdaS3Pipeline` (ZIP a `niif-{env}-lambda-artifacts`); handler `lambda_function.lambda_handler`. Activa en DEV según [[inventario-lambdas]].
-- `quality` frente a `main` (medido en GitHub el 2026-11-12): 21 commits solo en `quality`, 0 solo en `main`, 23 archivos distintos; `quality` va 23 archivos por delante de `main`: lo de QA no se ha promovido a PRD. Ver ARQ-50 en [[auditoria-repos-2026-11]].
-- Código nuevo nuestro: ninguno.
+- Jenkins `lambdaS3Pipeline` (ZIP a `niif-{env}-lambda-artifacts`); handler `lambda_function.lambda_handler`. Código nuevo nuestro: ninguno.
+- **2026-11-27:** `develop`, `quality` y `main` iguales (se promovió a PRD el 26 nov). El desfase del 12 nov (ARQ-50, [[auditoria-repos-2026-11]]) ya no aplica a este repo.
 
-## Emisiones en QA (sync `a1238a4`, 2026-11-25)
-- `conf_emisiones.py` 1237 líneas = DEV (sha256 `f2cddac65b1e6fe6…`); antes 678 con conteos fijos 27/45/59. `validate_config` (`:473-510`): núcleo y rama no vacíos, sin duplicados, fases `[4..9]`.
-- Nuevo: publica también los contratos de validación, remediación y SCD desde los ítems `VALIDACION`, `REMEDIACION` y `SCD` de `cnf-mallas`. Con `ejecutar=true` arranca `<prefijo>-emisiones` con `name = idEjecucion` (`:1154-1220`; toca ARQ-32; *por confirmar* la corrida programada).
-- Sigue igual: lote nuevo si PRG no trae `loteCargueId` (`:164-171`) y escribe el estado en el ítem `EXTRACCION` (`:891`). Ver [[modularizacion-extraccion]].
+## Emisiones (`conf_emisiones.py`, 1237 líneas)
+- `validate_config` (`:473-510`): núcleo y rama no vacíos, sin duplicados, fases `[4..9]`. Publica también los contratos de validación, remediación y SCD desde `cnf-mallas`. Con `ejecutar=true` arranca `<prefijo>-emisiones` con `name = idEjecucion` (`:1154-1220`). Lote nuevo si PRG no trae `loteCargueId` (`:164-171`). Ver [[modularizacion-extraccion]].
+- **PRD (2026-11-27):** desplegada el 26 nov a las 21:28 UTC; 0 invocaciones porque el schedule apuntó a otra lambda (ARQ-68, [[programacion-mallas]]). `:26-35` rechaza `prd` al importarse (ARQ-62); `_AMBIENTES_VALIDOS` de `lambda_function.py:21` no se usa. Si está en el zip de PRD: *por confirmar*.
 
 ## Brechas y relacionadas
 - Sin IDs de brecha propios. Riesgo por diseño: nueve módulos duplicados en una lambda ([[inventario-lambdas]]). Relacionado: [[familia-mallas-alfaprd]], [[sc-datalake-niif-primas-arl]], [[sc-datalake-niif-primas-rentas]]

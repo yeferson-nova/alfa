@@ -1,0 +1,170 @@
+
+=================== 0. Contexto ===================
+ambiente=prd desde=2026-11-20T19:45:33Z hasta=2026-11-27T19:45:33Z region=us-east-1 version=2026-11-27.1
+
+=================== 1. Lambdas: version, handler y mapa de configuradores ===================
+-- niif-prd-manager-configuration
+{
+    "mod": "2026-11-26T21:38:14.000+0000",
+    "sha": "seYXk4Fi+b1XcvhTSVbTa217fm0jh9qdp7iOCeRFPjQ=",
+    "handler": "scheduler_configurators.lambda_handler",
+    "runtime": "python3.12",
+    "vars": {
+        "CONFIGURADORES_JSON": "{\"AUXILIOS_FUNERARIOS\":\"niif-prd-configuration-auxilios-funerarios\",\"EMISIONES\":\"niif-prd-configuration-emisiones\",\"PRIMAS_ARL\":\"niif-prd-configuration-primas-arl\",\"PRIMAS_ENDOSOS\":\"niif-prd-configuration-primas-endosos\",\"PRIMAS_RENTAS\":\"niif-prd-configuration-primas-rentas\",\"RESERVA_MATEMATICA_ARP\":\"niif-prd-configuration-reserva-matematica-arp\",\"RESERVA_MATEMATICA_RVI\":\"niif-prd-configuration-reserva-matematica-rvi\"}",
+        "CONFIGURADOR_GENERAL": "niif-prd-configuration-general",
+        "CODIGOS_MALLA": "AUXILIOS_FUNERARIOS,PRIMAS_ARL,PRIMAS_ENDOSOS,PRIMAS_RENTAS,RESERVA_MATEMATICA_ARP,RESERVA_MATEMATICA_RVI,EMISIONES",
+        "PRG_TABLE": "niif-prd-prg-programaciones",
+        "SCHEDULE_GROUP": "niif-prd-programacion-configuradores"
+    }
+}
+-- niif-prd-programador-configuraciones
+
+aws: [ERROR]: An error occurred (ResourceNotFoundException) when calling the GetFunctionConfiguration operation: Function not found: arn:aws:lambda:us-east-1:<cuenta>:function:niif-prd-programador-configuraciones
+
+Additional error details:
+Type: User
+-- niif-prd-configuration-general
+{
+    "mod": "2026-11-26T21:28:48.000+0000",
+    "sha": "a42UwfBMM+mmShl4vkRqUMagLAvsrs1A8YaftcVYWxg=",
+    "handler": "lambda_function.lambda_handler",
+    "runtime": "python3.12",
+    "vars": {
+        "PRS_TABLE": "niif-prd-prs-estructuras",
+        "EJC_TABLE": "niif-prd-ejc-ejecuciones",
+        "CNF_TABLE": "niif-prd-cnf-mallas",
+        "PRG_SK": "METADATA",
+        "PRG_TABLE": "niif-prd-prg-programaciones"
+    }
+}
+-- niif-prd-configuration-emisiones
+
+aws: [ERROR]: An error occurred (ResourceNotFoundException) when calling the GetFunctionConfiguration operation: Function not found: arn:aws:lambda:us-east-1:<cuenta>:function:niif-prd-configuration-emisiones
+
+Additional error details:
+Type: User
+
+=================== 2. Lambdas que leen el stream de prg-programaciones ===================
+stream=2026-10-02T21:38:05.518
+arn:aws:lambda:us-east-1:<cuenta>:function:niif-prd-manager-configuration	Enabled	2026-11-26T21:46:00+00:00	OK
+
+=================== 3. Programacion PROGRAMACION#EMISIONES (solo campos de control) ===================
+{
+    "Item": {
+        "activo": {
+            "BOOL": true
+        },
+        "modoEjecucion": {
+            "S": "NORMAL"
+        },
+        "periodoNegocio": {
+            "S": "202606"
+        },
+        "scheduleEstado": {
+            "S": "PROGRAMADO"
+        },
+        "scheduleExpression": {
+            "S": "at(2026-11-26T22:00:00)"
+        },
+        "scheduleName": {
+            "S": "niif-prd-emisiones-202608-20261120-163500"
+        },
+        "scheduleTimezone": {
+            "S": "America/Bogota"
+        }
+    }
+}
+
+=================== 4. Schedules del grupo y su destino ===================
+(si no aparece nada: no hay schedules vivos; los at() se borran al ejecutarse)
+
+=================== 5. CloudTrail: quien programo, quien arranco y que se desplego ===================
+2026-11-26T21:46:54Z CreateSchedule niif-prd-programador-config-role niif-prd-emisiones-202608-20261120-163500 niif-prd-configuration-emisiones  
+2026-11-26T21:24:45Z UpdateStateMachine AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-emisiones   
+2026-11-26T21:38:14Z UpdateFunctionCode20150331v2 AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-manager-configuration   
+2026-11-26T21:28:48Z UpdateFunctionCode20150331v2 AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-configuration-general   
+2026-11-26T21:23:49Z UpdateFunctionConfiguration20150331v2 AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-manager-configuration   
+2026-11-24T13:51:11Z UpdateFunctionConfiguration20150331v2 AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-manager-configuration   
+2026-11-26T21:23:48Z UpdateJob AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-extraccion-estandar-emisiones   
+2026-11-26T21:23:47Z UpdateJob AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-remediacion-estandar   
+2026-11-24T13:51:51Z UpdateJob AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-val-tecnica   
+2026-11-24T13:51:51Z UpdateJob AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-scd   
+2026-11-24T13:51:51Z UpdateJob AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad niif-prd-notification-certification   
+
+=================== 6. Errores de la configuradora general ===================
+-- invocaciones (REPORT) en el periodo
+0
+
+=================== 7. Step Function niif-prd-emisiones: definicion, ejecuciones y estado que fallo ===================
+definicion md5=04613beb6ca1cd75767584cfda35c59f actualizada=2026-11-24T13:50:15.860000+00:00
+-- jobs y lambdas que llama
+      1 "FunctionName": "arn:aws:lambda:us-east-1:<cuenta>:function:niif-prd-composite-notification-evaluator"
+      1 "FunctionName": "arn:aws:lambda:us-east-1:<cuenta>:function:niif-prd-configuration-general"
+      1 "JobName": "niif-prd-certification"
+      1 "JobName": "niif-prd-extraccion-estandar-emisiones"
+      3 "JobName": "niif-prd-remediacion-estandar"
+      3 "JobName": "niif-prd-scd"
+      1 "JobName": "niif-prd-silver-generales"
+      1 "JobName": "niif-prd-silver-satelites"
+      1 "JobName": "niif-prd-silver-vida"
+      3 "JobName": "niif-prd-val-tecnica-emisiones"
+-- argumentos de Silver Generales
+PreparacionSilver_PCR_VIDA ['--CAPA_ENTRADA', '--RUTA_PARAMETROS_EXTRACCION', '--S3_SLV_PREP_PATH']
+PreparacionSilver_GENERALES ['--CAPA_ENTRADA', '--RUTA_CONFIG_SCD', '--RUTA_PARAMETROS_EXTRACCION', '--S3_SLV_PREP_PATH']
+PreparacionSilver_SATELITES ['--CAPA_ENTRADA', '--RUTA_PARAMETROS_EXTRACCION', '--S3_SLV_PREP_PATH']
+-- ultimas ejecuciones
+
+=================== 8. Jobs de Glue de la malla: existencia, script y ultimas corridas ===================
+-- niif-prd-extraccion-estandar-emisiones : script=glue-resources/pcr-emisiones/extraccion_estandar_emisiones.py
+{"mod":"2026-11-26T21:23:48.197000+00:00","glue":"4.0","extra":null}
+{"etag":"\"1774ac49d49ae1c49b5269743edd8a2c\"","mod":"2026-11-26T21:33:35+00:00","bytes":30615}
+-- niif-prd-val-tecnica : script=glue-resources/estandar/validacion_tecnica.py
+{"mod":"2026-11-24T13:51:51.414000+00:00","glue":"4.0","extra":null}
+{"etag":"\"a8d05f77dd9bae88c82b8c685248845a\"","mod":"2026-11-26T21:02:40+00:00","bytes":25167}
+2026-11-05T08:15:06.956000+00:00	SUCCEEDED	105	None
+2026-11-05T06:34:57.960000+00:00	SUCCEEDED	171	None
+2026-11-05T04:05:08.774000+00:00	SUCCEEDED	154	None
+None
+-- niif-prd-val-tecnica-emisiones : script=glue-resources/pcr-emisiones/validacion_tecnica_emisiones.py
+{"mod":"2026-11-26T21:23:47.746000+00:00","glue":"4.0","extra":null}
+{"etag":"\"9dfb062cbb9aca90e0057d79670f4265\"","mod":"2026-11-26T21:33:35+00:00","bytes":33286}
+-- niif-prd-remediacion-estandar : script=glue-resources/estandar/remediacion_estandar.py
+{"mod":"2026-11-26T21:23:47.762000+00:00","glue":"4.0","extra":null}
+{"etag":"\"8e7137113783d17d3cb28100146ff3af\"","mod":"2026-11-26T21:02:40+00:00","bytes":25964}
+2026-11-05T08:17:09.490000+00:00	SUCCEEDED	139	None
+2026-11-05T06:37:57.775000+00:00	SUCCEEDED	227	None
+2026-11-05T04:09:07.691000+00:00	SUCCEEDED	108	None
+None
+-- niif-prd-silver-vida : script=glue-resources/emisiones-vida/silver_vida.py
+{"mod":"2026-11-24T13:51:51.368000+00:00","glue":"4.0","extra":null}
+{"etag":"\"d49f9626146d8a27b04ab4bf3b19b615\"","mod":"2026-11-26T21:31:02+00:00","bytes":24052}
+-- niif-prd-silver-generales : script=glue-resources/emisiones-vida/silver_generales.py
+{"mod":"2026-11-24T13:51:51.391000+00:00","glue":"4.0","extra":null}
+{"etag":"\"619c06ab5c3c8aedbb663e5021bd72c5\"","mod":"2026-11-26T21:31:02+00:00","bytes":50267}
+-- niif-prd-silver-satelites : script=glue-resources/emisiones-vida/silver_satelites.py
+{"mod":"2026-11-24T13:51:51.383000+00:00","glue":"4.0","extra":null}
+{"etag":"\"7d0becc757842f399702599d27974123\"","mod":"2026-11-26T21:31:02+00:00","bytes":85281}
+-- niif-prd-scd : script=glue-resources/estandar/scd.py
+{"mod":"2026-11-24T13:51:51.378000+00:00","glue":"4.0","extra":null}
+{"etag":"\"edf089b0bd7c3b27b00151b34e804f3f\"","mod":"2026-11-26T21:02:40+00:00","bytes":27116}
+2026-11-05T08:25:07.170000+00:00	SUCCEEDED	95	None
+2026-11-05T06:48:49.917000+00:00	SUCCEEDED	202	None
+2026-11-05T04:16:54.231000+00:00	SUCCEEDED	109	None
+None
+-- niif-prd-certification : script=glue-resources/certification/niif_certification.py
+{"mod":"2026-10-02T23:43:40.053000+00:00","glue":"4.0","extra":"s3://niif-prd-assets/glue-resources/libraries/commons.zip,s3://niif-prd-assets/glue-resources/wheelhouse/openpyxl-3.0.10-py2.py3-none-any.whl,s3://niif-prd-assets/glue-resources/wheelhouse/pyxlsb-1.0.8-py2.py3-none-any.whl,s3://niif-prd-assets/glue-resources/wheelhouse/et_xmlfile-2.0.0-py3-none-any.whl"}
+{"etag":"\"e54beeb4472612920c9d2a238c24d9ee\"","mod":"2026-10-30T20:44:17+00:00","bytes":27922}
+2026-11-05T08:30:06.741000+00:00	SUCCEEDED	42	None
+2026-11-05T06:55:49.110000+00:00	SUCCEEDED	45	None
+2026-11-05T04:21:50.694000+00:00	SUCCEEDED	52	None
+None
+md5 esperado de remediacion_estandar.py en main (cambio de ruta Silver por caso_uso): 93f3e343fb04148138136b87ffb247bb
+
+=================== 9. EventBridge Scheduler: invocaciones y errores por hora ===================
+-- InvocationAttemptCount
+2026-11-27T02:45:00+00:00	1.0
+-- TargetErrorCount
+2026-11-27T02:45:00+00:00	1.0
+-- InvocationDroppedCount
+2026-11-27T02:45:00+00:00	1.0
+-- InvocationThrottleCount

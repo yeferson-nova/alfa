@@ -28,8 +28,12 @@ malla: transversal
 ## Estado
 - En Alfa (traído el 2026-11-27): `develop` `ad80f7c`, `quality` `4c2e249`, `main` `49dbffc`, con el mismo contenido. Si es lo desplegado: por confirmar.
 
+## Flujo y diagnóstico
+- Cadena completa, dónde se decide el destino (`CONFIGURADORES_JSON[<MALLA>]`, `:103`; crea o actualiza, `:225-257`), diferencias por ambiente y script de diagnóstico: [[programacion-mallas]].
+
 ## Brechas y relacionadas
 - **Variable `CONFIGURADORES_JSON` (resuelto):** la IaC `quality` `77de48c` (2026-11-18) no la definía; desde `6baf99a` (2026-11-25), y en `develop` y `main`, `conf_manager/parameters.tf:42` sí. El código no lee `CONFIGURADOR_GENERAL` ni `CODIGOS_MALLA`.
-- **EMISIONES (propuesta, sin ID):** el mapa apunta a `configuration-emisiones`; confirmar que esa lambda exista en cada ambiente.
+- **ARQ-68 (confirmada 2026-11-27, antes "propuesta sin ID"):** el mapa lleva `EMISIONES` a `configuration-emisiones`, que no existe en DEV ni en PRD. Causa de [[inprod-emisiones-despliegue-prd-20261126]]. Ver [[auditoria-extraccion-2026-11]].
+- **ARQ-69:** en DEV compite con G3 por el mismo schedule.
 - **Lote del stream (propuesta):** un registro inválido lanza error y afecta todo el lote (2 reintentos, `bisect`, sin destino de fallo).
 - Relacionado: [[inventario-lambdas]], [[sc-datalake-niif-configuration-general]], [[cambios-cnf-mallas]]

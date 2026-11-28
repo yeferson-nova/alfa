@@ -1,7 +1,7 @@
 ---
 tipo: repo
 estado: vigente
-actualizado: 2026-11-20
+actualizado: 2026-11-27
 repo: iac-analytics-datalake-niif-operations-manager
 categoria: iac
 paso: "2 y 3 · Bodega NIIF 17 y Certificación Cifras (gestor operativo)"
@@ -34,7 +34,11 @@ malla: transversal
 - `quality` frente a `main` (medido en GitHub el 2026-11-12): 27 commits solo en `quality`, 5 solo en `main`, 19 archivos distintos; las ramas divergen, 19 archivos distintos. Ver ARQ-50 en [[auditoria-repos-2026-11]].
 - Código nuevo nuestro: ninguno.
 
+## Paso a `main` del 26 nov 2026 (fotos `main`/`quality`/`develop` del 27 nov, iguales en estas piezas)
+- `conf_manager`: `CONFIGURADORES_JSON = jsonencode(local.configuradores)` con `EMISIONES` hacia `configuration-emisiones` (**ARQ-68**, [[programacion-mallas]]). Step Function de Emisiones: `val-tecnica-emisiones` y `--RUTA_CONFIG_SCD` (igual en PRD). El job `extraccion-estandar-emisiones` sigue sin `--extra-py-files`.
+
 ## Brechas y relacionadas
+- **ARQ-68** y **ARQ-69** en [[auditoria-extraccion-2026-11]].
 - **ARQ-49** declara `configurador-mallas` solo en dev y sin las variables que exige el código nuevo, en [[auditoria-repos-2026-11]].
 - Sin IDs propios en las notas. El drift entre las seis Step Functions de DEV está en [[inventario-lambdas]]; el índice de DynamoDB que espera la orquestadora está en [[orquestadora-notificaciones]].
 - Relacionado: [[iac-analytics-datalake-niif]], [[repos-alfa-notificacion]], [[estructura-repos-propuesta]], [[hu-devops]]

@@ -10,6 +10,16 @@ actualizado: 2026-11-27
 ## Fechas de entrega
 - [ ] **PCR Cedidas: entregar el 2026-12-05** (fecha dada por el usuario el 2026-11-20). Flujo PCR en [[reunion-diseno-pcr]].
 
+## Emisiones no arrancó en PRD (2026-11-27, ver [[inprod-emisiones-despliegue-prd-20261126]])
+- [ ] DevOps: `EMISIONES` hacia `configuration-general` en `conf_manager/parameters.tf:11`, aplicado por el pipeline en los 3 ambientes (ARQ-68).
+- [ ] Ver en la consola de PRD si `conf_emisiones.py:26-35` acepta solo `prod` (ARQ-62). Si se confirma: con la orden del usuario, cambiar `prod` por `prd` en `conf_emisiones.py` y `lambda_function.py`, con pruebas, y entregarlo junto con la IaC.
+- [ ] Reprogramar `PROGRAMACION#EMISIONES` en PRD: `PENDIENTE`, fecha nueva y `scheduleName` acorde al periodo. Va después de los dos puntos anteriores.
+- [ ] Correr `diag-despliegue-emisiones.sh qa 10` para saber por qué QA funcionó con el mismo mapa.
+- [ ] Retirar G3 (`niif-dev-programador-configuraciones`) del stream de DEV, con su dueño (ARQ-69).
+- [ ] `--extra-py-files` (`modulos.zip`) en el job `extraccion-estandar-emisiones` antes de promover el código modular. Sin eso, la Step Function de DEV falla con `ModuleNotFoundError`.
+- [ ] *Propuesta:* control en el pipeline que verifique que los destinos de `CONFIGURADORES_JSON` existen, y alarma sobre `TargetErrorCount` e `InvocationDroppedCount` del grupo de schedules.
+- [x] Respuesta al correo del cambio 9557121 redactada: `Tareas\Fixs\emisionesprod27\correo-respuesta.md`.
+
 ## PCR Emisiones 202606: PRD frente a QA (2026-11-23, ver [[inprod-pcr-emisiones-202606]])
 - [ ] Pedir a DevOps correr `Tareas\Fixs\PcrEmisiones\diagnostico\diag-emisiones-v2.sh` en QA y en PRD (solo lectura) y traer los `.tar.gz` a `EvidenciasAws\qa-pcr-emisiones\` y `EvidenciasAws\prd-pcr-emisiones\`. Correrlo nosotros en DEV.
 - [ ] Pedir a Julio (o al DBA) `conciliacion-oracle-acsele.sql` en la Oracle ACSELE de QA y de PRD, más las SQL de `oracle\` que genera cada evidencia. CSV a `<evidencia>\oracle_resultados\`.
@@ -51,7 +61,9 @@ actualizado: 2026-11-27
 - [x] **Métricas por `PutMetricData` (2026-11-27):** commit `a615713` (antes `918ea25`; la rama quedó sobre `054557f` "Pipeline de Jenkins NIIF para Emisiones") en `feature/pcr-emisiones-tiempos` (sin coautor; 290 pruebas, 99 %). Incluye `motivo` corto en `TABLA_FIN`/`CASO_EXTRACCION_OK` (runtime en S3 sin cambio). Enviado al corporativo el 2026-11-27 con `c3abe1c` y `cf1538c` (lote `20261127-114405`; 308 pruebas, 98,82 %); aplicación allá por confirmar.
 - [ ] **Pedir a DevOps:** en `iac-analytics-datalake-niif-operations-manager`, `stacks/analytics/glue_jobs/data.tf`, statement `PublishGlueJobMetrics`, agregar `NIIF17/Extraccion` a la condición `cloudwatch:namespace` (hoy solo `Glue`). Sin eso: `ADVERTENCIA_METRICAS_NO_PUBLICADAS` y sin métricas.
 - [x] `probar-despliegue-dev.sh seguir` (2026-11-27, sha `b50205f537af`): cuenta tablas desde `PASO_FIN`, separa lectura y escritura (2c), cuenta sombras fallidas, lista `ERROR_CLASIFICADO` y no da PASS con 0 equivalencias; la salida lleva segundos en el nombre.
-- [ ] **Diagnóstico `jr_08c85300…` (lanzado 2026-11-27 18:57 UTC, código `2e74157`):** revisar con `seguir` que `preproduct` de Generales y Satélites quede equivalente, sin `SOMBRA FALLIDA` ni `ERROR`; luego leer equivalencias de las 43 tablas en sombra y lectura/escritura por tabla ([[modularizacion-extraccion]]).
+- [x] **Diagnóstico `jr_08c85300…` (lanzado 2026-11-27 18:57 UTC, código `2e74157`):** SUCCEEDED en 199,8 min; 31 equivalentes, 0 fallidas; Generales y Satélites iguales al respaldo ([[modularizacion-extraccion]]).
+- [x] **Confirmar el FAIL de PCR Vida contra el respaldo (2026-11-27):** no es del código. Las +6 filas son datos nuevos en Oracle y las rutas con particiones las escribe un paso posterior ([[modularizacion-extraccion]]).
+- [ ] **Script de prueba:** que la comparación tome como respaldo la última versión del JSON escrita por la extracción (ruta en la raíz) y que trate las diferencias de filas pequeñas en tablas vivas como aviso, no como FAIL.
 - [ ] **Después del diagnóstico:** (1) corrida con `lectura_paralela` del grupo A del análisis de rangos y hash del grupo B, inyectada en el JSON como la sombra ([[cambios-cnf-mallas]] 7d); (2) línea base el mismo día y franja (sin sombra ni `medir_lectura`) y corrida limpia de tiempo, porque la Oracle de DEV varía 3-5x entre franjas; (3) `ACTIVO` solo en las tablas con equivalencia probada.
 - [x] **Fases 1–3 en DEV (2026-11-27):** extracción sola, cifras validadas (solo filas nuevas de la Oracle), 311 min ([[modularizacion-extraccion]] §Prueba en DEV de las fases 1–3).
 - [ ] **Cadena completa en DEV con el código modular** (validación, remediación, Silver, Gold): comparar filas por tabla de Silver Generales y Satélites antes y después, porque `ruta_dataset_destino` pasa a la raíz en el bucket `-silver` (ver [[modularizacion-extraccion]]).

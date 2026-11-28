@@ -17,7 +17,7 @@ titulo() { echo; echo "=================== $* ==================="; }
 
 {
 titulo "0. Contexto"
-echo "ambiente=${AMB} desde=${DESDE} hasta=${HASTA} region=${AWS_REGION} version=2026-11-27.1"
+echo "ambiente=${AMB} desde=${DESDE} hasta=${HASTA} region=${AWS_REGION} version=2026-11-27.2"
 
 titulo "1. Lambdas: version, handler y mapa de configuradores"
 for f in "${P}-manager-configuration" "${P}-programador-configuraciones" "${P}-configuration-general" "${P}-configuration-emisiones"; do
@@ -51,10 +51,10 @@ for ev in CreateSchedule UpdateSchedule StartExecution UpdateStateMachine Update
   aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=$ev \
     --start-time "$DESDE" --end-time "$HASTA" --query 'Events[].CloudTrailEvent' --output text 2>/dev/null \
   | python3 -c "
-import sys, json
-for l in sys.stdin.read().split('\t'):
+import sys, json, re
+for l in re.split(r'[\t\n]+', sys.stdin.read()):
     l = l.strip()
-    if not l:
+    if not l.startswith('{'):
         continue
     e = json.loads(l)
     r = e.get('requestParameters') or {}
@@ -95,7 +95,7 @@ for b in d['States']['ProcesamientoPorCaso']['Branches']:
   echo "-- ultimas ejecuciones"
   aws stepfunctions list-executions --state-machine-arn "$SM" --max-items 8 \
     --query 'executions[].[name,status,startDate,stopDate]' --output text
-  for EX in $(aws stepfunctions list-executions --state-machine-arn "$SM" --status-filter FAILED --max-items 2 --query 'executions[].executionArn' --output text); do
+  for EX in $(aws stepfunctions list-executions --state-machine-arn "$SM" --status-filter FAILED --max-items 2 --query 'executions[].executionArn' --output text | grep '^arn:'); do
     echo "-- fallo: ${EX##*:}"
     aws stepfunctions get-execution-history --execution-arn "$EX" --max-items 400 --output json \
     | python3 -c "

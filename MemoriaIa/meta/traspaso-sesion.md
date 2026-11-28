@@ -7,6 +7,13 @@ actualizado: 2026-11-27
 
 Este es el estado al 2026-11-11 para que otra sesión de Claude (local o remota) siga sin perder contexto. **La memoria local de Claude (`~/.claude/...`) está vacía; todo vive en este repo.** Hay que leer `CLAUDE.md` (el índice), esta nota y la skill `.claude\skills\niif17-alfa\`. **Ojo:** `.claude` está en `.gitignore`, así que la skill solo existe en la máquina del usuario. Una sesión remota no la tiene y se guía por esta nota y por [[est-desarrollo-hexagonal]].
 
+## Sesión 2026-11-27 (tarde): incidente de Emisiones en PRD tras el cambio 9557121
+- **Caso:** [[inprod-emisiones-despliegue-prd-20261126]]. Carpeta: `Tareas\Fixs\emisionesprod27\` (README, script de diagnóstico, salidas de PRD y DEV, respuesta al correo).
+- **Causa confirmada con evidencia de PRD:** el schedule apuntó a `niif-prd-configuration-emisiones`, que no existe. El valor sale del mapa de la IaC (ARQ-68). En DEV no se vio porque G3 compite y corrige el destino (ARQ-69). Riesgo siguiente: ARQ-62 (`prd` frente a `prod`).
+- **Decisión del usuario:** `configuration-emisiones` no debe existir; la configuradora de Emisiones es `configuration-general`. Nada de código cambiado; espera orden.
+- **Fotos del corporativo:** `origin/corporativo/inprod-{main,quality,develop}` (7 repos) y `inprod-rmd-*` (`rmd-ext-estandar`, que trae el cambio de ruta Silver por `caso_uso` en `remediacion_estandar.py`).
+- **Lección:** no suponer la causa. El usuario lo pidió dos veces; la causa se dio solo con la salida de PRD.
+
 ## Sesión 2026-11-26/27: PCR Emisiones, fase 4 (tiempo) en DEV
 - **Objetivo:** cada malla en ~90 min, código modular y observable, cifras sin cambio. Plan y detalle en [[modularizacion-extraccion]] (§Fase 4); tiempos en [[tiempos-pcr-emisiones]].
 - **Repo:** `alfa-repos\glue\data-datalake-niif-pcr-emisiones-glue-job`, rama `feature/pcr-emisiones-tiempos`. Commits de la sesión (sin coautor, todos enviados al corporativo y desplegados en DEV por Jenkins con PR): `a615713` (métricas por `PutMetricData`), `c3abe1c` (`medir_lectura`, `particiones_escritura`, `fetchsize` por tabla), `cf1538c` (`nucleo_en_paralelo`), `2e74157` (sombra sin `exceptAll` y sin tumbar la tabla; 312 pruebas).

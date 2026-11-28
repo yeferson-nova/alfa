@@ -1,0 +1,465 @@
+
+=================== 0. Contexto ===================
+ambiente=dev desde=2026-11-17T19:59:09Z hasta=2026-11-27T19:59:09Z region=us-east-1 version=2026-11-27.1
+
+=================== 1. Lambdas: version, handler y mapa de configuradores ===================
+-- niif-dev-manager-configuration
+{
+    "mod": "2026-11-27T16:34:48.000+0000",
+    "sha": "gtxAOo4xaZ2mKz9DmI921SI5aQy3EGMSeZRK/jE71VY=",
+    "handler": "scheduler_configurators.lambda_handler",
+    "runtime": "python3.12",
+    "vars": {
+        "CONFIGURADORES_JSON": "{\"AUXILIOS_FUNERARIOS\":\"niif-dev-configuration-auxilios-funerarios\",\"EMISIONES\":\"niif-dev-configuration-emisiones\",\"PRIMAS_ARL\":\"niif-dev-configuration-primas-arl\",\"PRIMAS_ENDOSOS\":\"niif-dev-configuration-primas-endosos\",\"PRIMAS_RENTAS\":\"niif-dev-configuration-primas-rentas\",\"RESERVA_MATEMATICA_ARP\":\"niif-dev-configuration-reserva-matematica-arp\",\"RESERVA_MATEMATICA_RVI\":\"niif-dev-configuration-reserva-matematica-rvi\"}",
+        "CONFIGURADOR_GENERAL": "niif-dev-configuration-general",
+        "CODIGOS_MALLA": "AUXILIOS_FUNERARIOS,PRIMAS_ARL,PRIMAS_ENDOSOS,PRIMAS_RENTAS,RESERVA_MATEMATICA_ARP,RESERVA_MATEMATICA_RVI,EMISIONES",
+        "PRG_TABLE": "niif-dev-prg-programaciones",
+        "SCHEDULE_GROUP": "niif-dev-programacion-configuradores"
+    }
+}
+-- niif-dev-programador-configuraciones
+{
+    "mod": "2026-11-18T05:36:06.000+0000",
+    "sha": "78YpwFakhgWlKfzNdgvwpnJvrhcqNC/u2kVysccJ+TM=",
+    "handler": "lambda_function.lambda_handler",
+    "runtime": "python3.13",
+    "vars": {
+        "CONFIGURADORES_JSON": "{\"AUXILIOS_FUNERARIOS\":\"niif-dev-configurador-auxilios-funerarios\",\"PRIMAS_ARL\":\"niif-dev-configurador-primas-arl\",\"PRIMAS_ENDOSOS\":\"niif-dev-configurador-primas-endosos\",\"PRIMAS_RENTAS\":\"niif-dev-configurador-primas-rentas\",\"RESERVA_MATEMATICA_RVI\":\"niif-dev-configurador-reserva-matematica-rvi\",\"RESERVA_MATEMATICA_ARP\":\"niif-dev-configurador-reserva-matematica-arp\",\"EMISIONES\":\"niif-dev-configuration-general\"}",
+        "CONFIGURADOR_GENERAL": "niif-dev-configuration-general",
+        "CODIGOS_MALLA": "AUXILIOS_FUNERARIOS,EMISIONES,PRIMAS_ARL,PRIMAS_ENDOSOS,PRIMAS_RENTAS,RESERVA_MATEMATICA_ARP,RESERVA_MATEMATICA_RVI",
+        "PRG_TABLE": "niif-dev-prg-programaciones",
+        "SCHEDULE_GROUP": "niif-dev-programacion-configuradores"
+    }
+}
+-- niif-dev-configuration-general
+{
+    "mod": "2026-11-21T01:44:49.000+0000",
+    "sha": "27tJqxzcSi70fvk8DEln2+YBbVjbLOh2g/B12AWCUH8=",
+    "handler": "lambda_function.lambda_handler",
+    "runtime": "python3.12",
+    "vars": {
+        "PRS_TABLE": "niif-dev-prs-estructuras",
+        "EJC_TABLE": "niif-dev-ejc-ejecuciones",
+        "CNF_TABLE": "niif-dev-cnf-mallas",
+        "PRG_SK": "METADATA",
+        "PRG_TABLE": "niif-dev-prg-programaciones"
+    }
+}
+-- niif-dev-configuration-emisiones
+
+aws: [ERROR]: An error occurred (ResourceNotFoundException) when calling the GetFunctionConfiguration operation: Function not found: arn:aws:lambda:us-east-1:<cuenta>:function:niif-dev-configuration-emisiones
+
+Additional error details:
+Type: User
+
+=================== 2. Lambdas que leen el stream de prg-programaciones ===================
+stream=2026-10-07T21:47:43.424
+arn:aws:lambda:us-east-1:<cuenta>:function:niif-dev-programador-configuraciones	Enabled	2026-11-27T19:37:00+00:00	OK
+arn:aws:lambda:us-east-1:<cuenta>:function:niif-dev-manager-configuration	Enabled	2026-11-20T19:56:00+00:00	OK
+
+=================== 3. Programacion PROGRAMACION#EMISIONES (solo campos de control) ===================
+{
+    "Item": {
+        "activo": {
+            "BOOL": true
+        },
+        "modoEjecucion": {
+            "S": "NORMAL"
+        },
+        "periodoNegocio": {
+            "S": "202606"
+        },
+        "scheduleEstado": {
+            "S": "PROGRAMADO"
+        },
+        "scheduleExpression": {
+            "S": "at(2026-11-27T14:38:00)"
+        },
+        "scheduleName": {
+            "S": "niif-dev-emisiones-202608-20261120-163500"
+        },
+        "scheduleTimezone": {
+            "S": "America/Bogota"
+        }
+    }
+}
+
+=================== 4. Schedules del grupo y su destino ===================
+(si no aparece nada: no hay schedules vivos; los at() se borran al ejecutarse)
+
+=================== 5. CloudTrail: quien programo, quien arranco y que se desplego ===================
+2026-11-27T19:37:04Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general ConflictException Schedule niif-dev-emisiones-202608-20261120-163500 already exists.
+2026-11-27T19:37:03Z CreateSchedule niif-dev-programador-config-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-emisiones  
+2026-11-27T18:18:20Z CreateSchedule niif-dev-programador-config-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-emisiones  
+2026-11-27T18:18:20Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general ConflictException Schedule niif-dev-emisiones-202608-20261120-163500 already exists.
+2026-11-27T16:29:48Z CreateSchedule niif-dev-programador-configuraciones-role niif-prd-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-27T14:58:10Z CreateSchedule niif-dev-programador-configuraciones-role niif-prd-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-23T21:58:36Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-23T21:16:35Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-23T21:06:58Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-23T21:02:41Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-23T20:59:26Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-20T21:29:54Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-20T20:17:19Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-152000 niif-dev-configuration-general  
+2026-11-20T20:09:40Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-151100 niif-dev-configuration-general  
+2026-11-20T20:06:12Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-150700 niif-dev-configuration-general  
+2026-11-20T20:01:47Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-1503 niif-dev-configuration-general  
+2026-11-20T19:39:14Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-144000 niif-dev-configuration-general  
+2026-11-19T01:32:38Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202606-20261118-203514 niif-dev-configuration-general  
+2026-11-19T01:10:00Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202606-20261118-201235 niif-dev-configuration-general  
+2026-11-19T00:58:36Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202606-20261118-200008 niif-dev-configuration-general  
+2026-11-18T05:29:32Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202606-20261118-0034 niif-dev-configuration-general  
+2026-11-18T05:28:23Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202606-20261118-0015 niif-dev-configuration-general  
+2026-11-18T05:12:28Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202606-20261118-0015 niif-dev-configuration-general  
+2026-11-18T04:54:56Z CreateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202606-20261117-2357 niif-dev-configuration-general  
+2026-11-27T19:37:04Z UpdateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-27T18:18:20Z UpdateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202608-20261120-163500 niif-dev-configuration-general  
+2026-11-27T16:29:48Z UpdateSchedule niif-dev-programador-config-role niif-prd-emisiones-202608-20261120-163500 niif-dev-configuration-emisiones  
+2026-11-18T05:12:44Z UpdateSchedule niif-dev-programador-configuraciones-role niif-dev-emisiones-202606-20261118-0015 niif-dev-configuration-general  
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    e = json.loads(l)
+  File "/usr/lib64/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.13/json/decoder.py", line 348, in decode
+    raise JSONDecodeError("Extra data", s, end)
+json.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 2023)
+2026-11-27T19:38:18Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261127T193816Z   
+2026-11-27T18:19:34Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261127T181933Z   
+2026-11-27T14:59:20Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261127T145919Z   
+2026-11-27T06:20:51Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 PC-202606-<cuenta>42   
+2026-11-27T06:18:09Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 PC-202606-<cuenta>02   
+2026-11-27T06:13:54Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 PC-202606-<cuenta>43   
+2026-11-27T06:12:42Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 PC-202606-<cuenta>37  InvalidExecutionInput Invalid State Machine Execution Input: 'Invalid execution input.'
+2026-11-24T06:00:15Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261124T060014Z   
+2026-11-23T21:20:50Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261123T212048Z   
+2026-11-23T21:08:45Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261123T210844Z   
+2026-11-23T21:03:23Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261123T210322Z   
+2026-11-23T21:00:45Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261123T210044Z   
+2026-11-22T22:05:49Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 REANUDACION-EMISIONES-202606-20261122T220426Z   
+2026-11-22T20:32:38Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 REANUDACION-EMISIONES-202606-20261122T203234Z   
+2026-11-21T16:43:36Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 REANUDACION-EMISIONES-202608-20261121T114329   
+2026-11-21T06:00:59Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 REANUDACION-EMISIONES-202608-20261121T010053   
+2026-11-21T05:21:36Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 REANUDACION-EMISIONES-202608-20261121T002131   
+2026-11-21T04:08:43Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 REANUDACION-EMISIONES-202608-20261120T230838   
+2026-11-21T04:02:10Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 REANUDACION-EMISIONES-202608-20261120T230204   
+2026-11-21T04:00:00Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 REANUDACION-EMISIONES-202608-20261120T225954  InvalidExecutionInput Invalid State Machine Execution Input: 'Unexpected character ('c' (code 99)): was expecting double-quote to start field name'
+2026-11-20T21:35:36Z StartExecution niif-dev-configuration-general-role EMISIONES-202608-20261120T213535Z   
+2026-11-20T19:40:44Z StartExecution niif-dev-configuration-general-role EMISIONES-202608-20261120T194042Z   
+2026-11-19T23:48:25Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-REMEDIACION-SEQ-20261119T184746   
+2026-11-19T22:57:47Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-BARRERA-20261119T175736   
+2026-11-19T20:54:30Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T155425   
+2026-11-19T20:01:10Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T150104   
+2026-11-19T19:29:19Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T142913   
+2026-11-19T18:36:06Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T133600   
+2026-11-19T18:15:20Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T131514   
+2026-11-19T17:30:49Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T123041   
+2026-11-19T17:28:21Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T122815   
+2026-11-19T17:23:46Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T122051  InvalidExecutionInput Invalid State Machine Execution Input: 'Invalid execution input.'
+2026-11-19T16:05:49Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T110543   
+2026-11-19T14:29:45Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T092939   
+2026-11-19T14:05:56Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T090551   
+2026-11-19T12:52:19Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T075212   
+2026-11-19T12:36:45Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T073640   
+2026-11-19T12:28:33Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T072827   
+2026-11-19T12:17:07Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T071700   
+2026-11-19T07:35:18Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T023513   
+2026-11-19T07:33:22Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T023317   
+2026-11-19T07:11:37Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T021102   
+2026-11-19T07:07:48Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T020743  StateMachineDoesNotExist State Machine Does Not Exist: 'arn:aws:states:us-east-1:<cuenta>:stateMachine:niif-dev-emisiones-reanudacion-validacion'
+2026-11-19T07:05:26Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 EMISIONES-REANUDACION-VALTEC-20261119T020510  StateMachineDoesNotExist State Machine Does Not Exist: 'arn:aws:states:us-east-1:<cuenta>:stateMachine:niif-dev-emisiones-reanudacion-validacion'
+2026-11-19T01:35:42Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261119T013541Z   
+2026-11-19T01:13:10Z StartExecution niif-dev-configuration-general-role EMISIONES-202606-20261119T011310Z   
+2026-11-18T20:48:06Z StartExecution niif-dev-conf-rentas-role rentas-202606-auto-20261118T204806Z-7b63db5f   
+2026-11-18T19:28:02Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 ad0b75f2-6324-42cc-8553-50ae6b62005d   
+2026-11-18T16:21:29Z StartExecution AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 279cd303-f4ca-4f04-9301-68fc33fc68a4   
+2026-11-22T00:22:49Z UpdateStateMachine IAMUser niif-dev-emisiones   
+2026-11-21T16:41:45Z UpdateStateMachine AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-emisiones-reanudacion-validacion   
+2026-11-21T16:39:58Z UpdateStateMachine AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-emisiones   
+2026-11-21T03:58:32Z UpdateStateMachine AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-emisiones-reanudacion-validacion   
+2026-11-21T03:53:24Z UpdateStateMachine IAMUser niif-dev-emisiones   
+2026-11-20T19:56:17Z UpdateStateMachine IAMUser niif-dev-emisiones   
+2026-11-20T18:05:31Z UpdateStateMachine AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-emisiones   
+2026-11-19T23:48:08Z UpdateStateMachine AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-emisiones-reanudacion-validacion   
+2026-11-19T22:55:37Z UpdateStateMachine AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-emisiones-reanudacion-validacion   
+2026-11-19T17:26:45Z UpdateStateMachine AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-emisiones-reanudacion-validacion   
+2026-11-19T07:11:26Z UpdateStateMachine AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-emisiones-reanudacion-validacion   
+2026-11-18T19:24:46Z UpdateStateMachine IAMUser niif-dev-emisiones   
+2026-11-18T04:28:58Z UpdateStateMachine AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-emisiones   
+2026-11-27T16:34:48Z UpdateFunctionCode20150331v2 IAMUser niif-dev-manager-configuration   
+2026-11-27T16:08:11Z UpdateFunctionCode20150331v2 IAMUser niif-dev-manager-configuration   
+2026-11-21T01:44:49Z UpdateFunctionCode20150331v2 IAMUser niif-dev-configuration-general   
+2026-11-20T17:07:24Z UpdateFunctionCode20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-configuration-general   
+2026-11-18T05:36:06Z UpdateFunctionCode20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-programador-configuraciones   
+2026-11-18T05:10:35Z UpdateFunctionCode20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-configuration-general   
+2026-11-18T05:04:24Z UpdateFunctionCode20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-programador-configuraciones   
+2026-11-18T05:04:17Z UpdateFunctionCode20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-configuration-general   
+2026-11-18T04:43:00Z UpdateFunctionCode20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-programador-configuraciones   
+2026-11-18T04:42:48Z UpdateFunctionCode20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-configuration-general   
+2026-11-21T03:53:23Z UpdateFunctionConfiguration20150331v2 IAMUser niif-dev-manager-configuration   
+2026-11-18T04:51:44Z UpdateFunctionConfiguration20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-programador-configuraciones   
+2026-11-18T04:49:02Z UpdateFunctionConfiguration20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-programador-configuraciones   
+2026-11-18T04:44:03Z UpdateFunctionConfiguration20150331v2 AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-programador-configuraciones   
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    e = json.loads(l)
+  File "/usr/lib64/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.13/json/decoder.py", line 348, in decode
+    raise JSONDecodeError("Extra data", s, end)
+json.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 3248)
+2026-11-26T20:12:33Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-26T20:10:26Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-26T15:30:43Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-26T15:29:35Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-25T15:28:13Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-25T15:26:55Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-25T12:59:05Z UpdateJob IAMUser niif-dev-extraccion-estandar-emisiones   
+2026-11-25T12:59:04Z UpdateJob IAMUser niif-dev-certification   
+2026-11-25T04:04:25Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-certification   
+2026-11-24T03:40:59Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-diagnostico-oracle-primas-cedidas   
+2026-11-23T23:23:30Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-23T22:37:21Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 gender_by_name   
+2026-11-23T22:36:13Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 gender_by_name   
+2026-11-23T16:14:13Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-22T19:31:01Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-extraccion-estandar-primas-cedidas   
+2026-11-22T16:49:33Z UpdateJob IAMUser niif-dev-remediacion-estandar   
+2026-11-22T01:52:24Z UpdateJob IAMUser niif-dev-remediacion-estandar   
+2026-11-20T20:57:50Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-20T19:56:56Z UpdateJob IAMUser niif-dev-remediacion-estandar   
+2026-11-20T15:34:06Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 merge_data   
+2026-11-20T15:32:55Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 condor_dev_extract_files_data   
+2026-11-20T15:27:33Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 condor_dev_extract_files_data   
+2026-11-20T01:29:50Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 merge_data   
+2026-11-20T01:27:52Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 merge_data   
+2026-11-19T23:46:39Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-remediacion-estandar   
+2026-11-19T13:29:34Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-ajuste-config-val-emisiones-20261119t082453   
+2026-11-19T06:46:49Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 niif-dev-inventario-primas-cedidas   
+2026-11-19T01:35:07Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-19T01:34:59Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-19T00:26:01Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-19T00:24:28Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-19T00:11:38Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-19T00:08:18Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-18T23:23:56Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-18T23:16:47Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-18T23:01:32Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-18T22:53:31Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-18T22:53:00Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-18T22:48:54Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-18T22:47:01Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-18T22:46:08Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-18T22:43:51Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-18T22:39:01Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-orquestador   
+2026-11-18T22:29:08Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-18T22:28:13Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-18T22:17:35Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-18T21:45:46Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 datalake-dev-clientes-landing-cardiff   
+2026-11-18T21:08:58Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 alfa-datalake-dev-sandbox-cargador   
+2026-11-18T20:45:06Z UpdateJob AWSReservedSSO_ALFA-DEV-DATALAKE-ADM_d41d4bf9003a32d8 merge_data   
+
+=================== 6. Errores de la configuradora general ===================
+<cuenta>4	[ERROR] ValueError: codigoMalla invalido.
+Traceback (most recent call last):
+  File "/var/task/lambda_function.py", line 329, in lambda_handler
+    codigo = validar_codigo(event)
+  File "/var/task/lambda_function.py", line 230, in validar_codigo
+    raise ValueError(
+<cuenta>6	[ERROR] ValueError: codigoMalla invalido.
+Traceback (most recent call last):
+  File "/var/task/lambda_function.py", line 329, in lambda_handler
+    codigo = validar_codigo(event)
+  File "/var/task/lambda_function.py", line 230, in validar_codigo
+    raise ValueError(
+<cuenta>6	[ERROR] ValueError: codigoMalla invalido.
+Traceback (most recent call last):
+  File "/var/task/lambda_function.py", line 329, in lambda_handler
+    codigo = validar_codigo(event)
+  File "/var/task/lambda_function.py", line 230, in validar_codigo
+    raise ValueError(
+<cuenta>6	[ERROR] ValueError: codigoMalla invalido.
+Traceback (most recent call last):
+  File "/var/task/lambda_function.py", line 329, in lambda_handler
+    codigo = validar_codigo(event)
+  File "/var/task/lambda_function.py", line 230, in validar_codigo
+    raise ValueError(
+<cuenta>5	[ERROR] ValueError: codigoMalla invalido.
+Traceback (most recent call last):
+  File "/var/task/lambda_function.py", line 329, in lambda_handler
+    codigo = validar_codigo(event)
+  File "/var/task/lambda_function.py", line 230, in validar_codigo
+    raise ValueError(
+<cuenta>8	[ERROR] ValueError: codigoMalla invalido.
+Traceback (most recent call last):
+  File "/var/task/lambda_function.py", line 329, in lambda_handler
+    codigo = validar_codigo(event)
+  File "/var/task/lambda_function.py", line 230, in validar_codigo
+    raise ValueError(
+<cuenta>9	[ERROR] ClientError: An error occurred (AccessDeniedException) when calling the GetItem operation: KMS key access denied error: com.amazonaws.services.kms.model.AccessDeniedException: User: arn:aws:sts::<cuenta>:assumed-role/niif-dev-configuration-general-role/niif-dev-configuratio
+Traceback (most recent call last):
+  File "/var/task/lambda_function.py", line 335, in lambda_handler
+    periodo = leer_periodo_prg(
+-- invocaciones (REPORT) en el periodo
+12
+4
+10
+2
+0
+8
+2
+0
+5
+3
+6
+0
+
+=================== 7. Step Function niif-dev-emisiones: definicion, ejecuciones y estado que fallo ===================
+definicion md5=b8e2aab7950f0837472601e25cf41bb4 actualizada=2026-11-15T22:39:00.692000+00:00
+-- jobs y lambdas que llama
+      1 "FunctionName": "arn:aws:lambda:us-east-1:<cuenta>:function:niif-dev-composite-notification-evaluator"
+      1 "FunctionName": "arn:aws:lambda:us-east-1:<cuenta>:function:niif-dev-configuration-general"
+      1 "JobName": "niif-dev-certification"
+      1 "JobName": "niif-dev-extraccion-estandar-emisiones"
+      3 "JobName": "niif-dev-remediacion-estandar"
+      3 "JobName": "niif-dev-scd"
+      1 "JobName": "niif-dev-silver-generales"
+      1 "JobName": "niif-dev-silver-satelites"
+      1 "JobName": "niif-dev-silver-vida"
+      3 "JobName": "niif-dev-val-tecnica-emisiones"
+-- argumentos de Silver Generales
+PreparacionSilver_PCR_VIDA ['--CAPA_ENTRADA', '--RUTA_PARAMETROS_EXTRACCION', '--S3_SLV_PREP_PATH']
+PreparacionSilver_GENERALES ['--CAPA_ENTRADA', '--RUTA_CONFIG_SCD', '--RUTA_PARAMETROS_EXTRACCION', '--S3_SLV_PREP_PATH']
+PreparacionSilver_SATELITES ['--CAPA_ENTRADA', '--RUTA_PARAMETROS_EXTRACCION', '--S3_SLV_PREP_PATH']
+-- ultimas ejecuciones
+EMISIONES-202606-20261127T193816Z	FAILED	2026-11-27T19:38:18.112000+00:00	2026-11-27T19:40:07.309000+00:00
+EMISIONES-202606-20261127T181933Z	FAILED	2026-11-27T18:19:34.900000+00:00	2026-11-27T18:20:40.069000+00:00
+EMISIONES-202606-20261127T145919Z	ABORTED	2026-11-27T14:59:20.848000+00:00	2026-11-27T15:00:58.122000+00:00
+EMISIONES-202606-20261124T060014Z	SUCCEEDED	2026-11-24T06:00:15.934000+00:00	2026-11-24T12:32:48.010000+00:00
+EMISIONES-202606-20261123T212048Z	FAILED	2026-11-23T21:20:50.128000+00:00	2026-11-23T21:22:49.211000+00:00
+EMISIONES-202606-20261123T210844Z	FAILED	2026-11-23T21:08:45.810000+00:00	2026-11-23T21:10:47.932000+00:00
+EMISIONES-202606-20261123T210322Z	FAILED	2026-11-23T21:03:23.637000+00:00	2026-11-23T21:05:18.113000+00:00
+EMISIONES-202606-20261123T210044Z	FAILED	2026-11-23T21:00:45.903000+00:00	2026-11-23T21:02:46.982000+00:00
+None
+-- fallo: EMISIONES-202606-20261127T193816Z
+2026-11-27T19:40:07.258000+00:00 TaskFailed ExtraccionConsolidada States.TaskFailed {"AllocatedCapacity":20,"Arguments":{"--RUTAS_CONFIG_EXTRACCION":"[\"s3://niif-dev-assets/pcr-vida/config_extraccion_pcr_vida.json\",\"s3://niif-dev-assets/generales/config_extraccion_generales.json\",\"s3://niif-dev-assets/satelites/config_extraccion_satelites.json\"]"},"Attempt":0,"CompletedOn":<cuenta>8,"DPUSeconds":640.0,"ErrorMessage":"ModuleNotFoundError: No module named 'emissions_extra
+2026-11-27T19:40:07.309000+00:00 ExecutionFailed FalloMalla FalloMallaEmisiones La malla consolidada de Emisiones fallo
+-- fallo: EMISIONES-202606-20261127T181933Z
+2026-11-27T18:20:40.024000+00:00 TaskFailed ExtraccionConsolidada States.TaskFailed {"AllocatedCapacity":20,"Arguments":{"--RUTAS_CONFIG_EXTRACCION":"[\"s3://niif-dev-assets/pcr-vida/config_extraccion_pcr_vida.json\",\"s3://niif-dev-assets/generales/config_extraccion_generales.json\",\"s3://niif-dev-assets/satelites/config_extraccion_satelites.json\"]"},"Attempt":0,"CompletedOn":<cuenta>0,"DPUSeconds":800.0,"ErrorMessage":"ModuleNotFoundError: No module named 'emissions_extra
+2026-11-27T18:20:40.069000+00:00 ExecutionFailed FalloMalla FalloMallaEmisiones La malla consolidada de Emisiones fallo
+-- fallo: None
+
+aws: [ERROR]: An error occurred (InvalidArn) when calling the GetExecutionHistory operation: Invalid Arn: 'Invalid ARN prefix: None'
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    h = json.load(sys.stdin)['events']
+        ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib64/python3.13/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+=================== 8. Jobs de Glue de la malla: existencia, script y ultimas corridas ===================
+-- niif-dev-extraccion-estandar-emisiones : script=glue-resources/pcr-emisiones/extraccion_estandar_emisiones.py
+{"mod":"2026-11-25T12:59:05.329000+00:00","glue":"4.0","extra":null}
+{"etag":"\"3a42d786c075b26f7ba35a5077d1aa2d\"","mod":"2026-11-27T18:49:17+00:00","bytes":125}
+2026-11-27T19:38:19.880000+00:00	FAILED	32	ModuleNotFoundError: No module named 'emissions_extraction'
+2026-11-27T18:57:33.039000+00:00	RUNNING	3708	None
+2026-11-27T18:19:36.805000+00:00	FAILED	40	ModuleNotFoundError: No module named 'emissions_extraction'
+None
+-- niif-dev-val-tecnica : script=glue-resources/estandar/validacion_tecnica.py
+{"mod":"2026-11-18T19:26:43.025000+00:00","glue":"4.0","extra":null}
+{"etag":"\"0b8afb02b52c1d4b23b4184d4d9239b6\"","mod":"2026-11-21T23:38:31+00:00","bytes":25167}
+2026-11-19T16:05:49.831000+00:00	FAILED	135	ValueError: Columna 'CASO_USO' no existe en dataset s3://alfa-datalake-dev-bronce/niif/ACSELE/acsele_alfa/contextoperation/periodo_negocio=202606/lote_cargue_id=<cuenta>42/data/
+2026-11-19T16:05:49.820000+00:00	STOPPED	169	None
+2026-11-19T16:05:49.813000+00:00	FAILED	135	ValueError: Columna 'CASO_USO' no existe en dataset s3://alfa-datalake-dev-bronce/niif/ACSELE/acsele_alfa/contextoperation/periodo_negocio=202606/lote_cargue_id=<cuenta>42/data/
+None
+-- niif-dev-val-tecnica-emisiones : script=glue-resources/pcr-emisiones/validacion_tecnica_emisiones.py
+{"mod":"2026-11-20T20:34:29.060000+00:00","glue":"4.0","extra":null}
+{"etag":"\"3c1309e4711fb0d67d3c1d85c758da6c\"","mod":"2026-11-27T18:49:17+00:00","bytes":33286}
+2026-11-24T11:27:43.819000+00:00	SUCCEEDED	638	None
+2026-11-24T11:27:43.809000+00:00	SUCCEEDED	648	None
+2026-11-24T11:27:43.803000+00:00	SUCCEEDED	604	None
+None
+-- niif-dev-remediacion-estandar : script=glue-resources/estandar/remediacion_estandar.py
+{"mod":"2026-11-22T16:49:33.264000+00:00","glue":"4.0","extra":null}
+{"etag":"\"661dbdba20e0ff8576a83421b05d3539\"","mod":"2026-11-21T23:38:31+00:00","bytes":25964}
+2026-11-24T11:42:12.514000+00:00	SUCCEEDED	553	None
+2026-11-24T11:42:01.554000+00:00	SUCCEEDED	402	None
+2026-11-24T11:41:50.580000+00:00	SUCCEEDED	326	None
+None
+-- niif-dev-silver-vida : script=glue-resources/emisiones-vida/silver_vida.py
+{"mod":"2026-11-18T04:25:09.167000+00:00","glue":"4.0","extra":null}
+{"etag":"\"e6aec04e2a549cbf485cee2adb71401d\"","mod":"2026-11-20T14:37:36+00:00","bytes":24052}
+2026-11-24T11:55:45.339000+00:00	SUCCEEDED	240	None
+2026-11-22T22:33:48.635000+00:00	SUCCEEDED	244	None
+2026-11-22T21:52:58.556000+00:00	FAILED	44	AnalysisException: Path does not exist: s3://alfa-datalake-dev-silver/niif/ACSELE/acsele_alfa/contextoperation/periodo_negocio=202606/lote_cargue_id=<cuenta>42/caso_uso=pcr_vida/data
+None
+-- niif-dev-silver-generales : script=glue-resources/emisiones-vida/silver_generales.py
+{"mod":"2026-11-18T04:25:05.407000+00:00","glue":"4.0","extra":null}
+{"etag":"\"e7d78559422a712e2984e04046971672\"","mod":"2026-11-24T15:45:21+00:00","bytes":57905}
+2026-11-25T05:05:00.493000+00:00	SUCCEEDED	314	None
+2026-11-24T15:58:32.777000+00:00	SUCCEEDED	310	None
+2026-11-24T15:52:24.899000+00:00	FAILED	32	GlueArgumentError: the following arguments are required: --RUTA_PARAMETROS_EXTRACCION, --S3_SLV_PREP_PATH, --RUTA_CONFIG_SCD
+None
+-- niif-dev-silver-satelites : script=glue-resources/emisiones-vida/silver_satelites.py
+{"mod":"2026-11-18T04:25:07.077000+00:00","glue":"4.0","extra":null}
+{"etag":"\"b<cuenta>cae341d120c0b812acb\"","mod":"2026-11-20T14:37:36+00:00","bytes":85281}
+2026-11-25T04:49:03.556000+00:00	SUCCEEDED	754	None
+2026-11-25T04:43:47.814000+00:00	FAILED	34	GlueArgumentError: the following arguments are required: --RUTA_PARAMETROS_EXTRACCION, --S3_SLV_PREP_PATH
+2026-11-24T11:47:45.684000+00:00	SUCCEEDED	1052	None
+None
+-- niif-dev-scd : script=glue-resources/estandar/scd.py
+{"mod":"2026-11-15T22:40:47.621000+00:00","glue":"4.0","extra":null}
+{"etag":"\"3ce34ab93fd71fb44b672d7ab22231c0\"","mod":"2026-11-21T23:38:31+00:00","bytes":27116}
+2026-11-25T12:39:29.986000+00:00	SUCCEEDED	96	None
+2026-11-25T12:29:51.635000+00:00	FAILED	102	FrenoApagadoMasivo: SCD_APAGADO_MASIVO: se apagarian 21695 de 21695 registros activos de Gold (100.00% > umbral 20.0%). Gold no se modifico.
+2026-11-25T12:27:03.678000+00:00	FAILED	56	JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)
+None
+-- niif-dev-certification : script=glue-resources/certification/niif_certification.py
+{"mod":"2026-11-25T12:59:04.925000+00:00","glue":"4.0","extra":"s3://niif-dev-assets/glue-resources/libraries/commons.zip,s3://niif-dev-assets/glue-resources/wheelhouse/openpyxl-3.0.10-py2.py3-none-any.whl,s3://niif-dev-assets/glue-resources/wheelhouse/pyxlsb-1.0.8-py2.py3-none-any.whl,s3://niif-dev-assets/glue-resources/wheelhouse/et_xmlfile-2.0.0-py3-none-any.whl"}
+{"etag":"\"0154aa7d7e6120c8a0e6f18dd1654c48\"","mod":"2026-11-25T04:04:28+00:00","bytes":27922}
+2026-11-25T04:23:25.789000+00:00	SUCCEEDED	257	None
+2026-11-25T04:04:25.499000+00:00	FAILED	56	RuntimeError: Athena falló con estado FAILED: TABLE_NOT_FOUND: line 212:3: Table 'awsdatacatalog."niif-qa-gold-catalog-db".scd_generales' does not exist
+2026-11-25T03:51:25.897000+00:00	SUCCEEDED	43	None
+None
+md5 esperado de remediacion_estandar.py en main (cambio de ruta Silver por caso_uso): 93f3e343fb04148138136b87ffb247bb
+
+=================== 9. EventBridge Scheduler: invocaciones y errores por hora ===================
+-- InvocationAttemptCount
+2026-11-18T03:59:00+00:00	1.0
+2026-11-18T04:59:00+00:00	3.0
+2026-11-19T00:59:00+00:00	3.0
+2026-11-20T18:59:00+00:00	1.0
+2026-11-20T19:59:00+00:00	4.0
+2026-11-20T20:59:00+00:00	1.0
+2026-11-23T20:59:00+00:00	4.0
+2026-11-24T05:59:00+00:00	1.0
+2026-11-27T14:59:00+00:00	1.0
+2026-11-27T15:59:00+00:00	1.0
+2026-11-27T17:59:00+00:00	1.0
+2026-11-27T18:59:00+00:00	1.0
+-- TargetErrorCount
+2026-11-18T03:59:00+00:00	1.0
+2026-11-18T04:59:00+00:00	1.0
+2026-11-19T00:59:00+00:00	1.0
+2026-11-20T19:59:00+00:00	4.0
+2026-11-27T15:59:00+00:00	1.0
+-- InvocationDroppedCount
+2026-11-18T03:59:00+00:00	1.0
+2026-11-18T04:59:00+00:00	1.0
+2026-11-19T00:59:00+00:00	1.0
+2026-11-20T19:59:00+00:00	4.0
+2026-11-27T15:59:00+00:00	1.0
+-- InvocationThrottleCount
