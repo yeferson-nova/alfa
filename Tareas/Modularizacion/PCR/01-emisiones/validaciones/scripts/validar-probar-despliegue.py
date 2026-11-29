@@ -357,6 +357,20 @@ def escenarios_ejecutar(configs, etiqueta):
               and gen.get("control_extraccion") == configs["generales"].get("control_extraccion"), out)
     b.cerrar()
 
+    def copiar_v2(x):
+        for nombre in ("plan-tiempo-v2.json", "lectura-paralela-v2.json"):
+            x.escribir(nombre, json.load(open(os.path.join(AQUI, nombre), encoding="utf-8")))
+    b, out, st = lanzar(configs, "ejecutar", "plan-tiempo-v2.json", preparar=copiar_v2)
+    pcr, gen = por_relativa(b.config("pcr_vida")), por_relativa(b.config("generales"))
+    comprobar(f"{etiqueta} plan-tiempo-v2.json: 2 tablas partidas en PCR Vida, 6 apagadas, Generales partida, sin medir_lectura",
+              len(st["lanzadas"]) == 1
+              and pcr["acsele_alfa/thirdpartymovementpolicy"]["lectura_paralela"]["habilitada"] is True
+              and pcr["acsele_alfa/prepolicy"]["lectura_paralela"]["habilitada"] is True
+              and pcr["acsele_alfa/oavdeudores"]["lectura_paralela"]["habilitada"] is False
+              and gen["stpo_policyparticipationdco"]["lectura_paralela"]["habilitada"] is True
+              and not b.config("pcr_vida")["control_extraccion"].get("medir_lectura"), out)
+    b.cerrar()
+
 
 def escenarios_fallas(configs):
     lectura = json.load(open(LECTURA, encoding="utf-8"))
