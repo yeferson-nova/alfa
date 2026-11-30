@@ -1,7 +1,7 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-11-28
+actualizado: 2026-11-30
 ---
 # Registro de tiempos: extracción de PCR Emisiones
 
@@ -16,6 +16,7 @@ actualizado: 2026-11-28
 ## Historial (DEV, mismo periodo 202606)
 | Fecha | Versión / cambio | Sesiones Oracle | Lote | Job (min) | Núcleo + PCR Vida | Generales | Satélites | DPU-h |
 |---|---|---|---|---|---|---|---|---|
+| 2026-11-29 | `2e74157` + concurrencia + 3 tablas partidas (`prepolicy`, `thirdpartymovementpolicy`, Generales `stpo_policyparticipationdco`), sin `medir_lectura` (`jr_eddb10cd…`) | tope 9 | 20261129012937 | 140,4 | núcleo 17,5; PCR Vida termina en 139,7 | termina en 57,9 | termina en 71,7 | 46,8 |
 | 2026-11-28 | `2e74157` + concurrencia + lectura en paralelo (7 tablas en 4 particiones) + `medir_lectura` (`jr_1c20f583…`) | tope 9 | 20261128224002 | 115,6 | núcleo 43,5; PCR Vida termina en 115,0 | termina en 71,4 | termina en 103,0 | 38,5 |
 | 2026-11-27 | `2e74157` + concurrencia + sombra + `medir_lectura` (`jr_08c85300…`) | tope 9 | 20261127185730 | 199,8 | núcleo 49,5; PCR Vida termina en 199,2 | termina en 86,2 | termina en 92,4 | 66,6 |
 | 2026-11-26 | Fases 1–3 (`9a4cca5`, paquete manual), sin cambios de tiempo | igual (valores de hoy) | 20261126204954 | 311 | 109,1 | 73,4 | 128,9 | 103,7 |

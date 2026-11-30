@@ -13,9 +13,11 @@
 #   lectura-paralela  concurrencia + medir_lectura + lectura_paralela de lectura-paralela-prueba.json
 #   tiempo            concurrencia + lectura_paralela, sin sombra ni medir_lectura (corrida limpia de tiempo)
 #   mi-plan.json      {"sombra": bool, "concurrencia": true | {...}, "medir_lectura": bool,
-#                      "lectura_paralela": "archivo.json" | {"caso": {"tabla_relativa": {bloque}}}}
+#                      "lectura_paralela": "archivo.json" | {"caso": {"tabla_relativa": {bloque}}},
+#                      "filtro_spark": "archivo.json" | {"caso": {"tabla_relativa": {bloque filtro_spark}}}}
 # Los modos viejos siguen: ejecutar-sombra, ejecutar-concurrencia, ejecutar-diagnostico, ejecutar-lectura-paralela [ID].
-# Antes de escribir se valida todo (archivos, casos, tablas, bloques); si algo falla no se escribe ni se lanza nada.
+# Antes de escribir se valida todo (archivos, casos, tablas, bloques) y despues la configuracion de prueba con el
+# codigo del job (el mismo modulos.zip de la corrida); si algo falla no se escribe ni se lanza nada.
 # Salida: probar-despliegue-dev-<modo>-<fecha>.txt -> guardarla en ../salidas/
 export AWS_PAGER=""
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
@@ -68,9 +70,12 @@ PLANES = {
 }
 MODOS_VIEJOS = {"ejecutar-sombra": "sombra", "ejecutar-concurrencia": "concurrencia",
                 "ejecutar-diagnostico": "diagnostico", "ejecutar-lectura-paralela": "lectura-paralela"}
-CLAVES_PLAN = ("sombra", "concurrencia", "medir_lectura", "lectura_paralela")
+CLAVES_PLAN = ("sombra", "concurrencia", "medir_lectura", "lectura_paralela", "filtro_spark")
 CLAVES_RANGO = ("columna_particion", "limite_inferior", "limite_superior")
 MIN_PARTICIONES = 2
+CLAVES_FILTRO = ("modo", "consulta_lectura", "cruces", "distinct", "max_filas")
+MODOS_FILTRO = ("SOMBRA", "ACTIVO", "APAGADO")
+ARCHIVO_CODIGO_JOB = "codigo-job.zip"
 
 args = sys.argv[1:]
 modo = args[0] if args else "verificar"
@@ -169,9 +174,11 @@ def verificar():
 
     print("\n== 4. El job puede importar el paquete (--extra-py-files)")
     importable = False
+    paquete_codigo = None
     for uri in [u.strip() for u in da.get("--extra-py-files", "").split(",") if u.strip()]:
         try:
-            importable = revisar_zip(uri, leer_s3(uri)) or importable
+            if revisar_zip(uri, leer_s3(uri)):
+                importable, paquete_codigo = True, paquete_codigo or uri
         except Exception as exc:
             print("  ", uri, "-> no se pudo leer:", type(exc).__name__)
     paquete_corrida = None
@@ -180,7 +187,7 @@ def verificar():
         print("  paquete de prueba (solo para la corrida):")
         try:
             if revisar_zip(manual, leer_s3(manual)):
-                paquete_corrida = manual
+                paquete_corrida = paquete_codigo = manual
         except Exception as exc:
             print("  ", manual, "-> no existe o no se pudo leer:", type(exc).__name__)
 
@@ -207,7 +214,7 @@ def verificar():
     if modular and not importable:
         print("ALERTA: la definicion del job no tiene el paquete; la malla fallara al arrancar "
               "(ModuleNotFoundError: emissions_extraction) hasta que DevOps lo agregue a la IaC.")
-    return a and c and d, runs, paquete_corrida
+    return a and c and d, runs, paquete_corrida, paquete_codigo
 
 
 def rutas_actuales(runs):
@@ -284,6 +291,37 @@ def errores_bloque(nombre, bloque):
     return errores
 
 
+def errores_filtro(nombre, bloque):
+    if not isinstance(bloque, dict):
+        return [f"{nombre}: el bloque filtro_spark debe ser un objeto"]
+    errores = [f"{nombre}: clave desconocida '{k}' en filtro_spark (validas: {', '.join(CLAVES_FILTRO)})"
+               for k in bloque if k not in CLAVES_FILTRO]
+    modo = str(bloque.get("modo", "")).strip().upper()
+    if modo not in MODOS_FILTRO:
+        errores.append(f"{nombre}: modo debe ser uno de {', '.join(MODOS_FILTRO)}")
+    if modo == "APAGADO":
+        return errores
+    if not isinstance(bloque.get("consulta_lectura"), str) or not bloque["consulta_lectura"].strip():
+        errores.append(f"{nombre}: falta consulta_lectura")
+    cruces = bloque.get("cruces")
+    if not isinstance(cruces, list) or not cruces:
+        errores.append(f"{nombre}: cruces debe ser una lista con al menos un cruce")
+        cruces = []
+    for cruce in cruces:
+        mapeo = cruce.get("mapeo") if isinstance(cruce, dict) else None
+        if not isinstance(cruce, dict) or not str(cruce.get("origen", "")).strip():
+            errores.append(f"{nombre}: cada cruce necesita origen")
+        elif not isinstance(mapeo, list) or not mapeo or not all(
+                isinstance(m, dict) and str(m.get("origen", "")).strip() and str(m.get("destino", "")).strip() for m in mapeo):
+            errores.append(f"{nombre}: el cruce con {cruce.get('origen')} necesita mapeo con origen y destino")
+    if "distinct" in bloque and not isinstance(bloque["distinct"], bool):
+        errores.append(f"{nombre}: distinct debe ser true o false")
+    if "max_filas" in bloque and (isinstance(bloque["max_filas"], bool) or not isinstance(bloque["max_filas"], int)
+                                   or bloque["max_filas"] < 1):
+        errores.append(f"{nombre}: max_filas debe ser un entero positivo")
+    return errores
+
+
 def leer_json_local(nombre, errores):
     if not os.path.isfile(nombre):
         errores.append(f"falta {nombre} en la carpeta actual")
@@ -305,7 +343,7 @@ def cargar_plan(nombre):
         return None, [f"{nombre}: el plan debe ser un objeto JSON"]
     errores += [f"{nombre}: clave desconocida '{k}' (validas: {', '.join(CLAVES_PLAN)})" for k in crudo if k not in CLAVES_PLAN]
     plan = {"nombre": nombre, "sombra": bool(crudo.get("sombra")), "medir_lectura": bool(crudo.get("medir_lectura")),
-            "concurrencia": None, "lectura_paralela": None}
+            "concurrencia": None, "lectura_paralela": None, "filtro_spark": None}
     concurrencia = crudo.get("concurrencia")
     if concurrencia is True:
         plan["concurrencia"] = dict(CONCURRENCIA_PRUEBA)
@@ -324,6 +362,17 @@ def cargar_plan(nombre):
                 for tabla, bloque in tablas.items():
                     errores += errores_bloque(f"{caso}/{tabla}", bloque)
             plan["lectura_paralela"] = lectura
+    filtros = crudo.get("filtro_spark")
+    if isinstance(filtros, str):
+        filtros = leer_json_local(filtros, errores)
+    if filtros not in (None, False):
+        if not isinstance(filtros, dict) or not filtros or not all(isinstance(v, dict) and v for v in filtros.values()):
+            errores.append("filtro_spark debe ser {caso: {tabla_relativa: bloque}}")
+        else:
+            for caso, tablas in filtros.items():
+                for tabla, bloque in tablas.items():
+                    errores += errores_filtro(f"{caso}/{tabla}", bloque)
+            plan["filtro_spark"] = filtros
     if plan["sombra"]:
         for archivo in (MODULO_SOMBRA,):
             if not os.path.isfile(archivo):
@@ -350,18 +399,78 @@ def resumen_plan(plan):
     lectura = plan["lectura_paralela"] or {}
     activas = sum(1 for t in lectura.values() for b in t.values() if b.get("habilitada"))
     apagadas = sum(1 for t in lectura.values() for b in t.values() if not b.get("habilitada"))
+    filtros = [f"{caso}/{tabla} {str(b.get('modo')).upper()}"
+               for caso, tablas in (plan["filtro_spark"] or {}).items() for tabla, b in tablas.items()]
     return (f"plan {plan['nombre']} | sombra {'si' if plan['sombra'] else 'no'} | medir_lectura "
             f"{'si' if plan['medir_lectura'] else 'no'} | concurrencia "
             f"{json.dumps(plan['concurrencia'], ensure_ascii=False) if plan['concurrencia'] else 'la de la configuracion'}"
-            f" | lectura_paralela: {activas} tablas con particiones, {apagadas} apagadas")
+            f" | lectura_paralela: {activas} tablas con particiones, {apagadas} apagadas"
+            f" | filtro_spark propio: {', '.join(filtros) if filtros else 'ninguno'}")
+
+
+def aplicar_filtro_spark(cfg, bloques):
+    aplicadas, pisadas = [], []
+    for tabla in tablas_de_config(cfg):
+        bloque = bloques.get(tabla.get("tabla_relativa"))
+        if bloque is not None:
+            if tabla.get("filtro_spark"):
+                pisadas.append(tabla["tabla_relativa"])
+            tabla["filtro_spark"] = copy.deepcopy(bloque)
+            aplicadas.append(tabla["tabla_relativa"])
+    return aplicadas, pisadas
+
+
+def cargar_codigo_job(uri, carpeta):
+    destino = os.path.abspath(os.path.join(carpeta, ARCHIVO_CODIGO_JOB))
+    with open(destino, "wb") as f:
+        f.write(leer_s3(uri))
+    sys.path.insert(0, destino)
+    from emissions_extraction.domain import configuration, execution, period, spark_filter, sql_compiler
+    return configuration, execution, period, spark_filter, sql_compiler
+
+
+def validar_con_codigo(nuevas, uri_paquete, carpeta):
+    if not uri_paquete:
+        return ["no hay paquete del job para validar la configuracion de prueba"]
+    try:
+        configuration, execution, period, spark_filter, sql_compiler = cargar_codigo_job(uri_paquete, carpeta)
+    except Exception as exc:
+        return [f"no se pudo cargar el codigo del job de {uri_paquete}: {type(exc).__name__} {exc}"]
+    errores, normalizadas = [], []
+    for uri, cfg in nuevas.items():
+        caso = cfg.get("nombre_caso")
+        try:
+            normal = configuration.normalize_config(copy.deepcopy(cfg), uri)
+            configuration.validate_config(normal)
+            normalizadas.append(normal)
+        except Exception as exc:
+            errores.append(f"{caso}: el job rechazaria la configuracion: {exc}")
+            continue
+        inicio, fin = period.month_window(normal["periodo_negocio"])
+        for tabla in tablas_de_config(normal):
+            spec = spark_filter.filter_spec(tabla)
+            if spec is None:
+                continue
+            pendientes = sql_compiler.unresolved_markers(sql_compiler.render_sql(spec.read_sql, normal, inicio, fin))
+            if pendientes:
+                errores.append(f"{caso}/{tabla.get('tabla_relativa')}: consulta_lectura con marcadores que el job no "
+                               f"reemplaza: {pendientes}")
+    if not errores:
+        try:
+            configuration.validate_unique_cases(normalizadas)
+            execution.validate_execution(normalizadas)
+        except Exception as exc:
+            errores.append(f"el job rechazaria el conjunto de casos: {exc}")
+    return errores
 
 
 def preparar(configs, plan):
     nuevas, detalle, errores = {}, {}, []
     por_caso = {cfg.get("nombre_caso"): uri for uri, cfg in configs.items()}
-    for caso in (plan["lectura_paralela"] or {}):
-        if caso not in por_caso:
-            errores.append(f"el caso {caso} de lectura_paralela no esta activo (activos: {sorted(por_caso)})")
+    for clave in ("lectura_paralela", "filtro_spark"):
+        for caso in (plan[clave] or {}):
+            if caso not in por_caso:
+                errores.append(f"el caso {caso} de {clave} no esta activo (activos: {sorted(por_caso)})")
     control = control_del_plan(plan)
     for uri, original in configs.items():
         caso = original.get("nombre_caso")
@@ -376,6 +485,13 @@ def preparar(configs, plan):
             aplicadas = aplicar_lectura_paralela(cfg, bloques_lectura)
             errores += [f"{caso}/{t}: la tabla no esta en la configuracion del caso" for t in bloques_lectura if t not in aplicadas]
             info["lectura_paralela"] = {t: bloques_lectura[t] for t in aplicadas}
+        bloques_filtro = (plan["filtro_spark"] or {}).get(caso)
+        if bloques_filtro:
+            aplicadas, pisadas = aplicar_filtro_spark(cfg, bloques_filtro)
+            errores += [f"{caso}/{t}: la tabla no esta en la configuracion del caso" for t in bloques_filtro if t not in aplicadas]
+            errores += [f"{caso}/{t}: ya tiene filtro_spark (de la configuracion o de la sombra); quitar uno de los dos"
+                        for t in pisadas]
+            info["filtro_spark"] = {t: bloques_filtro[t] for t in aplicadas}
         if control:
             cfg.setdefault("control_extraccion", {}).update(control)
             info["control_extraccion"] = control
@@ -403,7 +519,7 @@ def ejecutar():
         return
     print("  ", resumen_plan(plan))
     print()
-    listo, runs, paquete_corrida = verificar()
+    listo, runs, paquete_corrida, paquete_codigo = verificar()
     if not listo:
         print("\nNo se lanza nada: el veredicto tiene FAIL.")
         return
@@ -432,6 +548,14 @@ def ejecutar():
     if errores:
         print("FAIL el plan no encaja con la configuracion de la configuradora; no se escribe ni se lanza nada.")
         return
+    print("\n== 8c. Validacion de la configuracion de prueba con el codigo del job:", paquete_codigo)
+    errores = validar_con_codigo(nuevas, paquete_codigo, carpeta)
+    for e in errores:
+        print("   ", e)
+    if errores:
+        print("FAIL el job rechazaria la configuracion de prueba; no se escribe ni se lanza nada.")
+        return
+    veredicto(True, f"el codigo del job acepta las {len(nuevas)} configuraciones de prueba")
     escritas = []
     for uri, cfg in nuevas.items():
         caso = cfg.get("nombre_caso", "caso")
@@ -444,6 +568,11 @@ def ejecutar():
             print(f"   {caso}/{tabla}: lectura_paralela {json.dumps(bloque, ensure_ascii=False)}")
         if "lectura_paralela" in info:
             guardar(carpeta, f"lectura-paralela-{caso}.json", info["lectura_paralela"])
+        for tabla, bloque in (info.get("filtro_spark") or {}).items():
+            print(f"   {caso}/{tabla}: filtro_spark {str(bloque.get('modo')).upper()} | cruces "
+                  f"{[(x.get('origen'), [(m.get('origen'), m.get('destino')) for m in x.get('mapeo', [])]) for x in bloque.get('cruces', [])]}")
+        if "filtro_spark" in info:
+            guardar(carpeta, f"filtro-spark-plan-{caso}.json", info["filtro_spark"])
         if "control_extraccion" in info:
             print(f"   {caso}: control_extraccion con {sorted(info['control_extraccion'])}")
         if cfg == configs[uri]:

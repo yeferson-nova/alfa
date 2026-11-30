@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Valida probar-despliegue-dev.sh sin AWS: corre su Python contra un AWS simulado y revisa cada plan y el seguimiento.
-#   python validar-probar-despliegue.py                 -> configuraciones sinteticas
-#   python validar-probar-despliegue.py --configs DIR   -> ademas, lectura-paralela-prueba.json contra los JSON reales
-#                                                          (DIR con pcr_vida/, generales/ y satelites/)
+#   python validar-probar-despliegue.py --src SRC                -> configuraciones sinteticas
+#   python validar-probar-despliegue.py --src SRC --configs DIR  -> ademas, los planes contra los JSON reales
+#   SRC: carpeta src/ del job (con emissions_extraction/); el modulos.zip simulado se arma con ese codigo.
+#   DIR: carpeta con pcr_vida/, generales/ y satelites/ (config_extraccion_<caso>.json).
 import base64, io, json, os, shutil, subprocess, sys, tempfile, zipfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -142,27 +143,39 @@ def b64(data):
     return base64.b64encode(data if isinstance(data, bytes) else json.dumps(data).encode()).decode()
 
 
-def tabla(relativa, nombre, lectura=None, sql="SELECT 1 FROM DUAL"):
-    return {"tabla": nombre, "tabla_relativa": relativa, "consulta_sql": sql,
+def tabla(relativa, nombre, lectura=None, sql="SELECT 1 FROM DUAL", fase=4):
+    return {"tabla": nombre, "tabla_relativa": relativa, "consulta_sql": sql, "fase": fase,
             "lectura_paralela": lectura or {"habilitada": False, "numero_particiones": "1"}}
+
+
+IDENTIDAD_CONFIGURADORA = {"periodo_negocio": "202606", "lote_cargue_id": 20261128000000, "id_ejecucion": "EMISIONES-PRUEBA"}
+
+
+def base_caso(caso, carpeta, ciclos):
+    return {"nombre_caso": caso, **IDENTIDAD_CONFIGURADORA,
+            "fuente": {"connection_name": "conexion-oracle", "schema": "ACSELE_ALFA"},
+            "rutas": {"ruta_parametros_extraccion": f"s3://{BUCKET_ASSETS}/{carpeta}/parametros_extraccion.json",
+                      "s3_bronze_base": f"s3://bronce/{carpeta}/", "s3_bronze_comun": "s3://bronce/comun/"},
+            "nucleo_comun": {"fases": [{"fase": 1, "tablas": [tabla("acsele_alfa/prepolicy", "PREPOLICY", fase=1),
+                                                             tabla("acsele_alfa/eventdco", "EVENTDCO", fase=1)]}]},
+            "ciclos": [{"segmentos": [{"tablas": ciclos}]}]}
 
 
 def configs_sinteticas():
     rango_malo = {"habilitada": True, "columna_particion": "OPERATIONPK", "limite_inferior": "0",
                   "limite_superior": "70000000000", "numero_particiones": "4"}
-    pcr = {"nombre_caso": "pcr_vida", "rutas": {"ruta_parametros_extraccion": f"s3://{BUCKET_ASSETS}/pcr-vida/parametros_extraccion.json"},
-           "control_extraccion": {"contar_registros": True},
-           "nucleo_comun": {"fases": [{"tablas": [tabla("acsele_alfa/prepolicy", "PREPOLICY"), tabla("acsele_alfa/eventdco", "EVENTDCO")]}]},
-           "ciclos": [{"segmentos": [{"tablas": [
-               tabla(f"acsele_alfa/{n}", n.upper()) for n in ("insuranceobjectdco", "thirdpartymovementpolicy", "urvdeudores", "oavdeudores")
-           ] + [tabla("acsele_alfa/stpo_policyparticipationdco", "STPO_POLICYPARTICIPATIONDCO", rango_malo),
-                tabla("acsele_alfa/prethirdparty", "PRETHIRDPARTY", rango_malo),
-                tabla("acsele_alfa/tablax", "TABLAX", sql=SQL_SOMBRA)]}]}]}
-    gen = {"nombre_caso": "generales", "rutas": {"ruta_parametros_extraccion": f"s3://{BUCKET_ASSETS}/generales/parametros_extraccion.json"},
-           "ciclos": [{"segmentos": [{"tablas": [tabla("stpo_policyparticipationdco", "STPO_POLICYPARTICIPATIONDCO"),
-                                                 tabla("tablax", "TABLAX", sql=SQL_SOMBRA)]}]}]}
-    sat = {"nombre_caso": "satelites", "rutas": {"ruta_parametros_extraccion": f"s3://{BUCKET_ASSETS}/satelites/parametros_extraccion.json"},
-           "ciclos": [{"segmentos": [{"tablas": [tabla("preagreement", "PREAGREEMENT")]}]}]}
+    pcr = base_caso("pcr_vida", "pcr-vida", [
+        tabla("acsele_alfa/insuranceobjectdco", "INSURANCEOBJECTDCO", fase=5),
+        tabla("acsele_alfa/oavdeudores", "OAVDEUDORES", fase=6),
+        tabla("acsele_alfa/thirdpartymovementpolicy", "THIRDPARTYMOVEMENTPOLICY", fase=9),
+        tabla("acsele_alfa/urvdeudores", "URVDEUDORES"),
+        tabla("acsele_alfa/stpo_policyparticipationdco", "STPO_POLICYPARTICIPATIONDCO", rango_malo, fase=7),
+        tabla("acsele_alfa/prethirdparty", "PRETHIRDPARTY", rango_malo, fase=7),
+        tabla("acsele_alfa/tablax", "TABLAX", sql=SQL_SOMBRA)])
+    pcr["control_extraccion"] = {"contar_registros": True}
+    gen = base_caso("generales", "generales", [tabla("stpo_policyparticipationdco", "STPO_POLICYPARTICIPATIONDCO"),
+                                               tabla("tablax", "TABLAX", sql=SQL_SOMBRA)])
+    sat = base_caso("satelites", "satelites", [tabla("preagreement", "PREAGREEMENT")])
     return {"pcr_vida": pcr, "generales": gen, "satelites": sat}
 
 
@@ -181,10 +194,23 @@ FILAS = {"pcr_vida": {"acsele_alfa/stps_relationagreementpolicy": 18579125, "acs
          "satelites": {"preagreement": 154, "property": 212290}}
 
 
-def estado_inicial(configs):
+PAQUETE = {}
+
+
+def paquete_del_job(src):
     zip_mem = io.BytesIO()
     with zipfile.ZipFile(zip_mem, "w") as z:
-        z.writestr("emissions_extraction/config/composition.py", "x = 1\n")
+        raiz = os.path.join(src, "emissions_extraction")
+        for carpeta, _, archivos in os.walk(raiz):
+            for nombre in archivos:
+                if nombre.endswith(".py"):
+                    ruta = os.path.join(carpeta, nombre)
+                    z.write(ruta, os.path.relpath(ruta, src).replace(os.sep, "/"))
+    return zip_mem.getvalue()
+
+
+def estado_inicial(configs):
+    zip_mem = io.BytesIO(PAQUETE["zip"])
     uris = {caso: f"s3://{BUCKET_CFG}/{caso}/config_extraccion_{caso}.json" for caso in configs}
     s3 = {f"{BUCKET_ASSETS}/glue/pcr/script.py": [{"id": "v1", "fecha": "2026-11-27T18:49:00+00:00",
                                                     "b64": b64(b"from emissions_extraction.config.composition import x")}],
@@ -371,6 +397,22 @@ def escenarios_ejecutar(configs, etiqueta):
               and not b.config("pcr_vida")["control_extraccion"].get("medir_lectura"), out)
     b.cerrar()
 
+    def copiar_sombra_oav(x):
+        for nombre in ("plan-sombra-oav.json", "filtro-spark-oav.json", "lectura-paralela-v2.json"):
+            x.escribir(nombre, json.load(open(os.path.join(AQUI, nombre), encoding="utf-8")))
+    filtro_oav = json.load(open(os.path.join(AQUI, "filtro-spark-oav.json"), encoding="utf-8"))["pcr_vida"]["acsele_alfa/oavdeudores"]
+    b, out, st = lanzar(configs, "ejecutar", "plan-sombra-oav.json", preparar=copiar_sombra_oav)
+    pcr = b.config("pcr_vida")
+    carpeta = os.path.join(b.dir, "pruebas-modular", os.listdir(os.path.join(b.dir, "pruebas-modular"))[0])
+    comprobar(f"{etiqueta} plan-sombra-oav.json: oavdeudores con su filtro_spark en SOMBRA y nada mas con filtro",
+              len(st["lanzadas"]) == 1 and por_relativa(pcr)["acsele_alfa/oavdeudores"].get("filtro_spark") == filtro_oav
+              and [t["tabla_relativa"] for t in tablas(pcr) if "filtro_spark" in t] == ["acsele_alfa/oavdeudores"]
+              and os.path.isfile(os.path.join(carpeta, "filtro-spark-plan-pcr_vida.json")), out)
+    comprobar(f"{etiqueta} plan-sombra-oav.json: el codigo del job valida las 3 configuraciones antes de escribir",
+              "8c. Validacion" in out and "el codigo del job acepta las 3 configuraciones" in out
+              and out.index("el codigo del job acepta") < out.index("el JSON en S3 es el de la prueba"), out)
+    b.cerrar()
+
 
 def escenarios_fallas(configs):
     lectura = json.load(open(LECTURA, encoding="utf-8"))
@@ -424,6 +466,64 @@ def escenarios_fallas(configs):
     comprobar("modo no valido: avisa y no hace nada", "modo no valido" in out and sin_efectos(st, 0), out)
     b.cerrar()
 
+    lectura_oav = ("SELECT T.PK FROM {SCHEMA}.OAVDEUDORES T WHERE T.PK > 0 "
+                   "AND '{START}' < '{END}'")
+    cruce_iod = [{"origen": "acsele_alfa/insuranceobjectdco", "mapeo": [{"origen": "DCOID", "destino": "PK"}]}]
+
+    def plan_filtro(caso, tabla_rel, bloque, extra=None):
+        return {"filtro_spark": {caso: {tabla_rel: bloque}}, **(extra or {})}
+
+    def con_plan(plan):
+        return lambda x: x.escribir("f.json", plan)
+
+    casos_antes = [
+        ("filtro_spark con modo desconocido", {"modo": "PRUEBA", "consulta_lectura": lectura_oav, "cruces": cruce_iod},
+         "modo debe ser uno de"),
+        ("filtro_spark sin cruces", {"modo": "SOMBRA", "consulta_lectura": lectura_oav}, "cruces debe ser una lista"),
+        ("filtro_spark con mapeo incompleto", {"modo": "SOMBRA", "consulta_lectura": lectura_oav,
+                                               "cruces": [{"origen": "acsele_alfa/insuranceobjectdco", "mapeo": [{"origen": "DCOID"}]}]},
+         "necesita mapeo con origen y destino"),
+        ("filtro_spark con clave mal escrita", {"modo": "SOMBRA", "consulta_lectura": lectura_oav, "cruces": cruce_iod, "distint": True},
+         "clave desconocida 'distint'"),
+    ]
+    for nombre, bloque, texto in casos_antes:
+        b, out, st = lanzar(configs, "ejecutar", "f.json", preparar=con_plan(plan_filtro("pcr_vida", "acsele_alfa/oavdeudores", bloque)))
+        comprobar(f"{nombre}: FAIL antes de tocar nada", texto in out and sin_efectos(st, 0), out)
+        b.cerrar()
+
+    bueno = {"modo": "SOMBRA", "consulta_lectura": lectura_oav, "cruces": cruce_iod}
+    casos_despues = [
+        ("filtro_spark en una tabla que no esta en la configuracion",
+         plan_filtro("pcr_vida", "acsele_alfa/no_existe", bueno), "acsele_alfa/no_existe: la tabla no esta"),
+        ("filtro_spark que cruza con una tabla de una fase posterior: lo rechaza el codigo del job",
+         plan_filtro("pcr_vida", "acsele_alfa/oavdeudores",
+                     dict(bueno, cruces=[{"origen": "acsele_alfa/thirdpartymovementpolicy", "mapeo": [{"origen": "PK", "destino": "PK"}]}])),
+         "no se extrae en una fase anterior"),
+        ("filtro_spark con un marcador que el job no reemplaza",
+         plan_filtro("pcr_vida", "acsele_alfa/oavdeudores", dict(bueno, consulta_lectura=lectura_oav + " AND {PRODUCTOS} IS NOT NULL")),
+         "marcadores que el job no reemplaza"),
+        ("filtro_spark en una tabla del nucleo: lo rechaza el codigo del job",
+         plan_filtro("pcr_vida", "acsele_alfa/prepolicy", bueno), "no aplica a tablas del nucleo comun"),
+        ("filtro_spark propio sobre una tabla que la sombra ya filtra",
+         plan_filtro("pcr_vida", "acsele_alfa/tablax", bueno, {"sombra": True}), "ya tiene filtro_spark"),
+    ]
+    for nombre, plan, texto in casos_despues:
+        b, out, st = lanzar(configs, "ejecutar", "f.json", preparar=con_plan(plan))
+        comprobar(f"{nombre}: FAIL sin escribir ni lanzar", texto in out and sin_efectos(st, 1)
+                  and all(b.config(c) == configs[c] for c in configs), out)
+        b.cerrar()
+
+    def paquete_sin_codigo(x):
+        zip_mem = io.BytesIO()
+        with zipfile.ZipFile(zip_mem, "w") as z:
+            z.writestr("emissions_extraction/config/composition.py", "x = 1\n")
+        x.cambiar(lambda st: st["s3"][f"{BUCKET_ASSETS}/{PAQUETE_KEY}"].append(
+            {"id": "v9", "fecha": "2026-11-28T00:00:00+00:00", "b64": b64(zip_mem.getvalue())}))
+    b, out, st = lanzar(configs, "ejecutar", "tiempo", preparar=paquete_sin_codigo)
+    comprobar("paquete sin el codigo de validacion: FAIL sin escribir ni lanzar",
+              "no se pudo cargar el codigo del job" in out and sin_efectos(st, 1), out)
+    b.cerrar()
+
 
 def evento_tabla(caso, t, ms, lect, filas):
     return {"evento": "PASO_FIN", "paso": "extraer_tabla", "caso": caso, "tabla_relativa": t, "resultado": "OK",
@@ -475,6 +575,12 @@ def escenarios_seguir(configs):
 
 
 def main(argv):
+    if "--src" not in argv:
+        print("uso: python validar-probar-despliegue.py --src DIR_SRC_DEL_JOB [--configs DIR]")
+        return 2
+    PAQUETE["zip"] = paquete_del_job(argv[argv.index("--src") + 1])
+    comprobar("el paquete del job armado desde --src trae el codigo de validacion",
+              "emissions_extraction/domain/configuration.py" in zipfile.ZipFile(io.BytesIO(PAQUETE["zip"])).namelist())
     comprobar("bash -n del script", subprocess.run([shutil.which("bash") or "bash", "-n", SCRIPT]).returncode == 0)
     sinteticas = configs_sinteticas()
     escenarios_ejecutar(sinteticas, "[sinteticas]")
@@ -484,6 +590,7 @@ def main(argv):
         reales = configs_reales(argv[argv.index("--configs") + 1])
         for caso, cfg in reales.items():
             cfg.setdefault("rutas", {})["ruta_parametros_extraccion"] = sinteticas[caso]["rutas"]["ruta_parametros_extraccion"]
+            cfg.update(IDENTIDAD_CONFIGURADORA)
         TAMANOS[id(reales)] = json.load(open(os.path.join(AQUI, "tamanos-oracle-acsele.json"), encoding="utf-8"))
         escenarios_ejecutar(reales, "[reales]")
     malos = [n for n, ok in RESULTADOS if not ok]

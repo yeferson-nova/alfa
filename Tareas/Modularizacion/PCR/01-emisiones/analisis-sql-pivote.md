@@ -64,3 +64,137 @@ Todo por configuración y tabla por tabla. Por defecto, cada tabla sigue con su 
 **Recomendaciones para Oracle** (se entregan al final; el job no depende de ellas):
 - índices en las llaves de unión que no tienen índice (9 llaves sin índice y 6 que solo están como 2.ª a 4.ª columna);
 - poda por partición en `CONTEXTOPERATION`.
+
+## Tablas con SQL propia de PCR Vida (29 nov 2026)
+
+Son las que marcan el tiempo total desde que los casos corren en paralelo. La sección anterior las dejó para después.
+
+**Fuentes, todas revisadas una por una:**
+- la configuración de extracción de PCR Vida de DEV (`config_extraccion_pcr_vida.json`): `consulta_sql`, `where`, `dependencias_lectura`, `fase` y `estrategia_lectura` de cada tabla;
+- el código del job en `data-datalake-niif-pcr-emisiones-glue-job` (`src/emissions_extraction/`): `domain/sql_compiler.py`, `domain/read_plan.py`, `domain/spark_filter.py`, `application/extract_table.py` y `adapters/outbound/spark_operations.py`;
+- índices, columnas nulables y tamaños de Oracle (`validaciones/salidas/consulta1-llaves-indices.xlsx` y `consulta2-tamanos.xlsx`);
+- tiempos y filas de las corridas del 24, 27 y 28 nov.
+
+Lo que no se puede comprobar desde aquí está marcado como *por confirmar* y va en las preguntas para el DBA del final.
+
+### Cómo envía el job cada SQL (verificado en el código)
+
+| Comportamiento | Dónde se ve en el código |
+|---|---|
+| Con `estrategia_lectura` = `SQL_CONFIGURADA`, se envía el `consulta_sql` tal cual. El `where` y las `dependencias_lectura` de esa tabla no se usan para armar la SQL. | `compile_sql` en `sql_compiler.py` |
+| **Antes de enviar, el job borra todas las indicaciones `/*+ ... */`**, incluida `/*+ parallel(3) */`. El job original hace lo mismo. Oracle nunca recibe esas indicaciones. | `build_read_plan` llama a `strip_oracle_hints` (`read_plan.py`); en el job original, la función `strip_oracle_hints` |
+| Con `lectura_paralela`, la SQL va como subconsulta `(SQL) Q` y Spark le agrega el rango de cada partición por fuera. | `build_read_plan` (`dbtable`, `partitionColumn`, `lowerBound`, `upperBound`, `numPartitions`) |
+| El filtro en Spark (`filtro_spark`) lee con su `consulta_lectura` y hace un *semi join* contra una tabla extraída en una fase anterior del mismo caso, o del núcleo. Si esa tabla no quedó `COMPLETE`, vuelve a la SQL original. | `_spark_filtered` y `_extracted` (`extract_table.py`); `semi_join` (`spark_operations.py`); `validate_spark_filters` (`spark_filter.py`) |
+| La `consulta_lectura` del filtro solo recibe estos marcadores: `{SCHEMA}`, `{START}`, `{END}`, `{START_DATE}`, `{END_DATE}`, `{PERIODO_NEGOCIO}`, `{LOTE_CARGUE_ID}` y `{ID_EJECUCION}`. | `render_sql` (`sql_compiler.py`) |
+
+### 1. `OAVDEUDORES`: repite la consulta completa de `INSURANCEOBJECTDCO`
+
+**Lo que se verificó:**
+- El `EXISTS` de `oavdeudores` contiene la misma consulta de `insuranceobjectdco`:
+  - el pivote es idéntico, carácter por carácter (936 caracteres);
+  - el agregado `M` (`GROUP BY` con `MIN(AGREGATEDOBJECTID)`) es idéntico salvo el alias (`X` en lugar de `I`);
+  - las condiciones del cruce y `STATUS = 1` son las mismas.
+  
+  La única diferencia es que agrega `I.DCOID = T.PK`.
+- Por lo tanto, **`oavdeudores` = las filas de `OAVDEUDORES` cuyo `PK` está en los `DCOID` que ya extrajo `insuranceobjectdco`**. Esa tabla se extrae en la fase 5 y `oavdeudores` en la fase 6. La misma configuración lo declara así: `dependencias_lectura` con origen `insuranceobjectdco`, `DCOID` → `PK`.
+- Oracle resuelve dos veces la misma consulta en cada corrida, y los tiempos lo confirman:
+
+  | Corrida | `insuranceobjectdco` | `oavdeudores` |
+  |---|---|---|
+  | 24 nov | 22 min | 21 min |
+  | 27 nov | 48,6 min | 38,4 min |
+  | 28 nov (las dos con 4 particiones) | 15,9 min | 37,4 min |
+
+  Las dos tablas devuelven 3.703.183 filas (28 nov).
+
+**Propuesta: activar el filtro en Spark.** Usa código que ya está en el job, sin cambios. El bloque en la tabla `oavdeudores` sería:
+
+```json
+"filtro_spark": {
+  "modo": "SOMBRA",
+  "consulta_lectura": "SELECT T.<las 23 columnas de hoy> FROM {SCHEMA}.OAVDEUDORES T WHERE EXISTS (SELECT 1 FROM {SCHEMA}.INSURANCEOBJECTDCO I JOIN {SCHEMA}.CONTEXTOPERATION C ON C.ID = I.OPERATIONPK WHERE I.DCOID = T.PK AND I.STATUS = 1 AND C.STATUS IN (2) AND C.TIME_STAMP >= TO_DATE('{START}','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP < TO_DATE('{END}','YYYY-MM-DD HH24:MI:SS'))",
+  "cruces": [{"origen": "acsele_alfa/insuranceobjectdco", "mapeo": [{"origen": "DCOID", "destino": "PK"}]}]
+}
+```
+
+**Por qué da exactamente las mismas filas:**
+- Toda fila del resultado de hoy cumple las condiciones de la `consulta_lectura`:
+  - el pivote exige una operación con `STATUS = 2` dentro del mes;
+  - la consulta de hoy exige `I.STATUS = 1`.
+  
+  Así que la lectura trae un superconjunto.
+- El *semi join* contra los `DCOID` de `insuranceobjectdco` deja solo las filas que cumplen `I.DCOID = T.PK` con las mismas `I` de hoy. Es decir, exactamente el resultado original.
+
+**Por confirmar antes de activarlo:**
+- cuántas filas trae el superconjunto: todos los productos del mes con `STATUS = 1`, no solo el 48897;
+- cuánto tarda Oracle en resolverlo.
+
+Esto se mide con el modo `SOMBRA`, que compara fila por fila por huella y no cambia la salida. El script de pruebas ya acepta este bloque en un plan (`validaciones/scripts/filtro-spark-oav.json` y `plan-sombra-oav.json`). Antes de escribir, valida la configuración de prueba con el código del propio job.
+
+**Límite conocido:** el `(2)` del estado queda fijo en el bloque. La configuradora no renderiza marcadores dentro de `filtro_spark`, y el job no tiene marcador para el estado.
+
+### 2. `INSURANCEOBJECTDCO`: lee la tabla grande dos veces
+
+**Lo que se verificó:**
+- La SQL lee `INSURANCEOBJECTDCO` (421 M filas) dos veces:
+  - `M`: el mínimo `AGREGATEDOBJECTID` por (`OPERATIONPK`, `AGREGATEDPARENTID`) de las filas que cruzan con el pivote;
+  - `T`: vuelve a la tabla para traer esa fila y filtra `STATUS = 1`.
+- Datos de Oracle que permiten reescribirla sin cambiar el resultado:
+  - `PK_IOD` es único sobre (`AGREGATEDOBJECTID`, `OPERATIONPK`);
+  - `OPERATIONPK`, `AGREGATEDPARENTID` y `AGREGATEDOBJECTID` son `NOT NULL`;
+  - el cruce con el pivote depende solo de `OPERATIONPK` y `AGREGATEDPARENTID`, que son las mismas columnas del `GROUP BY`. Por eso un grupo cruza completo o no cruza.
+
+**Reescritura equivalente** (una sola lectura de la tabla):
+
+```sql
+SELECT <las 12 columnas de hoy>
+FROM (SELECT I.*, MIN(I.AGREGATEDOBJECTID) OVER (PARTITION BY I.OPERATIONPK, I.AGREGATEDPARENTID) MIN_OBJ
+      FROM {SCHEMA}.INSURANCEOBJECTDCO I
+      WHERE EXISTS (SELECT 1 FROM (<pivote de hoy>) U
+                    WHERE U.OPERATIONPK = I.OPERATIONPK AND U.RISK_ID = I.AGREGATEDPARENTID)) Z
+WHERE Z.AGREGATEDOBJECTID = Z.MIN_OBJ AND Z.STATUS = 1
+```
+
+**Ganancia:** *por confirmar* con el plan de Oracle. Se ahorra volver por llave a 3,7 M filas, pero Oracle igual tiene que recorrer cada grupo completo.
+
+**Inconsistencia de la configuración:** el `where` de esta tabla, que hoy no se usa, toma el mínimo solo entre filas con `STATUS = 1`. Eso no es lo mismo que la SQL. Si alguien cambiara la estrategia a `DEPENDENCIA` o `DIRECTA`, las cifras cambiarían.
+
+### 3. `URVDEUDORES`: `DISTINCT` que no puede quitar filas
+
+**Lo que se verificó:**
+- La SQL es `SELECT DISTINCT U.*`.
+- `URVDEUDORES.PK` tiene índice único (`SYS_C0033619`), así que no hay dos filas iguales.
+- El `EXISTS` no multiplica filas.
+- Por lo tanto el `DISTINCT` no quita ninguna fila, y **quitarlo no cambia el resultado**. Se ahorra ordenar 3,7 M filas de 43 columnas; cuánto tiempo es está *por confirmar*.
+
+**Lo que no se puede hacer con el filtro en Spark de hoy:**
+- La condición necesita la cadena `RISKUNITDCO` → `CONTEXTOPERATION` → `POLICYDCO` (producto 48897) → `PREPOLICY` → `STPS_RELATIONAGREEMENTPOLICY`, más `PREPRODUCT` con compañía 50.0. El filtro solo hace *semi joins* sueltos contra la tabla destino.
+- El `riskunitdco` del núcleo no sirve como origen: trae 7 productos más las descripciones, es decir, más filas que las que pide esta SQL.
+
+**Por confirmar:** si `RISKUNITDCO.DCOID` tiene índice. Es la columna por la que esta SQL se cruza con `URVDEUDORES.PK` y no está en la consulta de índices.
+
+### 4. `THIRDPARTYMOVEMENTPOLICY`, la que sí mejoró al partirla
+
+- Pasó de 48,4 a 9,5 min con 4 particiones por `OPERATIONPK`. El 24 nov, sin partir, tardaba 18 min.
+- Es la tabla más grande de Oracle: 7.547 M filas, particionada.
+- Tiene índice con `OPERATIONPK` en primera posición.
+- Corridas del 28 y 29 nov, con y sin partición en la misma noche: la partición también ayuda a `insuranceobjectdco` (15,9 min partida contra 46,6 sin partir) y a `urvdeudores` (11,9 contra 18,1), y empeora `oavdeudores` (37,4 partida contra 24,2 sin partir). La Oracle de DEV varía hasta 2 veces entre corridas (`thirdpartymovementpolicy`, partida en las dos, tardó 9,5 y 17,9), así que estas cifras orientan pero no son exactas.
+- Por qué la partición empeora `oavdeudores` lo dice solo el plan de ejecución (*por confirmar*).
+
+### Preguntas para el DBA
+
+1. Plan real (SQL Monitor o `DBMS_XPLAN.DISPLAY_CURSOR`) de `insuranceobjectdco`, `oavdeudores`, `urvdeudores` y `thirdpartymovementpolicy`, sin rango y con el rango de una partición.
+2. ¿Existe índice en `RISKUNITDCO.DCOID`?
+3. Grado de paralelo de las tablas (`DBA_TABLES.DEGREE`). El job no envía indicaciones de paralelo.
+4. ¿Por qué columna están particionadas `THIRDPARTYMOVEMENTPOLICY` y `CONTEXTOPERATION`?
+5. Conteo y tiempo de la `consulta_lectura` propuesta para `oavdeudores`, para el periodo 202606.
+
+### Orden propuesto
+
+| # | Cambio | Riesgo para las cifras | Qué hace falta |
+|---|---|---|---|
+| 1 | `oavdeudores` con filtro en Spark | Ninguno: la sombra compara antes de activar | Corrida en `SOMBRA` (plan de prueba `plan-sombra-oav.json`, listo); luego `ACTIVO` en `cnf-mallas` |
+| 2 | `urvdeudores` sin `DISTINCT` | Ninguno: demostrado por el índice único | Cambio del `consulta_sql` en `cnf-mallas` y una corrida que compare filas |
+| 3 | `insuranceobjectdco` con `MIN` analítico | Ninguno si se cumplen los datos de índices y nulos de arriba; igual se prueba | Plan del DBA para saber si gana; prueba de equivalencia en DEV |
+
+**Configuración confirmada (29 nov):** la huella SHA-256 del `consulta_sql` de las 4 tablas es igual en la configuración analizada y en la que usó la corrida de DEV del 29 nov 01:29 UTC: `insuranceobjectdco` `4b069115d3d9`, `oavdeudores` `1878be44478b`, `urvdeudores` `7ed094158996` y `thirdpartymovementpolicy` `46411a0108c9`.
