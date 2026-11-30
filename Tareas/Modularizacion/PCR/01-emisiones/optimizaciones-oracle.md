@@ -10,14 +10,40 @@ Fecha: 30 nov 2026. Periodo analizado: 202606. Ambiente: DEV.
 - En la corrida del 28 nov, con medición de lectura y escritura, las 102 tablas medidas sumaron **459 min esperando a Oracle y 7,7 min escribiendo en S3**. Casi todo el tiempo es Oracle resolviendo las consultas.
 - El clúster de Glue pasa la mayor parte del tiempo esperando. Ya se paralelizó todo lo posible del lado de AWS: casos en paralelo, tablas en paralelo y lectura partida por rangos.
 
-| Corrida | Minutos | Cambio |
-|---|---|---|
-| 24 nov, job original | 321 | Línea base, en serie |
-| 27 nov | 199,8 | Casos y fases en paralelo |
-| 28 nov | 115,6 | Más lectura partida en 7 tablas |
-| 29 nov | 140,4 | Lectura partida en 3 tablas (comprobación) |
+### Comparativo de tiempos de las corridas
 
-La meta es 90 min. Las cifras extraídas fueron iguales en todas las corridas.
+Todas en DEV, periodo 202606, mismo clúster (G.2X x 10). Las horas van en formato h:mm.
+
+| Fecha | Versión del job | Cómo corre | Minutos | Horas | DPU-h | Contra la línea base | Cifras |
+|---|---|---|---|---|---|---|---|
+| 18 nov | Anterior a la de QA (por confirmar) | En serie | 427 | 7:07 | 142,3 | +33 % | Falló |
+| 19 nov | Original (QA) | En serie | 282 | 4:42 | 94,0 | −12 % | — |
+| 20 nov | Original (QA) | En serie | 308 | 5:08 | 102,8 | −4 % | — |
+| **24 nov** | **Original (QA)** | **En serie (línea base)** | **321** | **5:21** | **107,1** | — | — |
+| 26 nov | Modular, sin cambios de tiempo | En serie | 311 | 5:11 | 103,7 | −3 % | — |
+| 27 nov | Modular | Casos y fases en paralelo | 199,8 | 3:20 | 66,6 | −38 % | Iguales (1) |
+| **28 nov** | **Modular** | **Paralelo + 7 tablas partidas en 4** | **115,6** | **1:56** | **38,5** | **−64 %** | **Iguales** |
+| 29 nov | Modular | Paralelo + 3 tablas partidas en 4 | 140,4 | 2:20 | 46,8 | −56 % | Iguales |
+| Meta | — | — | 90 | 1:30 | — | −72 % | — |
+
+En qué minuto (y hora) terminó cada caso, contado desde el arranque del job. Hasta el 24 nov los casos corrían uno detrás de otro; desde el 27 nov corren a la vez.
+
+| Caso | 24 nov | 27 nov | 28 nov | 29 nov |
+|---|---|---|---|---|
+| Núcleo común | 30 (0:30) | 49,5 (0:50) | 43,5 (0:44) | 17,5 (0:18) |
+| Generales | 186 (3:06) | 86,2 (1:26) | 71,4 (1:11) | 57,9 (0:58) |
+| Satélites | 321 (5:21) | 92,4 (1:32) | 103,0 (1:43) | 71,7 (1:12) |
+| **PCR Vida (marca el total)** | 119,5 (1:59) | 199,2 (3:19) | **115,0 (1:55)** | 139,7 (2:20) |
+| **Total** | **321 (5:21)** | **199,8 (3:20)** | **115,6 (1:56)** | **140,4 (2:20)** |
+
+Lo que muestra el comparativo:
+- **El mejor tiempo es 1:56**, el 28 nov: 64 % menos que la línea base y 64 % menos de DPU-h.
+- **Desde el 27 nov el total lo marca PCR Vida.** Generales y Satélites terminan antes, y el 29 nov ya quedaron por debajo de la meta (0:58 y 1:12).
+- **Para llegar a 1:30 hay que bajar el tiempo de las consultas de PCR Vida en Oracle** (puntos 1 a 3).
+
+(1) En PCR Vida, `STPS_RELATIONAGREEMENTPOLICY` trajo 6 filas más, porque la tabla crece sola en Oracle entre corridas; el resto, igual.
+
+Con el mismo código, la línea base del 19 al 24 nov varió entre 282 y 321 min. La velocidad de Oracle en DEV cambia entre días (punto 5). En las corridas del 27 al 29 nov, la comparación tabla por tabla contra la corrida anterior dio las mismas tablas y filas.
 
 **Condiciones del lado del job** (comprobadas en su código):
 - **Solo lectura:** el usuario de servicio solo puede leer; el job no crea tablas ni índices.
