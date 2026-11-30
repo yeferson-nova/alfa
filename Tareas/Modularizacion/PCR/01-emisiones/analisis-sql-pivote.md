@@ -178,8 +178,8 @@ WHERE Z.AGREGATEDOBJECTID = Z.MIN_OBJ AND Z.STATUS = 1
 - Pasó de 48,4 a 9,5 min con 4 particiones por `OPERATIONPK`. El 24 nov, sin partir, tardaba 18 min.
 - Es la tabla más grande de Oracle: 7.547 M filas, particionada.
 - Tiene índice con `OPERATIONPK` en primera posición.
-- Corridas del 28 y 29 nov, con y sin partición en la misma noche: la partición también ayuda a `insuranceobjectdco` (15,9 min partida contra 46,6 sin partir) y a `urvdeudores` (11,9 contra 18,1), y empeora `oavdeudores` (37,4 partida contra 24,2 sin partir). La Oracle de DEV varía hasta 2 veces entre corridas (`thirdpartymovementpolicy`, partida en las dos, tardó 9,5 y 17,9), así que estas cifras orientan pero no son exactas.
-- Por qué la partición empeora `oavdeudores` lo dice solo el plan de ejecución (*por confirmar*).
+- Corridas del 28 y 29 nov, con y sin partición en la misma noche: la partición también ayuda a `insuranceobjectdco` (15,9 min partida contra 46,6 sin partir) y a `urvdeudores` (11,9 contra 18,1), En `oavdeudores` no hay efecto claro: 37,4 partida (28 nov) y sin partir 24,2 (29 nov) y 37,2 (30 nov). La Oracle de DEV varía hasta 2 veces entre corridas (`thirdpartymovementpolicy`, partida en las dos, tardó 9,5 y 17,9), así que estas cifras orientan pero no son exactas.
+- Corrida final del 30 nov (5 tablas partidas, sin partir `oavdeudores`): 128,8 min, mismas tablas y filas. `oavdeudores` fue la tabla más lenta (37,2 min): la mejora para ella es el filtro en Spark del punto 1, no la partición.
 
 ### Preguntas para el DBA
 

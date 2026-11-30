@@ -16,6 +16,7 @@ actualizado: 2026-11-30
 ## Historial (DEV, mismo periodo 202606)
 | Fecha | Versión / cambio | Sesiones Oracle | Lote | Job (min) | Núcleo + PCR Vida | Generales | Satélites | DPU-h |
 |---|---|---|---|---|---|---|---|---|
+| **2026-11-30 (final)** | `2e74157` + concurrencia + 5 tablas partidas en 4 (`lectura-paralela-final.json`), sin `medir_lectura`, configuración del respaldo del 29 nov sin configuradora (`jr_d7db8fd1…`) | tope 9 | 20261130134253 | **128,8** | núcleo 21,4; PCR Vida termina en 128,0 | termina en 61,8 | termina en 79,2 | 42,9 |
 | 2026-11-29 | `2e74157` + concurrencia + 3 tablas partidas (`prepolicy`, `thirdpartymovementpolicy`, Generales `stpo_policyparticipationdco`), sin `medir_lectura` (`jr_eddb10cd…`) | tope 9 | 20261129012937 | 140,4 | núcleo 17,5; PCR Vida termina en 139,7 | termina en 57,9 | termina en 71,7 | 46,8 |
 | 2026-11-28 | `2e74157` + concurrencia + lectura en paralelo (7 tablas en 4 particiones) + `medir_lectura` (`jr_1c20f583…`) | tope 9 | 20261128224002 | 115,6 | núcleo 43,5; PCR Vida termina en 115,0 | termina en 71,4 | termina en 103,0 | 38,5 |
 | 2026-11-27 | `2e74157` + concurrencia + sombra + `medir_lectura` (`jr_08c85300…`) | tope 9 | 20261127185730 | 199,8 | núcleo 49,5; PCR Vida termina en 199,2 | termina en 86,2 | termina en 92,4 | 66,6 |
