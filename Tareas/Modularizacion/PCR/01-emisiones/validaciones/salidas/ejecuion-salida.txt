@@ -1,0 +1,64 @@
+~ $ bash probar-despliegue-dev.sh seguir jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4 jr_1c20f5839f05e5498344b89b45ca1d8ea3a77b18e9b39cc6eb2980b03bdd1c44
+== 1. Corrida jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4
+estado: SUCCEEDED | inicio: 2026-11-29T01:29:39.241000+00:00 | minutos: 140.4 | DPU-seg: 168440.0
+argumentos: (sin --EJECUCION_ID)
+plan: plan plan-tiempo-v2.json | sombra no | medir_lectura no | concurrencia {"casos_en_paralelo": true, "nucleo_en_paralelo": true, "modos_paralelos": ["PARALELO", "PARALLEL", "CASCADA_POR_FASE"], "max_concurrencia_jdbc": 3, "max_sesiones_oracle": 9} | lectura_paralela: 3 tablas con particiones, 6 apagadas
+
+== 2. Eventos del log
+{"marcaTiempo": "2026-11-29T01:30:34.720019+00:00", "nivel": "INFO", "mensaje": "EJECUCION_ID_RESUELTO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "periodo_negocio": "202606", "lote_cargue_id": 20261129012937, "evento": "EJECUCION_ID_RESUELTO", "id_ejecucion": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "origen": "GENERADO_EN_EXTRACCION", 
+{"marcaTiempo": "2026-11-29T01:30:34.720074+00:00", "nivel": "WARN", "mensaje": "Los casos activos tienen diferencias en el SQL del nucleo comun. Se usara el nucleo del primer caso activo.", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "periodo_negocio": "202606", "lote_cargue_id": 20261129012937, "evento": "ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE",
+{"marcaTiempo": "2026-11-29T01:30:34.996924+00:00", "nivel": "INFO", "mensaje": "EMISIONES_INICIO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "periodo_negocio": "202606", "lote_cargue_id": 20261129012937, "evento": "EMISIONES_INICIO", "id_ejecucion": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "casos_activos": ["pcr_vida", "generales", "sa
+{"marcaTiempo": "2026-11-29T01:30:34.997075+00:00", "nivel": "INFO", "mensaje": "CONCURRENCIA_APLICADA", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "periodo_negocio": "202606", "lote_cargue_id": 20261129012937, "evento": "CONCURRENCIA_APLICADA", "casos_en_paralelo": true, "nucleo_en_paralelo": true, "max_sesiones_oracle": 9, "casos": [{"caso": "p
+{"marcaTiempo": "2026-11-29T03:50:15.418706+00:00", "nivel": "INFO", "mensaje": "CASO_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "periodo_negocio": "202606", "lote_cargue_id": 20261129012937, "evento": "CASO_EXTRACCION_OK", "id_ejecucion": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "nombre_caso": "pcr_vida", "caso_uso": "pc
+{"marcaTiempo": "2026-11-29T03:50:15.420058+00:00", "nivel": "INFO", "mensaje": "EMISIONES_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "periodo_negocio": "202606", "lote_cargue_id": 20261129012937, "evento": "EMISIONES_EXTRACCION_OK", "id_ejecucion": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c"}
+{"marcaTiempo": "2026-11-29T03:50:15.549959+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261129T013034Z-7d4494e8a42c", "periodo_negocio": "202606", "lote_cargue_id": 20261129012937, "evento": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "metricas": 238, "error_tipo": "ClientError", "error_detalle": "An error occ
+TABLA_FIN por caso y estado: {'emisiones_comun/COMPLETE': 7, 'generales/COMPLETE': 31, 'generales/SKIPPED_NOT_AVAILABLE': 6, 'pcr_vida/COMPLETE': 18, 'satelites/COMPLETE': 45, 'satelites/SKIPPED_NOT_AVAILABLE': 7}
+Tablas por caso y resultado (PASO_FIN): {'emisiones_comun/OK': 7, 'generales/OK': 32, 'generales/OMITIDO': 6, 'pcr_vida/OK': 18, 'satelites/OK': 45, 'satelites/OMITIDO': 7}
+Minutos por paso: {'extraer_nucleo/emisiones_comun': 17.5, 'extraer_caso/generales': 57.9, 'extraer_caso/satelites': 71.7, 'extraer_caso/pcr_vida': 139.7, 'extraccion_emisiones/None': 139.7}
+Tablas mas lentas: ['pcr_vida/acsele_alfa/insuranceobjectdco 46.6 min', 'pcr_vida/acsele_alfa/oavdeudores 24.2 min', 'pcr_vida/acsele_alfa/stpo_policyparticipationdco 20.8 min', 'pcr_vida/acsele_alfa/urvdeudores 18.1 min', 'satelites/preagreement 17.9 min', 'pcr_vida/acsele_alfa/thirdpartymovementpolicy 17.9 min', 'satelites/openitemreference 15.3 min', 'generales/stps_agreementstaticdat 14.4 min', 'pcr_vida/acsele_alfa/stpo_insobjparticipationdco 13.9 min', 'pcr_vida/acsele_alfa/stpo_policyparticipation 12.7 min']
+
+== 2d. Comparacion por tabla con la corrida de referencia jr_1c20f5839f05e5498344b89b45ca1d8ea3a77b18e9b39cc6eb2980b03bdd1c44
+   referencia: SUCCEEDED | minutos 115.6 | DPU-seg 138740.0
+   minutos por paso ahora:      {'extraer_nucleo/emisiones_comun': 17.5, 'extraer_caso/generales': 57.9, 'extraer_caso/satelites': 71.7, 'extraer_caso/pcr_vida': 139.7, 'extraccion_emisiones/None': 139.7}
+   minutos por paso referencia: {'extraer_nucleo/emisiones_comun': 43.5, 'extraer_caso/generales': 71.4, 'extraer_caso/satelites': 103.0, 'extraer_caso/pcr_vida': 115.0, 'extraccion_emisiones/None': 115.0}
+   pcr_vida/acsele_alfa/insuranceobjectdco: ahora 46.6 min (lectura -) | referencia 15.9 min (lectura 15.7) | filas 3703183 -> 3703183
+   pcr_vida/acsele_alfa/oavdeudores: ahora 24.2 min (lectura -) | referencia 37.4 min (lectura 37.1) | filas 3703183 -> 3703183
+   pcr_vida/acsele_alfa/stpo_policyparticipationdco: ahora 20.8 min (lectura -) | referencia 17.2 min (lectura 16.7) | filas 7290626 -> 7290626
+   pcr_vida/acsele_alfa/urvdeudores: ahora 18.1 min (lectura -) | referencia 11.9 min (lectura 11.5) | filas 3703183 -> 3703183
+   satelites/preagreement: ahora 17.9 min (lectura -) | referencia 24.4 min (lectura 24.3) | filas 154 -> 154
+   pcr_vida/acsele_alfa/thirdpartymovementpolicy: ahora 17.9 min (lectura -) | referencia 9.5 min (lectura 8.9) | filas 36690115 -> 36690115
+   satelites/openitemreference: ahora 15.3 min (lectura -) | referencia 32.3 min (lectura 17.5) | filas 83047 -> 83047
+   generales/stps_agreementstaticdat: ahora 14.4 min (lectura -) | referencia 13.9 min (lectura 13.9) | filas 45 -> 45
+   pcr_vida/acsele_alfa/stpo_insobjparticipationdco: ahora 13.9 min (lectura -) | referencia 9.7 min (lectura 9.4) | filas 3810942 -> 3810942
+   pcr_vida/acsele_alfa/stpo_policyparticipation: ahora 12.7 min (lectura -) | referencia 15.4 min (lectura 14.9) | filas 7290626 -> 7290626
+   satelites/property: ahora 10.8 min (lectura -) | referencia 23.4 min (lectura 13.0) | filas 212290 -> 212290
+   satelites/uaadetail: ahora 10.6 min (lectura -) | referencia 23.4 min (lectura 13.0) | filas 212290 -> 212290
+   generales/thirdpartymovementpolicy: ahora 8.7 min (lectura -) | referencia 9.6 min (lectura 8.9) | filas 7176727 -> 7176727
+   pcr_vida/acsele_alfa/stts_role: ahora 8.6 min (lectura -) | referencia 5.5 min (lectura 5.4) | filas 8 -> 8
+   satelites/stte_thirdparty: ahora 8.5 min (lectura -) | referencia 7.4 min (lectura 7.4) | filas 21699 -> 21699
+   pcr_vida/acsele_alfa/prethirdparty: ahora 8.4 min (lectura -) | referencia 5.7 min (lectura 3.5) | filas 68433 -> 68433
+   generales/stag_agreementversion: ahora 8.4 min (lectura -) | referencia 6.8 min (lectura 6.8) | filas 90 -> 90
+   emisiones_comun/acsele_alfa/eventdco: ahora 8.3 min (lectura -) | referencia 7.9 min (lectura 7.8) | filas 3928567 -> 3928567
+   satelites/stps_agreementstaticdat: ahora 8.1 min (lectura -) | referencia 5.2 min (lectura 5.1) | filas 43 -> 43
+   satelites/personanatural: ahora 7.5 min (lectura -) | referencia 9.1 min (lectura 9.1) | filas 21674 -> 21674
+   satelites/prethirdparty: ahora 7.4 min (lectura -) | referencia 10.3 min (lectura 10.3) | filas 21699 -> 21699
+   generales/stpo_policyparticipationdco: ahora 7.3 min (lectura -) | referencia 7.3 min (lectura 6.8) | filas 17272245 -> 17272245
+   satelites/direccion: ahora 6.8 min (lectura -) | referencia 7.1 min (lectura 7.0) | filas 21697 -> 21697
+   satelites/stte_thirdpartyaddressbook: ahora 6.7 min (lectura -) | referencia 6.6 min (lectura 6.6) | filas 21697 -> 21697
+   pcr_vida/acsele_alfa/stpo_insobjparticipation: ahora 6.4 min (lectura -) | referencia 8.1 min (lectura 7.8) | filas 3721452 -> 3721452
+
+== 3. Comparacion con la corrida anterior (respaldo)
+-- pcr_vida: estado=SUCCESS lote=20261129012937 id=EMISIONES-202606-20261129T013034Z-7d4494e8a42c
+   respaldo: lote 20261128224002 | version de la extraccion del 2026-11-29 00:35
+   tablas antes=25 ahora=25 | solo en una=0 | filas distintas=0 | diferencia de tabla viva=0 | ruta Silver distinta=0 (informativo)
+PASS pcr_vida: mismas tablas y filas que la corrida anterior
+-- generales: estado=SUCCESS lote=20261129012937 id=EMISIONES-202606-20261129T013034Z-7d4494e8a42c
+   respaldo: lote 20261128224002 | version de la extraccion del 2026-11-28 23:52
+   tablas antes=45 ahora=45 | solo en una=0 | filas distintas=0 | diferencia de tabla viva=0 | ruta Silver distinta=0 (informativo)
+PASS generales: mismas tablas y filas que la corrida anterior
+-- satelites: estado=SUCCESS lote=20261129012937 id=EMISIONES-202606-20261129T013034Z-7d4494e8a42c
+   respaldo: lote 20261128224002 | version de la extraccion del 2026-11-29 00:23
+   tablas antes=59 ahora=59 | solo en una=0 | filas distintas=0 | diferencia de tabla viva=0 | ruta Silver distinta=0 (informativo)
+PASS satelites: mismas tablas y filas que la corrida anterior
+Salida: probar-despliegue-dev-seguir-20261130-130520.txt
+~ $ 
