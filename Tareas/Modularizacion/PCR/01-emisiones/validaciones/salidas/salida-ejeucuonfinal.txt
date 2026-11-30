@@ -111,3 +111,27 @@ FAIL la configuradora respondio con error: {"errorMessage": "generales: fases in
 Salida: probar-despliegue-dev-ejecutar-plan-final-20261130-132719.txt
 No se lanzo: revisa los FAIL de arriba
 ~ $ 
+
+
+
+
+> EOF
+== Lambda configuradora
+---------------------------------------------------------------------------------------------
+|                                 GetFunctionConfiguration                                  |
++-----------------------------------------------+--------------------------------+----------+
+|                    huella                     |          modificada            | version  |
++-----------------------------------------------+--------------------------------+----------+
+|  27tJqxzcSi70fvk8DEln2+YBbVjbLOh2g/B12AWCUH8= |  2026-11-21T01:44:49.000+0000  |  $LATEST |
++-----------------------------------------------+--------------------------------+----------+
+
+== GENERALES CICLO#001 | actualizado: 2026-11-30T11:55:00Z | origen: None | version: EMISIONES_EXTRACCION_RRC_IVA_V3
+   fases de la rama: {4: 5, 5: 2, 6: 1, 7: 6, 8: 1, 9: 23, 10: 6}
+   FUERA DE 4..9 -> fase 10: ['OPENITEM', 'OPENITEMREFERENCE', 'UAADETAIL', 'PROPERTY', 'STCA_DOCTYPE', 'STST_SYSTEMPROPERTY']
+
+== PCR_VIDA CICLO#001 | actualizado: 2026-11-16T04:37:37Z | origen: None | version: EMISIONES_EXTRACCION_SQL_EQUIVALENTE_V2
+   fases de la rama: {4: 3, 5: 3, 6: 2, 7: 7, 8: 2, 9: 1}
+
+== SATELITES CICLO#001 | actualizado: 2026-11-16T05:06:30Z | origen: None | version: EMISIONES_EXTRACCION_SQL_EQUIVALENTE_V2
+   fases de la rama: {4: 3, 5: 2, 6: 1, 7: 13, 8: 9, 9: 24}
+~ $ 
