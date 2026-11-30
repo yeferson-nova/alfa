@@ -9,9 +9,10 @@ Este es el estado al 2026-11-11 para que otra sesión de Claude (local o remota)
 
 ## Sesión 2026-11-30: PCR Primas Cedidas (malla 2) entra al plan
 - **Emisiones cerrada en tiempo:** corrida final en DEV de 128,8 min (2:09), PASS ([[tiempos-pcr-emisiones]]).
-- **Cedidas:** repo [[data-datalake-niif-pcr-cedidas-glue-job]] (`quality` `9adb82c`). Carpeta `Tareas\Modularizacion\PCR\02-primas-cedidas\` con README, `plan-repo-pcr-cedidas.md` y `validaciones\scripts\medir-tiempos-cedidas-dev.sh` (solo lectura: lee corridas existentes, no lanza nada, porque una corrida completa dura casi 20 h según el usuario; sha `3aff7ba3f6a1`; probado en seco con `boto3` simulado). **Nada de código cambiado.**
+- **Cedidas:** repo [[data-datalake-niif-pcr-cedidas-glue-job]] (`quality` `9adb82c`). Carpeta `Tareas\Modularizacion\PCR\02-primas-cedidas\` con README, `plan-repo-pcr-cedidas.md` y `validaciones\scripts\medir-tiempos-cedidas-dev.sh` (solo lectura: lee corridas existentes, no lanza nada, porque una corrida completa dura casi 20 h según el usuario; sha `fa7d3b34feae`; probado en seco con `boto3` simulado). **Nada de código cambiado.**
 - **Verificado en código:** una fase por corrida; con más de 5.000 llaves lee tablas completas de 400 a 6.000 M filas en 20 particiones; la validación espera `parametros_extraccion.json` que la extracción no escribe; las `em_*` de Emisiones no las produce ningún job de los repos; sin IaC ni configuración versionada. Detalle en la ficha.
-- **Siguiente:** el usuario corre el script en CloudShell de DEV y trae la salida a `validaciones\salidas\`. Con eso: línea base, IDs de brecha y orden para el paso 1. Entrega el 2026-12-05 ([[pendientes]]).
+- **Medido en DEV (1.ª corrida del script, 2026-11-30 19:55):** línea base 28,3 h y 561,9 DPU-h (03A→07 = 21,4 h); el job de DEV corre un script de 379 líneas que no es `quality`. Detalle en la ficha y en el README de la tarea. Se tapó en la salida un trozo de cuenta que dejó pasar el recorte de errores (el script ya oculta antes de recortar).
+- **Siguiente:** 2.ª corrida del script corregido (secciones 5-10 y diferencia de scripts), decidir la versión base, IDs de brecha y orden para el paso 1. Entrega el 2026-12-05 ([[pendientes]]).
 
 ## Sesión 2026-11-27 (tarde): incidente de Emisiones en PRD tras el cambio 9557121
 - **Caso:** [[inprod-emisiones-despliegue-prd-20261126]]. Carpeta: `Tareas\Fixs\emisionesprod27\` (README, script de diagnóstico, salidas de PRD y DEV, respuesta al correo).

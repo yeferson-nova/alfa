@@ -154,4 +154,6 @@ Se responden primero con `Tareas\Modularizacion\PCR\02-primas-cedidas\validacion
 - ¿Qué pieza arma el `parametros_extraccion.json` que exige la validación técnica de Cedidas? La extracción solo deja un archivo de control por fase.
 - ¿Qué orquesta las 15 fases en DEV (Step Function, otro job o a mano)? No hay Step Function de Cedidas en la IaC del 18 nov.
 - (DevOps) ¿`glueJobsNiffPipeline` existe en la librería de Jenkins? Emisiones usa `glueJobsPipelineNiif`.
+- (Usuario/Manuel, 2026-11-30) ¿Qué versión es la base de Cedidas: `quality` (312 líneas) o el script que corre el job de DEV (379 líneas, sha `59c1ebd928fb`, fuera de Git)? La línea base de tiempos es del de DEV.
+- ¿Por qué la primera vuelta de las fases 03-06 del lote `20261126000946` fue mucho más rápida que la que quedó (`04C` 2,2 frente a 570 min)? Hipótesis: cambio a lectura completa (hubo una prueba `03A_GROUPINFO_COMPLETO_TEST`).
 

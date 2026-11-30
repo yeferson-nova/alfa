@@ -16,9 +16,34 @@ Se da por terminado cuando cumple la lista de verificación de la sección 6 del
   - `src\jobs\extraccion_estandar_cedida.py` (312 líneas): la extracción de Oracle a Bronce.
   - `src\jobs\validacion_tecnica_cedidas.py` (1.088 líneas): la validación técnica.
 - **Plan de trabajo del repo:** [plan-repo-pcr-cedidas.md](plan-repo-pcr-cedidas.md).
-- **En DEV (visto en CloudTrail, sin medir todavía):** hay tres jobs con "primas-cedidas" en el nombre: `niif-dev-extraccion-estandar-primas-cedidas` (modificado el 22 nov), `niif-dev-diagnostico-oracle-primas-cedidas` (24 nov) y `niif-dev-inventario-primas-cedidas` (19 nov). Los tres los modificó un usuario con rol SSO (consola o CLI), no el pipeline. El 20 nov hubo además una corrida fallida del job de Emisiones con `primas-cedidas/config_extraccion_primas_cedidas.json`.
+- **En DEV (medido el 2026-11-30, [salida](validaciones/salidas/medir-tiempos-cedidas-dev-20261130-195549.txt)):** seis jobs con "primas-cedidas" en el nombre, creados entre el 19 y el 28 nov fuera de la IaC: extracción (`niif-dev-extraccion-estandar-primas-cedidas`, G.2X × 10, conexión `datalake-dev-acsele-sop-connection`), validación técnica (sin corridas), Silver, y tres de diagnóstico o inventario.
+- **Lo que corre en DEV no es el código de `quality`.** El job de extracción ejecuta `s3://niif-dev-assets/primas-cedidas/niif-dev-extraccion-estandar-primas-cedidas.py` (379 líneas, sha `59c1ebd928fb`). Jenkins publicó `quality` (312 líneas) en `glue-resources/pcr-cedidas/jobs/` el 28 nov, pero el job no apunta ahí. La validación técnica de DEV sí es idéntica a `quality` (sha `81e0f64a4e39`). La línea base es, por tanto, del script de DEV; las diferencias con `quality` salen en la sección 2 de la siguiente corrida del script.
 - **Qué extrae:** las tablas de reaseguro de Acsel-e que la malla 1 no trae (`PREPRODUCT`, `REINSURANCEOPERATION` y sus tablas `GROUPINFO`, `COMPONENT`, `DETAIL` y `PROPERTY`, `RI_PARTICIPATION`, `THIRDPARTYROLE`, `PRETHIRDPARTY`, `STPS_AGREEMENTSTATICDAT`, `STAG_AGREEMENTVERSION`, `PREAGREEMENT`, `COVERAGEDCO`, `COBERTURA` y 3 catálogos). Reutiliza lo que deja Emisiones (`em_3`, `em_opr`, `em_pub_acu` y `em_st_cob`).
 - **Fuente:** Oracle Acsel-e, la misma conexión de servicio de Emisiones (por confirmar en DEV con la sección 1 del script).
+
+## Línea base (DEV, lote `20261126000946`, periodo 202606)
+Es la única extracción completa que hay. Se tomó la última corrida exitosa de cada fase y ventana; las corridas se lanzaron a mano, una por una, entre el 26 y el 28 nov (no hay Step Function).
+
+| Fase | Corridas | Minutos | DPU-hora | Tabla grande que lee |
+|---|---|---|---|---|
+| `01_UNIVERSO` | 1 | 2,2 | 0,6 | |
+| `02_OPERACIONES` | 20 ventanas | **411,5** | 135,1 | `REINSURANCEOPERATION` (417 M), una vez por ventana |
+| `03A_GROUPINFO` | 1 | 41,0 | 13,6 | `GROUPINFO` (442 M) |
+| `03B_COMPONENT` | 1 | 85,3 | 28,4 | `COMPONENT` (643 M) |
+| `03C_DETAIL` | 1 | **143,7** | 47,8 | `DETAIL` (819 M) |
+| `04A`, `04B`, `04D` | 3 | 5,3 | 1,5 | |
+| `04C_PROPERTY` | 1 | **570,4** | 190,0 | `PROPERTY` (6.195 M) |
+| `05A` a `05C` | 3 | 5,1 | 1,5 | |
+| `06A_COVERAGEDCO` | 1 | 77,8 | 25,9 | `COVERAGEDCO` (1.245 M) |
+| `06B_COBERTURA` | 1 | **351,1** | 116,9 | `COBERTURA` (1.245 M) |
+| `07_CATALOGOS` | 1 | 2,5 | 0,7 | |
+| **Total** | 34 | **1.695,9 (28,3 h)** | **561,9** | |
+
+- **De 03A a 07 son 21,4 h de corridas** (21,7 h de reloj, del 27 nov 06:20 al 28 nov 04:04 UTC): son las "casi 20 horas". Las fases 01 y 02 suman otras 6,9 h.
+- **Meta: 1,5 h.** Hay que bajar el tiempo unas 19 veces. Emisiones gasta 42,9 DPU-hora; Cedidas, 561,9.
+- **Seis fases ponen el 97 % del tiempo** (`04C`, `02`, `06B`, `03C`, `03B` y `06A`), y son justo las que leen las tablas de 400 a 6.200 millones de filas. Coincide con la hipótesis de abajo, pero falta confirmar qué método de lectura usó cada fase (sección 8 del script).
+- **Hubo 24 corridas fuera de la cadena** (fallidas, detenidas o repetidas): 260 min y 83,5 DPU-hora.
+- *Por explicar:* una primera vuelta de las fases 03 a 06 (26-27 nov, de madrugada) fue mucho más rápida que la que quedó (`03C` 23,7 contra 143,7 min, `04C` 2,2 contra 570,4, `06A` 21,7 contra 77,8). Entre las dos hubo una prueba `03A_GROUPINFO_COMPLETO_TEST`. *Hipótesis:* la segunda vuelta cambió a lectura completa o a otro universo. Lo confirman los archivos de control y la diferencia del script.
 
 ## Cómo corre (verificado en el código)
 Es distinto de Emisiones: **cada corrida del job ejecuta una sola fase** (argumento `--FASE`) y, en la fase 2, una sola ventana (`--VENTANA_ID`). Una extracción completa son 15 fases y, por lo tanto, muchas corridas de Glue.
@@ -67,14 +92,15 @@ Es distinto de Emisiones: **cada corrida del job ejecuta una sola fase** (argume
 ## Validaciones
 | Script (`validaciones\scripts\`) | Dónde corre | Salida (`validaciones\salidas\`) | Resultado |
 |---|---|---|---|
-| `medir-tiempos-cedidas-dev.sh` | CloudShell de DEV | `medir-tiempos-cedidas-dev-<fecha>.txt` | Pendiente de correr |
+| `medir-tiempos-cedidas-dev.sh` (1.ª corrida) | CloudShell de DEV | `medir-tiempos-cedidas-dev-20261130-195549.txt` | Secciones 1 a 4 completas: jobs, scripts, 59 corridas de extracción y tiempo por fase (línea base de arriba). **Se cortó en la sección 5** (corridas sin fase); faltan las secciones 5 a 10. El script ya está corregido. Un error de la sección 3 dejó ver 4 dígitos de la cuenta; se taparon en la salida y el script ahora oculta la cuenta antes de recortar |
+| `medir-tiempos-cedidas-dev.sh` (2.ª corrida) | CloudShell de DEV | Pendiente | Trae lo que faltó: Step Function, configuración, método de lectura y llaves por fase, `READY` y `em_*`, el archivo de la validación y la diferencia entre el script de DEV y `quality` |
 
 `medir-tiempos-cedidas-dev.sh` es de solo lectura: no lanza ningún job. Lee lo que ya existe en DEV:
 1. Los jobs con "cedid" en el nombre: script, tamaño del clúster, conexión y argumentos por defecto.
-2. Si el script desplegado es el de `quality` (huella sha256).
+2. Si el script desplegado es el de `quality` (huella sha256, sin importar el nombre del archivo) y, si no lo es, su diferencia con lo que publicó Jenkins.
 3. Las últimas 1.000 corridas de cada job: estado, minutos, DPU-hora, fase, ventana, periodo y lote.
 4. Tiempo por fase (mínimo, mediana, máximo y suma).
-5. Tiempo por lote: reloj de punta a punta, suma de corridas y DPU-hora.
+5. Tiempo por lote: reloj de punta a punta, suma de corridas y DPU-hora, y la cadena completa (última corrida exitosa de cada fase y ventana).
 6. Las Step Functions de la malla (por nombre o porque su definición llama un job de Cedidas), sus estados y el tiempo de cada estado.
 7. La configuración usada, completa.
 8. Filas, método de lectura y número de llaves por fase, desde los archivos de control.
@@ -88,8 +114,24 @@ bash medir-tiempos-cedidas-dev.sh
 Deja `medir-tiempos-cedidas-dev-<fecha>.txt` en la carpeta donde se corre. Ese archivo se copia a `validaciones\salidas\`. La salida oculta los números de cuenta y las IP; las claves de la conexión no se leen.
 
 ## Registro de tiempos
-Igual que en Emisiones: cada medición va a `tiempos\registro-tiempos.csv` (por job, por fase y por tabla) cuando exista la línea base.
+Igual que en Emisiones: cada medición va a `tiempos\registro-tiempos.csv`, con el mismo encabezado, para que el gráfico de la entrega sirva para las dos mallas. Niveles: `job`, `fase` y `tabla`. En Cedidas, la columna `caso` lleva la fase (`01_UNIVERSO`, `02_OPERACIONES`…), porque la malla no tiene casos. Ya tiene la línea base del lote `20261126000946`: una fila por fase y dos del job (`suma_corridas`, 1.695,9 min, y `reloj_manual_con_esperas`, 2.806 min, que incluye las esperas entre corridas lanzadas a mano).
+
+## Carpetas
+La misma estructura de [Emisiones](../01-emisiones/README.md):
+```
+02-primas-cedidas\
+├── README.md                      este documento: alcance, hallazgos y validaciones
+├── plan-repo-pcr-cedidas.md       plan del repo, punto por punto contra el estándar
+├── tiempos\
+│   └── registro-tiempos.csv       tiempos de cada medición (fuente del gráfico)
+└── validaciones\
+    ├── scripts\                   scripts y consultas de solo lectura
+    ├── salidas\                   lo que devolvió cada script, con su nombre y la fecha
+    └── paquete\                   zip del código para las pruebas en DEV
+```
+Los documentos de análisis que tiene Emisiones (`analisis-sql-pivote.md`, `diseno-modular-extraccion.md`, `optimizaciones-oracle.md`) se crean aquí cuando haya con qué llenarlos: la medición de DEV y el diseño del paso 1.
 
 ## Siguientes pasos
-1. Correr `medir-tiempos-cedidas-dev.sh` en DEV y guardar la salida. Con eso se fija la línea base y se confirman o descartan las hipótesis de arriba.
-2. Con la salida, ajustar el [plan del repo](plan-repo-pcr-cedidas.md) y empezar el paso 1 (código modular) con la orden del usuario. La meta de tiempo ya está fijada: 1,5 h.
+1. ~~Medir en DEV las corridas que ya existen.~~ **Hecho (2026-11-30):** línea base de 28,3 h y 561,9 DPU-hora.
+2. Volver a correr `medir-tiempos-cedidas-dev.sh` (corregido) para traer las secciones 5 a 10 y la diferencia entre el script de DEV y `quality`.
+3. Con eso, ajustar el [plan del repo](plan-repo-pcr-cedidas.md) y empezar el paso 1 (código modular) con la orden del usuario. Antes hay que decidir qué versión es la base: la de `quality` o la que corre en DEV.

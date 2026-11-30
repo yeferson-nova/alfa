@@ -10,7 +10,9 @@ actualizado: 2026-11-30
 ## Fechas de entrega
 - [ ] **PCR Cedidas: entregar el 2026-12-05** (fecha dada por el usuario el 2026-11-20). Flujo PCR en [[reunion-diseno-pcr]].
   - [x] Carpeta `Tareas\Modularizacion\PCR\02-primas-cedidas\` (README, `plan-repo-pcr-cedidas.md`, `validaciones\scripts\medir-tiempos-cedidas-dev.sh`) con lo verificado en el código de `quality` `9adb82c` (2026-11-30).
-  - [ ] Correr `medir-tiempos-cedidas-dev.sh` en CloudShell de DEV y guardar la salida en `validaciones\salidas\`. Fija la línea base y responde las preguntas de [[preguntas-abiertas]] §PCR Primas Cedidas.
+  - [x] 1.ª corrida de `medir-tiempos-cedidas-dev.sh` (2026-11-30): línea base 28,3 h / 561,9 DPU-h en `tiempos\registro-tiempos.csv`; se cortó en la sección 5 (corregido).
+  - [ ] 2.ª corrida del script corregido: secciones 5-10 (Step Function, configuración, método y llaves por fase, `READY`/`em_*`, contrato de la validación) y diferencia del script de DEV frente a `quality`. Responde [[preguntas-abiertas]] §PCR Primas Cedidas.
+  - [ ] Decidir la versión base (`quality` o el script de DEV) antes del paso 1.
   - [ ] Con la salida: registrar tiempos, dar ID a las brechas confirmadas y pedir la orden para el paso 1 del plan (rama `feature/pcr-cedidas-modular`).
 
 ## Emisiones no arrancó en PRD (2026-11-27, ver [[inprod-emisiones-despliegue-prd-20261126]])

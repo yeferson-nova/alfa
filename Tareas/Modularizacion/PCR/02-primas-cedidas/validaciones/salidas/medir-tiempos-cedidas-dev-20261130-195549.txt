@@ -1,0 +1,190 @@
+
+== 1. Jobs de Glue con 'cedid' en el nombre
+-- niif-dev-diagnostico-oracle-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-diagnostico-oracle-primas-cedidas.py | glue: 4.0 | worker: G.1Xx2 | timeout: 60 | max_concurrentes: 1
+   conexiones: ['datalake-dev-acsele-sop-connection'] | creado: 2026-11-24 03:15:33.360000+00:00 | modificado: 2026-11-24 03:40:59.430000+00:00
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-metrics = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+-- niif-dev-diagnostico-universo-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-diagnostico-universo-primas-cedidas.py | glue: 4.0 | worker: G.2Xx5 | timeout: 120 | max_concurrentes: 1
+   conexiones: None | creado: 2026-11-23 02:56:41.578000+00:00 | modificado: 2026-11-23 02:56:41.578000+00:00
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-metrics = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+-- niif-dev-extraccion-estandar-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-extraccion-estandar-primas-cedidas.py | glue: 4.0 | worker: G.2Xx10 | timeout: 2880 | max_concurrentes: 3
+   conexiones: ['datalake-dev-acsele-sop-connection'] | creado: 2026-11-22 19:14:50.063000+00:00 | modificado: 2026-11-22 19:31:01.755000+00:00
+   arg --RUTA_CONFIG_EXTRACCION = s3://niif-dev-assets/primas-cedidas/config_extraccion_primas_cedidas.json
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --conf = spark.eventLog.rolling.enabled=true
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-job-insights = true
+   arg --enable-metrics = true
+   arg --enable-spark-ui = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+   arg --spark-event-logs-path = s3://aws-glue-assets-<cuenta>-us-east-1/sparkHistoryLogs/
+-- niif-dev-inventario-primas-cedidas
+   script: s3://niif-dev-assets/glue-resources/pcr-vida/primas-cedidas/inventario_primas_cedidas.py | glue: 4.0 | worker: G.2Xx10 | timeout: 120 | max_concurrentes: 1
+   conexiones: ['datalake-dev-acsele-sop-connection'] | creado: 2026-11-19 06:29:56.967000+00:00 | modificado: 2026-11-19 06:46:49.852000+00:00
+   arg --CONFIG_S3_URI = s3://niif-dev-assets/pcr-vida/primas-cedidas-inventario/config_inventario_primas_cedidas.json
+   arg --TempDir = s3://niif-dev-assets/pcr-vida/primas-cedidas-inventario/temp/
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-metrics = true
+   arg --job-language = python
+-- niif-dev-silver-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-silver-primas-cedidas.py | glue: 4.0 | worker: G.2Xx10 | timeout: 2880 | max_concurrentes: 1
+   conexiones: None | creado: 2026-11-28 16:07:57.148000+00:00 | modificado: 2026-11-28 16:07:57.148000+00:00
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-job-insights = true
+   arg --enable-metrics = true
+   arg --enable-spark-ui = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+   arg --spark-event-logs-path = s3://aws-glue-assets-<cuenta>-us-east-1/sparkHistoryLogs/
+-- niif-dev-validacion-tecnica-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-validacion-tecnica-primas-cedidas.py | glue: 4.0 | worker: G.2Xx10 | timeout: 2880 | max_concurrentes: 10
+   conexiones: None | creado: 2026-11-28 16:06:33.524000+00:00 | modificado: 2026-11-28 16:06:33.524000+00:00
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --conf = spark.eventLog.rolling.enabled=true
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-job-insights = true
+   arg --enable-metrics = true
+   arg --enable-spark-ui = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+   arg --spark-event-logs-path = s3://aws-glue-assets-<cuenta>-us-east-1/sparkHistoryLogs/
+
+== 2. Script desplegado frente a quality
+-- niif-dev-diagnostico-oracle-primas-cedidas | niif-dev-diagnostico-oracle-primas-cedidas.py | sha f024a1d3c8fa | lineas 370 | SIN REFERENCIA
+-- niif-dev-diagnostico-universo-primas-cedidas | niif-dev-diagnostico-universo-primas-cedidas.py | sha 75a776a0624b | lineas 176 | SIN REFERENCIA
+-- niif-dev-extraccion-estandar-primas-cedidas | niif-dev-extraccion-estandar-primas-cedidas.py | sha 59c1ebd928fb | lineas 379 | SIN REFERENCIA
+-- niif-dev-inventario-primas-cedidas | inventario_primas_cedidas.py | sha c79b3117cb8c | lineas 54 | SIN REFERENCIA
+-- niif-dev-silver-primas-cedidas | niif-dev-silver-primas-cedidas.py | sha c30e652c339d | lineas 131 | SIN REFERENCIA
+-- niif-dev-validacion-tecnica-primas-cedidas | niif-dev-validacion-tecnica-primas-cedidas.py | sha 81e0f64a4e39 | lineas 1088 | SIN REFERENCIA
+-- objetos en s3://niif-dev-assets/glue-resources/pcr-cedidas/
+   2026-11-28 14:52:49          0 glue-resources/pcr-cedidas/__init__.py
+   2026-11-28 14:52:49      13866 glue-resources/pcr-cedidas/jobs/extraccion_estandar_cedida.py
+   2026-11-28 14:52:49      32669 glue-resources/pcr-cedidas/jobs/validacion_tecnica_cedidas.py
+
+== 3. Corridas por job (ultimas 1000)
+-- niif-dev-diagnostico-oracle-primas-cedidas corridas: 2
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-24 03:41:05 SUCCEEDED     1.7    1.4   0.05   G.1Xx2  - - - - 
+   2026-11-24 03:15:39 STOPPED      22.6   21.7   0.72   G.1Xx2  - - - - 
+-- niif-dev-diagnostico-universo-primas-cedidas corridas: 1
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-23 02:56:46 SUCCEEDED     2.0    1.8   0.30   G.2Xx5  - - 202606 - 
+-- niif-dev-extraccion-estandar-primas-cedidas corridas: 59
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-28 04:02:11 SUCCEEDED     2.5    2.1   0.71  G.2Xx10  07_CATALOGOS 0 202606 20261126000946 
+   2026-11-27 22:05:59 SUCCEEDED   351.1  350.8 116.92  G.2Xx10  06B_COBERTURA 0 202606 20261126000946 
+   2026-11-27 20:46:50 SUCCEEDED    77.8   77.6  25.86  G.2Xx10  06A_COVERAGEDCO 0 202606 20261126000946 
+   2026-11-27 20:43:54 SUCCEEDED     1.9    1.7   0.56  G.2Xx10  05C_PREAGREEMENT 0 202606 20261126000946 
+   2026-11-27 20:41:03 SUCCEEDED     2.0    1.7   0.56  G.2Xx10  05B_ACUERDO_VERSION 0 202606 20261126000946 
+   2026-11-27 20:39:07 SUCCEEDED     1.2    1.1   0.37  G.2Xx10  05A_ACUERDO_STATIC 0 202606 20261126000946 
+   2026-11-27 20:36:57 SUCCEEDED     2.1    1.7   0.57  G.2Xx10  04D_PRETHIRDPARTY 0 202606 20261126000946 
+   2026-11-27 11:02:57 SUCCEEDED   570.4  569.9 189.98  G.2Xx10  04C_PROPERTY 0 202606 20261126000946 
+   2026-11-27 11:00:01 SUCCEEDED     2.0    1.6   0.54  G.2Xx10  04B_THIRDPARTYROLE 0 202606 20261126000946 
+   2026-11-27 10:57:57 SUCCEEDED     1.2    1.1   0.38  G.2Xx10  04A_PARTICIPATION 0 202606 20261126000946 
+   2026-11-27 08:34:05 SUCCEEDED   143.7  143.4  47.79  G.2Xx10  03C_DETAIL 0 202606 20261126000946 
+   2026-11-27 07:05:02 SUCCEEDED    85.3   85.1  28.36  G.2Xx10  03B_COMPONENT 0 202606 20261126000946 
+   2026-11-27 06:20:51 SUCCEEDED    41.0   40.7  13.56  G.2Xx10  03A_GROUPINFO 0 202606 20261126000946 
+   2026-11-27 06:01:06 STOPPED      11.5   10.2   3.39  G.2Xx10  03A_GROUPINFO 0 202606 20261126000946 
+   2026-11-27 05:21:27 STOPPED      34.5   33.6  11.19  G.2Xx10  03A_GROUPINFO_COMPLETO_TEST 0 202606 20261126000946 
+   2026-11-27 04:16:36 SUCCEEDED    21.7   21.4   7.13  G.2Xx10  06A_COVERAGEDCO 0 202606 20261126000946 
+   2026-11-27 03:57:17 STOPPED      18.3   17.2   5.75  G.2Xx10  06A_COVERAGEDCO 0 202606 20261126000946 
+   2026-11-27 03:55:55 SUCCEEDED     1.2    1.2   0.39  G.2Xx10  05C_PREAGREEMENT 0 202606 20261126000946 
+   2026-11-27 03:54:34 SUCCEEDED     1.2    1.1   0.36  G.2Xx10  05B_ACUERDO_VERSION 0 202606 20261126000946 
+   2026-11-27 03:52:32 SUCCEEDED     1.8    1.6   0.52  G.2Xx10  05A_ACUERDO_STATIC 0 202606 20261126000946 
+   2026-11-27 03:24:59 SUCCEEDED     2.2    1.9   0.62  G.2Xx10  04C_PROPERTY 0 202606 20261126000946 
+   2026-11-27 02:15:17 STOPPED      66.3   65.8  21.94  G.2Xx10  04C_PROPERTY 0 202606 20261126000946 
+   2026-11-27 02:12:56 SUCCEEDED     1.8    1.8   0.59  G.2Xx10  04D_PRETHIRDPARTY 0 202606 20261126000946 
+   2026-11-27 02:10:35 SUCCEEDED     1.8    1.7   0.57  G.2Xx10  04B_THIRDPARTYROLE 0 202606 20261126000946 
+   2026-11-27 02:08:12 SUCCEEDED     2.0    1.8   0.60  G.2Xx10  04A_PARTICIPATION 0 202606 20261126000946 
+   2026-11-27 00:33:48 SUCCEEDED    23.7   23.5   7.83  G.2Xx10  03C_DETAIL 0 202606 20261126000946 
+   2026-11-26 23:54:42 SUCCEEDED     0.9    0.7   0.23  G.2Xx10  03C_DETAIL 0 202606 20261126000946 
+   2026-11-26 23:17:55 SUCCEEDED    28.0   27.8   9.26  G.2Xx10  03B_COMPONENT 0 202606 20261126000946 
+   2026-11-26 21:14:37 SUCCEEDED    14.5   14.1   4.71  G.2Xx10  03A_GROUPINFO 0 202606 20261126000946 
+   2026-11-26 19:00:51 SUCCEEDED    20.5   20.2   6.72  G.2Xx10  02_OPERACIONES 19 202606 20261126000946 
+   2026-11-26 18:39:52 SUCCEEDED    19.9   19.6   6.52  G.2Xx10  02_OPERACIONES 18 202606 20261126000946 
+   2026-11-26 18:17:29 SUCCEEDED    18.6   18.3   6.11  G.2Xx10  02_OPERACIONES 17 202606 20261126000946 
+   2026-11-26 17:48:47 SUCCEEDED    27.2   26.9   8.97  G.2Xx10  02_OPERACIONES 16 202606 20261126000946 
+   2026-11-26 17:35:25 SUCCEEDED    12.7   12.6   4.21  G.2Xx10  02_OPERACIONES 15 202606 20261126000946 
+   2026-11-26 17:05:27 SUCCEEDED    29.5   29.1   9.71  G.2Xx10  02_OPERACIONES 14 202606 20261126000946 
+   2026-11-26 16:43:24 SUCCEEDED    21.0   20.7   6.89  G.2Xx10  02_OPERACIONES 13 202606 20261126000946 
+   2026-11-26 16:22:42 SUCCEEDED    19.8   19.7   6.58  G.2Xx10  02_OPERACIONES 12 202606 20261126000946 
+   2026-11-26 15:57:18 SUCCEEDED    24.8   24.4   8.14  G.2Xx10  02_OPERACIONES 11 202606 20261126000946 
+   2026-11-26 15:27:18 SUCCEEDED    28.9   28.5   9.51  G.2Xx10  02_OPERACIONES 10 202606 20261126000946 
+   2026-11-26 15:13:46 SUCCEEDED    12.3   12.2   4.06  G.2Xx10  02_OPERACIONES 9 202606 20261126000946 
+   2026-11-26 14:46:04 SUCCEEDED    27.4   26.1   8.71  G.2Xx10  02_OPERACIONES 8 202606 20261126000946 
+   2026-11-26 14:26:00 SUCCEEDED    19.3   19.0   6.34  G.2Xx10  02_OPERACIONES 7 202606 20261126000946 
+   2026-11-26 14:06:39 SUCCEEDED    12.9   12.6   4.19  G.2Xx10  02_OPERACIONES 6 202606 20261126000946 
+   2026-11-26 13:38:00 SUCCEEDED    27.6   27.3   9.11  G.2Xx10  02_OPERACIONES 5 202606 20261126000946 
+   2026-11-26 13:17:53 SUCCEEDED    19.4   19.2   6.39  G.2Xx10  02_OPERACIONES 4 202606 20261126000946 
+   2026-11-26 12:56:47 SUCCEEDED    20.3   20.2   6.74  G.2Xx10  02_OPERACIONES 3 202606 20261126000946 
+   2026-11-26 12:43:28 SUCCEEDED    12.8   12.4   4.14  G.2Xx10  02_OPERACIONES 2 202606 20261126000946 
+   2026-11-26 06:13:30 FAILED        1.4    1.3   0.43  G.2Xx10  02_OPERACIONES 2 202606 20261126000946 AttributeError: module 'pyspark.sql.functions' has no attribute 'pmod'
+   2026-11-26 06:07:32 STOPPED       5.4    4.2   1.42  G.2Xx10  02_OPERACIONES 2 202606 20261126000946 
+   2026-11-26 05:44:06 SUCCEEDED    17.7   17.6   5.88  G.2Xx10  02_OPERACIONES 1 202606 20261126000946 
+   2026-11-26 05:41:20 SUCCEEDED     2.2    1.9   0.64  G.2Xx10  01_UNIVERSO 0 202606 20261126000946 
+   2026-11-26 05:18:40 SUCCEEDED    18.9   18.5   6.16  G.2Xx10  02_OPERACIONES 0 202606 20261126000946 
+   2026-11-26 05:10:26 FAILED        1.9    1.7   0.56  G.2Xx10  02_OPERACIONES 0 202606 20261126000946 AttributeError: module 'pyspark.sql.functions' has no attribute 'pmod'
+   2026-11-26 04:27:49 STOPPED      15.5   14.6   4.85  G.2Xx10  - - 202606 20261125220000 
+   2026-11-26 04:09:49 FAILED        0.9    0.7   0.24  G.2Xx10  - - 202606 20261125220000 IndentationError: unexpected indent (niif-dev-extraccion-estandar-primas-cedidas.py, line 40)
+   2026-11-26 04:04:18 FAILED        1.9    1.6   0.52  G.2Xx10  - - 202606 20261125220000 IllegalArgumentException: For input string: "274238219.0000000000"
+   2026-11-26 03:54:01 FAILED        1.1    0.7   0.22  G.2Xx10  - - 202606 20261125220000 ValueError: version_contrato no soportada
+   2026-11-22 19:41:07 SUCCEEDED     2.2    1.8   0.61  G.2Xx10  - - 202606 20261122144056 
+   2026-11-22 19:15:00 FAILED        0.7    0.4   0.13  G.2Xx10  - - 202606 20261122141425 LAUNCH ERROR | Error downloading from S3 for bucket: niif-dev-assets, key: primas-cedidas/niif-dev-extraccion-estandar-primas-cedidas.py.User: arn:aws:sts::<cuenta>
+-- niif-dev-inventario-primas-cedidas corridas: 3
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-19 06:49:49 SUCCEEDED     2.1    1.9   0.64  G.2Xx10  - - - - 
+   2026-11-19 06:47:00 FAILED        1.1    0.8   0.27  G.2Xx10  - - - - An error occurred while calling o108.getDynamicFrame. java.lang.String cannot be cast to java.lang.Boolean
+   2026-11-19 06:30:07 FAILED        1.1    0.7   0.25  G.2Xx10  - - - - ClientError: An error occurred (AccessDenied) when calling the GetObject operation: User: arn:aws:sts::<cuenta>:assumed-role/niif-dev-extraccion-estandar-op
+-- niif-dev-silver-primas-cedidas corridas: 2
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-28 17:59:56 SUCCEEDED    17.9   17.7   5.91  G.2Xx10  - - 202606 20261126000946 
+   2026-11-28 17:56:09 FAILED        0.5    0.3   0.11  G.2Xx10  - - 202606 20261126000946 LAUNCH ERROR | Error downloading from S3 for bucket: niif-dev-assets, key: primas-cedidas/niif-dev-silver-primas-cedidas.py.User: arn:aws:sts::<cuenta>:assu
+-- niif-dev-validacion-tecnica-primas-cedidas corridas: 0
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+-- corridas de niif-dev-extraccion-estandar-emisiones con una configuracion de cedidas
+   2026-11-20 06:03:14 FAILED 1.2 min {'RUTA_PARAMETROS_EXTRACCION': 's3://niif-dev-assets/primas-cedidas/parametros_extraccion.json', 'RUTA_CONFIG_EXTRACCION': 's3://niif-dev-assets/primas-cedidas/config_extraccion_primas_cedidas.json'} GlueArgumentError: the following arguments are required: --RUTAS_CONFIG_EXTRACCION
+
+== 4. Resumen por job y fase (reloj de cada corrida)
+niif-dev-diagnostico-oracle-primas-cedidas | -                      | corridas   2 ok   1 | ventanas -            | OK: n=1 min=1.7 mediana=1.7 max=1.7 suma=1.7 min | DPU-h ok 0.05
+niif-dev-diagnostico-universo-primas-cedidas | -                      | corridas   1 ok   1 | ventanas -            | OK: n=1 min=2.0 mediana=2.0 max=2.0 suma=2.0 min | DPU-h ok 0.30
+niif-dev-extraccion-estandar-primas-cedidas | -                      | corridas   6 ok   1 | ventanas -            | OK: n=1 min=2.2 mediana=2.2 max=2.2 suma=2.2 min | DPU-h ok 0.61
+niif-dev-extraccion-estandar-primas-cedidas | 01_UNIVERSO            | corridas   1 ok   1 | ventanas 0            | OK: n=1 min=2.2 mediana=2.2 max=2.2 suma=2.2 min | DPU-h ok 0.64
+niif-dev-extraccion-estandar-primas-cedidas | 02_OPERACIONES         | corridas  23 ok  20 | ventanas 0,1,10,11,12,13,14,15,16,17,18,19,2,3,4, | OK: n=20 min=12.3 mediana=19.8 max=29.5 suma=411.5 min | DPU-h ok 135.07
+niif-dev-extraccion-estandar-primas-cedidas | 03A_GROUPINFO          | corridas   3 ok   2 | ventanas 0            | OK: n=2 min=14.5 mediana=27.7 max=41.0 suma=55.5 min | DPU-h ok 18.27
+niif-dev-extraccion-estandar-primas-cedidas | 03A_GROUPINFO_COMPLETO_TEST | corridas   1 ok   0 | ventanas 0            | OK: n=0 | DPU-h ok 0.00
+niif-dev-extraccion-estandar-primas-cedidas | 03B_COMPONENT          | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=28.0 mediana=56.7 max=85.3 suma=113.3 min | DPU-h ok 37.62
+niif-dev-extraccion-estandar-primas-cedidas | 03C_DETAIL             | corridas   3 ok   3 | ventanas 0            | OK: n=3 min=0.9 mediana=23.7 max=143.7 suma=168.3 min | DPU-h ok 55.84
+niif-dev-extraccion-estandar-primas-cedidas | 04A_PARTICIPATION      | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.2 mediana=1.6 max=2.0 suma=3.2 min | DPU-h ok 0.98
+niif-dev-extraccion-estandar-primas-cedidas | 04B_THIRDPARTYROLE     | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.8 mediana=1.9 max=2.0 suma=3.8 min | DPU-h ok 1.11
+niif-dev-extraccion-estandar-primas-cedidas | 04C_PROPERTY           | corridas   3 ok   2 | ventanas 0            | OK: n=2 min=2.2 mediana=286.3 max=570.4 suma=572.6 min | DPU-h ok 190.59
+niif-dev-extraccion-estandar-primas-cedidas | 04D_PRETHIRDPARTY      | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.8 mediana=2.0 max=2.1 suma=3.9 min | DPU-h ok 1.16
+niif-dev-extraccion-estandar-primas-cedidas | 05A_ACUERDO_STATIC     | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.2 mediana=1.5 max=1.8 suma=3.0 min | DPU-h ok 0.89
+niif-dev-extraccion-estandar-primas-cedidas | 05B_ACUERDO_VERSION    | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.2 mediana=1.6 max=2.0 suma=3.1 min | DPU-h ok 0.92
+niif-dev-extraccion-estandar-primas-cedidas | 05C_PREAGREEMENT       | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.2 mediana=1.6 max=1.9 suma=3.2 min | DPU-h ok 0.95
+niif-dev-extraccion-estandar-primas-cedidas | 06A_COVERAGEDCO        | corridas   3 ok   2 | ventanas 0            | OK: n=2 min=21.7 mediana=49.8 max=77.8 suma=99.5 min | DPU-h ok 32.99
+niif-dev-extraccion-estandar-primas-cedidas | 06B_COBERTURA          | corridas   1 ok   1 | ventanas 0            | OK: n=1 min=351.1 mediana=351.1 max=351.1 suma=351.1 min | DPU-h ok 116.92
+niif-dev-extraccion-estandar-primas-cedidas | 07_CATALOGOS           | corridas   1 ok   1 | ventanas 0            | OK: n=1 min=2.5 mediana=2.5 max=2.5 suma=2.5 min | DPU-h ok 0.71
+niif-dev-inventario-primas-cedidas | -                      | corridas   3 ok   1 | ventanas -            | OK: n=1 min=2.1 mediana=2.1 max=2.1 suma=2.1 min | DPU-h ok 0.64
+niif-dev-silver-primas-cedidas | -                      | corridas   2 ok   1 | ventanas -            | OK: n=1 min=17.9 mediana=17.9 max=17.9 suma=17.9 min | DPU-h ok 5.91
+
+== 5. Resumen por lote (todas las fases de un lote)
+Traceback (most recent call last):
+  File "<stdin>", line 188, in <module>
+TypeError: sequence item 0: expected str instance, NoneType found

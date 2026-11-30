@@ -28,7 +28,8 @@ malla: pcr-cedidas
 ## Estado
 - En Alfa (traído el 2026-11-30): `origin/quality`, commit `9adb82c`. Otras ramas y despliegue: por confirmar. Huellas sha256 (12) de `quality`: extracción `2904f364d82a`, validación `81e0f64a4e39`.
 - **En el plan PCR desde el 2026-11-30** ([[proceso-pcr]]). Humano, con líneas citadas: `Tareas\Modularizacion\PCR\02-primas-cedidas\` (README, `plan-repo-pcr-cedidas.md`, `validaciones\scripts\medir-tiempos-cedidas-dev.sh`). Sin código cambiado.
-- **En DEV (CloudTrail 27 nov, `Tareas\Fixs\emisionesprod27\salidas\`):** `niif-dev-{extraccion-estandar,diagnostico-oracle,inventario}-primas-cedidas`, modificados por un usuario SSO, no por IaC. Tiempos: sin medir; según el usuario (2026-11-30) una corrida completa dura casi 20 h, por eso no se relanza: se leen las existentes.
+- **En DEV (medido 2026-11-30, `validaciones\salidas\medir-tiempos-cedidas-dev-20261130-195549.txt`):** 6 jobs fuera de IaC (extracción G.2X×10, validación sin corridas, Silver, 3 de diagnóstico). **El job de extracción corre otro script:** `primas-cedidas/niif-dev-extraccion-estandar-primas-cedidas.py` (379 líneas, sha `59c1ebd928fb`), no el de `quality` que Jenkins publicó en `glue-resources/pcr-cedidas/jobs/`. La validación de DEV sí = `quality`.
+- **Línea base (lote `20261126000946`, corridas a mano, sin Step Function):** 1.695,9 min (28,3 h) y 561,9 DPU-h sumando la última corrida exitosa por fase/ventana; 03A→07 = 21,4 h (las "casi 20 h" del usuario). `04C` 570, `02` 412 (20 ventanas), `06B` 351, `03C` 144, `03B` 85, `06A` 78 min = 97 %. Meta 1,5 h (×19). En `tiempos\registro-tiempos.csv`. El script se cortó en la sección 5: falta una 2.ª corrida (secciones 5-10 y diferencia DEV frente a `quality`).
 
 ## Brechas y relacionadas
 Verificadas en código el 2026-11-30; reciben ID cuando DEV las confirme.

@@ -3,6 +3,7 @@ export AWS_PAGER=""
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
 OUT="medir-tiempos-cedidas-dev-$(date +%Y%m%d-%H%M%S).txt"
 python3 - > "$OUT" 2>&1 <<'EOF'
+import difflib
 import hashlib
 import json
 import re
@@ -20,7 +21,12 @@ EJECUCIONES_SFN = 30
 HISTORIAL_SFN = 2
 MAX_EVENTOS_SFN = 60000
 DPU_POR_WORKER = {"G.025X": 0.25, "G.1X": 1, "G.2X": 2, "G.4X": 4, "G.8X": 8, "Standard": 1}
-SHA_QUALITY = {"extraccion_estandar_cedida.py": "2904f364d82a", "validacion_tecnica_cedidas.py": "81e0f64a4e39"}
+SHA_QUALITY = {"2904f364d82a": "extraccion_estandar_cedida.py", "81e0f64a4e39": "validacion_tecnica_cedidas.py"}
+REFERENCIA_JENKINS = {
+    "niif-dev-extraccion-estandar-primas-cedidas": "s3://niif-dev-assets/glue-resources/pcr-cedidas/jobs/extraccion_estandar_cedida.py",
+    "niif-dev-validacion-tecnica-primas-cedidas": "s3://niif-dev-assets/glue-resources/pcr-cedidas/jobs/validacion_tecnica_cedidas.py",
+}
+MAX_LINEAS_DIFF = 600
 EM_DATASETS = ("em_3", "em_opr", "em_pub_acu", "em_st_cob")
 PREFIJO_DESPLIEGUE = ("niif-dev-assets", "glue-resources/pcr-cedidas/")
 CLAVE_SENSIBLE = re.compile(r"pass|secret|token|clave|credential", re.I)
@@ -128,9 +134,29 @@ for j in jobs:
         continue
     nombre = uri.rsplit("/", 1)[-1]
     sha = hashlib.sha256(cuerpo).hexdigest()[:12]
-    esperado = SHA_QUALITY.get(nombre)
-    veredicto = "IGUAL A QUALITY" if sha == esperado else ("DISTINTO DE QUALITY" if esperado else "SIN REFERENCIA")
-    p("--", j["Name"], "|", nombre, "| sha", sha, "| lineas", cuerpo.count(b"\n"), "|", veredicto)
+    igual = SHA_QUALITY.get(sha)
+    veredicto = f"IGUAL A QUALITY ({igual})" if igual else "NO ES UN ARCHIVO DE QUALITY"
+    try:
+        b, k = separar_s3(uri)
+        modificado = str(s3.head_object(Bucket=b, Key=k)["LastModified"])[:19]
+    except Exception as exc:
+        modificado = type(exc).__name__
+    p("--", j["Name"], "|", nombre, "| sha", sha, "| lineas", cuerpo.count(b"\n"), "| escrito", modificado, "|", veredicto)
+    referencia = REFERENCIA_JENKINS.get(j["Name"])
+    if not referencia or igual:
+        continue
+    try:
+        base = leer_s3(referencia).decode("utf-8", "replace").splitlines()
+    except Exception as exc:
+        p("   no se pudo leer la referencia", referencia, type(exc).__name__)
+        continue
+    diferencia = list(difflib.unified_diff(base, cuerpo.decode("utf-8", "replace").splitlines(),
+                                           "jenkins/" + referencia.rsplit("/", 1)[-1], "job/" + nombre, lineterm="", n=1))
+    p(f"   diferencia con lo que publico Jenkins ({referencia}): {len(diferencia)} lineas")
+    for linea in diferencia[:MAX_LINEAS_DIFF]:
+        p("   |", linea)
+    if len(diferencia) > MAX_LINEAS_DIFF:
+        p("   | ... recortado")
 b, pref = PREFIJO_DESPLIEGUE
 p("-- objetos en", f"s3://{b}/{pref}")
 try:
@@ -146,10 +172,11 @@ for j in jobs:
     lista = corridas_de(j["Name"])
     p("--", j["Name"], "corridas:", len(lista))
     p(f"   {'inicio':<19} {'estado':<10} {'reloj':>6} {'ejec':>6} {'DPU-h':>6} {'worker':>8}  fase ventana periodo lote error")
+    por_defecto = {k.lstrip("-"): v for k, v in (j.get("DefaultArguments") or {}).items()}
     for r in lista:
-        a = argumentos(r)
+        a = {**por_defecto, **argumentos(r)}
         corridas.append((j["Name"], r, a))
-        error = (r.get("ErrorMessage") or "").replace("\n", " ")[:160]
+        error = limpiar((r.get("ErrorMessage") or "").replace("\n", " "))[:160]
         p(f"   {str(r.get('StartedOn'))[:19]:<19} {r['JobRunState']:<10} {minutos(reloj(r)):>6} "
           f"{minutos(r.get('ExecutionTime')):>6} {dpu_horas(r):>6.2f} {str(r.get('WorkerType')) + 'x' + str(r.get('NumberOfWorkers')):>8}  "
           f"{a.get('FASE', '-')} {a.get('VENTANA_ID', '-')} {a.get('PERIODO_NEGOCIO', '-')} {a.get('LOTE_CARGUE_ID', '-')} {error}")
@@ -159,7 +186,7 @@ try:
         a = argumentos(r)
         if any(FILTRO in str(v).lower() for v in a.values()):
             p("  ", str(r.get("StartedOn"))[:19], r["JobRunState"], minutos(reloj(r)), "min",
-              {k: v for k, v in a.items() if FILTRO in str(v).lower()}, (r.get("ErrorMessage") or "")[:160])
+              {k: v for k, v in a.items() if FILTRO in str(v).lower()}, limpiar(r.get("ErrorMessage") or "")[:160])
 except Exception as exc:
     p("   no se pudo leer:", type(exc).__name__)
 
@@ -183,7 +210,7 @@ for (nombre, lote), items in lotes:
     inicio = min(r["StartedOn"] for r, _ in items)
     fines = [r["CompletedOn"] for r, _ in items if r.get("CompletedOn")]
     ok = [(r, a) for r, a in items if r["JobRunState"] == "SUCCEEDED"]
-    fases_ok = sorted({a.get("FASE") for _, a in ok})
+    fases_ok = sorted({a.get("FASE") or "-" for _, a in ok})
     estados = defaultdict(int)
     for r, _ in items:
         estados[r["JobRunState"]] += 1
@@ -191,6 +218,24 @@ for (nombre, lote), items in lotes:
     p(f"{nombre} | lote {lote} | periodo {items[0][1].get('PERIODO_NEGOCIO')} | inicio {str(inicio)[:19]} | "
       f"reloj {minutos(total_reloj)} min | suma ejec {minutos(sum(r.get('ExecutionTime') or 0 for r, _ in items))} min | "
       f"DPU-h {sum(dpu_horas(r) for r, _ in items):.2f} | corridas {dict(estados)} | fases ok {len(fases_ok)}: {','.join(fases_ok)}")
+    ultima = {}
+    for r, a in ok:
+        clave = (a.get("FASE") or "-", a.get("VENTANA_ID") or "-")
+        if clave not in ultima or r["StartedOn"] > ultima[clave]["StartedOn"]:
+            ultima[clave] = r
+    if not ultima or set(ultima) == {("-", "-")}:
+        continue
+    p("   -- cadena completa: ultima corrida exitosa de cada fase y ventana")
+    por_fase_lote = defaultdict(list)
+    for (fase, _), r in ultima.items():
+        por_fase_lote[fase].append(r)
+    for fase, rs in sorted(por_fase_lote.items()):
+        p(f"      {fase:<28} corridas {len(rs):>3} | suma {minutos(sum(reloj(r) or 0 for r in rs)):>7} min | "
+          f"DPU-h {sum(dpu_horas(r) for r in rs):>7.2f} | de {str(min(r['StartedOn'] for r in rs))[:19]} a "
+          f"{str(max(r['CompletedOn'] for r in rs if r.get('CompletedOn')))[:19]}")
+    elegidas = list(ultima.values())
+    p(f"      TOTAL                        corridas {len(elegidas):>3} | suma {minutos(sum(reloj(r) or 0 for r in elegidas)):>7} min | "
+      f"DPU-h {sum(dpu_horas(r) for r in elegidas):>7.2f}")
 
 titulo("6. Step Functions con '" + FILTRO + "' en el nombre o en su definicion")
 maquinas = []
@@ -302,9 +347,10 @@ for uri, cfg in configs.items():
 
 titulo("8. Archivos de control por fase (ultimos " + str(LOTES_CON_CONTROL) + " lotes)")
 lotes_recientes = [lote for (_, lote), _ in lotes][:LOTES_CON_CONTROL]
-p(f"{'lote':<16} {'fase':<22} {'v':>2} {'dataset':<32} {'filas':>12} {'metodo':<34} {'llaves':>10} {'grupos':>6}")
+p(f"{'lote':<16} {'fase':<22} {'v':>2} {'dataset':<32} {'filas':>12} {'metodo':<34} {'llaves':>10} {'grupos':>6}  escrito")
+controles_leidos = set()
 for nombre, r, a in corridas:
-    if a.get("LOTE_CARGUE_ID") not in lotes_recientes or r["JobRunState"] != "SUCCEEDED":
+    if a.get("LOTE_CARGUE_ID") not in lotes_recientes or r["JobRunState"] != "SUCCEEDED" or not a.get("FASE"):
         continue
     cfg = configs.get(a.get("RUTA_CONFIG_EXTRACCION"))
     plantilla = ((cfg or {}).get("salida") or {}).get("control_fase")
@@ -314,14 +360,18 @@ for nombre, r, a in corridas:
     datos = dict(a)
     datos["JOB_NAME"] = nombre
     uri = render(plantilla, datos)
+    if uri in controles_leidos:
+        continue
+    controles_leidos.add(uri)
     try:
         control = leer_json(uri)
     except Exception as exc:
         p(a.get("LOTE_CARGUE_ID"), a.get("FASE"), "control no leido", uri, type(exc).__name__)
         continue
     for dataset, d in (control.get("datasets") or {}).items():
-        p(f"{a.get('LOTE_CARGUE_ID'):<16} {a.get('FASE'):<22} {a.get('VENTANA_ID'):>2} {dataset:<32} {str(d.get('filas')):>12} "
-          f"{str(d.get('metodo_extraccion', '-')):<34} {str(d.get('llaves', '-')):>10} {str(d.get('grupos', '-')):>6}")
+        p(f"{str(a.get('LOTE_CARGUE_ID')):<16} {str(a.get('FASE')):<22} {str(a.get('VENTANA_ID')):>2} {dataset:<32} "
+          f"{str(d.get('filas')):>12} {str(d.get('metodo_extraccion', '-')):<34} {str(d.get('llaves', '-')):>10} "
+          f"{str(d.get('grupos', '-')):>6}  {str(control.get('fecha_utc'))[:19]}")
 
 titulo("9. Dependencia de Emisiones (READY y tablas em_*)")
 vistas = set()
