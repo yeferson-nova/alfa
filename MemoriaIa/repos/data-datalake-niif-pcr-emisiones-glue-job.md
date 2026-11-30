@@ -32,7 +32,7 @@ malla: transversal
 - Código nuevo nuestro: ninguno.
 - **Modularización (2026-11-20):** está en nuestro alcance (job de Glue, pasos 2 y 3). Entra en [[modularizacion-extraccion]]; sus copias en DEV son ARQ-60 ([[auditoria-extraccion-2026-11]]).
 
-- **README reescrito (2026-11-30, `807df66` en `feature/pcr-emisiones-tiempos`):** índice, cadena que lo llama (programación → manager → scheduler → `configuration-general` → Step Function), entradas, conexión, salidas, armado de SQL, paralelo y cascada en 4 niveles, flags, filtro en Spark, formas de ejecución y errores frecuentes.
+- **README reescrito (2026-11-30, `807df66` en `feature/pcr-emisiones-tiempos`, enviado al corporativo el 2026-11-30 en el lote `20261130-111853`; aplicación allá por confirmar):** índice, cadena que lo llama (programación → manager → scheduler → `configuration-general` → Step Function), entradas, conexión, salidas, armado de SQL, paralelo y cascada en 4 niveles, flags, filtro en Spark, formas de ejecución y errores frecuentes.
 
 ## Brechas y relacionadas
 - **ARQ-61** rutas quemadas por ambiente (`:52-53`, `:581`) y **ARQ-63** checkpoint reutilizado / `SUCCESS` con fuentes `INCOMPLETA` (`:607-611`, `:768-776`), versión `quality` `e1a13ac2`. Caso: [[inprod-pcr-emisiones-202606]].

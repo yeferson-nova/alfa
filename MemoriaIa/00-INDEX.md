@@ -1,7 +1,7 @@
 ---
 tipo: contexto
 estado: vigente
-actualizado: 2026-11-27
+actualizado: 2026-11-30
 ---
 # Índice de la memoria de IA
 
@@ -26,6 +26,7 @@ actualizado: 2026-11-27
 | Cómo se programa una malla (PRG → schedule → configuradora → Step Function) o por qué no arrancó | [[programacion-mallas]] |
 | Observabilidad: logs, ID de punta a punta, duraciones, tableros y alertas | [[roadmap-observabilidad]] |
 | Optimizar el proceso PCR (Emisiones, Primas Cedidas, Reaseguros, Primas PCR) | [[proceso-pcr]], luego [[modularizacion-extraccion]] |
+| La Oracle Acsel-e de PCR: conexión, reglas, tamaños e índices de sus tablas, qué la hace lenta, partición y pendientes con el DBA | [[oracle-acsele-pcr]] |
 | Modularizar un componente (extracción, remediación, validación, SCD) y cerrar su deuda técnica | [[modularizacion]], luego la nota del componente (ej. [[modularizacion-extraccion]]) |
 | Cómo escribir código (estructura, errores, logs, pruebas, nombres) | [[est-desarrollo-hexagonal]] y [[est-gobierno-devops-niif]] |
 | Formato de un PR (título, base, plantilla de descripción) | [[est-pull-requests]] |
@@ -64,12 +65,13 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[arquitectura-propuesta-niif17]]: nuestra segunda arquitectura (lambdas que faltan en la `Página-2`) y dónde difiere de la aprobada
 - [[familia-mallas-alfaprd]]: las 6 mallas, jobs del diagrama frente a los desplegados
 - [[inventario-lambdas]]: lambdas y Step Functions de DEV, con la evidencia de la limpieza
+- [[oracle-acsele-pcr]]: Oracle Acsel-e común a las mallas PCR: conexión, reglas, 93 tablas con tamaños e índices, lentitud, partición y pendientes con el DBA
 - [[programacion-mallas]]: cómo una malla pasa de programada a corriendo, dónde se decide el destino, diferencias por ambiente y diagnóstico
 - [[repos-alfa-notificacion]]: hallazgos R-01 a R-06 de los repos de la cadena de notificación
 - [[marco-normativo]]: Ley 1581, Decreto 1377 y circulares de la SFC
 - [[entorno-local-localstack]]: pruebas locales con LocalStack
 
-**repos:** [[00-mapa-repos]] (tabla de los 36 repos, con enlace a cada ficha)
+**repos:** [[00-mapa-repos]] (tabla de los 37 repos, con enlace a cada ficha)
 
 **features:**
 - [[tareas-aws]]: las tres tareas asignadas (T1 notificaciones, T2 configuración, T3 validaciones)
