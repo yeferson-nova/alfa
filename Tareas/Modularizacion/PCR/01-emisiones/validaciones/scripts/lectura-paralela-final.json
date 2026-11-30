@@ -1,0 +1,15 @@
+{
+  "pcr_vida": {
+    "acsele_alfa/prepolicy": {"habilitada": true, "columna_particion": "PK", "limite_inferior": "64595937022", "limite_superior": "64758441334", "numero_particiones": "4"},
+    "acsele_alfa/insuranceobjectdco": {"habilitada": true, "columna_particion": "OPERATIONPK", "limite_inferior": "1058383073", "limite_superior": "1062367824", "numero_particiones": "4"},
+    "acsele_alfa/urvdeudores": {"habilitada": true, "columna_particion": "PK", "limite_inferior": "64597840901", "limite_superior": "64758387847", "numero_particiones": "4"},
+    "acsele_alfa/thirdpartymovementpolicy": {"habilitada": true, "columna_particion": "OPERATIONPK", "limite_inferior": "1058383073", "limite_superior": "1062367824", "numero_particiones": "4"},
+    "acsele_alfa/eventdco": {"habilitada": false, "numero_particiones": "1"},
+    "acsele_alfa/oavdeudores": {"habilitada": false, "numero_particiones": "1"},
+    "acsele_alfa/stpo_policyparticipationdco": {"habilitada": false, "numero_particiones": "1"},
+    "acsele_alfa/prethirdparty": {"habilitada": false, "numero_particiones": "1"}
+  },
+  "generales": {
+    "stpo_policyparticipationdco": {"habilitada": true, "columna_particion": "DCOID", "limite_inferior": "47371898044", "limite_superior": "65268227147", "numero_particiones": "4"}
+  }
+}

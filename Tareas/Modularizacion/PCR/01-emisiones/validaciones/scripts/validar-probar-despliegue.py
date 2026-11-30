@@ -397,6 +397,23 @@ def escenarios_ejecutar(configs, etiqueta):
               and not b.config("pcr_vida")["control_extraccion"].get("medir_lectura"), out)
     b.cerrar()
 
+    def copiar_final(x):
+        for nombre in ("plan-final.json", "lectura-paralela-final.json"):
+            x.escribir(nombre, json.load(open(os.path.join(AQUI, nombre), encoding="utf-8")))
+    final = json.load(open(os.path.join(AQUI, "lectura-paralela-final.json"), encoding="utf-8"))
+    b, out, st = lanzar(configs, "ejecutar", "plan-final.json", preparar=copiar_final)
+    pcr, gen = b.config("pcr_vida"), b.config("generales")
+    partidas = sorted(t["tabla_relativa"] for t in tablas(pcr) if t.get("lectura_paralela", {}).get("habilitada"))
+    comprobar(f"{etiqueta} plan-final.json: 4 tablas partidas en PCR Vida + Generales, oavdeudores y eventdco sin partir, "
+              f"sin sombra ni medir_lectura, validado por el codigo del job",
+              len(st["lanzadas"]) == 1
+              and partidas == sorted(t for t, blq in final["pcr_vida"].items() if blq["habilitada"])
+              and por_relativa(gen)["stpo_policyparticipationdco"]["lectura_paralela"] == final["generales"]["stpo_policyparticipationdco"]
+              and not any("filtro_spark" in t for c in (pcr, gen) for t in tablas(c))
+              and "medir_lectura" not in pcr["control_extraccion"]
+              and "el codigo del job acepta las 3 configuraciones" in out, out)
+    b.cerrar()
+
     def copiar_sombra_oav(x):
         for nombre in ("plan-sombra-oav.json", "filtro-spark-oav.json", "lectura-paralela-v2.json"):
             x.escribir(nombre, json.load(open(os.path.join(AQUI, nombre), encoding="utf-8")))
