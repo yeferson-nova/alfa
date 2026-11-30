@@ -26,12 +26,17 @@ malla: pcr-cedidas
 - `src/jobs/extraccion_estandar_cedida.py` (312 líneas) y `src/jobs/validacion_tecnica_cedidas.py` (1.088 líneas). Sin `tests/`; `Dockerfile` y `tox.init` vacíos. No es hexagonal.
 
 ## Estado
-- En Alfa (traído el 2026-11-30): `origin/quality`, commit `9adb82c`. Otras ramas y despliegue: por confirmar.
+- En Alfa (traído el 2026-11-30): `origin/quality`, commit `9adb82c`. Otras ramas y despliegue: por confirmar. Huellas sha256 (12) de `quality`: extracción `2904f364d82a`, validación `81e0f64a4e39`.
+- **En el plan PCR desde el 2026-11-30** ([[proceso-pcr]]). Humano, con líneas citadas: `Tareas\Modularizacion\PCR\02-primas-cedidas\` (README, `plan-repo-pcr-cedidas.md`, `validaciones\scripts\medir-tiempos-dev.sh`). Sin código cambiado.
+- **En DEV (CloudTrail 27 nov, `Tareas\Fixs\emisionesprod27\salidas\`):** `niif-dev-{extraccion-estandar,diagnostico-oracle,inventario}-primas-cedidas`, modificados por un usuario SSO, no por IaC. Tiempos: sin medir.
 
 ## Brechas y relacionadas
-- **README desactualizado (propuesta, sin ID):** nombra `extraccion_estandar_primas_cedidas.py` y `validacion_tecnica_primas_cedidas.py` (los archivos son `..._cedida.py` y `..._cedidas.py`), un árbol con `tests/`, `Makefile`, `requirements.txt` y `run_local.sh` que no existen, y una tabla de origen (`ANP_*`, `PRV_*`) que no es la del código (`REINSURANCEOPERATION*`, `RI_PARTICIPATION`...).
-- **Sin pruebas ni calidad (propuesta):** `tox.ini` corre `pytest tests` (carpeta inexistente) con cobertura mínima 0 y `py38`/`py310`, mientras Sonar usa Python 3.12; el estándar pide pruebas ([[est-desarrollo-hexagonal]]).
-- **Pipeline (por confirmar):** el `Jenkinsfile` llama `glueJobsNiffPipeline`; los demás repos de Glue usan `glueJobsPipeline` o `glueJobsPipelineNiif`.
-- **Observabilidad (propuesta):** usa `print` y no el contrato `niif17-log/1` ([[roadmap-observabilidad]]).
-- **Costo de lectura (propuesta):** cada dataset se relee de S3 para contarlo, y las llaves se cuentan y se traen al driver (`count` y `collect`) antes de armar el `IN`.
+Verificadas en código el 2026-11-30; reciben ID cuando DEV las confirme.
+- **Lectura completa con más de 5.000 llaves** (`:161-164`) en 20 particiones por defecto (`:98-103`, 20 sesiones a Oracle) sobre tablas de 417 a 6.195 M filas ([[oracle-acsele-pcr]]); fase 2 recorre `REINSURANCEOPERATION` por ventana sin usar `IX_RO_CXT01`. *Hipótesis:* pone el tiempo.
+- **Contrato roto:** la validación exige `parametros_extraccion.json` (`:445-459` de la validación); la extracción solo escribe `control_fase` (`:305-311`).
+- **`em_*` y `READY` sin productor** en los repos (tablas intermedias de `M1_EMISIONES.sql`, `:212-220`).
+- Sin IaC (job ni Step Function), sin JSON en `cfg-datalake-niif-config-s3` ni módulo en la configuradora.
+- Calidad: siempre `SUCCESS`, `print` sin `niif17-log/1`, `ID_EJECUCION` sin validar, valores fijos, sin pruebas (`tox.ini` con cobertura 0), README de otro componente, `glueJobsNiffPipeline` por confirmar. Validación = copia de la de Emisiones.
+- Preguntas en [[preguntas-abiertas]] §PCR Primas Cedidas.
+
 - Relacionado: [[oracle-acsele-pcr]], [[modularizacion-extraccion]], [[repo-alfa-repos]]

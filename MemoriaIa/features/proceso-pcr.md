@@ -1,7 +1,7 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-11-25
+actualizado: 2026-11-30
 ---
 # Proceso PCR: optimización, modularización y observabilidad
 
@@ -33,4 +33,6 @@ actualizado: 2026-11-25
 
 ## Estado
 - Malla 1: línea base medida (tiempo por tabla y uso del clúster) y registrada en [[tiempos-pcr-emisiones]]. Pool de sesiones = 1 hoy, parametrizable; el clúster se queda igual y se usa al máximo. **Código modular listo (2026-11-25):** rama `feature/pcr-emisiones-modular` en `alfa-repos`, 155 pruebas en verde, 98 % de cobertura, mismo comportamiento que QA. Siguen: empaquetado (DevOps), equivalencia en DEV, deuda técnica, observabilidad y optimización. Detalle técnico en [[modularizacion-extraccion]].
-- Mallas 2 a 4: pendientes (Manuel).
+- Malla 1: corrida final en DEV de 128,8 min (2:09), cifras iguales ([[tiempos-pcr-emisiones]]).
+- **Malla 2 (Primas Cedidas), desde 2026-11-30:** la versión base de Manuel está en `quality` (`9adb82c`). Análisis del código y plan en `Tareas\Modularizacion\PCR\02-primas-cedidas\`; ficha [[data-datalake-niif-pcr-cedidas-glue-job]]. Sigue medir en DEV las corridas existentes. Entrega 2026-12-05.
+- Mallas 3 y 4: pendientes (Manuel).

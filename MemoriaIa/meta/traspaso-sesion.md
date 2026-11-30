@@ -1,11 +1,17 @@
 ---
 tipo: contexto
 estado: vigente
-actualizado: 2026-11-27
+actualizado: 2026-11-30
 ---
 # Traspaso entre sesiones (leer primero en una sesión nueva o remota)
 
 Este es el estado al 2026-11-11 para que otra sesión de Claude (local o remota) siga sin perder contexto. **La memoria local de Claude (`~/.claude/...`) está vacía; todo vive en este repo.** Hay que leer `CLAUDE.md` (el índice), esta nota y la skill `.claude\skills\niif17-alfa\`. **Ojo:** `.claude` está en `.gitignore`, así que la skill solo existe en la máquina del usuario. Una sesión remota no la tiene y se guía por esta nota y por [[est-desarrollo-hexagonal]].
+
+## Sesión 2026-11-30: PCR Primas Cedidas (malla 2) entra al plan
+- **Emisiones cerrada en tiempo:** corrida final en DEV de 128,8 min (2:09), PASS ([[tiempos-pcr-emisiones]]).
+- **Cedidas:** repo [[data-datalake-niif-pcr-cedidas-glue-job]] (`quality` `9adb82c`). Carpeta `Tareas\Modularizacion\PCR\02-primas-cedidas\` con README, `plan-repo-pcr-cedidas.md` y `validaciones\scripts\medir-tiempos-dev.sh` (solo lectura, sha `e829cb2e00da`; probado en seco con `boto3` simulado). **Nada de código cambiado.**
+- **Verificado en código:** una fase por corrida; con más de 5.000 llaves lee tablas completas de 400 a 6.000 M filas en 20 particiones; la validación espera `parametros_extraccion.json` que la extracción no escribe; las `em_*` de Emisiones no las produce ningún job de los repos; sin IaC ni configuración versionada. Detalle en la ficha.
+- **Siguiente:** el usuario corre el script en CloudShell de DEV y trae la salida a `validaciones\salidas\`. Con eso: línea base, IDs de brecha y orden para el paso 1. Entrega el 2026-12-05 ([[pendientes]]).
 
 ## Sesión 2026-11-27 (tarde): incidente de Emisiones en PRD tras el cambio 9557121
 - **Caso:** [[inprod-emisiones-despliegue-prd-20261126]]. Carpeta: `Tareas\Fixs\emisionesprod27\` (README, script de diagnóstico, salidas de PRD y DEV, respuesta al correo).

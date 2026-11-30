@@ -8,7 +8,7 @@ PCR es un proceso de **4 mallas en cadena**. Cada una extrae, prepara y se certi
 | # | Malla | Qué produce | Certifica | Consulta base | Estado |
 |---|---|---|---|---|---|
 | 1 | [Emisiones](01-emisiones/README.md) | Primas emitidas (PCR Vida, Generales y Satélites) | Operaciones | `M1_EMISIONES.sql` | **Existe y corre.** Es la que se optimiza primero |
-| 2 | [Primas Cedidas](02-primas-cedidas/README.md) | Primas cedidas a reaseguradores | Operaciones | `M2_PRIMAS_CEDIDAS.sql` | En construcción (línea base de Manuel) |
+| 2 | [Primas Cedidas](02-primas-cedidas/README.md) | Primas cedidas a reaseguradores | Operaciones | `M2_PRIMAS_CEDIDAS.sql` | **Versión base en el repo (28 nov).** Siguiente: medir en DEV las corridas que ya existen |
 | 3 | [Reaseguros](03-reaseguros/README.md) | Primas de reaseguros | Área de Reaseguros | `M3_REASEGUROS.sql` | En construcción (línea base de Manuel) |
 | 4 | [Primas PCR](04-primas-pcr/README.md) | `pcr_detalle`, `pcr_totales` y `pcr_comisiones` | Actuaría | `M4_PRIMAS_PCR.sql` | En construcción (línea base de Manuel) |
 
