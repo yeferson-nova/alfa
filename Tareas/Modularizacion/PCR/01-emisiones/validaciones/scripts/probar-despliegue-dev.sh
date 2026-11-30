@@ -14,7 +14,9 @@
 #   tiempo            concurrencia + lectura_paralela, sin sombra ni medir_lectura (corrida limpia de tiempo)
 #   mi-plan.json      {"sombra": bool, "concurrencia": true | {...}, "medir_lectura": bool,
 #                      "lectura_paralela": "archivo.json" | {"caso": {"tabla_relativa": {bloque}}},
-#                      "filtro_spark": "archivo.json" | {"caso": {"tabla_relativa": {bloque filtro_spark}}}}
+#                      "filtro_spark": "archivo.json" | {"caso": {"tabla_relativa": {bloque filtro_spark}}},
+#                      "configuracion_base": "pruebas-modular/<fecha>"}  (sin configuradora: toma los
+#                      config-original-<caso>.json de ese respaldo y les pone lote e id nuevos, como la configuradora)
 # Los modos viejos siguen: ejecutar-sombra, ejecutar-concurrencia, ejecutar-diagnostico, ejecutar-lectura-paralela [ID].
 # Antes de escribir se valida todo (archivos, casos, tablas, bloques) y despues la configuracion de prueba con el
 # codigo del job (el mismo modulos.zip de la corrida); si algo falla no se escribe ni se lanza nada.
@@ -70,7 +72,10 @@ PLANES = {
 }
 MODOS_VIEJOS = {"ejecutar-sombra": "sombra", "ejecutar-concurrencia": "concurrencia",
                 "ejecutar-diagnostico": "diagnostico", "ejecutar-lectura-paralela": "lectura-paralela"}
-CLAVES_PLAN = ("sombra", "concurrencia", "medir_lectura", "lectura_paralela", "filtro_spark")
+CLAVES_PLAN = ("sombra", "concurrencia", "medir_lectura", "lectura_paralela", "filtro_spark", "configuracion_base")
+PREFIJO_CONFIG_ORIGINAL = "config-original-"
+ORDEN_CASOS = ("pcr_vida", "generales", "satelites")
+CAMPOS_BASE = ("nombre_caso", "periodo_negocio", "lote_cargue_id", "id_ejecucion", "archivo_activo_uri")
 CLAVES_RANGO = ("columna_particion", "limite_inferior", "limite_superior")
 MIN_PARTICIONES = 2
 CLAVES_FILTRO = ("modo", "consulta_lectura", "cruces", "distinct", "max_filas")
@@ -334,6 +339,43 @@ def leer_json_local(nombre, errores):
         return None
 
 
+def cargar_base(carpeta, errores):
+    if not os.path.isdir(carpeta):
+        errores.append(f"configuracion_base: no existe la carpeta {carpeta}")
+        return None
+    base = {}
+    for archivo in sorted(os.listdir(carpeta)):
+        if not (archivo.startswith(PREFIJO_CONFIG_ORIGINAL) and archivo.endswith(".json")):
+            continue
+        cfg = leer_json_local(os.path.join(carpeta, archivo), errores)
+        if not isinstance(cfg, dict):
+            continue
+        faltan = [k for k in CAMPOS_BASE if cfg.get(k) in (None, "")]
+        if faltan:
+            errores.append(f"configuracion_base: {archivo} no trae {faltan}")
+            continue
+        base[cfg["nombre_caso"]] = cfg
+    if not base:
+        errores.append(f"configuracion_base: {carpeta} no tiene archivos {PREFIJO_CONFIG_ORIGINAL}<caso>.json")
+    elif len({c["periodo_negocio"] for c in base.values()}) != 1:
+        errores.append("configuracion_base: los casos tienen periodos distintos")
+    return base
+
+
+def configs_desde_base(base):
+    ahora = datetime.now(timezone.utc)
+    periodo = next(iter(base.values()))["periodo_negocio"]
+    lote = int(ahora.strftime("%Y%m%d%H%M%S"))
+    id_ejecucion = f"EMISIONES-{periodo}-{ahora.strftime('%Y%m%dT%H%M%SZ')}"
+    configs = {}
+    for caso in [c for c in ORDEN_CASOS if c in base] + [c for c in base if c not in ORDEN_CASOS]:
+        cfg = copy.deepcopy(base[caso])
+        cfg["lote_cargue_id"], cfg["id_ejecucion"] = lote, id_ejecucion
+        configs[cfg["archivo_activo_uri"]] = cfg
+    return configs, {"rutasConfigExtraccion": list(configs), "periodoNegocio": periodo,
+                     "loteCargueId": lote, "idEjecucion": id_ejecucion}
+
+
 def cargar_plan(nombre):
     errores = []
     crudo = dict(PLANES[nombre]) if nombre in PLANES else leer_json_local(nombre, errores)
@@ -343,7 +385,14 @@ def cargar_plan(nombre):
         return None, [f"{nombre}: el plan debe ser un objeto JSON"]
     errores += [f"{nombre}: clave desconocida '{k}' (validas: {', '.join(CLAVES_PLAN)})" for k in crudo if k not in CLAVES_PLAN]
     plan = {"nombre": nombre, "sombra": bool(crudo.get("sombra")), "medir_lectura": bool(crudo.get("medir_lectura")),
-            "concurrencia": None, "lectura_paralela": None, "filtro_spark": None}
+            "concurrencia": None, "lectura_paralela": None, "filtro_spark": None, "configuracion_base": None}
+    base = crudo.get("configuracion_base")
+    if base not in (None, False, ""):
+        if not isinstance(base, str):
+            errores.append(f"{nombre}: 'configuracion_base' debe ser la carpeta de un respaldo (pruebas-modular/<fecha>)")
+        else:
+            plan["_base"] = cargar_base(base, errores)
+            plan["configuracion_base"] = base
     concurrencia = crudo.get("concurrencia")
     if concurrencia is True:
         plan["concurrencia"] = dict(CONCURRENCIA_PRUEBA)
@@ -405,7 +454,8 @@ def resumen_plan(plan):
             f"{'si' if plan['medir_lectura'] else 'no'} | concurrencia "
             f"{json.dumps(plan['concurrencia'], ensure_ascii=False) if plan['concurrencia'] else 'la de la configuracion'}"
             f" | lectura_paralela: {activas} tablas con particiones, {apagadas} apagadas"
-            f" | filtro_spark propio: {', '.join(filtros) if filtros else 'ninguno'}")
+            f" | filtro_spark propio: {', '.join(filtros) if filtros else 'ninguno'}"
+            f" | configuracion: {('base ' + plan['configuracion_base'] + ' (SIN configuradora)') if plan['configuracion_base'] else 'la de la configuradora'}")
 
 
 def aplicar_filtro_spark(cfg, bloques):
@@ -529,19 +579,29 @@ def ejecutar():
     print("\n== 7. Respaldo de la configuracion y del runtime anteriores ->", carpeta)
     respaldar(rutas_actuales(runs), carpeta)
 
-    print("\n== 8. Configuradora (como el paso 1 de la Step Function, sin ejecutar la malla)")
-    resp = lam.invoke(FunctionName=CONFIGURADORA, Payload=json.dumps({"codigoMalla": "EMISIONES"}).encode())
-    cuerpo = json.loads(resp["Payload"].read())
-    if resp.get("FunctionError"):
-        print("FAIL la configuradora respondio con error:", json.dumps(cuerpo)[:500])
-        return
-    res = cuerpo["resultado"]
-    rutas = res["rutasConfigExtraccion"]
-    print("periodo:", res.get("periodoNegocio"), "| lote:", res.get("loteCargueId"),
-          "| id configuradora:", res.get("idEjecucion"), "| casos:", len(rutas))
+    if plan["configuracion_base"]:
+        print("\n== 8. Configuracion base SIN configuradora:", plan["configuracion_base"])
+        configs, res = configs_desde_base(plan["_base"])
+        rutas = res["rutasConfigExtraccion"]
+        for uri, cfg in configs.items():
+            print(f"   {cfg['nombre_caso']}: {uri} | tablas {sum(1 for _ in tablas_de_config(cfg))} | "
+                  f"lote base {plan['_base'][cfg['nombre_caso']]['lote_cargue_id']} -> {cfg['lote_cargue_id']}")
+        print("periodo:", res["periodoNegocio"], "| lote nuevo:", res["loteCargueId"],
+              "| id nuevo:", res["idEjecucion"], "| casos:", len(rutas))
+    else:
+        print("\n== 8. Configuradora (como el paso 1 de la Step Function, sin ejecutar la malla)")
+        resp = lam.invoke(FunctionName=CONFIGURADORA, Payload=json.dumps({"codigoMalla": "EMISIONES"}).encode())
+        cuerpo = json.loads(resp["Payload"].read())
+        if resp.get("FunctionError"):
+            print("FAIL la configuradora respondio con error:", json.dumps(cuerpo)[:500])
+            return
+        res = cuerpo["resultado"]
+        rutas = res["rutasConfigExtraccion"]
+        print("periodo:", res.get("periodoNegocio"), "| lote:", res.get("loteCargueId"),
+              "| id configuradora:", res.get("idEjecucion"), "| casos:", len(rutas))
+        configs = {uri: json.loads(leer_s3(uri)) for uri in rutas}
 
     print("\n== 8b. Ajustes del plan en el JSON de esta corrida (cnf-mallas no se toca)")
-    configs = {uri: json.loads(leer_s3(uri)) for uri in rutas}
     nuevas, detalle, errores = preparar(configs, plan)
     for e in errores:
         print("   ", e)
@@ -575,7 +635,7 @@ def ejecutar():
             guardar(carpeta, f"filtro-spark-plan-{caso}.json", info["filtro_spark"])
         if "control_extraccion" in info:
             print(f"   {caso}: control_extraccion con {sorted(info['control_extraccion'])}")
-        if cfg == configs[uri]:
+        if cfg == configs[uri] and not plan["configuracion_base"]:
             print(f"   {caso}: sin cambios")
             continue
         guardar(carpeta, f"config-prueba-{caso}.json", cfg)

@@ -103,6 +103,9 @@ class _Glue(_Base):
 class _Lambda(_Base):
     def invoke(self, FunctionName, Payload):
         st["invocaciones"] += 1
+        if st.get("configuradora_falla"):
+            return {"FunctionError": "Unhandled", "Payload": _Body(json.dumps(
+                {"errorMessage": "generales: fases invalidas [4, 5, 6, 7, 8, 9, 10]", "errorType": "ValueError"}).encode())}
         s3 = _S3()
         for uri, cfg in st["configuradora"].items():
             b, k = uri.replace("s3://", "").split("/", 1)
@@ -153,6 +156,7 @@ IDENTIDAD_CONFIGURADORA = {"periodo_negocio": "202606", "lote_cargue_id": 202611
 
 def base_caso(caso, carpeta, ciclos):
     return {"nombre_caso": caso, **IDENTIDAD_CONFIGURADORA,
+            "archivo_activo_uri": f"s3://{BUCKET_CFG}/{caso}/config_extraccion_{caso}.json",
             "fuente": {"connection_name": "conexion-oracle", "schema": "ACSELE_ALFA"},
             "rutas": {"ruta_parametros_extraccion": f"s3://{BUCKET_ASSETS}/{carpeta}/parametros_extraccion.json",
                       "s3_bronze_base": f"s3://bronce/{carpeta}/", "s3_bronze_comun": "s3://bronce/comun/"},
@@ -414,6 +418,33 @@ def escenarios_ejecutar(configs, etiqueta):
               and "el codigo del job acepta las 3 configuraciones" in out, out)
     b.cerrar()
 
+    def preparar_base(x):
+        copiar_final(x)
+        os.makedirs(os.path.join(x.dir, "respaldo-base"))
+        for caso, cfg in configs.items():
+            x.escribir(os.path.join("respaldo-base", f"config-original-{caso}.json"), cfg)
+        x.escribir("plan-base.json", {"concurrencia": True, "lectura_paralela": "lectura-paralela-final.json",
+                                      "configuracion_base": "respaldo-base"})
+        x.cambiar(lambda st: st.update(configuradora_falla=True))
+    b, out, st = lanzar(configs, "ejecutar", "plan-base.json", preparar=preparar_base)
+    nuevas = {c: b.config(c) for c in CASOS}
+    lotes = {nuevas[c]["lote_cargue_id"] for c in CASOS}
+    ids = {nuevas[c]["id_ejecucion"] for c in CASOS}
+    lote = next(iter(lotes))
+    comprobar(f"{etiqueta} configuracion_base: lanza sin invocar la configuradora, con lote e id nuevos iguales en los 3 casos",
+              len(st["lanzadas"]) == 1 and st["invocaciones"] == 0 and len(lotes) == 1 and len(ids) == 1
+              and lote != IDENTIDAD_CONFIGURADORA["lote_cargue_id"] and len(str(lote)) == 14
+              and next(iter(ids)) == f"EMISIONES-202606-{str(lote)[:8]}T{str(lote)[8:]}Z"
+              and json.loads(st["lanzadas"][0]["Arguments"]["--RUTAS_CONFIG_EXTRACCION"])
+              == [configs[c]["archivo_activo_uri"] for c in CASOS], out)
+    comprobar(f"{etiqueta} configuracion_base: mismas tablas y SQL que la base; solo cambian identidad y plan; validado por el job",
+              all([t["tabla_relativa"] for t in tablas(nuevas[c])] == [t["tabla_relativa"] for t in tablas(configs[c])]
+                  and [t.get("consulta_sql") for t in tablas(nuevas[c])] == [t.get("consulta_sql") for t in tablas(configs[c])]
+                  for c in CASOS)
+              and "el codigo del job acepta las 3 configuraciones" in out
+              and out.count("el JSON en S3 es el de la prueba") == len(CASOS), out)
+    b.cerrar()
+
     def copiar_sombra_oav(x):
         for nombre in ("plan-sombra-oav.json", "filtro-spark-oav.json", "lectura-paralela-v2.json"):
             x.escribir(nombre, json.load(open(os.path.join(AQUI, nombre), encoding="utf-8")))
@@ -530,6 +561,32 @@ def escenarios_fallas(configs):
                   and all(b.config(c) == configs[c] for c in configs), out)
         b.cerrar()
 
+    b, out, st = lanzar(configs, "ejecutar", "tiempo", preparar=lambda x: x.cambiar(lambda s: s.update(configuradora_falla=True)))
+    comprobar("configuradora con error (como el 30 nov): FAIL sin escribir ni lanzar",
+              "FAIL la configuradora respondio con error" in out and "fases invalidas" in out and sin_efectos(st, 1), out)
+    b.cerrar()
+
+    def base_con(archivos, plan_base="respaldo-base"):
+        def preparar_x(x):
+            os.makedirs(os.path.join(x.dir, "respaldo-base"), exist_ok=True)
+            for nombre, contenido in archivos.items():
+                x.escribir(os.path.join("respaldo-base", nombre), contenido)
+            x.escribir("f.json", {"configuracion_base": plan_base})
+        return preparar_x
+    sin_uri = {k: v for k, v in configs["pcr_vida"].items() if k != "archivo_activo_uri"}
+    otro_periodo = dict(configs["generales"], periodo_negocio="202607")
+    for nombre, prep, texto in [
+        ("configuracion_base con carpeta que no existe", base_con({}, "no-existe"), "no existe la carpeta no-existe"),
+        ("configuracion_base sin archivos config-original", base_con({}), "no tiene archivos config-original-"),
+        ("configuracion_base sin archivo_activo_uri", base_con({"config-original-pcr_vida.json": sin_uri}), "no trae ['archivo_activo_uri']"),
+        ("configuracion_base con periodos distintos",
+         base_con({"config-original-pcr_vida.json": configs["pcr_vida"], "config-original-generales.json": otro_periodo}),
+         "periodos distintos"),
+    ]:
+        b, out, st = lanzar(configs, "ejecutar", "f.json", preparar=prep)
+        comprobar(f"{nombre}: FAIL antes de tocar nada", texto in out and sin_efectos(st, 0), out)
+        b.cerrar()
+
     def paquete_sin_codigo(x):
         zip_mem = io.BytesIO()
         with zipfile.ZipFile(zip_mem, "w") as z:
@@ -608,6 +665,7 @@ def main(argv):
         for caso, cfg in reales.items():
             cfg.setdefault("rutas", {})["ruta_parametros_extraccion"] = sinteticas[caso]["rutas"]["ruta_parametros_extraccion"]
             cfg.update(IDENTIDAD_CONFIGURADORA)
+            cfg["archivo_activo_uri"] = f"s3://{BUCKET_CFG}/{caso}/config_extraccion_{caso}.json"
         TAMANOS[id(reales)] = json.load(open(os.path.join(AQUI, "tamanos-oracle-acsele.json"), encoding="utf-8"))
         escenarios_ejecutar(reales, "[reales]")
     malos = [n for n, ok in RESULTADOS if not ok]
