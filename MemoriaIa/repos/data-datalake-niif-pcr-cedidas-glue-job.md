@@ -28,7 +28,7 @@ malla: pcr-cedidas
 ## Estado
 - En Alfa (traído el 2026-11-30): `origin/quality`, commit `9adb82c`. Otras ramas y despliegue: por confirmar. Huellas sha256 (12) de `quality`: extracción `2904f364d82a`, validación `81e0f64a4e39`.
 - **En el plan PCR desde el 2026-11-30** ([[proceso-pcr]]). Humano, con líneas citadas: `Tareas\Modularizacion\PCR\02-primas-cedidas\` (README, `plan-repo-pcr-cedidas.md`, `validaciones\scripts\medir-tiempos-dev.sh`). Sin código cambiado.
-- **En DEV (CloudTrail 27 nov, `Tareas\Fixs\emisionesprod27\salidas\`):** `niif-dev-{extraccion-estandar,diagnostico-oracle,inventario}-primas-cedidas`, modificados por un usuario SSO, no por IaC. Tiempos: sin medir.
+- **En DEV (CloudTrail 27 nov, `Tareas\Fixs\emisionesprod27\salidas\`):** `niif-dev-{extraccion-estandar,diagnostico-oracle,inventario}-primas-cedidas`, modificados por un usuario SSO, no por IaC. Tiempos: sin medir; según el usuario (2026-11-30) una corrida completa dura casi 20 h, por eso no se relanza: se leen las existentes.
 
 ## Brechas y relacionadas
 Verificadas en código el 2026-11-30; reciben ID cuando DEV las confirme.

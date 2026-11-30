@@ -13,12 +13,12 @@ import boto3
 
 FILTRO = "cedid"
 JOB_EMISIONES = "niif-dev-extraccion-estandar-emisiones"
-MAX_CORRIDAS = 200
+MAX_CORRIDAS = 1000
 MAX_LOTES = 15
 LOTES_CON_CONTROL = 3
 EJECUCIONES_SFN = 30
 HISTORIAL_SFN = 2
-MAX_EVENTOS_SFN = 20000
+MAX_EVENTOS_SFN = 60000
 DPU_POR_WORKER = {"G.025X": 0.25, "G.1X": 1, "G.2X": 2, "G.4X": 4, "G.8X": 8, "Standard": 1}
 SHA_QUALITY = {"extraccion_estandar_cedida.py": "2904f364d82a", "validacion_tecnica_cedidas.py": "81e0f64a4e39"}
 EM_DATASETS = ("em_3", "em_opr", "em_pub_acu", "em_st_cob")
@@ -192,10 +192,19 @@ for (nombre, lote), items in lotes:
       f"reloj {minutos(total_reloj)} min | suma ejec {minutos(sum(r.get('ExecutionTime') or 0 for r, _ in items))} min | "
       f"DPU-h {sum(dpu_horas(r) for r, _ in items):.2f} | corridas {dict(estados)} | fases ok {len(fases_ok)}: {','.join(fases_ok)}")
 
-titulo("6. Step Functions con '" + FILTRO + "' en el nombre")
+titulo("6. Step Functions con '" + FILTRO + "' en el nombre o en su definicion")
 maquinas = []
 for pagina in sfn.get_paginator("list_state_machines").paginate():
-    maquinas += [m for m in pagina["stateMachines"] if FILTRO in m["name"].lower()]
+    for m in pagina["stateMachines"]:
+        if FILTRO in m["name"].lower():
+            maquinas.append(m)
+            continue
+        try:
+            texto = sfn.describe_state_machine(stateMachineArn=m["stateMachineArn"])["definition"]
+        except Exception:
+            continue
+        if FILTRO in texto.lower():
+            maquinas.append(m)
 
 
 def recorrer_estados(estados, nivel, salida):

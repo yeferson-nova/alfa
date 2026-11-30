@@ -2,6 +2,15 @@
 
 Parte de [PCR](../README.md). Certifica Operaciones. Consulta base: `M2_PRIMAS_CEDIDAS.sql` (versión 1.5 del 2026-11-09, en `Docs\05-arquitectura\Reuniones\Extraccion\`). Entrega: 2026-12-05.
 
+## Objetivo
+El mismo de Emisiones, según el estándar de [Modularización](../../README.md): el componente sale con las cuatro cosas a la vez.
+1. Código modular y limpio (hexagonal, sin comentarios, pruebas de caracterización, cobertura de 80 % o más).
+2. Deuda técnica cerrada junto con su configuración (`cfg-datalake-niif-config-s3`, `cnf-mallas` y configuradora).
+3. Observabilidad en tres niveles con un solo `ejecucion_id` de punta a punta.
+4. Menos tiempo con las cifras iguales: **1,5 h como máximo** para la extracción completa.
+
+Se da por terminado cuando cumple la lista de verificación de la sección 6 del estándar. El estado de cada punto está en el [plan del repo](plan-repo-pcr-cedidas.md#lista-de-verificación-del-estándar-sección-6).
+
 ## Alcance
 - **Código:** repo `data-datalake-niif-pcr-cedidas-glue-job`, rama `quality` (commit `9adb82c`, del 2026-11-28). Dos scripts:
   - `src\jobs\extraccion_estandar_cedida.py` (312 líneas): la extracción de Oracle a Bronce.
@@ -63,10 +72,10 @@ Es distinto de Emisiones: **cada corrida del job ejecuta una sola fase** (argume
 `medir-tiempos-dev.sh` es de solo lectura: no lanza ningún job. Lee lo que ya existe en DEV:
 1. Los jobs con "cedid" en el nombre: script, tamaño del clúster, conexión y argumentos por defecto.
 2. Si el script desplegado es el de `quality` (huella sha256).
-3. Las últimas 200 corridas de cada job: estado, minutos, DPU-hora, fase, ventana, periodo y lote.
+3. Las últimas 1.000 corridas de cada job: estado, minutos, DPU-hora, fase, ventana, periodo y lote.
 4. Tiempo por fase (mínimo, mediana, máximo y suma).
 5. Tiempo por lote: reloj de punta a punta, suma de corridas y DPU-hora.
-6. Las Step Functions de la malla, sus estados y el tiempo de cada estado.
+6. Las Step Functions de la malla (por nombre o porque su definición llama un job de Cedidas), sus estados y el tiempo de cada estado.
 7. La configuración usada, completa.
 8. Filas, método de lectura y número de llaves por fase, desde los archivos de control.
 9. El `READY` y las tablas `em_*` de Emisiones que lee la malla.
@@ -83,4 +92,4 @@ Igual que en Emisiones: cada medición va a `tiempos\registro-tiempos.csv` (por 
 
 ## Siguientes pasos
 1. Correr `medir-tiempos-dev.sh` en DEV y guardar la salida. Con eso se fija la línea base y se confirman o descartan las hipótesis de arriba.
-2. Según la salida, cerrar el plan del repo ([plan-repo-pcr-cedidas.md](plan-repo-pcr-cedidas.md)) y la meta de tiempo.
+2. Con la salida, ajustar el [plan del repo](plan-repo-pcr-cedidas.md) y empezar el paso 1 (código modular) con la orden del usuario. La meta de tiempo ya está fijada: 1,5 h.
