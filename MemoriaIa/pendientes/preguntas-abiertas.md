@@ -149,7 +149,7 @@ Al resolver una, moverla a la nota correspondiente y borrarla de aquí.
 - **Para el DBA (Julio), 2026-11-27:** ¿qué corrió en la Oracle de DEV (ACSSOP) la mañana del 27 nov? El núcleo de Emisiones tardó 62 min frente a 15 el día anterior con la misma consulta. ¿Hay límites de recursos por usuario o franjas de carga? ([[modularizacion-extraccion]]) En la tarde (18:15 UTC) siguió igual: `urvdeudores` 35,4 min de lectura frente a 13,3 el 26 nov, `policydco` 16,1 frente a 4,2, con hasta 9 sesiones en paralelo: preguntar también si 9 sesiones concurrentes del usuario de servicio degradan la base. Mientras tanto, desde AWS: `validaciones/scripts/carga-oracle-dev.sh` (solo lectura) lista los jobs de Glue con conexión a Acsel-e y sus corridas simultáneas, filas por minuto del job y, si la Oracle fuera RDS, Performance Insights.
 
 ## PCR Primas Cedidas (2026-11-30, ver [[data-datalake-niif-pcr-cedidas-glue-job]])
-Se responden primero con `Tareas\Modularizacion\PCR\02-primas-cedidas\validaciones\scripts\medir-tiempos-dev.sh`; lo que no resuelva va a Manuel o a DevOps.
+Se responden primero con `Tareas\Modularizacion\PCR\02-primas-cedidas\validaciones\scripts\medir-tiempos-cedidas-dev.sh`; lo que no resuelva va a Manuel o a DevOps.
 - ¿Quién produce `em_3`, `em_opr`, `em_pub_acu`, `em_st_cob` y el `READY` que lee Cedidas? Son tablas intermedias de `M1_EMISIONES.sql`; ningún job de Glue de los repos las escribe.
 - ¿Qué pieza arma el `parametros_extraccion.json` que exige la validación técnica de Cedidas? La extracción solo deja un archivo de control por fase.
 - ¿Qué orquesta las 15 fases en DEV (Step Function, otro job o a mano)? No hay Step Function de Cedidas en la IaC del 18 nov.

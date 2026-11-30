@@ -24,7 +24,7 @@ Sale cuando cumple la [lista de verificación](#lista-de-verificación-del-está
 | `Jenkinsfile` | `glueJobsNiffPipeline`, publica `src/` en `s3://niif-<amb>-assets/glue-resources/pcr-cedidas`. Emisiones usa `glueJobsPipelineNiif`: *por confirmar* con DevOps si es otro pipeline o un error de nombre |
 
 ## Paso 0. Medir lo que ya corrió en DEV (antes de tocar nada)
-Regla del estándar: medir primero. Script: `validaciones\scripts\medir-tiempos-dev.sh` (solo lectura). Preguntas que responde:
+Regla del estándar: medir primero. Script: `validaciones\scripts\medir-tiempos-cedidas-dev.sh` (solo lectura). Preguntas que responde:
 1. ¿Qué jobs y qué Step Function corren la malla, con qué clúster y qué argumentos?
 2. ¿El script desplegado es el de `quality`?
 3. ¿Cuánto tarda cada fase y cada lote completo, y cuántas DPU-hora gasta? Es el "antes" contra la meta de 1,5 h.

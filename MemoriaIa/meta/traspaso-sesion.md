@@ -9,7 +9,7 @@ Este es el estado al 2026-11-11 para que otra sesión de Claude (local o remota)
 
 ## Sesión 2026-11-30: PCR Primas Cedidas (malla 2) entra al plan
 - **Emisiones cerrada en tiempo:** corrida final en DEV de 128,8 min (2:09), PASS ([[tiempos-pcr-emisiones]]).
-- **Cedidas:** repo [[data-datalake-niif-pcr-cedidas-glue-job]] (`quality` `9adb82c`). Carpeta `Tareas\Modularizacion\PCR\02-primas-cedidas\` con README, `plan-repo-pcr-cedidas.md` y `validaciones\scripts\medir-tiempos-dev.sh` (solo lectura: lee corridas existentes, no lanza nada, porque una corrida completa dura casi 20 h según el usuario; sha `647e3311546a`; probado en seco con `boto3` simulado). **Nada de código cambiado.**
+- **Cedidas:** repo [[data-datalake-niif-pcr-cedidas-glue-job]] (`quality` `9adb82c`). Carpeta `Tareas\Modularizacion\PCR\02-primas-cedidas\` con README, `plan-repo-pcr-cedidas.md` y `validaciones\scripts\medir-tiempos-cedidas-dev.sh` (solo lectura: lee corridas existentes, no lanza nada, porque una corrida completa dura casi 20 h según el usuario; sha `3aff7ba3f6a1`; probado en seco con `boto3` simulado). **Nada de código cambiado.**
 - **Verificado en código:** una fase por corrida; con más de 5.000 llaves lee tablas completas de 400 a 6.000 M filas en 20 particiones; la validación espera `parametros_extraccion.json` que la extracción no escribe; las `em_*` de Emisiones no las produce ningún job de los repos; sin IaC ni configuración versionada. Detalle en la ficha.
 - **Siguiente:** el usuario corre el script en CloudShell de DEV y trae la salida a `validaciones\salidas\`. Con eso: línea base, IDs de brecha y orden para el paso 1. Entrega el 2026-12-05 ([[pendientes]]).
 

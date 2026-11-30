@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 export AWS_PAGER=""
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
-OUT="medir-tiempos-dev-$(date +%Y%m%d-%H%M%S).txt"
+OUT="medir-tiempos-cedidas-dev-$(date +%Y%m%d-%H%M%S).txt"
 python3 - > "$OUT" 2>&1 <<'EOF'
 import hashlib
 import json

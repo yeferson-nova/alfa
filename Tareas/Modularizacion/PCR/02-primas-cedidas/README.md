@@ -67,9 +67,9 @@ Es distinto de Emisiones: **cada corrida del job ejecuta una sola fase** (argume
 ## Validaciones
 | Script (`validaciones\scripts\`) | Dónde corre | Salida (`validaciones\salidas\`) | Resultado |
 |---|---|---|---|
-| `medir-tiempos-dev.sh` | CloudShell de DEV | `medir-tiempos-dev-<fecha>.txt` | Pendiente de correr |
+| `medir-tiempos-cedidas-dev.sh` | CloudShell de DEV | `medir-tiempos-cedidas-dev-<fecha>.txt` | Pendiente de correr |
 
-`medir-tiempos-dev.sh` es de solo lectura: no lanza ningún job. Lee lo que ya existe en DEV:
+`medir-tiempos-cedidas-dev.sh` es de solo lectura: no lanza ningún job. Lee lo que ya existe en DEV:
 1. Los jobs con "cedid" en el nombre: script, tamaño del clúster, conexión y argumentos por defecto.
 2. Si el script desplegado es el de `quality` (huella sha256).
 3. Las últimas 1.000 corridas de cada job: estado, minutos, DPU-hora, fase, ventana, periodo y lote.
@@ -83,13 +83,13 @@ Es distinto de Emisiones: **cada corrida del job ejecuta una sola fase** (argume
 
 Cómo correrlo:
 ```
-bash medir-tiempos-dev.sh
+bash medir-tiempos-cedidas-dev.sh
 ```
-Deja `medir-tiempos-dev-<fecha>.txt` en la carpeta donde se corre. Ese archivo se copia a `validaciones\salidas\`. La salida oculta los números de cuenta y las IP; las claves de la conexión no se leen.
+Deja `medir-tiempos-cedidas-dev-<fecha>.txt` en la carpeta donde se corre. Ese archivo se copia a `validaciones\salidas\`. La salida oculta los números de cuenta y las IP; las claves de la conexión no se leen.
 
 ## Registro de tiempos
 Igual que en Emisiones: cada medición va a `tiempos\registro-tiempos.csv` (por job, por fase y por tabla) cuando exista la línea base.
 
 ## Siguientes pasos
-1. Correr `medir-tiempos-dev.sh` en DEV y guardar la salida. Con eso se fija la línea base y se confirman o descartan las hipótesis de arriba.
+1. Correr `medir-tiempos-cedidas-dev.sh` en DEV y guardar la salida. Con eso se fija la línea base y se confirman o descartan las hipótesis de arriba.
 2. Con la salida, ajustar el [plan del repo](plan-repo-pcr-cedidas.md) y empezar el paso 1 (código modular) con la orden del usuario. La meta de tiempo ya está fijada: 1,5 h.
