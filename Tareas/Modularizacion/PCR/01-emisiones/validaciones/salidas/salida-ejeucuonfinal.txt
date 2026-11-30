@@ -1,137 +1,64 @@
-~ $ rm /home/cloudshell-user/probar-despliegue-dev.sh
-~ $ cd ~ && export AWS_PAGER="" && export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && \
-> ok=1; for par in "12b035d72940 probar-despliegue-dev.sh" "3f512a0cc53f plan-final.json" "16f329904e90 lectura-paralela-final.json"; do \
->   set -- $par; h=$(tr -d '\r' < "$2" 2>/dev/null | sha256sum | cut -c1-12); \
->   if [ "$h" = "$1" ]; then echo "OK   $2 $h"; else echo "MAL  $2 (tiene $h, debe ser $1): vuelve a subirlo"; ok=0; fi; done; \
-> if [ "$ok" = 1 ]; then \
->   bash probar-despliegue-dev.sh ejecutar plan-final.json | tee ~/ultima-ejecucion.txt; \
->   RID=$(grep -o 'JobRunId: jr_[0-9a-f]*' ~/ultima-ejecucion.txt | cut -d' ' -f2); \
->   if [ -n "$RID" ]; then echo "$RID" > ~/ultimo-jobrunid.txt; echo; echo "Lanzado: $RID"; \
->   echo "Para seguirla pega:  bash probar-despliegue-dev.sh seguir \$(cat ~/ultimo-jobrunid.txt) jr_1c20f5839f05e5498344b89b45ca1d8ea3a77b18e9b39cc6eb2980b03bdd1c44"; \
->   else echo "No se lanzo: revisa los FAIL de arriba"; fi; \
-> else echo "No se lanzo nada: corrige los archivos marcados MAL"; fi
-OK   probar-despliegue-dev.sh 12b035d72940
-OK   plan-final.json 3f512a0cc53f
-OK   lectura-paralela-final.json 16f329904e90
-== 0. Plan de la corrida
-   plan plan-final.json | sombra no | medir_lectura no | concurrencia {"casos_en_paralelo": true, "nucleo_en_paralelo": true, "modos_paralelos": ["PARALELO", "PARALLEL", "CASCADA_POR_FASE"], "max_concurrencia_jdbc": 3, "max_sesiones_oracle": 9} | lectura_paralela: 5 tablas con particiones, 4 apagadas | filtro_spark propio: ninguno
+~ $ bash probar-despliegue-dev.sh seguir $(cat ~/ultimo-jobrunid.txt) jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f
+== 1. Corrida jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f
+estado: SUCCEEDED | inicio: 2026-11-30T13:42:54.400000+00:00 | minutos: 128.8 | DPU-seg: 154520.0
+argumentos: (sin --EJECUCION_ID)
+plan: plan plan-final-sin-configuradora.json | sombra no | medir_lectura no | concurrencia {"casos_en_paralelo": true, "nucleo_en_paralelo": true, "modos_paralelos": ["PARALELO", "PARALLEL", "CASCADA_POR_FASE"], "max_concurrencia_jdbc": 3, "max_sesiones_oracle": 9} | lectura_paralela: 5 tablas con particiones, 4 apagadas | filtro_spark propio: ninguno | configuracion: base pruebas-modular/20261129T012934Z (SIN configuradora)
 
-== 1. Definicion del job niif-dev-extraccion-estandar-emisiones
-glue: 4.0 | worker: G.2X x 10 | timeout: 2880 | concurrencia: 3
-script: s3://niif-dev-assets/glue-resources/pcr-emisiones/extraccion_estandar_emisiones.py
---extra-py-files: (no tiene)
---additional-python-modules: (no tiene)
+== 2. Eventos del log
+{"marcaTiempo": "2026-11-30T13:43:46.013064+00:00", "nivel": "INFO", "mensaje": "EJECUCION_ID_RESUELTO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "periodo_negocio": "202606", "lote_cargue_id": 20261130134253, "evento": "EJECUCION_ID_RESUELTO", "id_ejecucion": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "origen": "GENERADO_EN_EXTRACCION", 
+{"marcaTiempo": "2026-11-30T13:43:46.013122+00:00", "nivel": "WARN", "mensaje": "Los casos activos tienen diferencias en el SQL del nucleo comun. Se usara el nucleo del primer caso activo.", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "periodo_negocio": "202606", "lote_cargue_id": 20261130134253, "evento": "ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE",
+{"marcaTiempo": "2026-11-30T13:43:46.311342+00:00", "nivel": "INFO", "mensaje": "EMISIONES_INICIO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "periodo_negocio": "202606", "lote_cargue_id": 20261130134253, "evento": "EMISIONES_INICIO", "id_ejecucion": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "casos_activos": ["pcr_vida", "generales", "sa
+{"marcaTiempo": "2026-11-30T13:43:46.311495+00:00", "nivel": "INFO", "mensaje": "CONCURRENCIA_APLICADA", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "periodo_negocio": "202606", "lote_cargue_id": 20261130134253, "evento": "CONCURRENCIA_APLICADA", "casos_en_paralelo": true, "nucleo_en_paralelo": true, "max_sesiones_oracle": 9, "casos": [{"caso": "p
+{"marcaTiempo": "2026-11-30T15:51:48.636180+00:00", "nivel": "INFO", "mensaje": "CASO_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "periodo_negocio": "202606", "lote_cargue_id": 20261130134253, "evento": "CASO_EXTRACCION_OK", "id_ejecucion": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "nombre_caso": "pcr_vida", "caso_uso": "pc
+{"marcaTiempo": "2026-11-30T15:51:48.637590+00:00", "nivel": "INFO", "mensaje": "EMISIONES_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "periodo_negocio": "202606", "lote_cargue_id": 20261130134253, "evento": "EMISIONES_EXTRACCION_OK", "id_ejecucion": "EMISIONES-202606-20261130T134346Z-4948856b54f0"}
+{"marcaTiempo": "2026-11-30T15:51:48.764592+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261130T134346Z-4948856b54f0", "periodo_negocio": "202606", "lote_cargue_id": 20261130134253, "evento": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "metricas": 238, "error_tipo": "ClientError", "error_detalle": "An error occ
+TABLA_FIN por caso y estado: {'emisiones_comun/COMPLETE': 7, 'generales/COMPLETE': 31, 'generales/SKIPPED_NOT_AVAILABLE': 6, 'pcr_vida/COMPLETE': 18, 'satelites/COMPLETE': 45, 'satelites/SKIPPED_NOT_AVAILABLE': 7}
+Tablas por caso y resultado (PASO_FIN): {'emisiones_comun/OK': 7, 'generales/OK': 32, 'generales/OMITIDO': 6, 'pcr_vida/OK': 18, 'satelites/OK': 45, 'satelites/OMITIDO': 7}
+Minutos por paso: {'extraer_nucleo/emisiones_comun': 21.4, 'extraer_caso/generales': 61.8, 'extraer_caso/satelites': 79.2, 'extraer_caso/pcr_vida': 128.0, 'extraccion_emisiones/None': 128.0}
+Tablas mas lentas: ['pcr_vida/acsele_alfa/oavdeudores 37.2 min', 'pcr_vida/acsele_alfa/stpo_policyparticipationdco 20.1 min', 'pcr_vida/acsele_alfa/insuranceobjectdco 19.5 min', 'pcr_vida/acsele_alfa/stpo_policyparticipation 17.8 min', 'satelites/preagreement 17.8 min', 'satelites/openitemreference 17.4 min', 'pcr_vida/acsele_alfa/stpo_insobjparticipation 13.9 min', 'pcr_vida/acsele_alfa/thirdpartymovementpolicy 13.8 min', 'pcr_vida/acsele_alfa/urvdeudores 13.1 min', 'pcr_vida/acsele_alfa/stpo_insobjparticipationdco 12.5 min']
 
-== 2. Script desplegado
-modificado: 2026-11-27T18:49:17+00:00 | bytes: 125 | sha256: afd594b05c6b
-version: MODULAR (script delgado)
+== 2d. Comparacion por tabla con la corrida de referencia jr_d7db8fd1b823fd2a4d2b67107fc3e6fc1c79f4542f0f1a572860de22e3e2e10f
+   referencia: SUCCEEDED | minutos 128.8 | DPU-seg 154520.0
+   minutos por paso ahora:      {'extraer_nucleo/emisiones_comun': 21.4, 'extraer_caso/generales': 61.8, 'extraer_caso/satelites': 79.2, 'extraer_caso/pcr_vida': 128.0, 'extraccion_emisiones/None': 128.0}
+   minutos por paso referencia: {'extraer_nucleo/emisiones_comun': 21.4, 'extraer_caso/generales': 61.8, 'extraer_caso/satelites': 79.2, 'extraer_caso/pcr_vida': 128.0, 'extraccion_emisiones/None': 128.0}
+   pcr_vida/acsele_alfa/oavdeudores: ahora 37.2 min (lectura -) | referencia 37.2 min (lectura -) | filas 3703183 -> 3703183
+   pcr_vida/acsele_alfa/stpo_policyparticipationdco: ahora 20.1 min (lectura -) | referencia 20.1 min (lectura -) | filas 7290626 -> 7290626
+   pcr_vida/acsele_alfa/insuranceobjectdco: ahora 19.5 min (lectura -) | referencia 19.5 min (lectura -) | filas 3703183 -> 3703183
+   pcr_vida/acsele_alfa/stpo_policyparticipation: ahora 17.8 min (lectura -) | referencia 17.8 min (lectura -) | filas 7290626 -> 7290626
+   satelites/preagreement: ahora 17.8 min (lectura -) | referencia 17.8 min (lectura -) | filas 154 -> 154
+   satelites/openitemreference: ahora 17.4 min (lectura -) | referencia 17.4 min (lectura -) | filas 83047 -> 83047
+   pcr_vida/acsele_alfa/stpo_insobjparticipation: ahora 13.9 min (lectura -) | referencia 13.9 min (lectura -) | filas 3721452 -> 3721452
+   pcr_vida/acsele_alfa/thirdpartymovementpolicy: ahora 13.8 min (lectura -) | referencia 13.8 min (lectura -) | filas 36690115 -> 36690115
+   pcr_vida/acsele_alfa/urvdeudores: ahora 13.1 min (lectura -) | referencia 13.1 min (lectura -) | filas 3703183 -> 3703183
+   pcr_vida/acsele_alfa/stpo_insobjparticipationdco: ahora 12.5 min (lectura -) | referencia 12.5 min (lectura -) | filas 3810942 -> 3810942
+   generales/stag_agreementversion: ahora 11.3 min (lectura -) | referencia 11.3 min (lectura -) | filas 90 -> 90
+   satelites/property: ahora 11.0 min (lectura -) | referencia 11.0 min (lectura -) | filas 212290 -> 212290
+   satelites/uaadetail: ahora 10.8 min (lectura -) | referencia 10.8 min (lectura -) | filas 212290 -> 212290
+   generales/stps_agreementstaticdat: ahora 9.7 min (lectura -) | referencia 9.7 min (lectura -) | filas 45 -> 45
+   emisiones_comun/acsele_alfa/eventdco: ahora 9.3 min (lectura -) | referencia 9.3 min (lectura -) | filas 3928567 -> 3928567
+   satelites/stpo_policyparticipationdco: ahora 9.0 min (lectura -) | referencia 9.0 min (lectura -) | filas 289106 -> 289106
+   emisiones_comun/acsele_alfa/prepolicy: ahora 8.2 min (lectura -) | referencia 8.2 min (lectura -) | filas 3928567 -> 3928567
+   satelites/prethirdparty: ahora 8.1 min (lectura -) | referencia 8.1 min (lectura -) | filas 21699 -> 21699
+   satelites/direccion: ahora 7.7 min (lectura -) | referencia 7.7 min (lectura -) | filas 21697 -> 21697
+   emisiones_comun/acsele_alfa/riskunitdco: ahora 7.3 min (lectura -) | referencia 7.3 min (lectura -) | filas 3928567 -> 3928567
+   pcr_vida/acsele_alfa/prethirdparty: ahora 7.1 min (lectura -) | referencia 7.1 min (lectura -) | filas 68433 -> 68433
+   generales/stpo_policyparticipationdco: ahora 6.9 min (lectura -) | referencia 6.9 min (lectura -) | filas 17272245 -> 17272245
+   satelites/insuranceobjectdco: ahora 6.4 min (lectura -) | referencia 6.4 min (lectura -) | filas 21695 -> 21695
+   satelites/personanatural: ahora 6.3 min (lectura -) | referencia 6.3 min (lectura -) | filas 21674 -> 21674
+   generales/thirdpartymovementpolicy: ahora 5.8 min (lectura -) | referencia 5.8 min (lectura -) | filas 7176727 -> 7176727
 
-== 3. Paquete emissions_extraction en S3
-objetos bajo el prefijo: 4 | .py del paquete sueltos: 0 | zip/whl: ['glue-resources/pcr-emisiones/modulos.zip', 'glue-resources/pcr-emisiones/pruebas-manuales/modulos.zip']
-
-== 4. El job puede importar el paquete (--extra-py-files)
-  paquete de prueba (solo para la corrida):
-   s3://niif-dev-assets/glue-resources/pcr-emisiones/pruebas-manuales/modulos.zip -> contiene el paquete | sha256: e33ddbf80040
-      emissions_extraction/__init__.py e3b0c44298fc
-      emissions_extraction/adapters/__init__.py e3b0c44298fc
-      emissions_extraction/adapters/inbound/__init__.py e3b0c44298fc
-      emissions_extraction/adapters/inbound/glue_job.py f65e3e437dc5
-      emissions_extraction/adapters/outbound/__init__.py e3b0c44298fc
-      emissions_extraction/adapters/outbound/clock.py 67badf2be2f2
-      emissions_extraction/adapters/outbound/cloudwatch_metrics.py c354e2be2c45
-      emissions_extraction/adapters/outbound/glue_connection.py 2054390ddae1
-      emissions_extraction/adapters/outbound/oracle_reader.py c64b531f133e
-      emissions_extraction/adapters/outbound/parquet_writer.py d2eb298a30da
-      emissions_extraction/adapters/outbound/s3_store.py dcb9c2d61a16
-      emissions_extraction/adapters/outbound/spark_operations.py f7b3f17d7341
-      emissions_extraction/adapters/outbound/stdout_events.py 8bf26a8abc76
-      emissions_extraction/adapters/outbound/unique_ids.py 01af1a803d46
-      emissions_extraction/application/__init__.py e3b0c44298fc
-      emissions_extraction/application/contract_telemetry.py 907b06c4fee4
-      emissions_extraction/application/events.py b87f885faf2b
-      emissions_extraction/application/extract_table.py dff4fd069d0b
-      emissions_extraction/application/metrics_buffer.py 5702673367c0
-      emissions_extraction/application/parallel_runs.py 8701c8d20469
-      emissions_extraction/application/ports.py 947242257f4a
-      emissions_extraction/application/run_extraction.py a6b4e4151c0a
-      emissions_extraction/application/run_phases.py 3234cc09f481
-      emissions_extraction/application/spark_contexts.py bb4212673496
-      emissions_extraction/application/tracing.py 7a2ad7d2f6f6
-      emissions_extraction/config/__init__.py e3b0c44298fc
-      emissions_extraction/config/composition.py 8dc6e138c044
-      emissions_extraction/config/settings.py b28cf48ca5bf
-      emissions_extraction/domain/__init__.py e3b0c44298fc
-      emissions_extraction/domain/concurrency_policy.py 4720fb961bb5
-      emissions_extraction/domain/configuration.py cc35bf7d1299
-      emissions_extraction/domain/contract.py 9305ad144cd4
-      emissions_extraction/domain/error_taxonomy.py 107aa6fb0d98
-      emissions_extraction/domain/execution.py 6fca192dd5fe
-      emissions_extraction/domain/execution_context.py 04df3e315168
-      emissions_extraction/domain/execution_id.py 7cb7b9454854
-      emissions_extraction/domain/log_contract.py 0b83150441bf
-      emissions_extraction/domain/metrics.py 593a99025d91
-      emissions_extraction/domain/naming.py d4a389d5fdc1
-      emissions_extraction/domain/paths.py 1bbb0e18520b
-      emissions_extraction/domain/period.py 45ed119c1f88
-      emissions_extraction/domain/phase_plan.py 13375d90fde3
-      emissions_extraction/domain/read_plan.py 496cedd4bb50
-      emissions_extraction/domain/results.py 4f17707c6881
-      emissions_extraction/domain/spark_filter.py 4aa0899f6b71
-      emissions_extraction/domain/sql_compiler.py d56ccca43e87
-      emissions_extraction/domain/table_tuning.py b397a8bf6cfe
-      emissions_extraction/transformations.py 0498403a3b46
-
-== 5. Corridas del job desde el despliegue
-jr_eddb10cdec15ae9148aef257b468bf39c2486ef6667cb5057ea5f90be070e8e4 SUCCEEDED 2026-11-29T01:29:39.241000+00:00 140 min 
-jr_1c20f5839f05e5498344b89b45ca1d8ea3a77b18e9b39cc6eb2980b03bdd1c44 SUCCEEDED 2026-11-28T22:40:05.137000+00:00 116 min 
-jr_662632db616d18ab884d933b354a066fad3d7782c22ee574f72e18e923c237b6 FAILED 2026-11-27T22:58:09.763000+00:00 1 min ModuleNotFoundError: No module named 'emissions_extraction'
-jr_b1e258b7b8d13da5d7844b6760111b4955a4d5018076868007767fe04fc1bbf2 FAILED 2026-11-27T21:51:37.299000+00:00 1 min ModuleNotFoundError: No module named 'emissions_extraction'
-jr_ae276350b0cc85377f6f0faeecac7b33e17224e4ef870cbc933f3ad78511fee3 FAILED 2026-11-27T21:29:04.586000+00:00 1 min ModuleNotFoundError: No module named 'emissions_extraction'
-jr_a55dd3d4db1823cd4ee43c758015879d651580ce4df54bb50b0cfb5b3a72c732 FAILED 2026-11-27T20:36:27.808000+00:00 1 min ModuleNotFoundError: No module named 'emissions_extraction'
-jr_b7d876b7b4a28539dee7beb8c30d80d7550f901a717e6b7736dbfb14e83ea9a6 FAILED 2026-11-27T19:38:19.880000+00:00 1 min ModuleNotFoundError: No module named 'emissions_extraction'
-jr_08c85300c9870a175617add0b6fddc61d8adb1cbbd161abb36aa43519b63be2a SUCCEEDED 2026-11-27T18:57:33.039000+00:00 200 min 
-en curso: 0
-
-== 6. Step Function niif-dev-emisiones
-existe: True | ejecuciones en curso: 0
-
-== Veredicto
-PASS el script desplegado es la version modular
-PASS el paquete llega al job por --extra-py-files (paquete de prueba en la corrida)
-PASS no hay corridas en curso del job ni de la Step Function
-ALERTA: la definicion del job no tiene el paquete; la malla fallara al arrancar (ModuleNotFoundError: emissions_extraction) hasta que DevOps lo agregue a la IaC.
-
-== 7. Respaldo de la configuracion y del runtime anteriores -> pruebas-modular/20261130T132722Z
-respaldo pcr_vida | lote anterior: 20261129012937 | datasets: 25 | version de la extraccion del 2026-11-29 03:50
-respaldo generales | lote anterior: 20261129012937 | datasets: 45 | version de la extraccion del 2026-11-29 02:28
-respaldo satelites | lote anterior: 20261129012937 | datasets: 59 | version de la extraccion del 2026-11-29 02:42
-
-== 8. Configuradora (como el paso 1 de la Step Function, sin ejecutar la malla)
-FAIL la configuradora respondio con error: {"errorMessage": "generales: fases invalidas [4, 5, 6, 7, 8, 9, 10]", "errorType": "ValueError", "requestId": "7bf9a239-81f1-49c2-90b6-d34961b4a87e", "stackTrace": ["  File \"/var/task/lambda_function.py\", line 348, in lambda_handler\n    resultado = modulo.lambda_handler(\n", "  File \"/var/task/conf_emisiones.py\", line 1010, in lambda_handler\n    validate_config(case, config)\n", "  File \"/var/task/conf_emisiones.py\", line 507, in validate_config\n    raise ValueError(f\"{case}: fases inv
-Salida: probar-despliegue-dev-ejecutar-plan-final-20261130-132719.txt
-No se lanzo: revisa los FAIL de arriba
-~ $ 
-
-
-
-
-> EOF
-== Lambda configuradora
----------------------------------------------------------------------------------------------
-|                                 GetFunctionConfiguration                                  |
-+-----------------------------------------------+--------------------------------+----------+
-|                    huella                     |          modificada            | version  |
-+-----------------------------------------------+--------------------------------+----------+
-|  27tJqxzcSi70fvk8DEln2+YBbVjbLOh2g/B12AWCUH8= |  2026-11-21T01:44:49.000+0000  |  $LATEST |
-+-----------------------------------------------+--------------------------------+----------+
-
-== GENERALES CICLO#001 | actualizado: 2026-11-30T11:55:00Z | origen: None | version: EMISIONES_EXTRACCION_RRC_IVA_V3
-   fases de la rama: {4: 5, 5: 2, 6: 1, 7: 6, 8: 1, 9: 23, 10: 6}
-   FUERA DE 4..9 -> fase 10: ['OPENITEM', 'OPENITEMREFERENCE', 'UAADETAIL', 'PROPERTY', 'STCA_DOCTYPE', 'STST_SYSTEMPROPERTY']
-
-== PCR_VIDA CICLO#001 | actualizado: 2026-11-16T04:37:37Z | origen: None | version: EMISIONES_EXTRACCION_SQL_EQUIVALENTE_V2
-   fases de la rama: {4: 3, 5: 3, 6: 2, 7: 7, 8: 2, 9: 1}
-
-== SATELITES CICLO#001 | actualizado: 2026-11-16T05:06:30Z | origen: None | version: EMISIONES_EXTRACCION_SQL_EQUIVALENTE_V2
-   fases de la rama: {4: 3, 5: 2, 6: 1, 7: 13, 8: 9, 9: 24}
+== 3. Comparacion con la corrida anterior (respaldo)
+-- pcr_vida: estado=SUCCESS lote=20261130134253 id=EMISIONES-202606-20261130T134346Z-4948856b54f0
+   respaldo: lote 20261129012937 | version de la extraccion del 2026-11-29 03:50
+   tablas antes=25 ahora=25 | solo en una=0 | filas distintas=0 | diferencia de tabla viva=0 | ruta Silver distinta=0 (informativo)
+PASS pcr_vida: mismas tablas y filas que la corrida anterior
+-- generales: estado=SUCCESS lote=20261130134253 id=EMISIONES-202606-20261130T134346Z-4948856b54f0
+   respaldo: lote 20261129012937 | version de la extraccion del 2026-11-29 02:28
+   tablas antes=45 ahora=45 | solo en una=0 | filas distintas=0 | diferencia de tabla viva=0 | ruta Silver distinta=0 (informativo)
+PASS generales: mismas tablas y filas que la corrida anterior
+-- satelites: estado=SUCCESS lote=20261130134253 id=EMISIONES-202606-20261130T134346Z-4948856b54f0
+   respaldo: lote 20261129012937 | version de la extraccion del 2026-11-29 02:42
+   tablas antes=59 ahora=59 | solo en una=0 | filas distintas=0 | diferencia de tabla viva=0 | ruta Silver distinta=0 (informativo)
+PASS satelites: mismas tablas y filas que la corrida anterior
+Salida: probar-despliegue-dev-seguir-20261130-155814.txt
 ~ $ 
