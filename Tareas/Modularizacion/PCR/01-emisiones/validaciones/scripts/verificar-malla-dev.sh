@@ -78,7 +78,16 @@ arn_maquina = f"arn:aws:states:{region}:{cuenta}:stateMachine:{maquina}"
 try:
     d = sfn.describe_state_machine(stateMachineArn=arn_maquina)
     definicion = json.loads(d["definition"])
-    estados = definicion.get("States", {})
+    def todos_los_estados(estados_nivel):
+        for nombre, estado in estados_nivel.items():
+            yield nombre, estado
+            for rama in estado.get("Branches", []):
+                yield from todos_los_estados(rama.get("States", {}))
+            for clave in ("Iterator", "ItemProcessor"):
+                if clave in estado:
+                    yield from todos_los_estados(estado[clave].get("States", {}))
+
+    estados = dict(todos_los_estados(definicion.get("States", {})))
     glue_tareas = {n: e for n, e in estados.items() if e.get("Resource", "").startswith("arn:aws:states:::glue:startJobRun")}
     con_id = sorted(n for n, e in glue_tareas.items() if e.get("Parameters", {}).get("Arguments", {}).get("--EJECUCION_ID.$") == "$$.Execution.Name")
     sin_id = sorted(set(glue_tareas) - set(con_id))
