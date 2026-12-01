@@ -26,7 +26,7 @@ actualizado: 2026-11-30
 | Cómo se programa una malla (PRG → schedule → configuradora → Step Function) o por qué no arrancó | [[programacion-mallas]] |
 | Observabilidad: logs, ID de punta a punta, duraciones, tableros y alertas | [[roadmap-observabilidad]] |
 | Optimizar el proceso PCR (Emisiones, Primas Cedidas, Reaseguros, Primas PCR) | [[proceso-pcr]], luego [[modularizacion-extraccion]] |
-| La Oracle Acsel-e de PCR: conexión, reglas, tamaños e índices de sus tablas, qué la hace lenta, partición y pendientes con el DBA | [[oracle-acsele-pcr]] |
+| La Oracle Acsel-e de PCR: conexión, reglas, tamaños e índices, qué la hace lenta, % del tiempo en Oracle, alcance de las mejoras, solicitud al DBA y `em_1` | [[oracle-acsele-pcr]] |
 | Modularizar un componente (extracción, remediación, validación, SCD) y cerrar su deuda técnica | [[modularizacion]], luego la nota del componente (ej. [[modularizacion-extraccion]]) |
 | Cómo escribir código (estructura, errores, logs, pruebas, nombres) | [[est-desarrollo-hexagonal]] y [[est-gobierno-devops-niif]] |
 | Formato de un PR (título, base, plantilla de descripción) | [[est-pull-requests]] |
@@ -65,7 +65,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[arquitectura-propuesta-niif17]]: nuestra segunda arquitectura (lambdas que faltan en la `Página-2`) y dónde difiere de la aprobada
 - [[familia-mallas-alfaprd]]: las 6 mallas, jobs del diagrama frente a los desplegados
 - [[inventario-lambdas]]: lambdas y Step Functions de DEV, con la evidencia de la limpieza
-- [[oracle-acsele-pcr]]: Oracle Acsel-e común a las mallas PCR: conexión, reglas, 93 tablas con tamaños e índices, lentitud, partición y pendientes con el DBA
+- [[oracle-acsele-pcr]]: Oracle Acsel-e común a las mallas PCR: conexión, reglas, 93 tablas con tamaños e índices, lentitud, 87 % del tiempo en Oracle, alcance, solicitud al DBA y `em_1`
 - [[programacion-mallas]]: cómo una malla pasa de programada a corriendo, dónde se decide el destino, diferencias por ambiente y diagnóstico
 - [[repos-alfa-notificacion]]: hallazgos R-01 a R-06 de los repos de la cadena de notificación
 - [[marco-normativo]]: Ley 1581, Decreto 1377 y circulares de la SFC
@@ -83,6 +83,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[modularizacion]]: tarea transversal de modularizar componentes, cerrar deuda y observabilidad (2026-11-20)
 - [[proceso-pcr]]: plan global de PCR (4 mallas): extracción en 1,5 h como máximo, código modular y observabilidad en 3 niveles; carpetas por malla con validaciones
 - [[tiempos-pcr-emisiones]]: registro de tiempos (job, caso y tabla) de la línea base y de cada cambio, para el gráfico de la entrega
+- [[optimizacion-pcr-cedidas]]: contexto del paso de tiempo de Cedidas: por qué filtrar en Spark no ayuda, rangos de llave, qué se reutiliza de Emisiones y riesgos
 - [[modularizacion-extraccion]]: modelo de ciclos de Víctor y lectura de dependencias por rangos (opción D, en diseño)
 - [[productos-genericos-emisiones]]: productos como dato (catálogo, mapa de conceptos y controles), piloto Pymes; sin tocar la Oracle ni hacerle espejo (propuesta, 2026-11-25)
 - [[diseno-propuesto]]: cambios propuestos en el paso 3 (sin confirmar)
@@ -94,7 +95,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 
 **pendientes:** [[pendientes]] · [[preguntas-abiertas]] · [[cambios-cnf-mallas]]
 
-**reuniones:** [[reunion-diseno-pcr]] · [[reunion-extraccion-victor]]
+**reuniones:** [[reunion-diseno-pcr]] · [[reunion-extraccion-victor]] · [[reunion-modularizacion-optimizacion-20261201]]
 
 **estandares:** [[est-etl]] · [[est-datastage]] · [[est-versionamiento-codigo]] · [[est-codigo-seguro]] · [[est-databrew]] · [[est-nuevos-cargues]] · [[est-gobierno-devops-niif]] · [[est-desarrollo-hexagonal]] · [[est-pull-requests]]
 

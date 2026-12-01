@@ -1,7 +1,7 @@
 ---
 tipo: repo
 estado: vigente
-actualizado: 2026-11-30
+actualizado: 2026-12-01
 repo: data-datalake-niif-pcr-cedidas-glue-job
 categoria: glue
 paso: "2 · Bronce (extracción) y validación técnica"
@@ -42,4 +42,4 @@ Verificadas en código el 2026-11-30; reciben ID cuando DEV las confirme.
 - Sin IaC (job ni Step Function), sin JSON en `cfg-datalake-niif-config-s3` ni módulo en la configuradora.
 - Calidad: siempre `SUCCESS`, `print` sin `niif17-log/1`, `ID_EJECUCION` sin validar, valores fijos, sin pruebas (`tox.ini` con cobertura 0), README de otro componente, `glueJobsNiffPipeline` por confirmar. Validación = copia de la de Emisiones.
 - Preguntas en [[preguntas-abiertas]] §PCR Primas Cedidas.
-- Relacionado: [[oracle-acsele-pcr]], [[modularizacion-extraccion]], [[repo-alfa-repos]]
+- Relacionado: [[optimizacion-pcr-cedidas]] (contexto del paso de tiempo), [[oracle-acsele-pcr]], [[modularizacion-extraccion]], [[repo-alfa-repos]]

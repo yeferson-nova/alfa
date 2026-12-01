@@ -1,7 +1,7 @@
 ---
 tipo: referencia
 estado: vigente
-actualizado: 2026-11-30
+actualizado: 2026-12-01
 ---
 # Oracle Acsel-e para las mallas PCR
 
@@ -44,8 +44,8 @@ Los límites salen de los footers del Bronce (`analizar-rangos-llave.py`); no fi
 |---|---|---|---|
 | `STPO_POLICYPARTICIPATION` | `ROL_ID`, `THIRDPARTYID` | ninguno | Vida, Generales, Satélites |
 | `STPO_INSOBJPARTICIPATION` | `THIRDPARTYID` | solo pos. 2-3 | Vida, Generales, Satélites |
-| `STAG_AGREEMENTVERSION` | `DCOID` | solo pos. 2 y 4 | Vida, Generales, Satélites |
-| `PREPRODUCT` | `COMPANIAVALUE` / `COMPANIAINPUT` | pos. 2 / ninguno | Vida y Satélites / Generales |
+| `STAG_AGREEMENTVERSION` | `DCOID` | solo pos. 2 y 4 | Vida, Generales, Satélites. **No pedir (2026-12-01):** 1.173 filas, se lee completa en milisegundos |
+| `PREPRODUCT` | `COMPANIAVALUE` / `COMPANIAINPUT` | pos. 2 / ninguno | Vida y Satélites / Generales. **No pedir (2026-12-01):** 21 filas |
 | `STPO_RUPARTICIPATION` | `ROL_ID`, `THIRDPARTYID` | ninguno | Generales |
 | `THIRDPARTYROLE` | `IDDCOROLE` | ninguno | Satélites |
 | `RISKUNITDCO` | `FINISHDATE` | solo pos. 2 | Vida |
@@ -58,6 +58,40 @@ Otras observaciones: `PREPOLICY.PK` **no tiene índice único** (las consultas u
 
 ## Pendiente con el DBA
 Las 7 solicitudes de `optimizaciones-oracle.md` §6: planes reales (SQL Monitor / `DBMS_XPLAN.DISPLAY_CURSOR`) de las tablas lentas; columna de partición de `CONTEXTOPERATION`, `THIRDPARTYMOVEMENTPOLICY`, `OPENITEMREFERENCE`, `STPS_RELATIONAGREEMENTPOLICY` (y `OPENITEM`, `PRERISKUNITS`, también particionadas); índice en `RISKUNITDCO.DCOID`; `DBA_TABLES.DEGREE`; carga de DEV y límites del gestor de recursos; tabla del contexto tipo `em_1`; conteo del superconjunto de `OAVDEUDORES`. Seguimiento en [[pendientes]] y [[preguntas-abiertas]].
+
+## Cuánto del tiempo es Oracle (medido 2026-11-28, `jr_1c20f583…`)
+- `medir_lectura` (`extract_table.py` de la rama `feature/pcr-emisiones-tiempos`) separa **lectura** (persistir y contar: consulta en Oracle + traer los datos a Glue) de **escritura** (S3). Solo se ejecutó con ella el 27 y el 28 nov; la salida guardada es la del 28 (referencia en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\ejecuion-salida.txt`, sección 2d).
+- **25 tablas más lentas: 288,4 de 331,0 min-tabla en Oracle = 87 %.** 20 de 25 pasan más del 93 % en Oracle. Ejemplos: `OAVDEUDORES` 37,1/37,4; `PREAGREEMENT` (154 filas) 24,3/24,4; `STPS_AGREEMENTSTATICDAT` (45 filas) 13,9/13,9.
+- Satélites `OPENITEMREFERENCE` 54 %, `PROPERTY` y `UAADETAIL` 56 %, PCR Vida `PRETHIRDPARTY` 61 %: el resto *por confirmar* (espera de sesiones o recursos del job).
+- Los min-tabla suman más que el job (lectura en paralelo). El 87 % es de esa ejecución, no promedio: la Oracle de DEV varía de 2 a 4 veces entre días.
+- Tabla de tiempos por ejecución (24 nov 5:21 línea base → 30 nov 2:09 final, meta 1:30): [[tiempos-pcr-emisiones]] y `optimizaciones-oracle.md`.
+
+## Alcance de las mejoras en Oracle (2026-12-01)
+| Mejora | ¿Sirve a todo Acsel-e? |
+|---|---|
+| Particiones, grado de paralelo, carga de la base | Sí: son de la tabla o de la base |
+| Índices | Sirven a quien cruce por esas columnas; se identificaron solo con las consultas de Emisiones (más 3 de reaseguro) |
+| Tabla de contexto del periodo | Solo si se define genérica: periodo y estado, **sin productos**; cada malla filtra los suyos |
+- Mallas sobre Acsel-e: Emisiones, Primas Cedidas, Reaseguros, Primas PCR. Las de `ALFAPRD` (Rentas, Endosos, ARL, Auxilios, ARP, RVI) leen otra Oracle, no analizada.
+- En Cedidas no se ha medido si sus consultas repiten el contexto (*hipótesis* hasta su línea base).
+- Riesgo que pesa el DBA: Acsel-e es transaccional; cada índice hace más lenta la escritura del negocio. Se piden con planes reales.
+
+## Quién hace qué
+- **Solo el DBA** (por medio de Víctor): tabla de contexto, índices, particiones, paralelo. El usuario de servicio es de solo lectura y la regla del proyecto es no tocar Oracle.
+- **Nosotros, sin tocar Oracle:** reescribir `OAVDEUDORES` (`filtro_spark`), `INSURANCEOBJECTDCO` (ventana `MIN OVER`) y `URVDEUDORES` (sin `DISTINCT`); lectura partida y concurrencia ([[cambios-cnf-mallas]]). Cruzar en Spark solo conviene si la consulta liviana no trae cientos de millones de filas.
+
+## Solicitud al DBA, versión para enviar (2026-12-01)
+1. **Contexto del periodo una vez:** tabla o vista materializada como `em_1`, refrescada por un proceso con permisos antes de cada extracción; genérica (periodo y estado). A definir dueño y refresco.
+2. **Índices:** `STPO_POLICYPARTICIPATION` (`ROL_ID`, `THIRDPARTYID`), `STPO_INSOBJPARTICIPATION.THIRDPARTYID`, `STPO_RUPARTICIPATION` (`ROL_ID`, `THIRDPARTYID`), `THIRDPARTYROLE.IDDCOROLE`, `RISKUNITDCO` (`FINISHDATE`; `DCOID` por confirmar) y los 3 de reaseguro. **Sin** `STAG_AGREEMENTVERSION` ni `PREPRODUCT` (tablas pequeñas). Validar con planes reales.
+3. **Particiones:** columna de `CONTEXTOPERATION`, `THIRDPARTYMOVEMENTPOLICY`, `OPENITEMREFERENCE`, `OPENITEM`, `PRERISKUNITS`, `STPS_RELATIONAGREEMENTPOLICY`, y si el filtro del mes las descarta.
+4. **Paralelo y carga:** `DBA_TABLES.DEGREE` de las pesadas; otros procesos y límites en la misma franja.
+5. **Planes reales** de `OAVDEUDORES`, `INSURANCEOBJECTDCO`, `URVDEUDORES`, `STPO_POLICYPARTICIPATIONDCO`, `THIRDPARTYMOVEMENTPOLICY`, `PREAGREEMENT` (202606).
+- Pendiente: `optimizaciones-oracle.md` §4 (humano) todavía lista `STAG_AGREEMENTVERSION` y `PREPRODUCT`; corregir si el usuario lo pide.
+
+## `em_1` del script original (`M1_EMISIONES.sql:70-112`)
+- Primera tabla de trabajo, en `acsele_alfa_bi`, con índice en `ctx_id`; columnas `ctx_id`, `ctx_time_stamp`, `ctx_status`, `ctx_universo`. Fechas desde `acsele_alfa_bi.cfg_pcr_periodo`. Las demás se cruzan con ella en cadena (`em_2` = `POLICYDCO` × `em_1`, `em_3`, `em_vd_*`, `em_gn_*`, `em_st_*`).
+- Dos universos: **`MES`** (estado 2 y fecha en el periodo) y **`VIGENTE`** (operaciones anteriores con estado 2, unidad de riesgo vigente al fin del periodo y acuerdo de pago no mensual).
+- **Por validar:** el job solo extrae `MES` en `CONTEXTOPERATION`; no se sabe si quitar `VIGENTE` fue a propósito ([[preguntas-abiertas]]).
 
 ## Cómo se obtuvieron los datos
 - Consultas de solo lectura sobre `ALL_TAB_COLUMNS`, `ALL_IND_COLUMNS`, `ALL_INDEXES` y `ALL_TABLES` (el usuario de servicio las ve). Resultado y SQL en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\consulta1-llaves-indices.xlsx` (hoja `SQL`) y `consulta2-tamanos.xlsx`. Para tablas nuevas, reusar esas SQL agregando filas al `WITH`.

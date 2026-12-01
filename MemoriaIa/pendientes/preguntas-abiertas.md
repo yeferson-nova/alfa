@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-11-30
+actualizado: 2026-12-01
 ---
 # Preguntas abiertas
 
@@ -17,6 +17,7 @@ actualizado: 2026-11-30
 - ~~¿El CSV de certificación tiene datos personales?~~ **Resuelta (2026-11-10, usuario): no.** Los de DEV y QA son datos de ejemplo. Matiz: el CSV de Primas trae `NID_NUMERO_IDENTIFICACION_TERCERO` y `NOM_TERCERO`; en la muestra son NIT de empresas, pero en prod podría haber personas naturales. Revisarlo antes de producción.
 
 ## PCR Emisiones 202606 ([[inprod-pcr-emisiones-202606]], 2026-11-23)
+- (Negocio/arquitectura, 2026-12-01) El script original arma el contexto con dos universos (`MES` y `VIGENTE`: operaciones anteriores con unidad de riesgo vigente y pago no mensual); el job solo extrae `MES`. ¿Se quitó `VIGENTE` a propósito? Ver [[oracle-acsele-pcr]].
 - ~~(Negocio, Javier González) ¿Contra cuál cifra se valida: el RRC sin contabilidad o el `E1-A1`?~~ Resuelta: la cifra oficial es el RRC (decisión del usuario).
 - (Negocio, piloto Pymes, 2026-11-25) ¿Quién mantiene el catálogo de productos: el área, o se arma desde ACSELE con su aprobación? ¿Quién aprueba el mapa de conceptos? Ver [[productos-genericos-emisiones]].
 - (Negocio) "Lo emitido en junio" ¿es por mes de producción (como el resumen) o por fecha de la operación? El RRC trae 726 filas de meses anteriores dentro del corte de junio.

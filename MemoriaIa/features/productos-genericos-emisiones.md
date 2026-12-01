@@ -1,7 +1,7 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-11-25
+actualizado: 2026-12-01
 ---
 # Productos genéricos en Emisiones (piloto Pymes)
 
@@ -21,6 +21,8 @@ actualizado: 2026-11-25
 | `IN (...)` en ~40 consultas, repetido por malla (`config_extraccion_<caso>.json`, `cnf-mallas`) | Listas distintas entre casos en tablas `COMUN` → Pymes sin póliza ([[auditoria-extraccion-2026-11]], ARQ-67) |
 | `PRODUCTS` en `silver_generales.py` | Hay que editar código por producto (ARQ-65) |
 | Listas de conceptos en `silver_generales.py` | Conceptos nuevos se pierden (PCE-1b, PCE-2) |
+
+Regla del usuario (2026-12-01): los IDs de producto varían; no son constantes ([[preferencias-usuario]]).
 
 ## Propuesta (4 piezas)
 1. **Catálogo de productos en AWS** (DynamoDB o JSON en S3 versionado en Git), mantenido por el área:
