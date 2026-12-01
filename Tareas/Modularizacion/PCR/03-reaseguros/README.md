@@ -1,6 +1,6 @@
 # Malla 3 de PCR: Reaseguros
 
-Parte de [PCR](../README.md). Certifica Área de Reaseguros. Consulta base: `M3_REASEGUROS.sql` (`Docs\05-arquitectura\Reuniones\Extraccion\`).
+Parte del [proceso PCR](../../README.md#102-proceso-pcr-4-mallas-en-cadena). Certifica Área de Reaseguros. Consulta base: `M3_REASEGUROS.sql` (`Docs\05-arquitectura\Reuniones\Extraccion\`).
 
 ## Estado
 **Pendiente.** Manuel construye la versión base de esta malla. Cuando exista, entra a este plan con los mismos 3 objetivos: extracción en 1,5 horas como máximo, código modular y limpio, y observabilidad en 3 niveles.

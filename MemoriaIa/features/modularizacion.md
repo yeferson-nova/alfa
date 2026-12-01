@@ -10,6 +10,7 @@ actualizado: 2026-11-30
 Humano: `Tareas\Modularizacion\README.md`.
 
 ## Estándar común (2026-11-30, decisión del usuario)
+- **Documento único (2026-11-30, decisión del usuario):** el README de `PCR` se unificó en `Tareas\Modularizacion\README.md`: estándar, forma de trabajar (§3), catálogo de parámetros (§8) y proceso PCR (§10.2). Las carpetas de malla solo llevan lo propio. Regla explícita en §5: ni comentarios ni parámetros o variables quemadas en el código.
 - `Tareas\Modularizacion\README.md` es **el estándar para todos los componentes** (jobs, lambdas y otros), con la extracción de PCR Emisiones como ejemplo comprobado en código.
 - Cubre: capas hexagonales y su prueba de arquitectura; código sin comentarios; estructura del `ejecucion_id` (`MALLA-periodo-AAAAMMDDTHHMMSSZ`, más 12 hex solo si se genera de respaldo); canal por el que llega en cada tipo de componente; cómo se entrega al siguiente (columna, archivo de control, DynamoDB, metadatos S3, payload o argumento); logs `niif17-log/1` cortos; métricas `NIIF17/<componente>`; trazas por `PASO_INICIO`/`PASO_FIN` en Glue; reducción de tiempos (5:21 → 2:09); lista de verificación.
 - *Propuesta* escrita ahí: si el ID llega por argumento y por dato y no coinciden, el componente se detiene con error de configuración. Emisiones no la aplica (primer paso).

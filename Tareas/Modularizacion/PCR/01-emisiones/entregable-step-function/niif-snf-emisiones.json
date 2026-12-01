@@ -1,0 +1,916 @@
+{
+  "Comment": "Malla consolidada NIIF Emisiones: PCR Vida, Generales y Satelites",
+  "StartAt": "ConfigurarEmisiones",
+  "States": {
+    "ConfigurarEmisiones": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:${region}:${account_id}:function:niif-${env}-configuration-general",
+        "Payload": {
+          "codigoMalla": "EMISIONES"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_configuracion",
+          "Next": "FalloMalla"
+        }
+      ],
+      "ResultPath": "$.configuracion",
+      "Next": "ExtraccionConsolidada"
+    },
+    "ExtraccionConsolidada": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "niif-${env}-extraccion-estandar-emisiones",
+        "Arguments": {
+          "--RUTAS_CONFIG_EXTRACCION.$": "States.JsonToString($.configuracion.Payload.resultado.rutasConfigExtraccion)",
+          "--EJECUCION_ID.$": "$$.Execution.Name"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.AWSGlueException",
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_extraccion",
+          "Next": "FalloMalla"
+        }
+      ],
+      "ResultPath": "$.resultado_extraccion",
+      "Next": "IniciarCrawlerBronze"
+    },
+    "ProcesamientoPorCaso": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "ValidacionTecnica_PCR_VIDA",
+          "States": {
+            "ValidacionTecnica_PCR_VIDA": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-val-tecnica-emisiones",
+                "Arguments": {
+                  "--RUTA_CONFIG_VALIDACION": "s3://niif-${env}-assets/pcr-vida/config_val_tec_pcr_vida.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "FalloRama_PCR_VIDA"
+                }
+              ],
+              "ResultPath": null,
+              "Next": "Remediacion_PCR_VIDA"
+            },
+            "Remediacion_PCR_VIDA": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-remediacion-estandar",
+                "Arguments": {
+                  "--RUTA_CONFIG_REMEDIACION": "s3://niif-${env}-assets/pcr-vida/config_remediacion_pcr_vida.json",
+                  "--RUTA_ORIGEN_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/",
+                  "--RUTA_DESTINO_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/remediacion/pcr_vida/",
+                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/pcr-vida/parametros_extraccion.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "FalloRama_PCR_VIDA"
+                }
+              ],
+              "ResultPath": null,
+              "Next": "PreparacionSilver_PCR_VIDA"
+            },
+            "PreparacionSilver_PCR_VIDA": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-silver-vida",
+                "Arguments": {
+                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/pcr-vida/parametros_extraccion.json",
+                  "--S3_SLV_PREP_PATH": "s3://alfa-datalake-${env}-silver/niif/preparacion_emisiones/pcr_vida",
+                  "--CAPA_ENTRADA": "SILVER",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "FalloRama_PCR_VIDA"
+                }
+              ],
+              "ResultPath": null,
+              "End": true
+            },
+            "FalloRama_PCR_VIDA": {
+              "Type": "Fail",
+              "Error": "FalloProcesamientoEmisiones",
+              "Cause": "Fallo en la rama pcr_vida"
+            }
+          }
+        },
+        {
+          "StartAt": "ValidacionTecnica_GENERALES",
+          "States": {
+            "ValidacionTecnica_GENERALES": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-val-tecnica-emisiones",
+                "Arguments": {
+                  "--RUTA_CONFIG_VALIDACION": "s3://niif-${env}-assets/generales/config_val_tec_generales.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "FalloRama_GENERALES"
+                }
+              ],
+              "ResultPath": null,
+              "Next": "Remediacion_GENERALES"
+            },
+            "Remediacion_GENERALES": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-remediacion-estandar",
+                "Arguments": {
+                  "--RUTA_CONFIG_REMEDIACION": "s3://niif-${env}-assets/generales/config_remediacion_generales.json",
+                  "--RUTA_ORIGEN_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/t_data_domain/generales/validacion_tecnica_generales/",
+                  "--RUTA_DESTINO_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/remediacion/generales/",
+                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/generales/parametros_extraccion.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "FalloRama_GENERALES"
+                }
+              ],
+              "ResultPath": null,
+              "Next": "PreparacionSilver_GENERALES"
+            },
+            "PreparacionSilver_GENERALES": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-silver-generales",
+                "Arguments": {
+                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/generales/parametros_extraccion.json",
+                  "--S3_SLV_PREP_PATH": "s3://alfa-datalake-${env}-silver/niif/preparacion_emisiones/generales",
+                  "--CAPA_ENTRADA": "SILVER",
+                  "--RUTA_CONFIG_SCD": "s3://niif-${env}-assets/generales/config_scd_generales.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "FalloRama_GENERALES"
+                }
+              ],
+              "ResultPath": null,
+              "End": true
+            },
+            "FalloRama_GENERALES": {
+              "Type": "Fail",
+              "Error": "FalloProcesamientoEmisiones",
+              "Cause": "Fallo en la rama generales"
+            }
+          }
+        },
+        {
+          "StartAt": "ValidacionTecnica_SATELITES",
+          "States": {
+            "ValidacionTecnica_SATELITES": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-val-tecnica-emisiones",
+                "Arguments": {
+                  "--RUTA_CONFIG_VALIDACION": "s3://niif-${env}-assets/satelites/config_val_tec_satelites.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "FalloRama_SATELITES"
+                }
+              ],
+              "ResultPath": null,
+              "Next": "Remediacion_SATELITES"
+            },
+            "Remediacion_SATELITES": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-remediacion-estandar",
+                "Arguments": {
+                  "--RUTA_CONFIG_REMEDIACION": "s3://niif-${env}-assets/satelites/config_remediacion_satelites.json",
+                  "--RUTA_ORIGEN_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/t_data_domain/satelites/validacion_tecnica_satelites/",
+                  "--RUTA_DESTINO_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/remediacion/satelites/",
+                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/satelites/parametros_extraccion.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "FalloRama_SATELITES"
+                }
+              ],
+              "ResultPath": null,
+              "Next": "PreparacionSilver_SATELITES"
+            },
+            "PreparacionSilver_SATELITES": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-silver-satelites",
+                "Arguments": {
+                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/satelites/parametros_extraccion.json",
+                  "--S3_SLV_PREP_PATH": "s3://alfa-datalake-${env}-silver/niif/preparacion_emisiones/satelites",
+                  "--CAPA_ENTRADA": "SILVER",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "FalloRama_SATELITES"
+                }
+              ],
+              "ResultPath": null,
+              "End": true
+            },
+            "FalloRama_SATELITES": {
+              "Type": "Fail",
+              "Error": "FalloProcesamientoEmisiones",
+              "Cause": "Fallo en la rama satelites"
+            }
+          }
+        }
+      ],
+      "ResultPath": "$.ramas",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_ramas",
+          "Next": "FalloMalla"
+        }
+      ],
+      "Next": "IniciarCrawlerSilver"
+    },
+    "ResolverNotificacion": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:${region}:${account_id}:function:niif-${env}-composite-notification-evaluator",
+        "Payload": {
+          "mode": "RESOLVE_NOTIFICATION",
+          "useCaseId": "emisiones",
+          "configBucket": "niif-${env}-assets",
+          "configKey": "emisiones/emisiones.json",
+          "period.$": "$.configuracion.Payload.resultado.periodoNegocio",
+          "loteCargueId.$": "States.Format('{}', $.configuracion.Payload.resultado.loteCargueId)",
+          "sourceExecutionId.$": "$$.Execution.Id"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_notificacion",
+          "Next": "FalloMalla"
+        }
+      ],
+      "ResultPath": "$.resolver_notificacion",
+      "Next": "EvaluarNotificacion"
+    },
+    "EvaluarNotificacion": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.resolver_notificacion.Payload.shouldStartCertification",
+          "BooleanEquals": true,
+          "Next": "CertificarEmisiones"
+        }
+      ],
+      "Default": "EsperandoNotificacion"
+    },
+    "CertificarEmisiones": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "niif-${env}-certification",
+        "Arguments": {
+          "--CONFIG_BUCKET.$": "$.resolver_notificacion.Payload.configBucket",
+          "--CONFIG_KEY.$": "$.resolver_notificacion.Payload.configKey",
+          "--GLOBAL_CONFIG_KEY": "configs/certification/json_global_notif_cert.json",
+          "--PERIOD.$": "$.resolver_notificacion.Payload.period",
+          "--LOTE_CARGUE_ID.$": "$.resolver_notificacion.Payload.loteCargueId",
+          "--ENVIRONMENT": "${env}",
+          "--LOG_LEVEL": "INFO",
+          "--EJECUCION_ID.$": "$$.Execution.Name"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.AWSGlueException",
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_certificacion",
+          "Next": "FalloMalla"
+        }
+      ],
+      "ResultPath": "$.certificacion",
+      "Next": "MallaCompletada"
+    },
+    "EsperandoNotificacion": {
+      "Type": "Succeed"
+    },
+    "MallaCompletada": {
+      "Type": "Succeed"
+    },
+    "FalloMalla": {
+      "Type": "Fail",
+      "Error": "FalloMallaEmisiones",
+      "Cause": "La malla consolidada de Emisiones fallo"
+    },
+    "IniciarCrawlerBronze": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:startCrawler",
+      "Parameters": {
+        "Name": "niif-${env}-crawler-bronze"
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.OperationTimeoutException"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "Glue.CrawlerRunningException"
+          ],
+          "ResultPath": null,
+          "Next": "EsperarCrawlerBronze"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_crawler_bronze",
+          "Next": "FalloMalla"
+        }
+      ],
+      "Next": "EsperarCrawlerBronze"
+    },
+    "EsperarCrawlerBronze": {
+      "Type": "Wait",
+      "Seconds": 30,
+      "Next": "ConsultarCrawlerBronze"
+    },
+    "ConsultarCrawlerBronze": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:getCrawler",
+      "Parameters": {
+        "Name": "niif-${env}-crawler-bronze"
+      },
+      "ResultPath": "$.crawler_bronze",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_crawler_bronze",
+          "Next": "FalloMalla"
+        }
+      ],
+      "Next": "EvaluarCrawlerBronze"
+    },
+    "EvaluarCrawlerBronze": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.crawler_bronze.Crawler.State",
+          "StringEquals": "READY",
+          "Next": "ProcesamientoPorCaso"
+        },
+        {
+          "Variable": "$.crawler_bronze.Crawler.State",
+          "StringEquals": "RUNNING",
+          "Next": "EsperarCrawlerBronze"
+        },
+        {
+          "Variable": "$.crawler_bronze.Crawler.State",
+          "StringEquals": "STOPPING",
+          "Next": "EsperarCrawlerBronze"
+        }
+      ],
+      "Default": "FalloMalla"
+    },
+    "IniciarCrawlerSilver": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:startCrawler",
+      "Parameters": {
+        "Name": "niif-${env}-crawler-silver"
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.OperationTimeoutException"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "Glue.CrawlerRunningException"
+          ],
+          "ResultPath": null,
+          "Next": "EsperarCrawlerSilver"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_crawler_silver",
+          "Next": "FalloMalla"
+        }
+      ],
+      "Next": "EsperarCrawlerSilver"
+    },
+    "EsperarCrawlerSilver": {
+      "Type": "Wait",
+      "Seconds": 30,
+      "Next": "ConsultarCrawlerSilver"
+    },
+    "ConsultarCrawlerSilver": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:getCrawler",
+      "Parameters": {
+        "Name": "niif-${env}-crawler-silver"
+      },
+      "ResultPath": "$.crawler_silver",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_crawler_silver",
+          "Next": "FalloMalla"
+        }
+      ],
+      "Next": "EvaluarCrawlerSilver"
+    },
+    "EvaluarCrawlerSilver": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.crawler_silver.Crawler.State",
+          "StringEquals": "READY",
+          "Next": "ProcesamientoSCD"
+        },
+        {
+          "Variable": "$.crawler_silver.Crawler.State",
+          "StringEquals": "RUNNING",
+          "Next": "EsperarCrawlerSilver"
+        },
+        {
+          "Variable": "$.crawler_silver.Crawler.State",
+          "StringEquals": "STOPPING",
+          "Next": "EsperarCrawlerSilver"
+        }
+      ],
+      "Default": "FalloMalla"
+    },
+    "ProcesamientoSCD": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "GoldSCD_PCR_VIDA",
+          "States": {
+            "GoldSCD_PCR_VIDA": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-scd",
+                "Arguments": {
+                  "--RUTA_CONFIG_SCD": "s3://niif-${env}-assets/pcr-vida/config_scd_pcr_vida.json",
+                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/pcr-vida/parametros_extraccion.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error_scd",
+                  "Next": "FalloSCD_PCR_VIDA"
+                }
+              ],
+              "ResultPath": null,
+              "End": true
+            },
+            "FalloSCD_PCR_VIDA": {
+              "Type": "Fail",
+              "Error": "FalloSCDEmisiones",
+              "Cause": "Fallo SCD de pcr_vida"
+            }
+          }
+        },
+        {
+          "StartAt": "GoldSCD_GENERALES",
+          "States": {
+            "GoldSCD_GENERALES": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-scd",
+                "Arguments": {
+                  "--RUTA_CONFIG_SCD": "s3://niif-${env}-assets/generales/config_scd_generales.json",
+                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/generales/parametros_extraccion.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error_scd",
+                  "Next": "FalloSCD_GENERALES"
+                }
+              ],
+              "ResultPath": null,
+              "End": true
+            },
+            "FalloSCD_GENERALES": {
+              "Type": "Fail",
+              "Error": "FalloSCDEmisiones",
+              "Cause": "Fallo SCD de generales"
+            }
+          }
+        },
+        {
+          "StartAt": "GoldSCD_SATELITES",
+          "States": {
+            "GoldSCD_SATELITES": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "niif-${env}-scd",
+                "Arguments": {
+                  "--RUTA_CONFIG_SCD": "s3://niif-${env}-assets/satelites/config_scd_satelites.json",
+                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/satelites/parametros_extraccion.json",
+                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                }
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 30,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error_scd",
+                  "Next": "FalloSCD_SATELITES"
+                }
+              ],
+              "ResultPath": null,
+              "End": true
+            },
+            "FalloSCD_SATELITES": {
+              "Type": "Fail",
+              "Error": "FalloSCDEmisiones",
+              "Cause": "Fallo SCD de satelites"
+            }
+          }
+        }
+      ],
+      "ResultPath": "$.resultados_scd",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_scd",
+          "Next": "FalloMalla"
+        }
+      ],
+      "Next": "IniciarCrawlerGold"
+    },
+    "IniciarCrawlerGold": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:startCrawler",
+      "Parameters": {
+        "Name": "niif-${env}-crawler-gold"
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.OperationTimeoutException"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "Glue.CrawlerRunningException"
+          ],
+          "ResultPath": null,
+          "Next": "EsperarCrawlerGold"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_crawler_gold",
+          "Next": "FalloMalla"
+        }
+      ],
+      "Next": "EsperarCrawlerGold"
+    },
+    "EsperarCrawlerGold": {
+      "Type": "Wait",
+      "Seconds": 30,
+      "Next": "ConsultarCrawlerGold"
+    },
+    "ConsultarCrawlerGold": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:getCrawler",
+      "Parameters": {
+        "Name": "niif-${env}-crawler-gold"
+      },
+      "ResultPath": "$.crawler_gold",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_crawler_gold",
+          "Next": "FalloMalla"
+        }
+      ],
+      "Next": "EvaluarCrawlerGold"
+    },
+    "EvaluarCrawlerGold": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.crawler_gold.Crawler.State",
+          "StringEquals": "READY",
+          "Next": "ResolverNotificacion"
+        },
+        {
+          "Variable": "$.crawler_gold.Crawler.State",
+          "StringEquals": "RUNNING",
+          "Next": "EsperarCrawlerGold"
+        },
+        {
+          "Variable": "$.crawler_gold.Crawler.State",
+          "StringEquals": "STOPPING",
+          "Next": "EsperarCrawlerGold"
+        }
+      ],
+      "Default": "FalloMalla"
+    }
+  }
+}

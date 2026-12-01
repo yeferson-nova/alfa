@@ -78,7 +78,7 @@ Verificado en DEV el 2026-11-20:
 Checkpoint de cada tramo (*propuesta*): en `ejc-ejecuciones`, con la misma `PK` que ya arma el configurador (`EJC#<MALLA>#<periodo>`) y `SK = EJECUCION#<execution_name>#TRAMO#<tabla>#<n>`. No choca con el ítem de la ejecución y el rol ya tiene permiso.
 
 ## Plan
-Vista para gerencia (temas, tiempos y dependencias en una página): [resumen-ejecutivo.md](resumen-ejecutivo.md). El proceso PCR (malla Emisiones primero) se trabaja en [`Tareas\Modularizacion\PCR\`](../PCR/README.md), con una carpeta por malla y sus validaciones.
+Vista para gerencia (temas, tiempos y dependencias en una página): [resumen-ejecutivo.md](resumen-ejecutivo.md). El proceso PCR (malla Emisiones primero) se trabaja en [`Tareas\Modularizacion\PCR\`](../README.md#102-proceso-pcr-4-mallas-en-cadena), con una carpeta por malla y sus validaciones.
 
 Orden detallado por repo, separado por fix, refactor, observabilidad y features, en [roadmap-cambios.md](roadmap-cambios.md). Backlog para Jira (épica EXT, 23 ítems y 40 subtareas): [backlog.md](backlog.md) y `backlog-jira.csv`. Resumen:
 

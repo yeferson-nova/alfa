@@ -11,8 +11,13 @@ actualizado: 2026-11-30
 - [ ] **PCR Cedidas: entregar el 2026-12-05** (fecha dada por el usuario el 2026-11-20). Flujo PCR en [[reunion-diseno-pcr]].
   - [x] Carpeta `Tareas\Modularizacion\PCR\02-primas-cedidas\` (README, `plan-repo-pcr-cedidas.md`, `validaciones\scripts\medir-tiempos-cedidas-dev.sh`) con lo verificado en el código de `quality` `9adb82c` (2026-11-30).
   - [x] 1.ª corrida de `medir-tiempos-cedidas-dev.sh` (2026-11-30): línea base 28,3 h / 561,9 DPU-h en `tiempos\registro-tiempos.csv`; se cortó en la sección 5 (corregido).
-  - [ ] 2.ª corrida del script corregido: secciones 5-10 (Step Function, configuración, método y llaves por fase, `READY`/`em_*`, contrato de la validación) y diferencia del script de DEV frente a `quality`. Responde [[preguntas-abiertas]] §PCR Primas Cedidas.
+  - [x] 2.ª corrida del script (2026-11-30, `...-20261130-200625.txt`): las 10 secciones. Lectura completa confirmada (guarda 1-1,5 % de cada tabla), dos Step Functions fuera de IaC, `em_*` del 24 nov, script de DEV del 29 nov posterior a la línea base. Fase 0 cerrada.
+  - [ ] Pedir a Manuel el código y el repo de `niif-dev-preparacion-reutilizables-emisiones` y de la versión de DEV del job de extracción ([[preguntas-abiertas]] §PCR Primas Cedidas).
   - [ ] Decidir la versión base (`quality` o el script de DEV) antes del paso 1.
+  - [x] Paso 1, parte independiente de la versión (2026-11-30): rama `feature/pcr-cedidas-modular`, 3 commits, 104 pruebas.
+  - [x] Fase 1 sobre `quality` (2026-11-30): caracterización, casos de uso, adaptadores, script delgado y cobertura 80 %; 7 commits, 204 pruebas, 100 %.
+  - [ ] Merge con la entrega de Manuel (1.4): comparar su script contra `quality`, rebasar la rama, actualizar la copia de referencia y llevar cada cambio en un commit con su prueba.
+  - [ ] 1.9 deuda técnica (rama `feature/pcr-cedidas-deuda-tecnica`), después del merge.
   - [ ] Con la salida: registrar tiempos, dar ID a las brechas confirmadas y pedir la orden para el paso 1 del plan (rama `feature/pcr-cedidas-modular`).
 
 ## Emisiones no arrancó en PRD (2026-11-27, ver [[inprod-emisiones-despliegue-prd-20261126]])
@@ -75,7 +80,7 @@ actualizado: 2026-11-30
 - [ ] **Cadena completa en DEV con el código modular** (validación, remediación, Silver, Gold): comparar filas por tabla de Silver Generales y Satélites antes y después, porque `ruta_dataset_destino` pasa a la raíz en el bucket `-silver` (ver [[modularizacion-extraccion]]).
 - [ ] **Preguntar al equipo (2026-11-27):** quién reescribe `pcr-vida/parametros_extraccion.json` en DEV con el lote `20261125200536` ([[preguntas-abiertas]]).
 - [ ] **Paquete de entrega a DevOps de PCR Emisiones (2026-11-25):** (1) cómo empaqueta `glueJobsClientesPipeline` los módulos de `src/` (zip en `--extra-py-files`, como `commons.zip`); (2) nota del clúster: CPU 0,00 y heap máx. 12 % con 10 G.2X (~100 DPU-h por corrida), el tamaño lo deciden ellos; *propuesta:* `WorkerType`/`NumberOfWorkers` por corrida desde la Step Function; (3) quién cargó los ítems de Emisiones en `cnf-mallas` y de dónde (no están en ningún repo); (4) **cambio de la Step Function `niif-snf-emisiones` para que genere el ID**: `$$.Execution.Name` en el payload de `ConfigurarEmisiones` (`ejecucionId`) y `--EJECUCION_ID` en cada tarea de Glue hasta la certificación (decisión del usuario, 2026-11-25). Detalle en `Tareas\Modularizacion\PCR\01-emisiones\plan-repo-pcr-emisiones.md`.
-- [ ] Preparar para DevOps el cambio de IaC: `--EJECUCION_ID` en las 6 Step Functions del proceso de extracción y en `niif-snf-emisiones`. Sale junto con el despliegue del código (el job lo exigirá).
+- [ ] Preparar para DevOps el cambio de IaC: `--EJECUCION_ID` en las 6 Step Functions del proceso de extracción y en `niif-snf-emisiones`. **Emisiones preparada (2026-12-01):** `Tareas\Modularizacion\PCR\01-emisiones\entregable-step-function\` (JSON completo, `cambios.diff` y README): `--EJECUCION_ID.$ = $$.Execution.Name` en las 14 tareas de Glue, nada más; base = develop/quality/main del 27 nov (iguales). Solo la extracción lo lee hoy. Incluye el `--extra-py-files` del job (otro archivo). Falta: entregarlo a DevOps. Sale junto con el despliegue del código (el job lo exigirá).
 - [ ] **Lunes 2026-11-23: preguntar a DevOps** de qué repo salen las 13 políticas del rol del proceso de extracción (no están en la `quality` de los 33 repos que tenemos). No suponer: puede ser un repo de DevOps que no tenemos. No las buscamos ni las corregimos nosotros ([[preferencias-usuario]]).
 
 ## Observabilidad (2026-11-19)

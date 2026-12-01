@@ -27,12 +27,23 @@ actualizado: 2026-11-30
 - Medir antes de cambiar, con corridas existentes. Resultados iguales (diferencia 0). No suponer.
 
 ## Carpetas (decisión del usuario, 2026-11-25)
-- `Tareas\Modularizacion\PCR\README.md` (global) y una carpeta por malla: `01-emisiones`, `02-primas-cedidas`, `03-reaseguros`, `04-primas-pcr`.
+- Global único (desde 2026-11-30): `Tareas\Modularizacion\README.md` (estándar, forma de trabajar, catálogo y §10.2 PCR); el README de `PCR\` se unificó ahí. Una carpeta por malla: `01-emisiones`, `02-primas-cedidas`, `03-reaseguros`, `04-primas-pcr`.
 - Dentro de cada malla: `README.md` y `validaciones\scripts\` (scripts y SQL) y `validaciones\salidas\` (resultados, con el nombre del script y la fecha). Las salidas de PCR **sí van en Git**, sin datos personales, IDs de cuenta, IP ni claves.
 - ALFAPRD sigue en `Tareas\Modularizacion\Extraccion\` (`alfaprd\validaciones\scripts\`).
+
+## Forma de trabajar (decisión del usuario, 2026-11-30)
+- Base para todo job nuevo: `Tareas\Modularizacion\README.md` §3 "Forma de trabajar". Estándar de código, ID y observabilidad en `Tareas\Modularizacion\README.md` ([[modularizacion]]).
+- Orden: 0 línea base de tiempos (sin tocar código, con corridas existentes) → 1 modular → 2 deuda técnica → 3 observabilidad → 4 tiempos. Una rama encadenada por fase (`feature/pcr-<malla>-modular`, `-deuda-tecnica`, `-observabilidad`, `-tiempos`), commits cortos de un tema.
+- El job tarda horas: fases 1-3 en una sola corrida de equivalencia; mientras corre se sigue con `probar-despliegue-dev.sh seguir`; scripts plantilla en `01-emisiones\validaciones\scripts\`.
+- Verificado en Emisiones: son 4 ramas (no 3), cada una sale de la anterior.
+
+## Parámetros de lectura comunes (2026-11-30)
+- Catálogo único en `Tareas\Modularizacion\README.md` §8.2-8.5: los nombres de Emisiones (`max_sesiones_oracle`, `max_particiones_jdbc`, `max_concurrencia_jdbc`, `modo_fase`, `lectura_paralela`, `pausa_entre_fases_segundos`, `permitir_reanudacion`, `fetchsize`, `particiones_escritura`, `medir_lectura`, `filtro_spark`…) valen para todo job PCR que lea Oracle.
+- Reglas: apagados por defecto (sin la clave, comportamiento original), mismo nombre y significado, tipos validados en `cargar_configuracion`, eventos `CONCURRENCIA_APLICADA` y `ADVERTENCIA_CLAVES_SIN_EFECTO`, y siempre en `cnf-mallas` y configuradora en el mismo cambio. Nombre nuevo solo si el catálogo no lo tiene.
+- Sin librería común (librería compartida = *propuesta*): cada job copia de `emissions_extraction` `concurrency_policy`, `read_plan`, `table_tuning`, `parallel_runs`, `glue_connection` y `oracle_reader` (más `spark_filter`/`spark_contexts` solo si aplica el filtro en Spark; en Cedidas no).
 
 ## Estado
 - Malla 1: línea base medida (tiempo por tabla y uso del clúster) y registrada en [[tiempos-pcr-emisiones]]. Pool de sesiones = 1 hoy, parametrizable; el clúster se queda igual y se usa al máximo. **Código modular listo (2026-11-25):** rama `feature/pcr-emisiones-modular` en `alfa-repos`, 155 pruebas en verde, 98 % de cobertura, mismo comportamiento que QA. Siguen: empaquetado (DevOps), equivalencia en DEV, deuda técnica, observabilidad y optimización. Detalle técnico en [[modularizacion-extraccion]].
 - Malla 1: corrida final en DEV de 128,8 min (2:09), cifras iguales ([[tiempos-pcr-emisiones]]).
-- **Malla 2 (Primas Cedidas), desde 2026-11-30:** la versión base de Manuel está en `quality` (`9adb82c`). Análisis del código y plan en `Tareas\Modularizacion\PCR\02-primas-cedidas\`; ficha [[data-datalake-niif-pcr-cedidas-glue-job]]. Sigue medir en DEV las corridas existentes. Entrega 2026-12-05. **Objetivo (usuario, 2026-11-30): el mismo de Emisiones**, el estándar de `Tareas\Modularizacion\README.md` (4 objetivos, secciones 1-5 y lista de la sección 6), meta 1,5 h; el plan lo sigue punto por punto.
+- **Malla 2 (Primas Cedidas), desde 2026-11-30:** la versión base de Manuel está en `quality` (`9adb82c`). Análisis del código y plan en `Tareas\Modularizacion\PCR\02-primas-cedidas\`; ficha [[data-datalake-niif-pcr-cedidas-glue-job]]. Línea base medida (28,3 h). Entrega 2026-12-05. Sus parámetros propios (`ventanas`, `estrategia_llaves`) pasan al catálogo común; la lectura por llaves sin tabla completa es la única pieza nueva. **Objetivo (usuario, 2026-11-30): el mismo de Emisiones**, el estándar de `Tareas\Modularizacion\README.md` (4 objetivos, secciones 1-5 y lista de la sección 6), meta 1,5 h; el plan lo sigue punto por punto.
 - Mallas 3 y 4: pendientes (Manuel).

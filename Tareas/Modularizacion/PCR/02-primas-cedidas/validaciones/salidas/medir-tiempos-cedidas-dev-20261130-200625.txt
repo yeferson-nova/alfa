@@ -1,0 +1,822 @@
+
+== 1. Jobs de Glue con 'cedid' en el nombre
+-- niif-dev-diagnostico-oracle-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-diagnostico-oracle-primas-cedidas.py | glue: 4.0 | worker: G.1Xx2 | timeout: 60 | max_concurrentes: 1
+   conexiones: ['datalake-dev-acsele-sop-connection'] | creado: 2026-11-24 03:15:33.360000+00:00 | modificado: 2026-11-24 03:40:59.430000+00:00
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-metrics = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+-- niif-dev-diagnostico-universo-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-diagnostico-universo-primas-cedidas.py | glue: 4.0 | worker: G.2Xx5 | timeout: 120 | max_concurrentes: 1
+   conexiones: None | creado: 2026-11-23 02:56:41.578000+00:00 | modificado: 2026-11-23 02:56:41.578000+00:00
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-metrics = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+-- niif-dev-extraccion-estandar-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-extraccion-estandar-primas-cedidas.py | glue: 4.0 | worker: G.2Xx10 | timeout: 2880 | max_concurrentes: 3
+   conexiones: ['datalake-dev-acsele-sop-connection'] | creado: 2026-11-22 19:14:50.063000+00:00 | modificado: 2026-11-22 19:31:01.755000+00:00
+   arg --RUTA_CONFIG_EXTRACCION = s3://niif-dev-assets/primas-cedidas/config_extraccion_primas_cedidas.json
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --conf = spark.eventLog.rolling.enabled=true
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-job-insights = true
+   arg --enable-metrics = true
+   arg --enable-spark-ui = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+   arg --spark-event-logs-path = s3://aws-glue-assets-<cuenta>-us-east-1/sparkHistoryLogs/
+-- niif-dev-inventario-primas-cedidas
+   script: s3://niif-dev-assets/glue-resources/pcr-vida/primas-cedidas/inventario_primas_cedidas.py | glue: 4.0 | worker: G.2Xx10 | timeout: 120 | max_concurrentes: 1
+   conexiones: ['datalake-dev-acsele-sop-connection'] | creado: 2026-11-19 06:29:56.967000+00:00 | modificado: 2026-11-19 06:46:49.852000+00:00
+   arg --CONFIG_S3_URI = s3://niif-dev-assets/pcr-vida/primas-cedidas-inventario/config_inventario_primas_cedidas.json
+   arg --TempDir = s3://niif-dev-assets/pcr-vida/primas-cedidas-inventario/temp/
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-metrics = true
+   arg --job-language = python
+-- niif-dev-silver-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-silver-primas-cedidas.py | glue: 4.0 | worker: G.2Xx10 | timeout: 2880 | max_concurrentes: 1
+   conexiones: None | creado: 2026-11-28 16:07:57.148000+00:00 | modificado: 2026-11-28 16:07:57.148000+00:00
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-job-insights = true
+   arg --enable-metrics = true
+   arg --enable-spark-ui = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+   arg --spark-event-logs-path = s3://aws-glue-assets-<cuenta>-us-east-1/sparkHistoryLogs/
+-- niif-dev-validacion-tecnica-primas-cedidas
+   script: s3://niif-dev-assets/primas-cedidas/niif-dev-validacion-tecnica-primas-cedidas.py | glue: 4.0 | worker: G.2Xx10 | timeout: 2880 | max_concurrentes: 10
+   conexiones: None | creado: 2026-11-28 16:06:33.524000+00:00 | modificado: 2026-11-28 16:06:33.524000+00:00
+   arg --TempDir = s3://aws-glue-assets-<cuenta>-us-east-1/temporary/
+   arg --conf = spark.eventLog.rolling.enabled=true
+   arg --enable-continuous-cloudwatch-log = true
+   arg --enable-glue-datacatalog = true
+   arg --enable-job-insights = true
+   arg --enable-metrics = true
+   arg --enable-spark-ui = true
+   arg --job-bookmark-option = job-bookmark-disable
+   arg --job-language = python
+   arg --spark-event-logs-path = s3://aws-glue-assets-<cuenta>-us-east-1/sparkHistoryLogs/
+
+== 2. Script desplegado frente a quality
+-- niif-dev-diagnostico-oracle-primas-cedidas | niif-dev-diagnostico-oracle-primas-cedidas.py | sha f024a1d3c8fa | lineas 370 | escrito 2026-11-24 03:40:49 | NO ES UN ARCHIVO DE QUALITY
+-- niif-dev-diagnostico-universo-primas-cedidas | niif-dev-diagnostico-universo-primas-cedidas.py | sha 75a776a0624b | lineas 176 | escrito 2026-11-23 02:56:33 | NO ES UN ARCHIVO DE QUALITY
+-- niif-dev-extraccion-estandar-primas-cedidas | niif-dev-extraccion-estandar-primas-cedidas.py | sha 59c1ebd928fb | lineas 379 | escrito 2026-11-29 04:03:13 | NO ES UN ARCHIVO DE QUALITY
+   diferencia con lo que publico Jenkins (s3://niif-dev-assets/glue-resources/pcr-cedidas/jobs/extraccion_estandar_cedida.py): 126 lineas
+   | --- jenkins/extraccion_estandar_cedida.py
+   | +++ job/niif-dev-extraccion-estandar-primas-cedidas.py
+   | @@ -1,2 +1,3 @@
+   |  import sys, json, boto3
+   | +from botocore.exceptions import ClientError
+   |  from datetime import datetime, timezone
+   | @@ -11,3 +12,3 @@
+   |  A = getResolvedOptions(sys.argv, [
+   | -    'JOB_NAME', 'RUTA_CONFIG_EXTRACCION', 'PERIODO_NEGOCIO',
+   | +    'JOB_NAME', 'RUTA_CONFIG_EXTRACCION', 'RUTA_PARAMETROS_EXTRACCION', 'PERIODO_NEGOCIO',
+   |      'LOTE_CARGUE_ID', 'ID_EJECUCION', 'FASE', 'VENTANA_ID'
+   | @@ -27,2 +28,58 @@
+   |      s3.put_object(Bucket=b, Key=k, Body=json.dumps(value, ensure_ascii=False, indent=2, default=str).encode('utf-8'), ContentType='application/json')
+   | +
+   | +def get_json_if_exists(uri):
+   | +    b, k = split_s3(uri)
+   | +    try:
+   | +        return json.loads(s3.get_object(Bucket=b, Key=k)['Body'].read().decode('utf-8-sig'))
+   | +    except ClientError as exc:
+   | +        code = exc.response.get('Error', {}).get('Code')
+   | +        if code in ('NoSuchKey', '404', 'NotFound'):
+   | +            return None
+   | +        raise
+   | +
+   | +def initial_parameters():
+   | +    return {
+   | +        'version_contrato': '3.0', 'nombre_caso': 'primas_cedidas',
+   | +        'periodo_negocio': A['PERIODO_NEGOCIO'],
+   | +        'lote_cargue_id': int(A['LOTE_CARGUE_ID']),
+   | +        'id_ejecucion': A['ID_EJECUCION'],
+   | +        'estado_extraccion': 'IN_PROGRESS',
+   | +        'fecha_extraccion_inicio': datetime.now(timezone.utc).isoformat(),
+   | +        'fecha_extraccion_fin': None,
+   | +        'total_datasets_extraidos': 0, 'total_registros_extraidos': 0,
+   | +        'estado_validacion': 'PENDING', 'estado_remediacion': 'PENDING',
+   | +        'estado_disponibilizacion_silver': 'PENDING',
+   | +        'estado_preparacion_silver': 'PENDING', 'ruta_silver_preparada': None,
+   | +        'estado_gold_scd': 'PENDING', 'estado_consolidacion_gold': 'PENDING',
+   | +        'validacion_tecnica_detiene_flujo': False,
+   | +        'requiere_revision_analitica': False,
+   | +        'estado_hallazgos_validacion': 'PENDING',
+   | +        'modo_flujo_post_validacion': 'PENDIENTE_VALIDACION',
+   | +        'datasets_extraidos': [], 'lotes_usados_preparacion_silver': {}
+   | +    }
+   | +
+   | +def dataset_contract(name, rows):
+   | +    relative = f'acsele_alfa/{name}'; lot = int(A['LOTE_CARGUE_ID'])
+   | +    return {
+   | +        'tabla_relativa': relative,
+   | +        'ruta_dataset_origen': f's3://alfa-datalake-dev-bronce/niif/ACSELE/{relative}/',
+   | +        'ruta_dataset_destino': f's3://alfa-datalake-dev-silver/niif/ACSELE/{relative}/',
+   | +        'estado': 'SUCCESS', 'datos_nuevos': True,
+   | +        'requiere_disponibilizacion_silver': True, 'escritura_bronze': 'SUCCESS',
+   | +        'modo_disponibilidad': 'PENDIENTE_DESDE_BRONZE',
+   | +        'lote_cargue_id_dataset': lot, 'lotes_preparacion_silver': [lot],
+   | +        'total_registros': int(rows), 'exclusion_aplicada': False
+   | +    }
+   | +
+   | +def update_shared_parameters(name, rows):
+   | +    current = get_json_if_exists(PARAMETROS_URI)
+   | +    if current is None: raise ValueError('No existe parametros_extraccion.json compartido')
+   | +    item = dataset_contract(name, rows)
+   | +    datasets = [x for x in current.get('datasets_extraidos', []) if x.get('tabla_relativa') != item['tabla_relativa']]
+   | +    datasets.append(item)
+   | +    current['datasets_extraidos'] = datasets
+   | +    current['total_datasets_extraidos'] = len(datasets)
+   | +    current['total_registros_extraidos'] = sum(int(x.get('total_registros', 0) or 0) for x in datasets)
+   | +    current.setdefault('lotes_usados_preparacion_silver', {})[item['tabla_relativa']] = [int(A['LOTE_CARGUE_ID'])]
+   | +    put_json(PARAMETROS_URI, current)
+   |  
+   | @@ -100,3 +157,3 @@
+   |              'full_scan_partitions',
+   | -            CFG.get('lectura_completa', {}).get('num_partitions', 20)
+   | +            CFG.get('estrategia_llaves', {}).get('num_partitions', 20)
+   |          )
+   | @@ -203,2 +260,3 @@
+   |          RESULTS[name].update(metadata)
+   | +    update_shared_parameters(name, rows)
+   |      return written
+   | @@ -208,18 +266,17 @@
+   |  if A['FASE'] not in CFG['fases']: raise ValueError(f"FASE invalida: {A['FASE']}")
+   | -phase = CFG['fases'][A['FASE']]
+   | -if not phase['ventanada'] and int(A['VENTANA_ID']) != 0: raise ValueError('Fase no ventanada: use VENTANA_ID=0')
+   | -JDBC = jdbc_connection(CFG['conexion']); RESULTS = {}
+   | -depbase = render(CFG['dependencia_emisiones']['ruta_base'])
+   | -ready = get_json(render(CFG['dependencia_emisiones']['ready'], {'RUTA_BASE': depbase}))
+   | -if ready.get('estado') != 'READY' or str(ready.get('periodo_negocio')) != A['PERIODO_NEGOCIO']: raise ValueError(f'READY invalido: {ready}')
+   | -
+   | -# Reutilizables M1
+   | -em3 = read_parquet(f'{depbase}/em_3/')
+   | -emopr = read_parquet(f'{depbase}/em_opr/')
+   | -empub = read_parquet(f'{depbase}/em_pub_acu/')
+   | -emst = read_parquet(f'{depbase}/em_st_cob/')
+   | -universe = (em3.alias('e').join(emopr.alias('o'), F.col('e.plcdco_operationpk') == F.col('o.plcdco_operationpk'), 'inner')
+   | -            .select(F.col('e.plcdco_operationpk').alias('cor_id'), F.col('e.plcdco_agregatedobjectid').alias('agregatedpolicyid'), F.col('e.prdct0_pro_dcoid').alias('pro_dcoid')).dropDuplicates().cache())
+   | -ast_keys = empub.select(F.col('ast_id')).dropna().dropDuplicates().cache()
+   | -st_ops = emst.select(F.col('plcdco_operationpk').alias('operationpk')).dropna().dropDuplicates().cache()
+   | +PARAMETROS_URI = A['RUTA_PARAMETROS_EXTRACCION']
+   | +parametros = get_json_if_exists(PARAMETROS_URI)
+   | +misma_ejecucion = (
+   | +    parametros is not None
+   | +    and str(parametros.get('periodo_negocio')) == str(A['PERIODO_NEGOCIO'])
+   | +    and str(parametros.get('id_ejecucion')) == str(A['ID_EJECUCION'])
+   | +)
+   | +if A['FASE'] == '01_UNIVERSO':
+   | +    if not misma_ejecucion:
+   | +        put_json(PARAMETROS_URI, initial_parameters())
+   | +elif not misma_ejecucion:
+   | +    raise ValueError(
+   | +        'El JSON compartido no existe o pertenece a otra ejecucion; '
+   | +        'la malla debe iniciar en 01_UNIVERSO'
+   | +    )
+   |  
+   | @@ -311,2 +368,12 @@
+   |  put_json(render(CFG['salida']['control_fase']), status)
+   | +if fase == '07_CATALOGOS':
+   | +    parametros = get_json_if_exists(PARAMETROS_URI)
+   | +    datasets = parametros.get('datasets_extraidos', [])
+   | +    if len(datasets) != 17:
+   | +        raise ValueError(f'Extraccion incompleta: esperados=17, encontrados={len(datasets)}')
+   | +    parametros['estado_extraccion'] = 'SUCCESS'
+   | +    parametros['fecha_extraccion_fin'] = datetime.now(timezone.utc).isoformat()
+   | +    parametros['total_datasets_extraidos'] = len(datasets)
+   | +    parametros['total_registros_extraidos'] = sum(int(x.get('total_registros', 0) or 0) for x in datasets)
+   | +    put_json(PARAMETROS_URI, parametros)
+   |  print(json.dumps(status, ensure_ascii=False, default=str)); job.commit()
+-- niif-dev-inventario-primas-cedidas | inventario_primas_cedidas.py | sha c79b3117cb8c | lineas 54 | escrito 2026-11-19 06:49:39 | NO ES UN ARCHIVO DE QUALITY
+-- niif-dev-silver-primas-cedidas | niif-dev-silver-primas-cedidas.py | sha c30e652c339d | lineas 131 | escrito 2026-11-28 21:48:23 | NO ES UN ARCHIVO DE QUALITY
+-- niif-dev-validacion-tecnica-primas-cedidas | niif-dev-validacion-tecnica-primas-cedidas.py | sha 81e0f64a4e39 | lineas 1088 | escrito 2026-11-28 16:04:30 | IGUAL A QUALITY (validacion_tecnica_cedidas.py)
+-- objetos en s3://niif-dev-assets/glue-resources/pcr-cedidas/
+   2026-11-28 14:52:49          0 glue-resources/pcr-cedidas/__init__.py
+   2026-11-28 14:52:49      13866 glue-resources/pcr-cedidas/jobs/extraccion_estandar_cedida.py
+   2026-11-28 14:52:49      32669 glue-resources/pcr-cedidas/jobs/validacion_tecnica_cedidas.py
+
+== 3. Corridas por job (ultimas 1000)
+-- niif-dev-diagnostico-oracle-primas-cedidas corridas: 2
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-24 03:41:05 SUCCEEDED     1.7    1.4   0.05   G.1Xx2  - - - - 
+   2026-11-24 03:15:39 STOPPED      22.6   21.7   0.72   G.1Xx2  - - - - 
+-- niif-dev-diagnostico-universo-primas-cedidas corridas: 1
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-23 02:56:46 SUCCEEDED     2.0    1.8   0.30   G.2Xx5  - - 202606 - 
+-- niif-dev-extraccion-estandar-primas-cedidas corridas: 59
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-28 04:02:11 SUCCEEDED     2.5    2.1   0.71  G.2Xx10  07_CATALOGOS 0 202606 20261126000946 
+   2026-11-27 22:05:59 SUCCEEDED   351.1  350.8 116.92  G.2Xx10  06B_COBERTURA 0 202606 20261126000946 
+   2026-11-27 20:46:50 SUCCEEDED    77.8   77.6  25.86  G.2Xx10  06A_COVERAGEDCO 0 202606 20261126000946 
+   2026-11-27 20:43:54 SUCCEEDED     1.9    1.7   0.56  G.2Xx10  05C_PREAGREEMENT 0 202606 20261126000946 
+   2026-11-27 20:41:03 SUCCEEDED     2.0    1.7   0.56  G.2Xx10  05B_ACUERDO_VERSION 0 202606 20261126000946 
+   2026-11-27 20:39:07 SUCCEEDED     1.2    1.1   0.37  G.2Xx10  05A_ACUERDO_STATIC 0 202606 20261126000946 
+   2026-11-27 20:36:57 SUCCEEDED     2.1    1.7   0.57  G.2Xx10  04D_PRETHIRDPARTY 0 202606 20261126000946 
+   2026-11-27 11:02:57 SUCCEEDED   570.4  569.9 189.98  G.2Xx10  04C_PROPERTY 0 202606 20261126000946 
+   2026-11-27 11:00:01 SUCCEEDED     2.0    1.6   0.54  G.2Xx10  04B_THIRDPARTYROLE 0 202606 20261126000946 
+   2026-11-27 10:57:57 SUCCEEDED     1.2    1.1   0.38  G.2Xx10  04A_PARTICIPATION 0 202606 20261126000946 
+   2026-11-27 08:34:05 SUCCEEDED   143.7  143.4  47.79  G.2Xx10  03C_DETAIL 0 202606 20261126000946 
+   2026-11-27 07:05:02 SUCCEEDED    85.3   85.1  28.36  G.2Xx10  03B_COMPONENT 0 202606 20261126000946 
+   2026-11-27 06:20:51 SUCCEEDED    41.0   40.7  13.56  G.2Xx10  03A_GROUPINFO 0 202606 20261126000946 
+   2026-11-27 06:01:06 STOPPED      11.5   10.2   3.39  G.2Xx10  03A_GROUPINFO 0 202606 20261126000946 
+   2026-11-27 05:21:27 STOPPED      34.5   33.6  11.19  G.2Xx10  03A_GROUPINFO_COMPLETO_TEST 0 202606 20261126000946 
+   2026-11-27 04:16:36 SUCCEEDED    21.7   21.4   7.13  G.2Xx10  06A_COVERAGEDCO 0 202606 20261126000946 
+   2026-11-27 03:57:17 STOPPED      18.3   17.2   5.75  G.2Xx10  06A_COVERAGEDCO 0 202606 20261126000946 
+   2026-11-27 03:55:55 SUCCEEDED     1.2    1.2   0.39  G.2Xx10  05C_PREAGREEMENT 0 202606 20261126000946 
+   2026-11-27 03:54:34 SUCCEEDED     1.2    1.1   0.36  G.2Xx10  05B_ACUERDO_VERSION 0 202606 20261126000946 
+   2026-11-27 03:52:32 SUCCEEDED     1.8    1.6   0.52  G.2Xx10  05A_ACUERDO_STATIC 0 202606 20261126000946 
+   2026-11-27 03:24:59 SUCCEEDED     2.2    1.9   0.62  G.2Xx10  04C_PROPERTY 0 202606 20261126000946 
+   2026-11-27 02:15:17 STOPPED      66.3   65.8  21.94  G.2Xx10  04C_PROPERTY 0 202606 20261126000946 
+   2026-11-27 02:12:56 SUCCEEDED     1.8    1.8   0.59  G.2Xx10  04D_PRETHIRDPARTY 0 202606 20261126000946 
+   2026-11-27 02:10:35 SUCCEEDED     1.8    1.7   0.57  G.2Xx10  04B_THIRDPARTYROLE 0 202606 20261126000946 
+   2026-11-27 02:08:12 SUCCEEDED     2.0    1.8   0.60  G.2Xx10  04A_PARTICIPATION 0 202606 20261126000946 
+   2026-11-27 00:33:48 SUCCEEDED    23.7   23.5   7.83  G.2Xx10  03C_DETAIL 0 202606 20261126000946 
+   2026-11-26 23:54:42 SUCCEEDED     0.9    0.7   0.23  G.2Xx10  03C_DETAIL 0 202606 20261126000946 
+   2026-11-26 23:17:55 SUCCEEDED    28.0   27.8   9.26  G.2Xx10  03B_COMPONENT 0 202606 20261126000946 
+   2026-11-26 21:14:37 SUCCEEDED    14.5   14.1   4.71  G.2Xx10  03A_GROUPINFO 0 202606 20261126000946 
+   2026-11-26 19:00:51 SUCCEEDED    20.5   20.2   6.72  G.2Xx10  02_OPERACIONES 19 202606 20261126000946 
+   2026-11-26 18:39:52 SUCCEEDED    19.9   19.6   6.52  G.2Xx10  02_OPERACIONES 18 202606 20261126000946 
+   2026-11-26 18:17:29 SUCCEEDED    18.6   18.3   6.11  G.2Xx10  02_OPERACIONES 17 202606 20261126000946 
+   2026-11-26 17:48:47 SUCCEEDED    27.2   26.9   8.97  G.2Xx10  02_OPERACIONES 16 202606 20261126000946 
+   2026-11-26 17:35:25 SUCCEEDED    12.7   12.6   4.21  G.2Xx10  02_OPERACIONES 15 202606 20261126000946 
+   2026-11-26 17:05:27 SUCCEEDED    29.5   29.1   9.71  G.2Xx10  02_OPERACIONES 14 202606 20261126000946 
+   2026-11-26 16:43:24 SUCCEEDED    21.0   20.7   6.89  G.2Xx10  02_OPERACIONES 13 202606 20261126000946 
+   2026-11-26 16:22:42 SUCCEEDED    19.8   19.7   6.58  G.2Xx10  02_OPERACIONES 12 202606 20261126000946 
+   2026-11-26 15:57:18 SUCCEEDED    24.8   24.4   8.14  G.2Xx10  02_OPERACIONES 11 202606 20261126000946 
+   2026-11-26 15:27:18 SUCCEEDED    28.9   28.5   9.51  G.2Xx10  02_OPERACIONES 10 202606 20261126000946 
+   2026-11-26 15:13:46 SUCCEEDED    12.3   12.2   4.06  G.2Xx10  02_OPERACIONES 9 202606 20261126000946 
+   2026-11-26 14:46:04 SUCCEEDED    27.4   26.1   8.71  G.2Xx10  02_OPERACIONES 8 202606 20261126000946 
+   2026-11-26 14:26:00 SUCCEEDED    19.3   19.0   6.34  G.2Xx10  02_OPERACIONES 7 202606 20261126000946 
+   2026-11-26 14:06:39 SUCCEEDED    12.9   12.6   4.19  G.2Xx10  02_OPERACIONES 6 202606 20261126000946 
+   2026-11-26 13:38:00 SUCCEEDED    27.6   27.3   9.11  G.2Xx10  02_OPERACIONES 5 202606 20261126000946 
+   2026-11-26 13:17:53 SUCCEEDED    19.4   19.2   6.39  G.2Xx10  02_OPERACIONES 4 202606 20261126000946 
+   2026-11-26 12:56:47 SUCCEEDED    20.3   20.2   6.74  G.2Xx10  02_OPERACIONES 3 202606 20261126000946 
+   2026-11-26 12:43:28 SUCCEEDED    12.8   12.4   4.14  G.2Xx10  02_OPERACIONES 2 202606 20261126000946 
+   2026-11-26 06:13:30 FAILED        1.4    1.3   0.43  G.2Xx10  02_OPERACIONES 2 202606 20261126000946 AttributeError: module 'pyspark.sql.functions' has no attribute 'pmod'
+   2026-11-26 06:07:32 STOPPED       5.4    4.2   1.42  G.2Xx10  02_OPERACIONES 2 202606 20261126000946 
+   2026-11-26 05:44:06 SUCCEEDED    17.7   17.6   5.88  G.2Xx10  02_OPERACIONES 1 202606 20261126000946 
+   2026-11-26 05:41:20 SUCCEEDED     2.2    1.9   0.64  G.2Xx10  01_UNIVERSO 0 202606 20261126000946 
+   2026-11-26 05:18:40 SUCCEEDED    18.9   18.5   6.16  G.2Xx10  02_OPERACIONES 0 202606 20261126000946 
+   2026-11-26 05:10:26 FAILED        1.9    1.7   0.56  G.2Xx10  02_OPERACIONES 0 202606 20261126000946 AttributeError: module 'pyspark.sql.functions' has no attribute 'pmod'
+   2026-11-26 04:27:49 STOPPED      15.5   14.6   4.85  G.2Xx10  - - 202606 20261125220000 
+   2026-11-26 04:09:49 FAILED        0.9    0.7   0.24  G.2Xx10  - - 202606 20261125220000 IndentationError: unexpected indent (niif-dev-extraccion-estandar-primas-cedidas.py, line 40)
+   2026-11-26 04:04:18 FAILED        1.9    1.6   0.52  G.2Xx10  - - 202606 20261125220000 IllegalArgumentException: For input string: "274238219.0000000000"
+   2026-11-26 03:54:01 FAILED        1.1    0.7   0.22  G.2Xx10  - - 202606 20261125220000 ValueError: version_contrato no soportada
+   2026-11-22 19:41:07 SUCCEEDED     2.2    1.8   0.61  G.2Xx10  - - 202606 20261122144056 
+   2026-11-22 19:15:00 FAILED        0.7    0.4   0.13  G.2Xx10  - - 202606 20261122141425 LAUNCH ERROR | Error downloading from S3 for bucket: niif-dev-assets, key: primas-cedidas/niif-dev-extraccion-estandar-primas-cedidas.py.User: arn:aws:sts::<cue
+-- niif-dev-inventario-primas-cedidas corridas: 3
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-19 06:49:49 SUCCEEDED     2.1    1.9   0.64  G.2Xx10  - - - - 
+   2026-11-19 06:47:00 FAILED        1.1    0.8   0.27  G.2Xx10  - - - - An error occurred while calling o108.getDynamicFrame. java.lang.String cannot be cast to java.lang.Boolean
+   2026-11-19 06:30:07 FAILED        1.1    0.7   0.25  G.2Xx10  - - - - ClientError: An error occurred (AccessDenied) when calling the GetObject operation: User: arn:aws:sts::<cuenta>:assumed-role/niif-dev-extraccion-estandar-optimi
+-- niif-dev-silver-primas-cedidas corridas: 2
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+   2026-11-28 17:59:56 SUCCEEDED    17.9   17.7   5.91  G.2Xx10  - - 202606 20261126000946 
+   2026-11-28 17:56:09 FAILED        0.5    0.3   0.11  G.2Xx10  - - 202606 20261126000946 LAUNCH ERROR | Error downloading from S3 for bucket: niif-dev-assets, key: primas-cedidas/niif-dev-silver-primas-cedidas.py.User: arn:aws:sts::<cuenta>:assumed-
+-- niif-dev-validacion-tecnica-primas-cedidas corridas: 0
+   inicio              estado      reloj   ejec  DPU-h   worker  fase ventana periodo lote error
+-- corridas de niif-dev-extraccion-estandar-emisiones con una configuracion de cedidas
+   2026-11-20 06:03:14 FAILED 1.2 min {'RUTA_PARAMETROS_EXTRACCION': 's3://niif-dev-assets/primas-cedidas/parametros_extraccion.json', 'RUTA_CONFIG_EXTRACCION': 's3://niif-dev-assets/primas-cedidas/config_extraccion_primas_cedidas.json'} GlueArgumentError: the following arguments are required: --RUTAS_CONFIG_EXTRACCION
+
+== 4. Resumen por job y fase (reloj de cada corrida)
+niif-dev-diagnostico-oracle-primas-cedidas | -                      | corridas   2 ok   1 | ventanas -            | OK: n=1 min=1.7 mediana=1.7 max=1.7 suma=1.7 min | DPU-h ok 0.05
+niif-dev-diagnostico-universo-primas-cedidas | -                      | corridas   1 ok   1 | ventanas -            | OK: n=1 min=2.0 mediana=2.0 max=2.0 suma=2.0 min | DPU-h ok 0.30
+niif-dev-extraccion-estandar-primas-cedidas | -                      | corridas   6 ok   1 | ventanas -            | OK: n=1 min=2.2 mediana=2.2 max=2.2 suma=2.2 min | DPU-h ok 0.61
+niif-dev-extraccion-estandar-primas-cedidas | 01_UNIVERSO            | corridas   1 ok   1 | ventanas 0            | OK: n=1 min=2.2 mediana=2.2 max=2.2 suma=2.2 min | DPU-h ok 0.64
+niif-dev-extraccion-estandar-primas-cedidas | 02_OPERACIONES         | corridas  23 ok  20 | ventanas 0,1,10,11,12,13,14,15,16,17,18,19,2,3,4, | OK: n=20 min=12.3 mediana=19.8 max=29.5 suma=411.5 min | DPU-h ok 135.07
+niif-dev-extraccion-estandar-primas-cedidas | 03A_GROUPINFO          | corridas   3 ok   2 | ventanas 0            | OK: n=2 min=14.5 mediana=27.7 max=41.0 suma=55.5 min | DPU-h ok 18.27
+niif-dev-extraccion-estandar-primas-cedidas | 03A_GROUPINFO_COMPLETO_TEST | corridas   1 ok   0 | ventanas 0            | OK: n=0 | DPU-h ok 0.00
+niif-dev-extraccion-estandar-primas-cedidas | 03B_COMPONENT          | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=28.0 mediana=56.7 max=85.3 suma=113.3 min | DPU-h ok 37.62
+niif-dev-extraccion-estandar-primas-cedidas | 03C_DETAIL             | corridas   3 ok   3 | ventanas 0            | OK: n=3 min=0.9 mediana=23.7 max=143.7 suma=168.3 min | DPU-h ok 55.84
+niif-dev-extraccion-estandar-primas-cedidas | 04A_PARTICIPATION      | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.2 mediana=1.6 max=2.0 suma=3.2 min | DPU-h ok 0.98
+niif-dev-extraccion-estandar-primas-cedidas | 04B_THIRDPARTYROLE     | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.8 mediana=1.9 max=2.0 suma=3.8 min | DPU-h ok 1.11
+niif-dev-extraccion-estandar-primas-cedidas | 04C_PROPERTY           | corridas   3 ok   2 | ventanas 0            | OK: n=2 min=2.2 mediana=286.3 max=570.4 suma=572.6 min | DPU-h ok 190.59
+niif-dev-extraccion-estandar-primas-cedidas | 04D_PRETHIRDPARTY      | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.8 mediana=2.0 max=2.1 suma=3.9 min | DPU-h ok 1.16
+niif-dev-extraccion-estandar-primas-cedidas | 05A_ACUERDO_STATIC     | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.2 mediana=1.5 max=1.8 suma=3.0 min | DPU-h ok 0.89
+niif-dev-extraccion-estandar-primas-cedidas | 05B_ACUERDO_VERSION    | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.2 mediana=1.6 max=2.0 suma=3.1 min | DPU-h ok 0.92
+niif-dev-extraccion-estandar-primas-cedidas | 05C_PREAGREEMENT       | corridas   2 ok   2 | ventanas 0            | OK: n=2 min=1.2 mediana=1.6 max=1.9 suma=3.2 min | DPU-h ok 0.95
+niif-dev-extraccion-estandar-primas-cedidas | 06A_COVERAGEDCO        | corridas   3 ok   2 | ventanas 0            | OK: n=2 min=21.7 mediana=49.8 max=77.8 suma=99.5 min | DPU-h ok 32.99
+niif-dev-extraccion-estandar-primas-cedidas | 06B_COBERTURA          | corridas   1 ok   1 | ventanas 0            | OK: n=1 min=351.1 mediana=351.1 max=351.1 suma=351.1 min | DPU-h ok 116.92
+niif-dev-extraccion-estandar-primas-cedidas | 07_CATALOGOS           | corridas   1 ok   1 | ventanas 0            | OK: n=1 min=2.5 mediana=2.5 max=2.5 suma=2.5 min | DPU-h ok 0.71
+niif-dev-inventario-primas-cedidas | -                      | corridas   3 ok   1 | ventanas -            | OK: n=1 min=2.1 mediana=2.1 max=2.1 suma=2.1 min | DPU-h ok 0.64
+niif-dev-silver-primas-cedidas | -                      | corridas   2 ok   1 | ventanas -            | OK: n=1 min=17.9 mediana=17.9 max=17.9 suma=17.9 min | DPU-h ok 5.91
+
+== 5. Resumen por lote (todas las fases de un lote)
+niif-dev-silver-primas-cedidas | lote 20261126000946 | periodo 202606 | inicio 2026-11-28 17:56:09 | reloj 21.7 min | suma ejec 18.1 min | DPU-h 6.02 | corridas {'SUCCEEDED': 1, 'FAILED': 1} | fases ok 1: -
+niif-dev-extraccion-estandar-primas-cedidas | lote 20261126000946 | periodo 202606 | inicio 2026-11-26 05:10:26 | reloj 2814.2 min | suma ejec 1918.0 min | DPU-h 639.34 | corridas {'SUCCEEDED': 46, 'STOPPED': 5, 'FAILED': 2} | fases ok 15: 01_UNIVERSO,02_OPERACIONES,03A_GROUPINFO,03B_COMPONENT,03C_DETAIL,04A_PARTICIPATION,04B_THIRDPARTYROLE,04C_PROPERTY,04D_PRETHIRDPARTY,05A_ACUERDO_STATIC,05B_ACUERDO_VERSION,05C_PREAGREEMENT,06A_COVERAGEDCO,06B_COBERTURA,07_CATALOGOS
+   -- cadena completa: ultima corrida exitosa de cada fase y ventana
+      01_UNIVERSO                  corridas   1 | suma     2.2 min | DPU-h    0.64 | de 2026-11-26 05:41:20 a 2026-11-26 05:43:29
+      02_OPERACIONES               corridas  20 | suma   411.5 min | DPU-h  135.07 | de 2026-11-26 05:18:40 a 2026-11-26 19:21:21
+      03A_GROUPINFO                corridas   1 | suma    41.0 min | DPU-h   13.56 | de 2026-11-27 06:20:51 a 2026-11-27 07:01:51
+      03B_COMPONENT                corridas   1 | suma    85.3 min | DPU-h   28.36 | de 2026-11-27 07:05:02 a 2026-11-27 08:30:21
+      03C_DETAIL                   corridas   1 | suma   143.7 min | DPU-h   47.79 | de 2026-11-27 08:34:05 a 2026-11-27 10:57:46
+      04A_PARTICIPATION            corridas   1 | suma     1.2 min | DPU-h    0.38 | de 2026-11-27 10:57:57 a 2026-11-27 10:59:09
+      04B_THIRDPARTYROLE           corridas   1 | suma     2.0 min | DPU-h    0.54 | de 2026-11-27 11:00:01 a 2026-11-27 11:02:00
+      04C_PROPERTY                 corridas   1 | suma   570.4 min | DPU-h  189.98 | de 2026-11-27 11:02:57 a 2026-11-27 20:33:19
+      04D_PRETHIRDPARTY            corridas   1 | suma     2.1 min | DPU-h    0.57 | de 2026-11-27 20:36:57 a 2026-11-27 20:39:01
+      05A_ACUERDO_STATIC           corridas   1 | suma     1.2 min | DPU-h    0.37 | de 2026-11-27 20:39:07 a 2026-11-27 20:40:18
+      05B_ACUERDO_VERSION          corridas   1 | suma     2.0 min | DPU-h    0.56 | de 2026-11-27 20:41:03 a 2026-11-27 20:43:03
+      05C_PREAGREEMENT             corridas   1 | suma     1.9 min | DPU-h    0.56 | de 2026-11-27 20:43:54 a 2026-11-27 20:45:51
+      06A_COVERAGEDCO              corridas   1 | suma    77.8 min | DPU-h   25.86 | de 2026-11-27 20:46:50 a 2026-11-27 22:04:39
+      06B_COBERTURA                corridas   1 | suma   351.1 min | DPU-h  116.92 | de 2026-11-27 22:05:59 a 2026-11-28 03:57:03
+      07_CATALOGOS                 corridas   1 | suma     2.5 min | DPU-h    0.71 | de 2026-11-28 04:02:11 a 2026-11-28 04:04:41
+      TOTAL                        corridas  34 | suma  1695.8 min | DPU-h  561.87
+niif-dev-extraccion-estandar-primas-cedidas | lote 20261125220000 | periodo 202606 | inicio 2026-11-26 03:54:01 | reloj 49.3 min | suma ejec 17.5 min | DPU-h 5.83 | corridas {'STOPPED': 1, 'FAILED': 3} | fases ok 0: 
+niif-dev-extraccion-estandar-primas-cedidas | lote 20261122144056 | periodo 202606 | inicio 2026-11-22 19:41:07 | reloj 2.2 min | suma ejec 1.8 min | DPU-h 0.61 | corridas {'SUCCEEDED': 1} | fases ok 1: -
+niif-dev-extraccion-estandar-primas-cedidas | lote 20261122141425 | periodo 202606 | inicio 2026-11-22 19:15:00 | reloj 0.7 min | suma ejec 0.4 min | DPU-h 0.13 | corridas {'FAILED': 1} | fases ok 0: 
+
+== 6. Step Functions con 'cedid' en el nombre o en su definicion
+-- niif-dev-extraccion-primas-cedidas
+   01_UNIVERSO [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   02_OPERACIONES [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   03A_GROUPINFO [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   03B_COMPONENT [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   03C_DETAIL [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   04A_PARTICIPATION [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   04B_THIRDPARTYROLE [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   04C_PROPERTY [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   04D_PRETHIRDPARTY [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   05A_ACUERDO_STATIC [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   05B_ACUERDO_VERSION [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   05C_PREAGREEMENT [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   06A_COVERAGEDCO [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   06B_COBERTURA [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   07_CATALOGOS [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   ExtraccionExitosa [Succeed]  
+   FalloExtraccion [Fail]  
+   2026-11-27 06:20:51  SUCCEEDED   1304.3 min  PC-202606-20261127012042
+   2026-11-27 06:18:09  FAILED         0.0 min  PC-202606-20261127011802
+   2026-11-27 06:13:54  FAILED         0.0 min  PC-202606-20261127011343
+   SUCCEEDED: n=1 min=1304.3 mediana=1304.3 max=1304.3 suma=1304.3 min
+   -- tiempos por estado de PC-202606-20261127012042 (82 eventos)
+      04C_PROPERTY                             n=1 min=574.0 mediana=574.0 max=574.0 suma=574.0 min
+      06B_COBERTURA                            n=1 min=356.2 mediana=356.2 max=356.2 suma=356.2 min
+      03C_DETAIL                               n=1 min=143.9 mediana=143.9 max=143.9 suma=143.9 min
+      03B_COMPONENT                            n=1 min=89.1 mediana=89.1 max=89.1 suma=89.1 min
+      06A_COVERAGEDCO                          n=1 min=79.2 mediana=79.2 max=79.2 suma=79.2 min
+      03A_GROUPINFO                            n=1 min=44.2 mediana=44.2 max=44.2 suma=44.2 min
+      07_CATALOGOS                             n=1 min=3.0 mediana=3.0 max=3.0 suma=3.0 min
+      04B_THIRDPARTYROLE                       n=1 min=2.9 mediana=2.9 max=2.9 suma=2.9 min
+      05C_PREAGREEMENT                         n=1 min=2.9 mediana=2.9 max=2.9 suma=2.9 min
+      05B_ACUERDO_VERSION                      n=1 min=2.8 mediana=2.8 max=2.8 suma=2.8 min
+      04D_PRETHIRDPARTY                        n=1 min=2.2 mediana=2.2 max=2.2 suma=2.2 min
+      04A_PARTICIPATION                        n=1 min=2.1 mediana=2.1 max=2.1 suma=2.1 min
+      05A_ACUERDO_STATIC                       n=1 min=1.9 mediana=1.9 max=1.9 suma=1.9 min
+      ExtraccionCompletada                     n=1 min=0.0 mediana=0.0 max=0.0 suma=0.0 min
+   -- tiempos por estado de PC-202606-20261127011802 (8 eventos)
+      03A_GROUPINFO                            n=1 min=0.0 mediana=0.0 max=0.0 suma=0.0 min
+-- niif-dev-primas-cedidas
+   ConfigurarPrimasCedidas [Task] invoke 
+   PrepararReutilizablesEmisiones [Task] startJobRun.sync niif-dev-preparacion-reutilizables-emisiones
+   01_UNIVERSO [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   02_OPERACIONES [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   03A_GROUPINFO [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   03B_COMPONENT [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   03C_DETAIL [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   04A_PARTICIPATION [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   04B_THIRDPARTYROLE [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   04C_PROPERTY [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   04D_PRETHIRDPARTY [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   05A_ACUERDO_STATIC [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   05B_ACUERDO_VERSION [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   05C_PREAGREEMENT [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   06A_COVERAGEDCO [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   06B_COBERTURA [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   07_CATALOGOS [Task] startJobRun.sync niif-dev-extraccion-estandar-primas-cedidas
+   IniciarCrawlerBronze [Task] startCrawler 
+   EsperarCrawlerBronze [Wait]  
+   ConsultarCrawlerBronze [Task] getCrawler 
+   EvaluarCrawlerBronze [Choice]  
+   ValidacionTecnica [Task] startJobRun.sync niif-dev-val-tecnica-emisiones
+   Remediacion [Task] startJobRun.sync niif-dev-remediacion-estandar
+   PreparacionSilver [Task] startJobRun.sync niif-dev-silver-primas-cedidas
+   IniciarCrawlerSilver [Task] startCrawler 
+   EsperarCrawlerSilver [Wait]  
+   ConsultarCrawlerSilver [Task] getCrawler 
+   EvaluarCrawlerSilver [Choice]  
+   GoldSCD [Task] startJobRun.sync niif-dev-scd
+   IniciarCrawlerGold [Task] startCrawler 
+   EsperarCrawlerGold [Wait]  
+   ConsultarCrawlerGold [Task] getCrawler 
+   EvaluarCrawlerGold [Choice]  
+   MallaCompletada [Succeed]  
+   FalloMalla [Fail]  
+   SUCCEEDED: n=0
+
+== 7. Configuracion de extraccion usada
+-- s3://niif-dev-assets/primas-cedidas/config_extraccion_primas_cedidas.json
+   version_contrato: 3.0 | ventanas: {'total': 20, 'max_concurrentes': 2, 'expresion_oracle': 'MOD(ABS({COLUMNA}), {TOTAL}) = {VENTANA_ID}'} | estrategia_llaves: {'limite_in': 5000, 'tamano_grupo': 900, 'metodo_grandes': 'FULL_JDBC_PARTITIONED_SEMI_JOIN', 'num_partitions': 20} | lectura_completa: None
+   conexion: {'connection_name': 'datalake-dev-acsele-sop-connection', 'schema': 'ACSELE_ALFA', 'driver': 'oracle.jdbc.OracleDriver', 'fetchsize': 20000}
+   dependencia_emisiones: {'ruta_base': 's3://alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio={PERIODO_NEGOCIO}', 'ready': '{RUTA_BASE}/_CONTROL/READY.json'}
+   salida: {'ruta_base': 's3://alfa-datalake-dev-bronce/niif/ACSELE/acsele_alfa', 'patron': '{RUTA_BASE}/{DATASET}/periodo_negocio={PERIODO_NEGOCIO}/lote_cargue_id={LOTE_CARGUE_ID}/data/ventana_id={VENTANA_ID}/', 'control_fase': 's3://niif-dev-assets/primas-cedidas/ejecuciones/{ID_EJECUCION}/fases/{FASE}/ventana_{VENTANA_ID}.json', 'formato': 'parquet', 'compresion': 'snappy', 'modo': 'overwrite'}
+   fase 01_UNIVERSO {'ventanada': False, 'salidas': ['preproduct'], 'descripcion': 'PREPRODUCT filtrado por universo Emisiones'}
+   fase 02_OPERACIONES {'ventanada': True, 'salidas': ['reinsuranceoperation'], 'descripcion': 'REINSURANCEOPERATION por COR_ID'}
+   fase 03A_GROUPINFO {'ventanada': False, 'salidas': ['reinsuranceoperationgroupinfo'], 'descripcion': 'GROUPINFO por OPERATIONID, dependiente de todas las operaciones'}
+   fase 03B_COMPONENT {'ventanada': False, 'salidas': ['reinsuranceoperationcomponent'], 'descripcion': 'COMPONENT por REINSURANCEGROUPINFOID'}
+   fase 03C_DETAIL {'ventanada': False, 'salidas': ['reinsuranceoperationdetail'], 'descripcion': 'DETAIL por REINOPERCOMPONENTID'}
+   fase 04A_PARTICIPATION {'ventanada': False, 'salidas': ['ri_participation'], 'descripcion': 'PARTICIPATION por PARTICIPATIONID'}
+   fase 04B_THIRDPARTYROLE {'ventanada': False, 'salidas': ['thirdpartyrole'], 'descripcion': 'THIRDPARTYROLE por THIRDPARTYID'}
+   fase 04C_PROPERTY {'ventanada': False, 'salidas': ['reinsuranceoperationproperty'], 'descripcion': 'PROPERTY por ROD_ID'}
+   fase 04D_PRETHIRDPARTY {'ventanada': False, 'salidas': ['prethirdparty'], 'descripcion': 'PRETHIRDPARTY por STATIC'}
+   fase 05A_ACUERDO_STATIC {'ventanada': False, 'salidas': ['stps_agreementstaticdat'], 'descripcion': 'STATICDAT filtrado por em_pub_acu'}
+   fase 05B_ACUERDO_VERSION {'ventanada': False, 'salidas': ['stag_agreementversion'], 'descripcion': 'AGREEMENTVERSION filtrado por em_pub_acu'}
+   fase 05C_PREAGREEMENT {'ventanada': False, 'salidas': ['preagreement'], 'descripcion': 'PREAGREEMENT dependiente de AGREEMENTVERSION'}
+   fase 06A_COVERAGEDCO {'ventanada': False, 'salidas': ['coveragedco'], 'descripcion': 'COVERAGEDCO por OPERATIONPK para delta de operaciones'}
+   fase 06B_COBERTURA {'ventanada': False, 'salidas': ['cobertura'], 'descripcion': 'COBERTURA por PK dependiente de COVERAGEDCO'}
+   fase 07_CATALOGOS {'ventanada': False, 'salidas': ['ri_reinsurancecontract', 'reasegurador', 'stri_reinsurancekind'], 'descripcion': 'Catalogos pequeños completos'}
+   fuente preproduct                       tabla=PREPRODUCT ventana_columna=PK columnas=7 full_scan_partitions=None
+   fuente reinsuranceoperation             tabla=REINSURANCEOPERATION ventana_columna=COR_ID columnas=7 full_scan_partitions=None
+   fuente reinsuranceoperationgroupinfo    tabla=REINSURANCEOPERATIONGROUPINFO ventana_columna=OPERATIONID columnas=4 full_scan_partitions=None
+   fuente reinsuranceoperationcomponent    tabla=REINSURANCEOPERATIONCOMPONENT ventana_columna=REINSURANCEGROUPINFOID columnas=6 full_scan_partitions=None
+   fuente reinsuranceoperationdetail       tabla=REINSURANCEOPERATIONDETAIL ventana_columna=REINOPERCOMPONENTID columnas=7 full_scan_partitions=None
+   fuente ri_participation                 tabla=RI_PARTICIPATION ventana_columna=PARTICIPATIONID columnas=3 full_scan_partitions=None
+   fuente thirdpartyrole                   tabla=THIRDPARTYROLE ventana_columna=THIRDPARTYID columnas=3 full_scan_partitions=None
+   fuente reinsuranceoperationproperty     tabla=REINSURANCEOPERATIONPROPERTY ventana_columna=ROD_ID columnas=3 full_scan_partitions=None
+   fuente prethirdparty                    tabla=PRETHIRDPARTY ventana_columna=STATIC columnas=4 full_scan_partitions=None
+   fuente stps_agreementstaticdat          tabla=STPS_AGREEMENTSTATICDAT ventana_columna=AST_ID columnas=3 full_scan_partitions=None
+   fuente stag_agreementversion            tabla=STAG_AGREEMENTVERSION ventana_columna=AST_ID columnas=4 full_scan_partitions=None
+   fuente preagreement                     tabla=PREAGREEMENT ventana_columna=PK columnas=8 full_scan_partitions=None
+   fuente coveragedco                      tabla=COVERAGEDCO ventana_columna=OPERATIONPK columnas=2 full_scan_partitions=None
+   fuente cobertura                        tabla=COBERTURA ventana_columna=PK columnas=2 full_scan_partitions=None
+   fuente ri_reinsurancecontract           tabla=RI_REINSURANCECONTRACT ventana_columna=RCID columnas=2 full_scan_partitions=None
+   fuente reasegurador                     tabla=REASEGURADOR ventana_columna=PK columnas=4 full_scan_partitions=None
+   fuente stri_reinsurancekind             tabla=STRI_REINSURANCEKIND ventana_columna=REK_CODE columnas=2 full_scan_partitions=None
+   claves de primer nivel: ['caso_uso', 'conexion', 'dependencia_emisiones', 'estrategia_llaves', 'fases', 'fuente_certificada', 'fuentes', 'salida', 'ventanas', 'version_contrato']
+   JSON completo:
+   | {
+   |  "version_contrato": "3.0",
+   |  "caso_uso": "primas_cedidas",
+   |  "fuente_certificada": "M2_PRIMAS_CEDIDAS.sql version 1.5",
+   |  "conexion": {
+   |   "connection_name": "datalake-dev-acsele-sop-connection",
+   |   "schema": "ACSELE_ALFA",
+   |   "driver": "oracle.jdbc.OracleDriver",
+   |   "fetchsize": 20000
+   |  },
+   |  "dependencia_emisiones": {
+   |   "ruta_base": "s3://alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio={PERIODO_NEGOCIO}",
+   |   "ready": "{RUTA_BASE}/_CONTROL/READY.json"
+   |  },
+   |  "salida": {
+   |   "ruta_base": "s3://alfa-datalake-dev-bronce/niif/ACSELE/acsele_alfa",
+   |   "patron": "{RUTA_BASE}/{DATASET}/periodo_negocio={PERIODO_NEGOCIO}/lote_cargue_id={LOTE_CARGUE_ID}/data/ventana_id={VENTANA_ID}/",
+   |   "control_fase": "s3://niif-dev-assets/primas-cedidas/ejecuciones/{ID_EJECUCION}/fases/{FASE}/ventana_{VENTANA_ID}.json",
+   |   "formato": "parquet",
+   |   "compresion": "snappy",
+   |   "modo": "overwrite"
+   |  },
+   |  "ventanas": {
+   |   "total": 20,
+   |   "max_concurrentes": 2,
+   |   "expresion_oracle": "MOD(ABS({COLUMNA}), {TOTAL}) = {VENTANA_ID}"
+   |  },
+   |  "fases": {
+   |   "01_UNIVERSO": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "preproduct"
+   |    ],
+   |    "descripcion": "PREPRODUCT filtrado por universo Emisiones"
+   |   },
+   |   "02_OPERACIONES": {
+   |    "ventanada": true,
+   |    "salidas": [
+   |     "reinsuranceoperation"
+   |    ],
+   |    "descripcion": "REINSURANCEOPERATION por COR_ID"
+   |   },
+   |   "03A_GROUPINFO": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "reinsuranceoperationgroupinfo"
+   |    ],
+   |    "descripcion": "GROUPINFO por OPERATIONID, dependiente de todas las operaciones"
+   |   },
+   |   "03B_COMPONENT": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "reinsuranceoperationcomponent"
+   |    ],
+   |    "descripcion": "COMPONENT por REINSURANCEGROUPINFOID"
+   |   },
+   |   "03C_DETAIL": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "reinsuranceoperationdetail"
+   |    ],
+   |    "descripcion": "DETAIL por REINOPERCOMPONENTID"
+   |   },
+   |   "04A_PARTICIPATION": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "ri_participation"
+   |    ],
+   |    "descripcion": "PARTICIPATION por PARTICIPATIONID"
+   |   },
+   |   "04B_THIRDPARTYROLE": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "thirdpartyrole"
+   |    ],
+   |    "descripcion": "THIRDPARTYROLE por THIRDPARTYID"
+   |   },
+   |   "04C_PROPERTY": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "reinsuranceoperationproperty"
+   |    ],
+   |    "descripcion": "PROPERTY por ROD_ID"
+   |   },
+   |   "04D_PRETHIRDPARTY": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "prethirdparty"
+   |    ],
+   |    "descripcion": "PRETHIRDPARTY por STATIC"
+   |   },
+   |   "05A_ACUERDO_STATIC": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "stps_agreementstaticdat"
+   |    ],
+   |    "descripcion": "STATICDAT filtrado por em_pub_acu"
+   |   },
+   |   "05B_ACUERDO_VERSION": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "stag_agreementversion"
+   |    ],
+   |    "descripcion": "AGREEMENTVERSION filtrado por em_pub_acu"
+   |   },
+   |   "05C_PREAGREEMENT": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "preagreement"
+   |    ],
+   |    "descripcion": "PREAGREEMENT dependiente de AGREEMENTVERSION"
+   |   },
+   |   "06A_COVERAGEDCO": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "coveragedco"
+   |    ],
+   |    "descripcion": "COVERAGEDCO por OPERATIONPK para delta de operaciones"
+   |   },
+   |   "06B_COBERTURA": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "cobertura"
+   |    ],
+   |    "descripcion": "COBERTURA por PK dependiente de COVERAGEDCO"
+   |   },
+   |   "07_CATALOGOS": {
+   |    "ventanada": false,
+   |    "salidas": [
+   |     "ri_reinsurancecontract",
+   |     "reasegurador",
+   |     "stri_reinsurancekind"
+   |    ],
+   |    "descripcion": "Catalogos pequeños completos"
+   |   }
+   |  },
+   |  "fuentes": {
+   |   "preproduct": {
+   |    "tabla": "PREPRODUCT",
+   |    "columnas": [
+   |     "PK",
+   |     "COMPANIAVALUE",
+   |     "COMPANIAINPUT",
+   |     "RAMOVALUE",
+   |     "RAMOINPUT",
+   |     "CODIGOPRODUCTOINPUT",
+   |     "DESCRIPCIONPRODUCTOINPUT"
+   |    ],
+   |    "ventana_columna": "PK"
+   |   },
+   |   "reinsuranceoperation": {
+   |    "tabla": "REINSURANCEOPERATION",
+   |    "columnas": [
+   |     "COR_ID",
+   |     "AGREGATEDPOLICYID",
+   |     "OPERATIONID",
+   |     "AGREGATEDRISKUNITID",
+   |     "POLICYEVENT",
+   |     "TOTALPREMIUM",
+   |     "RO_DATE"
+   |    ],
+   |    "ventana_columna": "COR_ID"
+   |   },
+   |   "reinsuranceoperationgroupinfo": {
+   |    "tabla": "REINSURANCEOPERATIONGROUPINFO",
+   |    "columnas": [
+   |     "OPERATIONID",
+   |     "REINSURANCEGROUPINFOID",
+   |     "GROUPID",
+   |     "PREMIUMAMOUNT"
+   |    ],
+   |    "ventana_columna": "OPERATIONID"
+   |   },
+   |   "reinsuranceoperationcomponent": {
+   |    "tabla": "REINSURANCEOPERATIONCOMPONENT",
+   |    "columnas": [
+   |     "REINSURANCEGROUPINFOID",
+   |     "REINOPERCOMPONENTID",
+   |     "CONTRACTID",
+   |     "PARENTID",
+   |     "CONTRACTTYPE",
+   |     "TOTALPREMIUM"
+   |    ],
+   |    "ventana_columna": "REINSURANCEGROUPINFOID"
+   |   },
+   |   "reinsuranceoperationdetail": {
+   |    "tabla": "REINSURANCEOPERATIONDETAIL",
+   |    "columnas": [
+   |     "REINOPERCOMPONENTID",
+   |     "REINSURANCEOPERATIONDETAILID",
+   |     "PARTICIPATIONID",
+   |     "THIRDPARTYID",
+   |     "THIRDPARTYNAME",
+   |     "SUMASSURED",
+   |     "ROD_PRORATEDPREMIUM"
+   |    ],
+   |    "ventana_columna": "REINOPERCOMPONENTID"
+   |   },
+   |   "ri_participation": {
+   |    "tabla": "RI_PARTICIPATION",
+   |    "columnas": [
+   |     "PARTICIPATIONID",
+   |     "PERCENTAGE",
+   |     "THIRDPARTYID"
+   |    ],
+   |    "ventana_columna": "PARTICIPATIONID"
+   |   },
+   |   "thirdpartyrole": {
+   |    "tabla": "THIRDPARTYROLE",
+   |    "columnas": [
+   |     "THIRDPARTYID",
+   |     "ROL_ID",
+   |     "IDDCOROLE"
+   |    ],
+   |    "ventana_columna": "THIRDPARTYID"
+   |   },
+   |   "reinsuranceoperationproperty": {
+   |    "tabla": "REINSURANCEOPERATIONPROPERTY",
+   |    "columnas": [
+   |     "ROD_ID",
+   |     "ROPP_NAME",
+   |     "ROPP_VALUE"
+   |    ],
+   |    "ventana_columna": "ROD_ID"
+   |   },
+   |   "prethirdparty": {
+   |    "tabla": "PRETHIRDPARTY",
+   |    "columnas": [
+   |     "STATIC",
+   |     "PK",
+   |     "TIPODOCUMENTOINPUT",
+   |     "DOCUMENTOIDENTIDADINPUT"
+   |    ],
+   |    "ventana_columna": "STATIC"
+   |   },
+   |   "stps_agreementstaticdat": {
+   |    "tabla": "STPS_AGREEMENTSTATICDAT",
+   |    "columnas": [
+   |     "AST_ID",
+   |     "AST_NUMEROACU",
+   |     "AST_NOMBREACU"
+   |    ],
+   |    "ventana_columna": "AST_ID"
+   |   },
+   |   "stag_agreementversion": {
+   |    "tabla": "STAG_AGREEMENTVERSION",
+   |    "columnas": [
+   |     "AST_ID",
+   |     "DCOID",
+   |     "AST_FECINI",
+   |     "AST_FECFIN"
+   |    ],
+   |    "ventana_columna": "AST_ID"
+   |   },
+   |   "preagreement": {
+   |    "tabla": "PREAGREEMENT",
+   |    "columnas": [
+   |     "PK",
+   |     "TIPOPRODUCCIONVALUE",
+   |     "TIPOPRODUCCIONINPUT",
+   |     "UNIDADNEGOCIOVALUE",
+   |     "UNIDADNEGOCIOINPUT",
+   |     "LINEACREDITOVALUE",
+   |     "LINEACREDITOINPUT",
+   |     "FRECUENCIAPAGOINPUT"
+   |    ],
+   |    "ventana_columna": "PK"
+   |   },
+   |   "coveragedco": {
+   |    "tabla": "COVERAGEDCO",
+   |    "columnas": [
+   |     "OPERATIONPK",
+   |     "DCOID"
+   |    ],
+   |    "ventana_columna": "OPERATIONPK"
+   |   },
+   |   "cobertura": {
+   |    "tabla": "COBERTURA",
+   |    "columnas": [
+   |     "PK",
+   |     "COBRAMOCONTABLEVALUE"
+   |    ],
+   |    "ventana_columna": "PK"
+   |   },
+   |   "ri_reinsurancecontract": {
+   |    "tabla": "RI_REINSURANCECONTRACT",
+   |    "columnas": [
+   |     "RCID",
+   |     "DESCRIPTION"
+   |    ],
+   |    "ventana_columna": "RCID"
+   |   },
+   |   "reasegurador": {
+   |    "tabla": "REASEGURADOR",
+   |    "columnas": [
+   |     "PK",
+   |     "CLASEREASEGUROINPUT",
+   |     "CLASEREASEGUROVALUE",
+   |     "CODIGOREASEGURADORINPUT"
+   |    ],
+   |    "ventana_columna": "PK"
+   |   },
+   |   "stri_reinsurancekind": {
+   |    "tabla": "STRI_REINSURANCEKIND",
+   |    "columnas": [
+   |     "REK_CODE",
+   |     "REK_DESCRIPTION"
+   |    ],
+   |    "ventana_columna": "REK_CODE"
+   |   }
+   |  },
+   |  "estrategia_llaves": {
+   |   "limite_in": 5000,
+   |   "tamano_grupo": 900,
+   |   "metodo_grandes": "FULL_JDBC_PARTITIONED_SEMI_JOIN",
+   |   "num_partitions": 20
+   |  }
+   | }
+
+== 8. Archivos de control por fase (ultimos 3 lotes)
+lote             fase                    v dataset                                 filas metodo                                 llaves grupos  escrito
+20261126000946   07_CATALOGOS            0 ri_reinsurancecontract                    149 TABLA_COMPLETA                              -      -  2026-11-28T04:04:30
+20261126000946   07_CATALOGOS            0 reasegurador                               50 TABLA_COMPLETA                              -      -  2026-11-28T04:04:30
+20261126000946   07_CATALOGOS            0 stri_reinsurancekind                       17 TABLA_COMPLETA                              -      -  2026-11-28T04:04:30
+20261126000946   06B_COBERTURA           0 cobertura                            13777242 FULL_JDBC_PARTITIONED_SEMI_JOIN      13777242      1  2026-11-28T03:56:51
+20261126000946   06A_COVERAGEDCO         0 coveragedco                          13777242 FULL_JDBC_PARTITIONED_SEMI_JOIN       3906872      1  2026-11-27T22:04:28
+20261126000946   05C_PREAGREEMENT        0 preagreement                              647 IN_KEYS                                   647      1  2026-11-27T20:45:39
+20261126000946   05B_ACUERDO_VERSION     0 stag_agreementversion                     647 IN_KEYS                                   158      1  2026-11-27T20:42:51
+20261126000946   05A_ACUERDO_STATIC      0 stps_agreementstaticdat                   158 IN_KEYS                                   158      1  2026-11-27T20:40:07
+20261126000946   04D_PRETHIRDPARTY       0 prethirdparty                              17 IN_KEYS                                    17      1  2026-11-27T20:38:50
+20261126000946   04C_PROPERTY            0 reinsuranceoperationproperty         94156267 FULL_JDBC_PARTITIONED_SEMI_JOIN       8402659      1  2026-11-27T20:33:08
+20261126000946   04B_THIRDPARTYROLE      0 thirdpartyrole                             18 IN_KEYS                                    17      1  2026-11-27T11:01:49
+20261126000946   04A_PARTICIPATION       0 ri_participation                          140 IN_KEYS                                   140      1  2026-11-27T10:58:58
+20261126000946   03C_DETAIL              0 reinsuranceoperationdetail            8402659 FULL_JDBC_PARTITIONED_SEMI_JOIN       7643062      1  2026-11-27T10:57:34
+20261126000946   03B_COMPONENT           0 reinsuranceoperationcomponent         7643062 FULL_JDBC_PARTITIONED_SEMI_JOIN       4494824      1  2026-11-27T08:30:10
+20261126000946   03A_GROUPINFO           0 reinsuranceoperationgroupinfo         4494824 FULL_JDBC_PARTITIONED_SEMI_JOIN       4037443      1  2026-11-27T07:01:40
+20261126000946   02_OPERACIONES         19 reinsuranceoperation                   201891 -                                           -      -  2026-11-26T19:21:09
+20261126000946   02_OPERACIONES         18 reinsuranceoperation                   201907 -                                           -      -  2026-11-26T18:59:33
+20261126000946   02_OPERACIONES         17 reinsuranceoperation                   201912 -                                           -      -  2026-11-26T18:35:50
+20261126000946   02_OPERACIONES         16 reinsuranceoperation                   201867 -                                           -      -  2026-11-26T18:15:48
+20261126000946   02_OPERACIONES         15 reinsuranceoperation                   201865 -                                           -      -  2026-11-26T17:47:54
+20261126000946   02_OPERACIONES         14 reinsuranceoperation                   201838 -                                           -      -  2026-11-26T17:34:43
+20261126000946   02_OPERACIONES         13 reinsuranceoperation                   201861 -                                           -      -  2026-11-26T17:04:15
+20261126000946   02_OPERACIONES         12 reinsuranceoperation                   201952 -                                           -      -  2026-11-26T16:42:19
+20261126000946   02_OPERACIONES         11 reinsuranceoperation                   201851 -                                           -      -  2026-11-26T16:21:55
+20261126000946   02_OPERACIONES         10 reinsuranceoperation                   201941 -                                           -      -  2026-11-26T15:56:03
+20261126000946   02_OPERACIONES          9 reinsuranceoperation                   201851 -                                           -      -  2026-11-26T15:25:49
+20261126000946   02_OPERACIONES          8 reinsuranceoperation                   201887 -                                           -      -  2026-11-26T15:13:15
+20261126000946   02_OPERACIONES          7 reinsuranceoperation                   201863 -                                           -      -  2026-11-26T14:45:09
+20261126000946   02_OPERACIONES          6 reinsuranceoperation                   201770 -                                           -      -  2026-11-26T14:19:21
+20261126000946   02_OPERACIONES          5 reinsuranceoperation                   201870 -                                           -      -  2026-11-26T14:05:27
+20261126000946   02_OPERACIONES          4 reinsuranceoperation                   201918 -                                           -      -  2026-11-26T13:37:07
+20261126000946   02_OPERACIONES          3 reinsuranceoperation                   201931 -                                           -      -  2026-11-26T13:16:53
+20261126000946   02_OPERACIONES          2 reinsuranceoperation                   201893 -                                           -      -  2026-11-26T12:56:08
+20261126000946   02_OPERACIONES          1 reinsuranceoperation                   201765 -                                           -      -  2026-11-26T06:01:37
+20261126000946   01_UNIVERSO             0 preproduct                                 12 -                                           -      -  2026-11-26T05:43:18
+20261126000946   02_OPERACIONES          0 reinsuranceoperation                   201810 -                                           -      -  2026-11-26T05:37:22
+
+== 9. Dependencia de Emisiones (READY y tablas em_*)
+-- s3://alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio=202606 | periodo 202606
+   READY s3://alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio=202606/_CONTROL/READY.json {'estado': 'READY', 'caso_productor': 'emisiones', 'periodo_negocio': '202606', 'lote_cargue_id': '20261123211636', 'id_ejecucion': 'REUTILIZABLES-EMISIONES-202606-20261123T211636Z', 'fecha_utc': '2026-11-24T02:38:57.468503+00:00', 'salidas': {'em_3': 's3://alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio=202606/em_3/', 'em_opr': 's3://alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio=202606/em_opr/', 'em_pub_acu': 's3://alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio=202606/em_pub_acu/', 'em_st_cob': 's3://alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio=202606/em_st_cob/'}}
+   em_3        objetos     72 |     339.1 MB | escritos 2026-11-24 02:37:27 .. 2026-11-24 02:38:35 | subcarpetas []
+   em_opr      objetos     72 |      20.4 MB | escritos 2026-11-24 02:38:39 .. 2026-11-24 02:38:39 | subcarpetas []
+   em_pub_acu  objetos     24 |      23.4 MB | escritos 2026-11-24 02:38:44 .. 2026-11-24 02:38:55 | subcarpetas []
+   em_st_cob   objetos      1 |       0.1 MB | escritos 2026-11-24 02:38:57 .. 2026-11-24 02:38:57 | subcarpetas []
+
+== 10. Validacion tecnica: contrato que espera

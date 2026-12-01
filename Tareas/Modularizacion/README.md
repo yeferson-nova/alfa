@@ -2,36 +2,146 @@
 
 Tarea transversal, abierta el 2026-11-20. Reúne el trabajo de pasar los componentes del medallón a código modular: jobs de Glue, lambdas y los demás. En el mismo cambio se cierran los temas técnicos abiertos de cada componente, se deja lista la observabilidad y se bajan los tiempos.
 
-**Este documento es el estándar para todos los componentes.** El job de extracción de PCR Emisiones es el primero que lo cumple y sirve de ejemplo en cada sección.
+**Este es el único documento global: el estándar para todos los componentes y la forma de trabajarlos.** Incluye el proceso PCR (desde el 2026-11-25). Cada componente o malla tiene su carpeta con lo propio (alcance, línea base, hallazgos y plan), pero las reglas viven aquí. El job de extracción de PCR Emisiones es el primero que cumple este estándar y sirve de ejemplo en cada sección.
 
 ## Índice
-1. [Objetivo](#objetivo)
-2. [Reglas de trabajo](#reglas-de-trabajo)
-3. [Arquitectura modular](#1-arquitectura-modular)
-4. [Código limpio](#2-código-limpio)
-5. [El identificador de ejecución](#3-el-identificador-de-ejecución-ejecucion_id)
-6. [Observabilidad en tres niveles](#4-observabilidad-en-tres-niveles)
-7. [Reducción de tiempos](#5-reducción-de-tiempos)
-8. [Lista de verificación](#6-lista-de-verificación-de-cada-componente)
-9. [Componentes y orden](#componentes)
+1. [Objetivo](#1-objetivo)
+2. [Reglas de trabajo](#2-reglas-de-trabajo)
+3. [Forma de trabajar: fases, ramas y pruebas](#3-forma-de-trabajar-fases-ramas-y-pruebas)
+4. [Arquitectura modular](#4-arquitectura-modular)
+5. [Código limpio: sin comentarios y sin nada quemado](#5-código-limpio-sin-comentarios-y-sin-nada-quemado)
+6. [El identificador de ejecución](#6-el-identificador-de-ejecución-ejecucion_id)
+7. [Observabilidad en tres niveles](#7-observabilidad-en-tres-niveles)
+8. [Reducción de tiempos y parámetros de lectura](#8-reducción-de-tiempos-y-parámetros-de-lectura)
+9. [Lista de verificación](#9-lista-de-verificación-de-cada-componente)
+10. [Componentes, proceso PCR y orden](#10-componentes-proceso-pcr-y-orden)
 
-## Objetivo
+---
+
+## 1. Objetivo
 Cada componente que se modulariza sale con cuatro cosas, sin dejar ninguna para después:
 
-1. **Código modular y limpio.** Arquitectura hexagonal según `Docs\08-estandares-desarrollo\estandar-lambdas-python.md`, sin comentarios en el código y con pruebas que aseguran que los resultados no cambian.
+1. **Código modular y limpio.** Arquitectura hexagonal según `Docs\08-estandares-desarrollo\estandar-lambdas-python.md`. En el código no va ningún comentario ni ningún parámetro o variable quemada (sección 5). Las pruebas aseguran que los resultados no cambian.
 2. **Deuda técnica cerrada.** Las brechas del componente se corrigen junto con su configuración: el JSON de `cfg-datalake-niif-config-s3`, el registro de DynamoDB `cnf-mallas` y lo que publica la lambda configuradora. Un arreglo que solo toca código no se da por cerrado.
 3. **Observabilidad en tres niveles.** Logs, métricas y trazas, con un solo `ejecucion_id` que entra, viaja y sale del componente (`Docs\06-brechas\roadmap-observabilidad.md`).
-4. **Menos tiempo de ejecución.** Se mide cada paso y se baja el tiempo sin cambiar una sola cifra. Ejemplo: la extracción de PCR Emisiones pasó de 5:21 h a 2:09 h (−60 %). La meta es 1,5 h.
+4. **Menos tiempo de ejecución.** Se mide cada paso y se baja el tiempo sin cambiar una sola cifra. Meta en PCR: **extracción en 1,5 h como máximo** por malla. La meta de Víctor es de 2 a 3 horas para Emisiones, y de 3 a 4 es aceptable; la nuestra es más exigente. Ejemplo: la extracción de PCR Emisiones pasó de 5:21 h a 2:09 h (−60 %).
 
-## Reglas de trabajo
-- **Medir antes de cambiar.** Toda optimización se justifica con una medición en DEV, antes y después.
+## 2. Reglas de trabajo
+- **Nada de comentarios ni de parámetros o variables quemadas en el código.** Es regla, no recomendación, y se comprueba antes de cada commit. El detalle está en la sección 5.
+- **Medir antes de cambiar.** Toda optimización se justifica con una medición en DEV, antes y después, con corridas que ya existen siempre que se pueda.
 - **Los resultados no cambian.** Cada cambio pasa una comparación de equivalencia: conteo, suma de control de montos y diferencia exacta igual a 0.
-- **No suponer.** Lo que no está comprobado en código, en DEV o en un documento se marca como *hipótesis* o *propuesta*.
+- **No suponer.** Lo que no está comprobado en código, en DEV, en un documento o en las reuniones se marca como *hipótesis* o *propuesta*.
+- **Oracle no se toca.** Se optimiza lo que pasa después: el pool de peticiones, la concurrencia y los recursos del job. Las recomendaciones de índices solo se entregan a Víctor.
+- **Una sola conexión de servicio a Oracle.** El DBA no da más conexiones. Lo que manejamos es el número de sesiones a la vez y las pausas entre ciclos.
 - **DevOps despliega.** Nosotros entregamos el código y la configuración en un zip con el nombre del recurso.
 
 ---
 
-## 1. Arquitectura modular
+## 3. Forma de trabajar: fases, ramas y pruebas
+Así se trabajó la extracción de Emisiones, y así se trabaja cada componente nuevo.
+
+**La restricción que manda:** un job de estos tarda horas; Emisiones tardaba 5:21 h al empezar. Por eso se pueden hacer pocas corridas en DEV, y cada una se aprovecha:
+- **Sin AWS:** todo lo que se puede probar en local se prueba en local.
+- **Sin lanzar el job:** las mediciones se sacan de corridas que ya existen.
+- **Antes y durante:** cada corrida que se lanza se valida antes y se sigue mientras corre.
+
+### 3.1 Fases, en este orden
+```mermaid
+flowchart LR
+    F0["0. Línea base<br/>sacar los tiempos<br/>(sin tocar código)"] --> F1["1. Modular<br/>lo mismo, ya modular"]
+    F1 --> F2["2. Deuda técnica<br/>+ su configuración"]
+    F2 --> F3["3. Observabilidad<br/>ID, logs, métricas, trazas"]
+    F3 --> F4["4. Reducción de tiempo<br/>medida tabla por tabla"]
+```
+
+| Fase | Rama | Qué se hace | Cómo se prueba | Se aprueba si |
+|---|---|---|---|---|
+| **0. Línea base** | Ninguna: no se toca código | Se mide el job tal como está: tiempo total, por caso y por tabla; uso del clúster; carga sobre Oracle; tamaños e índices de las tablas fuente | Scripts de solo lectura sobre las corridas que ya existen, sin lanzar el job | La medición queda en `tiempos\registro-tiempos.csv` con la versión original. Sin línea base no se empieza |
+| **1. Modular** | `feature/<componente>-modular` | Mismo comportamiento con código hexagonal | En local: pruebas de caracterización contra una copia del job original (SQL a Oracle, rutas, `parametros_extraccion.json` y eventos) y la prueba de arquitectura | Todas las pruebas en verde y SQL idéntico al original |
+| **2. Deuda técnica** | `feature/<componente>-deuda-tecnica`, sale de la 1 | Las brechas del job, junto con su configuración | Una prueba por cada brecha corregida | Cada brecha tiene su prueba y su cambio de configuración |
+| **3. Observabilidad** | `feature/<componente>-observabilidad`, sale de la 2 | `ejecucion_id`, contrato de log, trazas por paso, errores clasificados y métricas | En local, pruebas del contrato. En DEV, el seguimiento lee los eventos de la corrida | Los eventos clave aparecen y cada línea lleva `ejecucion_id` |
+| **4. Tiempos** | `feature/<componente>-tiempos`, sale de la 3 | Concurrencia, lectura partida y ajustes por tabla, todo por configuración | Corridas con un plan, comparadas tabla por tabla con una corrida de referencia | Baja el tiempo y las filas por tabla son iguales |
+
+- **Las fases 1 a 3 no cambian cifras.** Por eso se validan juntas en **una sola corrida de equivalencia** en DEV, con la configuración tal como la deja la configuradora. En Emisiones fue la corrida del 26 nov, con salida en `PCR\01-emisiones\validaciones\salidas\PruebasPCREmisiones\validacion-fases-1-3-20261127.txt`.
+- **La fase 4 es la única que necesita varias corridas.** Cada una prueba un plan.
+
+### 3.2 Ramas y commits
+- **Una rama por fase.** Cada rama sale de la anterior: `modular` → `deuda-tecnica` → `observabilidad` → `tiempos`. Así cada fase se revisa sola y se puede integrar por partes. En PCR el nombre es `feature/pcr-<malla>-<fase>`.
+- **Commits cortos.** Cada commit trata un solo tema y lleva un título corto en español que dice qué cambia. Ejemplos de Emisiones:
+  - "Pruebas de caracterización de la extracción de Emisiones"
+  - "ID de ejecución en la extracción de Emisiones"
+  - "Trazas por paso en la extracción de Emisiones"
+  - "Núcleo común en paralelo con los casos"
+- **Sin códigos de brecha ni referencias a ambientes** en el código, en los commits ni en los pull requests.
+- **DevOps despliega:** el pipeline de Jenkins publica el script y el paquete de módulos.
+
+### 3.3 Scripts de prueba (plantilla en `PCR\01-emisiones\validaciones\scripts\`)
+Para un componente nuevo, se copian a la carpeta `validaciones\scripts\` del componente y se ajustan el nombre del job y los casos.
+
+| Script | Para qué | ¿Lanza el job? | Fase |
+|---|---|---|---|
+| `medir-tiempos-dev.sh` | Tiempo de las últimas corridas: por job, por caso y por tabla. Lee Glue, Step Functions, `parametros_extraccion.json` y los checkpoints de Bronce | No | 0 y 4 |
+| `medir-uso-glue-dev.sh` | Cuánto del clúster se usa: CPU, memoria y etapas con una sola tarea | No | 0 |
+| `carga-oracle-dev.sh` | Carga sobre Oracle: otros jobs corriendo en la misma franja | No | 0 y 4 |
+| `consultas-oracle-acsele.sql` | Tamaños, llaves e índices de las tablas fuente. El resumen común está en la memoria del proyecto | No (Oracle) | 0 |
+| `consolidar-tiempos.py` | Pasa una medición a `tiempos\registro-tiempos.csv`, por job, caso y tabla | No (local) | 0 y 4 |
+| `analizar-sql-pivote.py`, `analizar-rangos-llave.py` | Analizan el SQL y proponen rangos de llave para partir la lectura de las tablas lentas | No | 4 |
+| `validar-probar-despliegue.py` | Prueba en local el script de despliegue, contra un AWS simulado, con cada plan y con los JSON reales | No (local) | 1 a 4 |
+| `probar-despliegue-dev.sh` | `verificar`, `subir-paquete`, `ejecutar [PLAN]` y `seguir <JobRunId> [referencia]` | Solo `ejecutar` | 1 a 4 |
+
+Las salidas van a `validaciones\salidas\`, con el nombre del script y la fecha. No deben llevar datos personales, IDs de cuenta, IP ni claves.
+
+### 3.4 Una corrida en DEV, paso a paso
+1. **En local:**
+   - las pruebas del repo, en verde;
+   - `python validar-probar-despliegue.py --src <src del job> --configs <carpeta con los JSON>`, sin errores.
+2. **`bash probar-despliegue-dev.sh verificar`**, de solo lectura. Revisa que:
+   - el script desplegado sea el nuevo;
+   - el paquete de módulos esté presente;
+   - la configuración se pueda leer.
+
+   Con un FAIL no se sigue.
+3. **`bash probar-despliegue-dev.sh ejecutar <plan>`:**
+   - vuelve a verificar;
+   - valida el plan y la configuración de prueba con el mismo código del job;
+   - respalda la configuración y el runtime anteriores;
+   - escribe la configuración solo para esta corrida, sin tocar `cnf-mallas`;
+   - lanza el job.
+
+   Si algo falla, no escribe ni lanza nada.
+4. **Mientras corre:** `bash probar-despliegue-dev.sh seguir <JobRunId>` cada 15 a 20 minutos. No hay que esperar a que termine para ver cómo va. Muestra:
+   - el estado y los eventos clave;
+   - las tablas terminadas por caso y las más lentas;
+   - los errores clasificados.
+
+   Si aparece un `ERROR_CLASIFICADO` o una tabla tarda mucho más que en la línea base, se decide en ese momento y no al final.
+5. **Al terminar:** `bash probar-despliegue-dev.sh seguir <JobRunId> <JobRunId de referencia>`. Compara la corrida:
+   - **con la anterior:** mismas tablas y mismas filas por caso. Una diferencia menor de 0,01 % sale como aviso de "tabla viva": son datos nuevos en Oracle;
+   - **con la de referencia:** minutos por paso y por tabla.
+6. **Registro:** se guarda la salida en `validaciones\salidas\` y se consolida el tiempo con `consolidar-tiempos.py`.
+
+**Planes de `ejecutar`:**
+
+| Plan | Qué prueba |
+|---|---|
+| `linea-base` | La configuración tal cual |
+| `concurrencia` | Paralelo |
+| `sombra` | Filtro en Spark comparado con la SQL |
+| `diagnostico` | Sombra, paralelo y medición de lectura juntos: varias preguntas en una sola corrida; su tiempo total no sirve de medida |
+| `lectura-paralela` | Tablas partidas, con medición de lectura |
+| `tiempo` | Corrida limpia para medir el tiempo |
+| Un JSON propio | Lo que se quiera combinar. Con `configuracion_base` corre sin la configuradora: toma una configuración respaldada y le pone lote e ID nuevos |
+
+### 3.5 Cómo aprovechar las pocas corridas
+- **Medir con lo que ya corrió:** `medir-tiempos-dev.sh` lee corridas existentes, así que la línea base no gasta ninguna.
+- **Juntar preguntas en una corrida:** las fases 1 a 3 en una sola corrida de equivalencia, y el plan `diagnostico` para varias preguntas de la fase 4.
+- **Comparar en la misma corrida cuando se pueda.** Oracle varía de 2 a 4 veces entre días, así que dos corridas de días distintos no se comparan sin cuidado.
+- **Cambiar una sola cosa por corrida de tiempo.** Si cambian dos, no se sabe cuál ayudó.
+- **No lanzar con dudas:** si `verificar` o la validación local dan FAIL, se corrige primero.
+
+---
+
+## 4. Arquitectura modular
 Se usa arquitectura hexagonal, la misma para jobs de Glue y para lambdas. El centro no sabe nada de AWS, Spark ni Oracle; todo lo externo entra y sale por adaptadores.
 
 ```mermaid
@@ -70,21 +180,53 @@ src/
 
 La regla de capas se prueba sola: `tests/test_architecture.py` revisa los `import` de cada archivo y falla si una capa importa lo que no debe. Cada componente nuevo copia esa prueba.
 
-## 2. Código limpio
-- **Sin comentarios ni docstrings** en `src/` ni en `tests/`. Los nombres explican la intención. La única excepción es la copia del código original que se guarda para las pruebas de equivalencia (`tests/fixtures/referencia/`), que queda idéntica.
-- **Sin valores quemados.** Tablas, consultas, rutas, buckets y concurrencia vienen de la configuración o de los argumentos. Los nombres de eventos, métricas y campos de log son constantes con nombre propio en `domain/`.
+## 5. Código limpio: sin comentarios y sin nada quemado
+### 5.1 Nada de comentarios en el código
+- **Ni comentarios ni docstrings**, en `src/` ni en `tests/`. Los nombres de módulos, funciones, variables y pruebas explican la intención. Si algo necesita un comentario para entenderse, se renombra o se parte.
+- **Únicas excepciones:**
+  - los encabezados `# --- ... ---` de las secciones de constantes de configuración;
+  - la copia del código original que se guarda para las pruebas de equivalencia (`tests/fixtures/referencia/`), que queda idéntica.
+- **Sin referencias a ambientes ni códigos de brecha** en el código, en los commits ni en los pull requests.
+
+### 5.2 Nada de parámetros ni variables quemadas
+Todo valor que pueda cambiar por ambiente, malla, caso, corrida o tabla viene de la **configuración**, es decir, del JSON por ambiente en `cfg-datalake-niif-config-s3` y del registro en `cnf-mallas`, o de los **argumentos** del job o de la lambda. Nunca está escrito en el código.
+
+| Va en la configuración o en los argumentos | Ejemplos de lo que **no** puede estar en el código |
+|---|---|
+| Nombres de tablas, esquemas y consultas | `"ACSELE_ALFA"`, `SELECT ... FROM REINSURANCEOPERATION` armado a mano |
+| Rutas, buckets, prefijos y nombres de recursos AWS | `s3://alfa-datalake-qa-bronce/...`, `replace("alfa-datalake-qa-bronce", ...)`, `niif-dev-...` |
+| Ambiente, cuenta y región | `if ambiente == "qa"`, un ID de cuenta, `"us-east-1"` como único valor |
+| Periodo, lote e ID de ejecución | `"202606"`, un lote fijo, un `ejecucion_id` armado con valores fijos |
+| Topes, tamaños y límites de lectura | `fetchsize = 20000`, `num_partitions = 20`, `limite_in = 5000`, `tamano_grupo = 900` |
+| Conexión y credenciales | Usuario, clave, URL JDBC o driver: salen de la Glue Connection y su secreto |
+| Destinatarios, plantillas, umbrales y productos | Correos, códigos de producto o compañía fijos en el código |
+
+- **Sin valores por defecto que apunten a algo concreto.** Un valor por defecto nunca apunta a un ambiente, a otra malla ni a un recurso. Si falta un dato obligatorio, el componente se detiene en `cargar_configuracion` con un error clasificado que dice qué falta.
+- **Lo único fijo en el código son los contratos y los valores neutros.**
+  - **Contratos:** nombres de campos del JSON, eventos de log, métricas y llaves, como constantes con nombre en `domain/`.
+  - **Valores por defecto neutros:** los que reproducen el comportamiento original, por ejemplo paralelo apagado. También van como constantes con nombre.
+  - Nunca un literal suelto en medio de la lógica.
+- **Se comprueba antes de cada commit:**
+  - revisión del cambio buscando literales de rutas, buckets, ambientes, cuentas, periodos y números de ajuste;
+  - prueba de que la configuración inválida se rechaza.
+
+  Si algo quemado entró en commits, se reescriben esos commits; no se hace un commit de limpieza.
+
+### 5.3 Lo demás
 - **PEP 8 e identificadores en inglés.** Los contratos externos en español (campos del JSON, eventos de log) se conservan como constantes.
 - **Pruebas que protegen el resultado:**
-  - pruebas de caracterización: el SQL, las rutas y las salidas comparadas contra el código original;
+  - caracterización: el SQL, las rutas y las salidas, comparadas contra el código original;
   - pruebas por capa;
   - la prueba de arquitectura;
   - cobertura de 80 % o más.
 - **Nunca se silencia un error.** Se clasifica, se registra una vez y se relanza.
 
-## 3. El identificador de ejecución (`ejecucion_id`)
+---
+
+## 6. El identificador de ejecución (`ejecucion_id`)
 Un solo ID por corrida, de punta a punta: desde la Step Function hasta la certificación y el cierre. Ningún componente lo regenera si lo recibió.
 
-### 3.1 Estructura
+### 6.1 Estructura
 El ID es el nombre de la ejecución de la Step Function. Lo pone la lambda configuradora cuando la arranca:
 
 ```text
@@ -95,11 +237,11 @@ EMISIONES-202610-20261130T134253Z
 ```
 
 - **Validez:** de 1 a 80 caracteres; solo letras, números, `_` y `-`. Es el mismo límite que tienen los nombres de ejecución de Step Functions.
-- **Si un componente tiene que generarlo** (solo como respaldo, ver 3.2), agrega 12 caracteres hexadecimales de un UUID4 para que no se repita: `EMISIONES-202610-20261130T134253Z-a1b2c3d4e5f6`.
+- **Si un componente tiene que generarlo** (solo como respaldo, ver 6.2), le agrega 12 caracteres hexadecimales de un UUID4 para que no se repita: `EMISIONES-202610-20261130T134253Z-a1b2c3d4e5f6`.
 - **No es el lote.** El `lote_cargue_id` es el número del lote que fija la configuradora y viaja aparte.
 - **No es el `request_id`.** El `request_id` identifica una ejecución puntual del componente: el `JOB_RUN_ID` de Glue (`jr_…`) o el `aws_request_id` de la lambda. Un reintento cambia el `request_id`, no el `ejecucion_id`.
 
-### 3.2 Cómo llega a un componente
+### 6.2 Cómo llega a un componente
 Cada componente recibe el ID por el canal que le corresponde y lo resuelve **una sola vez, al empezar**:
 
 | Quién lo llama | Por dónde llega el ID |
@@ -125,12 +267,12 @@ flowchart TD
 
 **Ejemplo, PCR Emisiones:** el job acepta `--EJECUCION_ID` como opcional. Hoy la Step Function no lo envía, así que el job genera el suyo (`GENERADO_EN_EXTRACCION`). En el evento `EJECUCION_ID_RESUELTO` guarda también el `id_ejecucion` que publicó la configuradora en el JSON del caso.
 
-### 3.3 Cómo se propaga dentro del componente
+### 6.3 Cómo se propaga dentro del componente
 - Se fija una vez en el contexto del log. Desde ahí sale en **todas** las líneas, también en las de los hilos paralelos.
 - Se reemplaza en la configuración en memoria, para que todas las piezas usen el mismo valor.
 - **No va como dimensión de métrica:** cada valor distinto crearía una métrica nueva, y se cobra. Va en la línea de log de la métrica.
 
-### 3.4 Cómo lo entrega al siguiente componente
+### 6.4 Cómo lo entrega al siguiente componente
 El ID **viaja dentro de lo que el componente entrega**. Así el siguiente lo encuentra aunque nadie se lo pase por argumento:
 
 | Lo que entrega | Dónde va el ID |
@@ -158,7 +300,9 @@ flowchart LR
 
 **Ejemplo, PCR Emisiones:** el ID sale en la columna `id_ejecucion` de cada fila de Bronce y en el `id_ejecucion` del `parametros_extraccion.json` de cada caso. Ese archivo es el que leen la validación y la remediación.
 
-## 4. Observabilidad en tres niveles
+---
+
+## 7. Observabilidad en tres niveles
 Los tres niveles salen del mismo punto. Cada paso del código se envuelve en un **tramo** que:
 - mide su duración;
 - registra el inicio y el fin;
@@ -177,7 +321,7 @@ flowchart LR
     CW --> LI["Logs Insights<br/>filtrar por ejecucion_id"]
 ```
 
-### 4.1 Nivel 1: logs claros y cortos
+### 7.1 Nivel 1: logs claros y cortos
 Contrato `niif17-log/1`:
 
 - **Una línea JSON por evento, en español.** Nada de texto libre para hechos del negocio: cada evento sale de un catálogo cerrado.
@@ -220,14 +364,14 @@ Ejemplo de una línea (valores ilustrativos):
 {"marcaTiempo": "2026-11-30T14:05:12Z", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_…", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202610-20261130T134253Z", "periodo_negocio": "202610", "lote_cargue_id": 20261130134253, "evento": "PASO_FIN", "paso": "extraer_tabla", "caso": "pcr_vida", "tabla_relativa": "oavdeudores", "resultado": "OK", "duracion_ms": 2232000, "filas_salida": 1250000}
 ```
 
-### 4.2 Nivel 2: métricas
+### 7.2 Nivel 2: métricas
 - **Espacio de nombres:** `NIIF17/<componente>` (Emisiones: `NIIF17/Extraccion`).
 - **Métricas:** `DuracionMs`, `FilasEntrada`, `FilasSalida`, `FilasCuarentena`, `Errores` y `Reintentos`, según aplique.
 - **Dimensiones de pocos valores:** `ambiente`, `malla`, `etapa`, `paso` y `resultado`. **Nunca** `ejecucion_id`, `cert_code` ni el periodo.
 - **Cómo se publican:** en lambdas, con EMF dentro del log. En Glue, con `PutMetricData`, en lotes de hasta 1.000. Se envían al llenarse el lote y al cerrar el componente, también si falla. Así quedó la extracción de Emisiones.
 - **Si no se pueden publicar,** sale `ADVERTENCIA_METRICAS_NO_PUBLICADAS` y el componente sigue: una métrica perdida no detiene una cifra regulatoria.
 
-### 4.3 Nivel 3: trazas
+### 7.3 Nivel 3: trazas
 - **Lambdas, Step Functions y API Gateway:** X-Ray, activado en la IaC por DevOps.
 - **Glue no tiene X-Ray.** Ahí la traza se arma con los logs:
   - el `ejecucion_id` es el ID de la traza;
@@ -247,7 +391,7 @@ extraccion_emisiones (componente)
                                  └ publicar_runtime
 ```
 
-### 4.4 Cómo seguir una corrida
+### 7.4 Cómo seguir una corrida
 Los logs de Glue quedan en el grupo `/aws-glue/jobs/output`; los de una lambda, en su propio grupo. La misma consulta sirve para todos los componentes:
 
 ```text
@@ -258,10 +402,11 @@ fields marcaTiempo, funcion, nivel, evento, paso, duracion_ms, resultado, error_
 
 Para ver los pasos más lentos se filtra `evento = "PASO_FIN"` y se ordena por `duracion_ms desc`.
 
-## 5. Reducción de tiempos
-Cada componente que se modulariza debe salir más rápido. Lo que funcionó en PCR Emisiones sirve de guía:
+---
 
-1. **Medir primero, con la observabilidad del punto 4.** El `PASO_FIN` de cada tabla o paso dice dónde se va el tiempo. Solo se optimiza lo que la medición señala.
+## 8. Reducción de tiempos y parámetros de lectura
+### 8.1 Qué funcionó en Emisiones
+1. **Medir primero, con la observabilidad de la sección 7.** El `PASO_FIN` de cada tabla o paso dice dónde se va el tiempo. Solo se optimiza lo que la medición señala.
 2. **Paralelo controlado por configuración.** Casos, núcleo común y tablas de una misma fase corren a la vez. Topes:
    - sesiones a la fuente: en Oracle, 9 como máximo, compartidas por todos los casos;
    - tablas a la vez por fase.
@@ -277,34 +422,136 @@ Cada componente que se modulariza debe salir más rápido. Lo que funcionó en P
 
 Detalle de la medición: `PCR\01-emisiones\optimizaciones-oracle.md`.
 
-## 6. Lista de verificación de cada componente
+### 8.2 Parámetros de lectura reutilizables
+El job de extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`) cambia su forma de leer Oracle solo con configuración, sin desplegar. **Los mismos parámetros sirven para cualquier job que lea Oracle.** Son la otra cara de la regla de la sección 5.2: lo que antes estaba quemado pasa a ser un parámetro.
+
+**Reglas para llevarlos a otro job:**
+1. **Apagados por defecto, encendidos por configuración.** Sin el parámetro, el job se comporta como el original. Eso no significa que se usen apagados:
+   - **primero, todo apagado,** para probar que el código modular da lo mismo que el original. En Emisiones fue la corrida del 26 nov;
+   - **después, encendidos en las corridas de prueba,** una cosa o un grupo a la vez. En Emisiones: paralelo y sombra el 27 nov, tablas partidas el 28 y el 29, y la corrida final de 2:09 h el 30 nov;
+   - **al final, la configuración ganadora se carga en `cnf-mallas`.** Mientras no se cargue, la malla diaria sigue corriendo como el original. En Emisiones esa carga está pendiente.
+2. **Mismo nombre y mismo significado en todos los jobs.** Se copian los nombres de Emisiones; no se inventan sinónimos.
+3. **Tipos validados al cargar.** Un valor mal escrito (por ejemplo `"true"` como texto) detiene el job antes de tocar Oracle, en el paso `cargar_configuracion`.
+4. **El job publica lo que aplicó.** El evento `CONCURRENCIA_APLICADA` muestra los valores efectivos de cada corrida. Las claves que llegan y no tienen efecto salen en `ADVERTENCIA_CLAVES_SIN_EFECTO`.
+5. **Van en `cnf-mallas` y en la configuradora, en el mismo cambio.** La configuradora rearma el JSON en cada corrida y descarta lo que no conoce. Una clave que solo se pone en el JSON de S3 se pierde en la siguiente corrida.
+6. **Hoy no hay librería común.** El código vive en el paquete `emissions_extraction` y cada job lleva su copia. Las piezas que hay que copiar:
+   - `domain/concurrency_policy.py`, `read_plan.py`, `table_tuning.py` y `spark_filter.py`;
+   - `application/parallel_runs.py` y `spark_contexts.py`;
+   - `adapters/outbound/glue_connection.py` y `oracle_reader.py`.
+
+   Una librería compartida es *propuesta*.
+
+### 8.3 El catálogo
+| Grupo | Parámetro | Dónde va | Por defecto | Qué cambia |
+|---|---|---|---|---|
+| Conexión | `fuente.connection_name`, `schema` | Configuración | — (obligatorio) | Glue Connection a Oracle y esquema. Las credenciales salen del secreto de la conexión (`SECRET_ID`), nunca del JSON. Una sola conexión de servicio para toda la corrida |
+| Sesiones | `max_sesiones_oracle` | `control_extraccion` | Sin tope | Tope de sesiones abiertas a la vez en toda la corrida. Una tabla partida en 4 ocupa 4. **Es la clave para no saturar Oracle:** en Emisiones es 9 |
+| Paralelo | `casos_en_paralelo`, `nucleo_en_paralelo` | `control_extraccion` | `false` | Grupos independientes de tablas a la vez (en Emisiones: los casos y el núcleo común) |
+| Paralelo | `modos_paralelos`, `max_concurrencia_jdbc` | `control_extraccion` | `["PARALELO", "PARALLEL"]`, `3` | Qué modos de fase corren en paralelo y cuántas tablas a la vez dentro de una fase. Las fases siempre van en orden |
+| Paralelo | `modo_fase` | Tabla | Hereda del segmento o de la fase | `CASCADA` (de a una) o `PARALELO` |
+| Ritmo | `pausa_entre_fases_segundos` | `control_extraccion` | `0` | Espera entre fases, para dar aire a Oracle |
+| Lectura partida | `lectura_paralela` (`columna_particion`, `limite_inferior`, `limite_superior`, `numero_particiones`) | Tabla | Apagada | Lee una tabla en varias sesiones, por rangos de una columna numérica. Con `hashexpression` o `hashfield` reparte por hash con Glue |
+| Lectura partida | `max_particiones_jdbc` | `control_extraccion` | `16` | Tope de partes por tabla |
+| Ajuste | `fetchsize` | `fuente` o tabla | 20.000 | Filas por viaje a Oracle |
+| Ajuste | `particiones_escritura` | `control_extraccion` o tabla | Sin reparto | Número de archivos al escribir en Bronce |
+| Reanudar | `permitir_reanudacion` | `control_extraccion` | `false` | No relee una tabla que ya tiene checkpoint del mismo lote |
+| Diagnóstico | `medir_lectura` | `control_extraccion` | `false` | Separa el tiempo de lectura del de escritura. Solo para diagnóstico: gasta más memoria |
+| Diagnóstico | `contar_registros` | `control_extraccion` | `true` | Cuenta las filas escritas de cada tabla |
+| Filtro | `filtro_spark` (`modo`, `consulta_lectura`, `cruces`, `distinct`, `max_filas`) y `contextos_spark` | Tabla y caso | `SOMBRA` | Lee con una SQL más liviana y termina de filtrar en Spark. Primero en `SOMBRA` (compara fila a fila) y solo después `ACTIVO` |
+| Tolerancia | `disponibilidad` (`obligatoria`, `errores_permitidos`) | Tabla | Obligatoria | Una tabla que puede faltar sin tumbar la corrida |
+
+Configuración que dio las 2:09 h en Emisiones (periodo 202606):
+
+```json
+"control_extraccion": {
+  "casos_en_paralelo": true,
+  "nucleo_en_paralelo": true,
+  "modos_paralelos": ["PARALELO", "PARALLEL", "CASCADA_POR_FASE"],
+  "max_concurrencia_jdbc": 3,
+  "max_sesiones_oracle": 9
+}
+```
+
+Además, 5 tablas se partieron en 4 por su llave numérica. Detalle: `PCR\01-emisiones\optimizaciones-oracle.md`.
+
+### 8.4 Cuándo aplica cada uno
+- **Sesiones, paralelo, ritmo, ajustes, reanudar y diagnóstico:** aplican a cualquier job que lea Oracle, sea cual sea su forma de armar la consulta.
+- **Lectura partida:** solo en tablas que traen millones de filas y tienen una llave numérica repartida de forma pareja. En tablas con pocas filas y SQL costosa empeora, porque cada parte repite la consulta. Se prueba tabla por tabla.
+- **Filtro en Spark:** sirve cuando la SQL de Oracle es cara y el filtro es barato en Spark. **No aplica cuando el problema es el contrario**, es decir, cuando Oracle devuelve la tabla entera y Spark descarta casi todo. Ese es el caso de Cedidas.
+
+### 8.5 Ejemplo: Primas Cedidas
+Cedidas ya tiene parámetros propios, con otros nombres y sin tope de sesiones. Al modularizar se llevan al catálogo; el mapa es *propuesta*, sobre lo medido en DEV el 2026-11-30:
+
+| Hoy en Cedidas | Qué pasa | En el catálogo |
+|---|---|---|
+| `estrategia_llaves.num_partitions` = 20 | Cada lectura completa abre 20 sesiones, sin tope global | `max_particiones_jdbc` y `max_sesiones_oracle` = 9, como Emisiones |
+| `ventanas` (20 ventanas `MOD(ABS(COR_ID))`, `max_concurrentes` = 2) | Cada ventana recorre `REINSURANCEOPERATION` entera: 417 M filas, 20 veces | `lectura_paralela` por rangos de `COR_ID`: una sola lectura repartida en partes, dentro del tope de sesiones |
+| Una fase por corrida de Glue, en serie | 15 arranques de clúster y 15 lecturas de las tablas `em_*` | Una corrida con fases y `modo_fase`. Las fases `04`, `05`, `06` y `07` no dependen entre sí y pueden ir en paralelo con `max_concurrencia_jdbc`. `05`, `06` y `07` tampoco esperan la cadena `03`: `05` y `07` no dependen de otra fase y `06A` solo de `02`. La cadena `02` → `03A` → `03B` → `03C` → `04C` sí va en orden y suma 1.252 de 1.696 min, así que el paralelo solo no alcanza la meta |
+| `estrategia_llaves.limite_in` = 5.000, `tamano_grupo` = 900 | Con más llaves se lee la tabla completa y se filtra en Spark (el 97 % del tiempo) | **Sin equivalente en Emisiones.** Va como estrategia de lectura propia de la malla: filtrar en Oracle, por rangos de llave con semijoin exacto. Nombres nuevos solo si no hay uno en el catálogo |
+| `conexion.fetchsize` | Igual | `fuente.fetchsize` y `fetchsize` por tabla |
+| Archivo de control por fase | Sirve para saber qué fase terminó | `permitir_reanudacion` con checkpoint por tabla y lote |
+
+---
+
+## 9. Lista de verificación de cada componente
+- [ ] Línea base de tiempos medida antes de tocar el código.
+- [ ] Una rama por fase (modular → deuda técnica → observabilidad → tiempos), con commits cortos de un solo tema.
 - [ ] Capas `domain`, `application`, `adapters/inbound`, `adapters/outbound` y `config`, con la prueba de arquitectura pasando.
-- [ ] Sin comentarios ni docstrings; sin valores quemados; cobertura de 80 % o más.
-- [ ] Pruebas de caracterización: mismas salidas que el código original.
+- [ ] **Ningún comentario ni docstring** en `src/` ni en `tests/`.
+- [ ] **Ningún parámetro ni variable quemada:** rutas, buckets, ambientes, cuentas, periodos, tablas, consultas y topes salen de la configuración o de los argumentos; sin valores por defecto que apunten a algo concreto.
+- [ ] Cobertura de 80 % o más y pruebas de caracterización con las mismas salidas que el código original.
 - [ ] Recibe el `ejecucion_id` por su canal y emite `EJECUCION_ID_RESUELTO`.
 - [ ] El ID sale en todas las líneas de log y dentro de todo lo que entrega (columna, archivo de control, registro o metadatos).
 - [ ] Logs con el contrato `niif17-log/1`, cortos, sin datos personales ni trazas completas.
 - [ ] `COMPONENTE_*`, `PASO_*`, `ERROR_CLASIFICADO` y métricas en `NIIF17/<componente>`.
+- [ ] Parámetros de lectura con los nombres del catálogo (8.3), apagados por defecto.
 - [ ] Tiempo medido antes y después en DEV, con cifras iguales.
 - [ ] Configuración actualizada en el mismo cambio (JSON de `cfg-datalake-niif-config-s3`, `cnf-mallas` y configuradora).
 - [ ] Lo que le toca a DevOps, anotado: `--EJECUCION_ID` en la Step Function, permiso de métricas y X-Ray o logs de la Step Function.
 
 ---
 
-## Componentes
-Repo base: `data-datalake-niif-rmd-ext-estandar-glue-job` (jobs genéricos que usan las 6 mallas ALFAPRD). Rama de trabajo: `feature/modular-rmd-ext-estandar` (por ahora solo la red de caracterización y las carpetas vacías).
+## 10. Componentes, proceso PCR y orden
+### 10.1 Componentes
+Repo base de los jobs genéricos: `data-datalake-niif-rmd-ext-estandar-glue-job`, que usan las 6 mallas ALFAPRD. Rama de trabajo: `feature/modular-rmd-ext-estandar`; por ahora solo tiene la red de caracterización y las carpetas vacías.
 
 | Componente | Carpeta | Estado |
 |---|---|---|
-| Proceso PCR (4 mallas; empieza por Emisiones): extracción en 1,5 h como máximo, código modular y observabilidad | [`PCR\`](PCR/README.md) | Emisiones: extracción modular con observabilidad, en 2:09 h. Mallas 2 a 4 en construcción (Manuel) |
+| Proceso PCR (4 mallas; empieza por Emisiones) | `PCR\`, una carpeta por malla (10.2) | Emisiones: extracción modular con observabilidad, en 2:09 h. Mallas 2 a 4 en construcción (Manuel) |
 | Extracción (Oracle a Bronce; estándar y Emisiones) | [`Extraccion\`](Extraccion/README.md) | En diseño: modelo de Víctor validado contra el código y medido en DEV |
 | Validación técnica | (por crear) | Sin empezar |
 | Remediación (Bronce a Silver base) | (por crear) | Sin empezar. Diseño ya conocido: reglas activables por configuración (ver la ficha del repo en la memoria) |
 | SCD (Silver a Gold) | (por crear) | Corregido sin modular en `bugfix/scd-freno-periodo` (`Tareas\Fixs\primasARL\`) |
 
-Cada componente nuevo lleva su carpeta aquí, con un `README.md` (problema, estado verificado, brechas y plan) y sus diseños. Cumple las secciones 1 a 6 de este documento.
+Cada componente nuevo lleva su carpeta aquí, con un `README.md` propio (alcance, estado verificado, línea base, brechas y plan) y sus diseños. Las reglas no se repiten en esa carpeta: se cumplen las secciones 1 a 9 de este documento.
 
-### Lo que falta para cerrar el ID de punta a punta
+### 10.2 Proceso PCR: 4 mallas en cadena
+PCR es un proceso de **4 mallas en cadena**. Cada una extrae, prepara y se certifica antes de que corra la siguiente (reunión con Víctor del 2026-11-25, `Docs\05-arquitectura\Reuniones\Extraccion\`).
+
+| # | Malla | Qué produce | Certifica | Consulta base | Estado |
+|---|---|---|---|---|---|
+| 1 | [Emisiones](PCR/01-emisiones/README.md) | Primas emitidas (PCR Vida, Generales y Satélites) | Operaciones | `M1_EMISIONES.sql` | **Extracción modular y observable, en 2:09 h** (antes 5:21 h, cifras iguales). Es la base de las demás |
+| 2 | [Primas Cedidas](PCR/02-primas-cedidas/README.md) | Primas cedidas a reaseguradores | Operaciones | `M2_PRIMAS_CEDIDAS.sql` | Línea base medida en DEV: 28,3 h y 561,9 DPU-hora. Siguiente: código modular |
+| 3 | [Reaseguros](PCR/03-reaseguros/README.md) | Primas de reaseguros | Área de Reaseguros | `M3_REASEGUROS.sql` | En construcción (línea base de Manuel) |
+| 4 | [Primas PCR](PCR/04-primas-pcr/README.md) | `pcr_detalle`, `pcr_totales` y `pcr_comisiones` | Actuaría | `M4_PRIMAS_PCR.sql` | En construcción (línea base de Manuel) |
+
+- La malla de las 99 tablas para Analítica (primer día de cada mes) no es parte de PCR.
+- **Nuestro trabajo es optimizar lo que ya existe.** Manuel construye la versión base de cada malla. Cuando una malla queda construida, entra a este plan con su propia carpeta.
+
+Carpetas de cada malla:
+
+```
+PCR\
+└── NN-<malla>\
+    ├── README.md              alcance, línea base, hallazgos y plan de la malla
+    ├── tiempos\
+    │   └── registro-tiempos.csv   cada medición, fuente del gráfico de la entrega
+    └── validaciones\
+        ├── scripts\           scripts y consultas de validación (solo lectura)
+        └── salidas\           lo que devolvió cada script, con el mismo nombre del script y la fecha
+```
+
+### 10.3 Lo que falta para cerrar el ID de punta a punta
 | Qué | Quién |
 |---|---|
 | Que la Step Function pase `--EJECUCION_ID` = `$$.Execution.Name` a cada job y `ejecucionId` a cada lambda | DevOps (IaC) |
@@ -312,7 +559,7 @@ Cada componente nuevo lleva su carpeta aquí, con un `README.md` (problema, esta
 | Logs de la Step Function y X-Ray en lambdas | DevOps (IaC) |
 | Que validación, remediación, Silver, SCD y certificación reciban el mismo ID y usen el mismo contrato | Nosotros, al modularizar cada componente |
 
-## Orden propuesto
+### 10.4 Orden propuesto
 1. **Extracción.** Es la etapa que más tiempo y costo consume, la que más carga la fuente Oracle y la que tiene un lineamiento nuevo de Víctor (2026-11-20).
 2. **Remediación y validación técnica.** Comparten el contrato `parametros_extraccion.json`.
 3. **SCD.** Ya está corregido; se modulariza al final, sobre la red de pruebas que ya existe.

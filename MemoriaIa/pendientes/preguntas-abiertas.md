@@ -150,10 +150,10 @@ Al resolver una, moverla a la nota correspondiente y borrarla de aquí.
 
 ## PCR Primas Cedidas (2026-11-30, ver [[data-datalake-niif-pcr-cedidas-glue-job]])
 Se responden primero con `Tareas\Modularizacion\PCR\02-primas-cedidas\validaciones\scripts\medir-tiempos-cedidas-dev.sh`; lo que no resuelva va a Manuel o a DevOps.
-- ¿Quién produce `em_3`, `em_opr`, `em_pub_acu`, `em_st_cob` y el `READY` que lee Cedidas? Son tablas intermedias de `M1_EMISIONES.sql`; ningún job de Glue de los repos las escribe.
-- ¿Qué pieza arma el `parametros_extraccion.json` que exige la validación técnica de Cedidas? La extracción solo deja un archivo de control por fase.
-- ¿Qué orquesta las 15 fases en DEV (Step Function, otro job o a mano)? No hay Step Function de Cedidas en la IaC del 18 nov.
+- **Parcial (2026-11-30, `...-20261130-200625.txt` §6 y §9):** ¿quién produce `em_3`, `em_opr`, `em_pub_acu`, `em_st_cob` y el `READY`? En DEV existen en `alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio=202606/` (24 nov, lote `20261123211636`, 383 MB). Por el nombre, los escribe `niif-dev-preparacion-reutilizables-emisiones` (paso `PrepararReutilizablesEmisiones` de `niif-dev-primas-cedidas`). Falta: su código y su repo (Manuel).
+- **Parcial:** ¿qué arma el `parametros_extraccion.json` de la validación? Solo la versión del 29 nov del script de DEV (fuera de Git, nunca corrida). El job de validación de Cedidas no tiene configuración ni corridas, y la Step Function completa valida con `niif-dev-val-tecnica-emisiones`.
+- ~~¿Qué orquesta las 15 fases en DEV?~~ **Resuelta:** 01-02 a mano; 03A-07 la Step Function `niif-dev-extraccion-primas-cedidas` (en serie, 1.304,3 min). Hay otra, `niif-dev-primas-cedidas` (malla completa), sin ejecuciones exitosas. Ninguna está en la IaC.
 - (DevOps) ¿`glueJobsNiffPipeline` existe en la librería de Jenkins? Emisiones usa `glueJobsPipelineNiif`.
-- (Usuario/Manuel, 2026-11-30) ¿Qué versión es la base de Cedidas: `quality` (312 líneas) o el script que corre el job de DEV (379 líneas, sha `59c1ebd928fb`, fuera de Git)? La línea base de tiempos es del de DEV.
+- (Usuario/Manuel, 2026-11-30) ¿Qué versión es la base de Cedidas: `quality` (312 líneas) o el script que corre el job de DEV (379 líneas, sha `59c1ebd928fb`, fuera de Git)? Ninguna es segura como la que hizo la línea base: el script de DEV es del 29 nov 04:03 UTC, posterior a la última corrida.
 - ¿Por qué la primera vuelta de las fases 03-06 del lote `20261126000946` fue mucho más rápida que la que quedó (`04C` 2,2 frente a 570 min)? Hipótesis: cambio a lectura completa (hubo una prueba `03A_GROUPINFO_COMPLETO_TEST`).
 

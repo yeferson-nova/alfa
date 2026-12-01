@@ -1,6 +1,6 @@
 # Malla 1 de PCR: Emisiones (primas emitidas)
 
-Parte de [PCR](../README.md). Certifica Operaciones.
+Parte del [proceso PCR](../../README.md#102-proceso-pcr-4-mallas-en-cadena). Certifica Operaciones.
 
 ## Alcance
 - **Código:** repo `data-datalake-niif-pcr-emisiones-glue-job`, `src\jobs\extraccion_estandar_emisiones.py` (rama `quality`, versión de QA del 2026-11-25, 853 líneas).

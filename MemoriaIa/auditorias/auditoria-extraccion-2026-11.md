@@ -1,7 +1,7 @@
 ---
 tipo: auditoria
 estado: vigente
-actualizado: 2026-11-27
+actualizado: 2026-11-30
 ---
 # Auditoría de la extracción frente al modelo de ciclos (2026-11-20)
 
@@ -25,4 +25,9 @@ Humano: `Docs\06-brechas\auditoria-extraccion-2026-11.md`. Plan: [[modularizacio
 - **Revisión 2026-11-27 (caso [[inprod-emisiones-despliegue-prd-20261126]]):**
   - **ARQ-68 (alta):** el mapa `configuradores` de la IaC (`conf_manager/parameters.tf:11`) lleva `EMISIONES` a `niif-<amb>-configuration-emisiones`, que no existe en ningún ambiente. Desde `main` del 26 nov el mapa se pasa como `CONFIGURADORES_JSON` y define el destino de los schedules. `CONFIGURADOR_GENERAL` y `CODIGOS_MALLA` no tienen efecto: el código no las lee. Ningún control valida que el destino exista. Causa del incidente de PRD.
   - **ARQ-69 (alta):** DEV no está homologado. `niif-dev-programador-configuraciones` (G3, sin IaC) volvió a leer el stream de `prg-programaciones` junto al manager. Las dos escriben el mismo schedule y queda el destino del último que escribe; eso ocultó ARQ-68 en DEV. Corrige la nota de [[inventario-lambdas]] que lo daba por apagado.
+- **Revisión 2026-11-30 (caso [[inprod-rvi-lotes-ausentes-qa-20261130]]), `quality` del 27 nov:**
+  - **ARQ-70 (alta):** remediación lee/escribe Silver en `caso_uso=<caso>` (`construir_ruta_destino_silver`, `:142-200`) y la exclusión de la extracción revisa la ruta Silver de siempre (`:619-770`): lotes anteriores al cambio quedan invisibles para la remediación. Causa del fallo de RVI.
+  - **ARQ-71 (alta):** Bronce de tabla segmentada en `overwrite` sin partición por lote cuando no hay exclusión (`:1500-1520`): borra lotes que las llaves del segmento siguen usando. `anp_movimientos_pago` la comparten Rentas y RVI.
+  - **ARQ-72 (alta):** `cfg-datalake-niif-config-s3` versiona `parametros_extraccion.json` (estado de ejecución) y `s3StaticDeployPipeline` publica todo `src/`: un despliegue pisa el estado de las corridas (QA 30 nov 19:41 UTC, 103 archivos).
+  - **COS-12 (media):** Silver de `anp_movimientos_pago` acumula la tabla completa por lote (6 × 22,9 M filas).
 - Descartado con evidencia (no repetir): "la exclusión relee Oracle tres veces", ver [[inprod-primas-rentas-202606]] §8.

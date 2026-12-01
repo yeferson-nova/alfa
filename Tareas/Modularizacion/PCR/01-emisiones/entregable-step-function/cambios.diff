@@ -1,0 +1,114 @@
+--- actual/niif-snf-emisiones.json
++++ propuesto/niif-snf-emisiones.json
+@@ -42,5 +42,6 @@
+         "JobName": "niif-${env}-extraccion-estandar-emisiones",
+         "Arguments": {
+-          "--RUTAS_CONFIG_EXTRACCION.$": "States.JsonToString($.configuracion.Payload.resultado.rutasConfigExtraccion)"
++          "--RUTAS_CONFIG_EXTRACCION.$": "States.JsonToString($.configuracion.Payload.resultado.rutasConfigExtraccion)",
++          "--EJECUCION_ID.$": "$$.Execution.Name"
+         }
+       },
+@@ -80,5 +81,6 @@
+                 "JobName": "niif-${env}-val-tecnica-emisiones",
+                 "Arguments": {
+-                  "--RUTA_CONFIG_VALIDACION": "s3://niif-${env}-assets/pcr-vida/config_val_tec_pcr_vida.json"
++                  "--RUTA_CONFIG_VALIDACION": "s3://niif-${env}-assets/pcr-vida/config_val_tec_pcr_vida.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -115,5 +117,6 @@
+                   "--RUTA_ORIGEN_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/",
+                   "--RUTA_DESTINO_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/remediacion/pcr_vida/",
+-                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/pcr-vida/parametros_extraccion.json"
++                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/pcr-vida/parametros_extraccion.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -149,5 +152,6 @@
+                   "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/pcr-vida/parametros_extraccion.json",
+                   "--S3_SLV_PREP_PATH": "s3://alfa-datalake-${env}-silver/niif/preparacion_emisiones/pcr_vida",
+-                  "--CAPA_ENTRADA": "SILVER"
++                  "--CAPA_ENTRADA": "SILVER",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -191,5 +195,6 @@
+                 "JobName": "niif-${env}-val-tecnica-emisiones",
+                 "Arguments": {
+-                  "--RUTA_CONFIG_VALIDACION": "s3://niif-${env}-assets/generales/config_val_tec_generales.json"
++                  "--RUTA_CONFIG_VALIDACION": "s3://niif-${env}-assets/generales/config_val_tec_generales.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -226,5 +231,6 @@
+                   "--RUTA_ORIGEN_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/t_data_domain/generales/validacion_tecnica_generales/",
+                   "--RUTA_DESTINO_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/remediacion/generales/",
+-                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/generales/parametros_extraccion.json"
++                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/generales/parametros_extraccion.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -261,5 +267,6 @@
+                   "--S3_SLV_PREP_PATH": "s3://alfa-datalake-${env}-silver/niif/preparacion_emisiones/generales",
+                   "--CAPA_ENTRADA": "SILVER",
+-                  "--RUTA_CONFIG_SCD": "s3://niif-${env}-assets/generales/config_scd_generales.json"
++                  "--RUTA_CONFIG_SCD": "s3://niif-${env}-assets/generales/config_scd_generales.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -303,5 +310,6 @@
+                 "JobName": "niif-${env}-val-tecnica-emisiones",
+                 "Arguments": {
+-                  "--RUTA_CONFIG_VALIDACION": "s3://niif-${env}-assets/satelites/config_val_tec_satelites.json"
++                  "--RUTA_CONFIG_VALIDACION": "s3://niif-${env}-assets/satelites/config_val_tec_satelites.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -338,5 +346,6 @@
+                   "--RUTA_ORIGEN_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/t_data_domain/satelites/validacion_tecnica_satelites/",
+                   "--RUTA_DESTINO_REMEDIACION": "s3://alfa-datalake-${env}-silver/niif/remediacion/satelites/",
+-                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/satelites/parametros_extraccion.json"
++                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/satelites/parametros_extraccion.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -372,5 +381,6 @@
+                   "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/satelites/parametros_extraccion.json",
+                   "--S3_SLV_PREP_PATH": "s3://alfa-datalake-${env}-silver/niif/preparacion_emisiones/satelites",
+-                  "--CAPA_ENTRADA": "SILVER"
++                  "--CAPA_ENTRADA": "SILVER",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -480,5 +490,6 @@
+           "--LOTE_CARGUE_ID.$": "$.resolver_notificacion.Payload.loteCargueId",
+           "--ENVIRONMENT": "${env}",
+-          "--LOG_LEVEL": "INFO"
++          "--LOG_LEVEL": "INFO",
++          "--EJECUCION_ID.$": "$$.Execution.Name"
+         }
+       },
+@@ -688,5 +699,6 @@
+                 "Arguments": {
+                   "--RUTA_CONFIG_SCD": "s3://niif-${env}-assets/pcr-vida/config_scd_pcr_vida.json",
+-                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/pcr-vida/parametros_extraccion.json"
++                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/pcr-vida/parametros_extraccion.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -731,5 +743,6 @@
+                 "Arguments": {
+                   "--RUTA_CONFIG_SCD": "s3://niif-${env}-assets/generales/config_scd_generales.json",
+-                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/generales/parametros_extraccion.json"
++                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/generales/parametros_extraccion.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
+@@ -774,5 +787,6 @@
+                 "Arguments": {
+                   "--RUTA_CONFIG_SCD": "s3://niif-${env}-assets/satelites/config_scd_satelites.json",
+-                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/satelites/parametros_extraccion.json"
++                  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-${env}-assets/satelites/parametros_extraccion.json",
++                  "--EJECUCION_ID.$": "$$.Execution.Name"
+                 }
+               },
