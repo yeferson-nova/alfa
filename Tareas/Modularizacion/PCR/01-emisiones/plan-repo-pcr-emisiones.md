@@ -6,7 +6,7 @@ Parte de la [malla 1 de PCR (Emisiones)](README.md). Base: la rama `quality` del
 | Archivo | Estado |
 |---|---|
 | `src/jobs/extraccion_estandar_emisiones.py` | El job. Un solo archivo. La versión de QA agrega una advertencia cuando el SQL del núcleo común difiere entre casos (`:334-349`) |
-| `src/jobs/validacion_tecnica_emisiones.py` | 1.105 líneas, con cambios en QA. La Step Function de Emisiones **no lo usa**: usa la validación técnica genérica (`estandar/validacion_tecnica.py`). *Por confirmar* quién lo usa |
+| `src/jobs/validacion_tecnica_emisiones.py` | 1.105 líneas, con cambios en QA. Lo usa la Step Function de Emisiones con el job `val-tecnica-emisiones`, una vez por caso |
 | `tests/` | **Sin pruebas.** Solo `conftest.py` con una sesión de Spark |
 | `tox.ini` y `sonar-project.properties` | La cobertura excluye `src/jobs/*` y su umbral es 0, así que el pipeline no exige el 70 % que pide el gobierno de DevOps |
 | `requirements.txt` | Trae librerías que el job no usa: `nltk`, `pandas`, `openpyxl` y `requests` |
@@ -115,6 +115,6 @@ Además, medir la lectura real: hoy "escritura" incluye la lectura de Oracle.
 - *Propuesta:* que el tamaño se pueda configurar por corrida (`WorkerType` y `NumberOfWorkers` en la tarea de Glue de la Step Function, tomados de la configuración) en vez de quedar fijo en la IaC.
 
 ## Preguntas abiertas
-1. ¿Quién usa `validacion_tecnica_emisiones.py`?
+1. ¿Quién usa `validacion_tecnica_emisiones.py`? **Resuelto:** la Step Function de Emisiones, con el job `val-tecnica-emisiones`.
 
 Las preguntas a DevOps están en las notas de arriba. La concurrencia no es pregunta: se deja la de hoy y se vuelve parametrizable.

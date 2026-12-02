@@ -28,6 +28,28 @@ Se da por terminado cuando cumple la lista de verificación de la sección 9 del
 - **Qué extrae:** las tablas de reaseguro de Acsel-e que la malla 1 no trae (`PREPRODUCT`, `REINSURANCEOPERATION` y sus tablas `GROUPINFO`, `COMPONENT`, `DETAIL` y `PROPERTY`, `RI_PARTICIPATION`, `THIRDPARTYROLE`, `PRETHIRDPARTY`, `STPS_AGREEMENTSTATICDAT`, `STAG_AGREEMENTVERSION`, `PREAGREEMENT`, `COVERAGEDCO`, `COBERTURA` y 3 catálogos). Reutiliza lo que deja Emisiones (`em_3`, `em_opr`, `em_pub_acu` y `em_st_cob`).
 - **Fuente:** Oracle Acsel-e, la misma conexión de servicio de Emisiones (por confirmar en DEV con la sección 1 del script).
 
+## Flujo de la malla y repos que intervienen
+Las tareas de desarrollo de cada componente están en el [backlog común de PCR](../01-emisiones/backlog-loop/loop-pcr-emisiones.html), con la categoría `PCR-CEDIDAS` (detalle en [respaldo-backlog-completo.csv](../01-emisiones/backlog-loop/respaldo-backlog-completo.csv)). Las tareas que sirven a las dos mallas están una sola vez, en `PCR-EMISIONES`, con la nota "compartida: aplica también para PCR-CEDIDAS". Lo de DevOps, configuración, negocio y cierre está en [fuera-del-loop.csv](../01-emisiones/backlog-loop/fuera-del-loop.csv).
+
+| # | Componente | Repo | ¿Cambia por Cedidas? |
+|---|---|---|---|
+| 1 | Lambda manager-configuration | `sc-datalake-niif-manager-configuration` | Solo su variable de entorno |
+| 2 | Lambda configuration-general | `sc-datalake-niif-configuration-general` | Sí: no tiene el caso Primas Cedidas |
+| 3 | Job preparacion-reutilizables-emisiones | `data-datalake-niif-pcr-cedidas-glue-job` | Es de la malla |
+| 4 | Job extraccion-estandar-primas-cedidas (15 fases) | `data-datalake-niif-pcr-cedidas-glue-job` | Es de la malla |
+| 5 | Job validacion-tecnica-primas-cedidas | `data-datalake-niif-pcr-cedidas-glue-job` | Es de la malla |
+| 6 | Job remediacion-estandar | `data-datalake-niif-rmd-ext-estandar-glue-job` | Sí: la lectura de Bronce falla con dos lotes (probado en Spark local, falta en DEV) |
+| 7 | Job silver-primas-cedidas | Sin repo: solo está en S3 del ambiente DEV | Es de la malla |
+| 8 | Job scd | `data-datalake-niif-rmd-ext-estandar-glue-job` | No: se adapta con configuración |
+| 9 | Lambda composite-notification-evaluator | `sc-datalake-niif-composite_notification_evaluator` | No |
+| 10 | Job certification | `data-datalake-niif-certification-glue-job` | Sí: lista fija de casos sin Cedidas |
+| 11 | Lambda y job notification-certification | `sc-datalake-niif-notification-certification` y `data-datalake-niif-notification-certification-glue-job` | No |
+| 12 | Lambdas short-link-redirect y certification | `sc-datalake-niif-short-link-redirect` y `sc-datalake-niif-certification` | No |
+| 13 | Lambdas copy y mov | `sc-datalake-niif-copy-s3-certification` y `sc-datalake-niif-mov-s3-certification` | Sí: lista fija de casos sin Cedidas |
+| 14 | Lambda send-via-sftp | `sc-datalake-niif-send-via-sftp-lambda` | No |
+
+Los pasos 3 a 8 son los de la Step Function `niif-dev-primas-cedidas`. Los pasos 9 a 14 son la cadena que usa Emisiones: la Step Function de Cedidas en el ambiente DEV todavía no la llama. Además, `data-datalake-emisiones-vida-glue-job` está antes de la malla: el paso 3 lee sus tablas Silver, así que un cambio de columnas allí afecta a Cedidas.
+
 ## Línea base (DEV, lote `20261126000946`, periodo 202606)
 Es la única extracción completa que hay. Se tomó la última corrida exitosa de cada fase y ventana.
 - Las fases `01` y `02` se lanzaron a mano, una por una, el 26 nov.
@@ -123,7 +145,7 @@ Es distinto de Emisiones: **cada corrida del job ejecuta una sola fase** (argume
   - un límite de partición que llegó como texto decimal (`"274238219.0000000000"`);
   - una línea mal indentada;
   - `version_contrato no soportada`.
-- **La validación técnica es una copia** de `validacion_tecnica_emisiones.py` con dos diferencias de fondo: la lectura recursiva de lotes queda fija en `true` y agrega un bloque que materializa los fallos por tabla.
+- **La validación técnica es una copia** de `validacion_tecnica_emisiones.py` con dos diferencias de fondo: aquí la lectura recursiva de lotes viene de la configuración (`lectura_recursiva_lotes`, en Emisiones está fija en `true`) y falta el bloque que suma los fallos por tabla. Por eso las reglas de nulo, tipo, longitud y precisión no tienen efecto en las tablas con datos.
 - **Siempre termina en `SUCCESS`**: no hay manejo de errores ni estados intermedios; los logs son `print` sin el contrato `niif17-log/1` y sin `ejecucion_id` de punta a punta (`ID_EJECUCION` llega por argumento y no se valida).
 - **Calidad:** Spark y Glue se crean al importar (no se puede probar), varias sentencias por línea, una función sin uso (`semi`, `:65-67`), valores fijos en el código (5.000, 900, 20, 20.000, 500.000 y el driver), sin `tests/` (el `tox.ini` corre una carpeta que no existe, con cobertura mínima 0), `Dockerfile` y `tox.init` vacíos, y el README describe otros archivos y otras tablas (`ANP_*`, `PRV_*`).
 

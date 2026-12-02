@@ -15,37 +15,37 @@ Parte de la [malla 2 de PCR](README.md). Dice **qué se hace en cada fase, en qu
 
 ```mermaid
 flowchart LR
-    F1["1. Modularización<br/>+ deuda técnica"] --> F2["2. Observabilidad"]
+    F1["1. Modularización"] --> F2["2. Observabilidad"]
     F2 --> F3["3. Pruebas<br/>local y en DEV"]
     F3 --> F4["4. Tiempos<br/>4a parámetros · 4b llaves"]
     F4 --> F5["5. Entrega"]
 ```
 
 ## Fase 1. Modularización
-Ramas `feature/pcr-cedidas-modular` y, a partir de ella, `feature/pcr-cedidas-deuda-tecnica`. **El resultado no cambia.**
+Rama `feature/pcr-cedidas-modular`, la misma para modularización y observabilidad (decisión del 2026-12-02). Los tiempos van en otra rama. **El resultado no cambia.**
 
 | # | Ítem | Estado |
 |---|---|---|
 | 1.1 | Entorno de pruebas (local y Docker, como Jenkins) | Hecho |
 | 1.2 | Paquete hexagonal `ceded_extraction` y prueba de arquitectura | Hecho |
 | 1.3 | Dominio de lectura: SQL por ventana, por llaves y completa; método según las llaves; rutas; fases. Probado contra el script original | Hecho (104 pruebas, 100 %) |
-| 1.4 | Decidir la versión base (`quality` o la de DEV) con la entrega de Manuel | Pendiente: espera a Manuel |
+| 1.4 | Decidir la versión base (`quality` o la de DEV) con la entrega de Manuel | Hecho: la base es `develop` (`fa9f338`). Se integró el `parametros_extraccion.json` y se corrigió la variable `env`: las rutas salen de la configuración |
 | 1.5 | Copia de referencia del job y pruebas del flujo completo (`READY`, universo con `em_*`, fases, archivo de control) | Hecho |
 | 1.6 | Casos de uso: extraer fase y extraer dataset | Hecho |
 | 1.7 | Adaptadores (Oracle, S3, Glue, Spark), copiados de Emisiones donde aplica, y script de entrada delgado | Hecho |
-| 1.8 | Dependencias y cobertura mínima de 80 %. El `README.md` del repo se arma al final de la fase 4, con indicación explícita | Hecho (204 pruebas, 100 %) |
+| 1.8 | Dependencias y cobertura mínima de 90 %. El `README.md` del repo se arma al final de la fase 4, con indicación explícita | Hecho |
 | 1.9 | Deuda técnica con su configuración:<br/>• `parametros_extraccion.json` para la validación;<br/>• errores clasificados y estado real;<br/>• valores fijos a la configuración;<br/>• configuración versionada en `cfg-datalake-niif-config-s3`;<br/>• claves sin efecto | Pendiente |
 
-**Se cierra cuando:** las pruebas de equivalencia y de arquitectura están en verde, con 80 % de cobertura o más, y cada brecha tiene su prueba y su cambio de configuración.
+**Se cierra cuando:** las pruebas de equivalencia y de arquitectura están en verde, con 90 % de cobertura o más, y cada brecha tiene su prueba y su cambio de configuración.
 
 ## Fase 2. Observabilidad
-Rama `feature/pcr-cedidas-observabilidad`. Se reutiliza lo de Emisiones, sin rediseñar.
+Misma rama de la fase 1, `feature/pcr-cedidas-modular`. Se reutiliza lo de Emisiones, sin rediseñar. **Hecha en local (308 pruebas; cobertura de 100 % de las líneas y 98 % con ramas); falta probarla en DEV.**
 
 | # | Ítem |
 |---|---|
-| 2.1 | **ID de ejecución:** `--EJECUCION_ID` opcional; si no llega o es inválido, se genera uno y queda el evento `EJECUCION_ID_RESUELTO`. El ID va en cada fila, en el archivo de control y en el `parametros_extraccion.json` |
+| 2.1 | **ID de ejecución:** usa `--ID_EJECUCION`, que ya envía la Step Function, y acepta también `--EJECUCION_ID`; si llegan los dos y son distintos, se detiene. Si no llega uno válido, arma `PRIMAS_CEDIDAS-<periodo>-L<lote>`, igual en las 15 fases, y queda en el evento `EJECUCION_ID_RESUELTO`. El ID va en cada fila, en el archivo de control y en el `parametros_extraccion.json` |
 | 2.2 | **Logs:** contrato `niif17-log/1` en cada línea; `ERROR_CLASIFICADO` una vez por error, sin trazas completas |
-| 2.3 | **Trazas:** `PASO_INICIO`/`PASO_FIN` por fase y por dataset, con la lectura de Oracle y la escritura medidas por separado |
+| 2.3 | **Trazas:** `PASO_INICIO`/`PASO_FIN` por fase y por tabla: contar llaves, leer límites, leer Oracle y escribir, contar filas y registrar. Spark lee de Oracle mientras escribe, así que esos dos tiempos salen juntos; separarlos exige cambiar la lectura y va en la fase 4 |
 | 2.4 | **Métricas:** `NIIF17/Extraccion` con la dimensión `malla`, por `PutMetricData`. Si falta el permiso, el job sigue y deja un aviso |
 
 **Se cierra cuando:** las pruebas del contrato están en verde en local.

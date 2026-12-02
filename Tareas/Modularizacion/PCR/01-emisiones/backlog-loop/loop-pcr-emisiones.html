@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Tareas PCR Emisiones y Cedidas</title>
+<style>body{font:14px Segoe UI,sans-serif;margin:24px;background:#fff;color:#222}table{border-collapse:collapse;margin-top:16px}td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}th{background:#f0f0f0}button{padding:8px 16px}#f{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}#f label{display:flex;flex-direction:column;font-size:12px;font-weight:600;gap:4px}#f select,#f input{font:14px Segoe UI,sans-serif;padding:6px;min-width:150px;max-width:280px}tr[hidden]{display:none}tr.grupo td{background:#dbe9f7;font-weight:600}button.g[aria-pressed=true]{background:#0f548c;color:#fff;border:1px solid #0f548c}</style></head>
+<body><button id="b">Copiar tabla</button> <button id="x">Limpiar filtros</button> <button class="g" data-columna="Categoría" aria-pressed="false">Agrupar por categoría</button> <button class="g" data-columna="Repo" aria-pressed="false">Agrupar por repo</button> <span id="n"></span> <span id="m"></span>
+<div id="f"></div>
+<table id="t"><thead><tr><th>Categoría</th><th>Componente</th><th>Tarea</th><th>Asignado</th><th>Estado</th><th>Repo</th></tr></thead><tbody>
+<tr><td>PCR-EMISIONES</td><td>Lambda configuration-general</td><td>Modularidad: separar en módulos conf_emisiones.py (1.237 líneas)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-configuration-general</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Lambda configuration-general</td><td>Observabilidad: registrar logs y usar el mismo ID de la Step Function</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-configuration-general</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Lambda configuration-general</td><td>Pendientes técnicos: quitar las fases quemadas (4 a 9) y leerlas de la configuración, aceptar el ambiente prd y conservar las claves nuevas al publicar</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-configuration-general</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job extraccion-estandar-emisiones</td><td>Modularidad: código separado en módulos con pruebas</td><td>Desarrollo</td><td>Terminado</td><td>data-datalake-niif-pcr-emisiones-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job extraccion-estandar-emisiones</td><td>Observabilidad: logs estructurados, trazas, errores clasificados e ID de ejecución</td><td>Desarrollo</td><td>Terminado</td><td>data-datalake-niif-pcr-emisiones-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job extraccion-estandar-emisiones</td><td>Tiempo: reducir la extracción de 321 a 128,8 minutos</td><td>Desarrollo</td><td>Terminado</td><td>data-datalake-niif-pcr-emisiones-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job val-tecnica-emisiones</td><td>Modularidad: separar en módulos el script (1.105 líneas) y agregar pruebas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-emisiones-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job val-tecnica-emisiones</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-emisiones-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job val-tecnica-emisiones</td><td>Pendientes técnicos: detener el job cuando una tabla no se puede leer</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-emisiones-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job val-tecnica-emisiones</td><td>Pendientes técnicos: corregir las reglas de validación, que hoy no se aplican a las tablas con datos. El job val-tecnica-emisiones debe revisar que los datos de Bronce cumplan las reglas de nulo, tipo, longitud y precisión. Hoy arma esas reglas, pero en las tablas con datos nunca usa su resultado. Por eso, un SUCCESS no garantiza que los datos estén bien. Errores por corregir en validacion_tecnica_emisiones.py: (1) el bloque que suma los fallos (líneas 871 a 886) quedó dentro del caso de tabla sin filas y debe ejecutarse para las tablas con datos; (2) si la primera tabla que se valida tiene archivos pero no filas, el job falla porque fallos_tabla todavía no existe. Alcance: 2.858 reglas en 115 tablas (Vida 228, Generales 982, Satélites 1.648). Terminado cuando: un dato que incumple una regla queda reportado con su tabla, columna y regla, y el job no falla con una tabla sin filas. Ambos casos tienen pruebas.</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-emisiones-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job remediacion-estandar</td><td>Modularidad: separar en módulos el script (741 líneas) y agregar pruebas (compartida: aplica también para PCR-CEDIDAS)</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-rmd-ext-estandar-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job remediacion-estandar</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas (compartida: aplica también para PCR-CEDIDAS)</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-rmd-ext-estandar-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job silver-vida</td><td>Modularidad: separar en módulos el script (669 líneas) y agregar pruebas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-emisiones-vida-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job silver-vida</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-emisiones-vida-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job silver-vida</td><td>Pendientes técnicos: validar el resultado antes de escribir y sacar los valores fijos del código</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-emisiones-vida-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job silver-generales</td><td>Modularidad: separar en módulos el script (1.268 líneas) y agregar pruebas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-emisiones-vida-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job silver-generales</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-emisiones-vida-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job silver-generales</td><td>Pendientes técnicos: corregir el IVA de la comisión de recaudo y el tomador repetido, validar el resultado antes de escribir y sacar los valores fijos del código</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-emisiones-vida-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job silver-satelites</td><td>Modularidad: separar en módulos el script (720 líneas) y agregar pruebas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-emisiones-vida-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job silver-satelites</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-emisiones-vida-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job silver-satelites</td><td>Pendientes técnicos: reducir los conteos y unificar la carpeta de salida</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-emisiones-vida-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job scd</td><td>Modularidad: separar en módulos el script (673 líneas) y agregar pruebas (compartida: aplica también para PCR-CEDIDAS)</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-rmd-ext-estandar-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job scd</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas (compartida: aplica también para PCR-CEDIDAS)</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-rmd-ext-estandar-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job scd</td><td>Pendientes técnicos: validar llaves repetidas y vacías, cuadrar los conteos y proteger Gold durante la escritura (compartida: aplica también para PCR-CEDIDAS)</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-rmd-ext-estandar-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Lambda composite-notification-evaluator</td><td>Modularidad: separar en módulos el script (528 líneas) (compartida: aplica también para PCR-CEDIDAS)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-composite_notification_evaluator</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Lambda composite-notification-evaluator</td><td>Observabilidad: registrar logs estructurados con el ID de ejecución (compartida: aplica también para PCR-CEDIDAS)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-composite_notification_evaluator</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job certification</td><td>Modularidad: separar en módulos el script (851 líneas) y agregar pruebas (compartida: aplica también para PCR-CEDIDAS)</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-certification-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job certification</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas (compartida: aplica también para PCR-CEDIDAS)</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-certification-glue-job</td></tr>
+<tr><td>PCR-EMISIONES</td><td>Job certification</td><td>Pendientes técnicos: reducir la lectura de Athena en las consultas de Emisiones</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-certification-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda manager-configuration</td><td>Modularidad: separar en módulos scheduler_configurators.py (545 líneas)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-manager-configuration</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda manager-configuration</td><td>Observabilidad: registrar logs estructurados al programar la malla</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-manager-configuration</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda configuration-general</td><td>Modularidad: crear el módulo de Primas Cedidas separado por responsabilidad y con pruebas</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-configuration-general</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda configuration-general</td><td>Observabilidad: registrar logs y usar el mismo ID de la Step Function</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-configuration-general</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda configuration-general</td><td>Pendientes técnicos: registrar la malla Primas Cedidas y publicar sus archivos de configuración</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-configuration-general</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job preparacion-reutilizables-emisiones</td><td>Modularidad: separar en módulos el script (122 líneas) y agregar pruebas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job preparacion-reutilizables-emisiones</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job preparacion-reutilizables-emisiones</td><td>Pendientes técnicos: validar los resultados antes de marcar READY y enlazarlos con la ejecución de Emisiones</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job extraccion-estandar-primas-cedidas</td><td>Modularidad: código separado en módulos con pruebas</td><td>Desarrollo</td><td>En curso</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job extraccion-estandar-primas-cedidas</td><td>Observabilidad: registrar logs estructurados, trazas, errores clasificados y métricas con el ID de ejecución</td><td>Desarrollo</td><td>En curso</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job extraccion-estandar-primas-cedidas</td><td>Tiempo: reducir la extracción de 28,3 a 1,5 horas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job extraccion-estandar-primas-cedidas</td><td>Pendientes técnicos: corregir el error que hace fallar todas las fases</td><td>Desarrollo</td><td>En curso</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job extraccion-estandar-primas-cedidas</td><td>Pendientes técnicos: proteger el archivo parametros_extraccion.json entre fases y ejecuciones</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job extraccion-estandar-primas-cedidas</td><td>Pendientes técnicos: comprobar las entradas antes de leer y sacar los valores fijos del código</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job validacion-tecnica-primas-cedidas</td><td>Modularidad: separar en módulos el script (1.088 líneas) y agregar pruebas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job validacion-tecnica-primas-cedidas</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job validacion-tecnica-primas-cedidas</td><td>Pendientes técnicos: corregir las reglas de validación, que hoy no se aplican a las tablas con datos</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job validacion-tecnica-primas-cedidas</td><td>Pendientes técnicos: detener el job cuando una tabla no se puede leer o le falta una columna</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-pcr-cedidas-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job remediacion-estandar</td><td>Pendientes técnicos: leer Bronce por periodo y lote para que Cedidas funcione desde el segundo lote</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-rmd-ext-estandar-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job silver-primas-cedidas</td><td>Modularidad: separar en módulos el script (131 líneas) y agregar pruebas</td><td>Desarrollo</td><td>Pendiente</td><td>Por definir (sin repo)</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job silver-primas-cedidas</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas</td><td>Desarrollo</td><td>Pendiente</td><td>Por definir (sin repo)</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job silver-primas-cedidas</td><td>Pendientes técnicos: versionar el código en un repo y comparar sus reglas con el SQL de negocio</td><td>Desarrollo</td><td>Pendiente</td><td>Por definir (sin repo)</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job certification</td><td>Pendientes técnicos: permitir Primas Cedidas y sacar del código la lista de carpetas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-certification-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda notification-certification</td><td>Modularidad: separar en módulos el script (104 líneas)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-notification-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda notification-certification</td><td>Observabilidad: registrar logs estructurados con el ID de ejecución</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-notification-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda notification-certification</td><td>Pendientes técnicos: no ocultar el error cuando el job del correo no inicia</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-notification-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job notification-certification</td><td>Modularidad: separar en módulos el script (725 líneas) y agregar pruebas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-notification-certification-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Job notification-certification</td><td>Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas</td><td>Desarrollo</td><td>Pendiente</td><td>data-datalake-niif-notification-certification-glue-job</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda short-link-redirect</td><td>Modularidad: separar en módulos el script (82 líneas)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-short-link-redirect</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda short-link-redirect</td><td>Observabilidad: registrar logs estructurados sin el token ni la dirección del enlace</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-short-link-redirect</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda certification</td><td>Modularidad: separar en módulos el script (566 líneas)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda certification</td><td>Observabilidad: registrar logs estructurados con el ID de ejecución y sin datos personales</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda certification</td><td>Pendientes técnicos: quitar los valores por defecto que apuntan a QA y a Primas ARL</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda copy-s3-certification</td><td>Modularidad: separar en módulos copy_s3.py (165 líneas)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-copy-s3-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda copy-s3-certification</td><td>Observabilidad: registrar logs estructurados con el ID de ejecución</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-copy-s3-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda copy-s3-certification</td><td>Pendientes técnicos: permitir Primas Cedidas y no terminar como exitosa cuando hay un error</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-copy-s3-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda mov-s3-certification</td><td>Modularidad: separar en módulos move_s3.py (177 líneas)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-mov-s3-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda mov-s3-certification</td><td>Observabilidad: registrar logs estructurados con el ID de ejecución</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-mov-s3-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda mov-s3-certification</td><td>Pendientes técnicos: permitir Primas Cedidas y no terminar como exitosa cuando hay un error</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-mov-s3-certification</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda send-via-sftp</td><td>Modularidad: separar en módulos lambda_function.py (251 líneas)</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-send-via-sftp-lambda</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda send-via-sftp</td><td>Observabilidad: registrar logs estructurados con el ID de ejecución</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-send-via-sftp-lambda</td></tr>
+<tr><td>PCR-CEDIDAS</td><td>Lambda send-via-sftp</td><td>Pendientes técnicos: no terminar como exitosa cuando falla el envío a FIS</td><td>Desarrollo</td><td>Pendiente</td><td>sc-datalake-niif-send-via-sftp-lambda</td></tr>
+</tbody></table>
+<script>
+document.getElementById("b").onclick = () => {
+  grupos.forEach(g => { g.titulo.hidden = true; });
+  const s = getSelection(), r = document.createRange();
+  r.selectNode(document.getElementById("t"));
+  s.removeAllRanges();
+  s.addRange(r);
+  const copiada = document.execCommand("copy");
+  filtrar();
+  document.getElementById("m").textContent = copiada ? "Tabla copiada" : "Copie la selección con Ctrl+C";
+};
+</script>
+<script>
+const filas = [...document.querySelectorAll("#t tbody tr")];
+const texto = (fila, i) => fila.cells[i].textContent.trim();
+const cuerpo = document.querySelector("#t tbody");
+const encabezados = [...document.querySelectorAll("#t thead th")].map(th => th.textContent);
+let grupos = [];
+function agrupar(columna) {
+  grupos.forEach(g => g.titulo.remove());
+  grupos = [];
+  cuerpo.append(...filas);
+  if (columna) {
+    const i = encabezados.indexOf(columna);
+    grupos = [...new Set(filas.map(f => texto(f, i)))].map(nombre => {
+      const titulo = document.createElement("tr");
+      titulo.className = "grupo";
+      titulo.insertCell().colSpan = encabezados.length;
+      const propias = filas.filter(f => texto(f, i) === nombre);
+      cuerpo.append(titulo, ...propias);
+      return { nombre, titulo, filas: propias };
+    });
+  }
+  document.querySelectorAll("button.g").forEach(b => b.setAttribute("aria-pressed", b.dataset.columna === columna));
+  filtrar();
+}
+document.querySelectorAll("button.g").forEach(b => {
+  b.onclick = () => agrupar(b.getAttribute("aria-pressed") === "true" ? null : b.dataset.columna);
+});
+const controles = [...document.querySelectorAll("#t thead th")].map((th, i) => {
+  const etiqueta = document.createElement("label");
+  const esTexto = th.textContent === "Tarea";
+  const control = document.createElement(esTexto ? "input" : "select");
+  if (esTexto) {
+    control.placeholder = "Buscar texto";
+  } else {
+    control.add(new Option("Todos", ""));
+    [...new Set(filas.map(f => texto(f, i)))].sort((a, b) => a.localeCompare(b, "es")).forEach(v => control.add(new Option(v, v)));
+  }
+  control.addEventListener("input", filtrar);
+  etiqueta.append(th.textContent, control);
+  document.getElementById("f").append(etiqueta);
+  return { i, esTexto, control };
+});
+function normalizar(v) {
+  return v.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+function filtrar() {
+  filas.forEach(fila => {
+    fila.hidden = !controles.every(({ i, esTexto, control }) => !control.value ||
+      (esTexto ? normalizar(texto(fila, i)).includes(normalizar(control.value.trim())) : texto(fila, i) === control.value));
+  });
+  grupos.forEach(g => {
+    const visibles = g.filas.filter(f => !f.hidden).length;
+    g.titulo.hidden = !visibles;
+    g.titulo.cells[0].textContent = g.nombre + " (" + visibles + (visibles === 1 ? " tarea)" : " tareas)");
+  });
+  document.getElementById("n").textContent = filas.filter(f => !f.hidden).length + " de " + filas.length + " tareas";
+  document.getElementById("m").textContent = "";
+}
+document.getElementById("x").onclick = () => {
+  controles.forEach(c => { c.control.value = ""; });
+  filtrar();
+};
+filtrar();
+</script>
+</body></html>

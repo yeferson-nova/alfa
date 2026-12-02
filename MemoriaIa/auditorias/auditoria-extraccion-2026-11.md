@@ -1,7 +1,7 @@
 ---
 tipo: auditoria
 estado: vigente
-actualizado: 2026-11-30
+actualizado: 2026-12-02
 ---
 # Auditoría de la extracción frente al modelo de ciclos (2026-11-20)
 
@@ -29,5 +29,6 @@ Humano: `Docs\06-brechas\auditoria-extraccion-2026-11.md`. Plan: [[modularizacio
   - **ARQ-70 (alta):** remediación lee/escribe Silver en `caso_uso=<caso>` (`construir_ruta_destino_silver`, `:142-200`) y la exclusión de la extracción revisa la ruta Silver de siempre (`:619-770`): lotes anteriores al cambio quedan invisibles para la remediación. Causa del fallo de RVI.
   - **ARQ-71 (alta):** Bronce de tabla segmentada en `overwrite` sin partición por lote cuando no hay exclusión (`:1500-1520`): borra lotes que las llaves del segmento siguen usando. `anp_movimientos_pago` la comparten Rentas y RVI.
   - **ARQ-72 (alta):** `cfg-datalake-niif-config-s3` versiona `parametros_extraccion.json` (estado de ejecución) y `s3StaticDeployPipeline` publica todo `src/`: un despliegue pisa el estado de las corridas (QA 30 nov 19:41 UTC, 103 archivos).
+  - **ARQ-73 (alta, 2026-12-02):** `validacion_tecnica_emisiones.py` (`val-tecnica-emisiones`) no aplica las reglas a las tablas con datos: `fallos_tabla` solo se suma dentro del caso sin filas (`:871-886`). Comprobado leyendo el código, sin ejecutar. Plan en [[pendientes]].
   - **COS-12 (media):** Silver de `anp_movimientos_pago` acumula la tabla completa por lote (6 × 22,9 M filas).
 - Descartado con evidencia (no repetir): "la exclusión relee Oracle tres veces", ver [[inprod-primas-rentas-202606]] §8.

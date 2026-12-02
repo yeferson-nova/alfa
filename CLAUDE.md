@@ -10,6 +10,9 @@ Al iniciar o al perder contexto: leer `MemoriaIa\00-INDEX.md` y abrir solo las n
 - **No negociable:** al corregir deuda técnica se revisan y evolucionan también los archivos de configuración del componente (JSON de `cfg-datalake-niif-config-s3`, DynamoDB `cnf-mallas` y lo que publica la lambda configuradora), en el mismo cambio. Detalle en [[preferencias-usuario]].
 - **Nada de comentarios en el código:** ni comentarios ni docstrings, en `src/` y en `tests/`; los nombres explican la intención. Únicas excepciones: los encabezados `# --- ... ---` de las secciones de constantes de configuración y la copia de referencia del job original en `tests/fixtures/referencia/`, que se deja idéntica. Fuera de ella, sin referencias a ambientes (QA) ni códigos de brecha en el código, ni en commits ni en PR. Se comprueba antes de hacer commit; si ya entraron, se reescriben los commits (no un commit de limpieza).
 
+## Lenguaje
+- **Nunca usar la palabra "corrida"** (en Colombia es casi una grosería). Decir **"ejecución"**, "ejecutar" o "volver a ejecutar" en respuestas, documentos, README, scripts, salidas, commits, PR y memoria. Detalle en [[preferencias-usuario]].
+
 ## Skill del proyecto (cargar al perder contexto)
 - Skill `niif17-alfa` en `.claude\skills\niif17-alfa\SKILL.md`: lineamientos de arquitectura, calidad, código seguro, patrones de seguros, montos y costos (Glue/Athena) y uso de esta memoria. Sin código; las referencias se cargan por tema.
 - Alcance del equipo: **sistema de jobs de Glue (medallón) y lambdas/jobs de notificación y certificación**.
@@ -18,6 +21,11 @@ Al iniciar o al perder contexto: leer `MemoriaIa\00-INDEX.md` y abrir solo las n
 - **Para humanos:** `C:\Users\rdpuser\Git\Docs\`. Prosa clara, tablas y contexto completo para quien no conoce el proyecto. Mapa en `Docs\00-LEEME.md`.
 - **Para IA (memoria):** `C:\Users\rdpuser\Git\MemoriaIa\`. Notas cortas y enlazadas, según el estándar de abajo.
 - Si un tema tiene ambas, la nota de IA resume y apunta al documento humano (ejemplo: [[brechas-seguridad]]). No copiar el contenido completo.
+
+## Dónde vive el código (regla del usuario, 2026-12-02)
+- **El único lugar de los repos es `C:\Users\rdpuser\Git\alfa-repos`.** Adentro, una carpeta por tipo (`glue\`, `lambdas\`, `s3\`, `iac\`) y en cada una las carpetas de los repos (ejemplo: `alfa-repos\glue\data-datalake-niif-pcr-emisiones-glue-job`).
+- Solo se **editan** archivos y se **crean ramas**. No se crean repos nuevos, carpetas de repo, clones ni copias de trabajo (`git worktree`). Si `alfa-repos` está en otra rama o con cambios sin commit, se pregunta antes de cambiarla.
+- Commits **siempre sin coautor**. Detalle en [[repo-alfa-repos]].
 
 ## Proceso personal ↔ corporativo: solo nuestro, invisible para Alfa
 - El paso de código entre el equipo personal y el equipo corporativo es **solo nuestro**. Incluye:
@@ -51,7 +59,7 @@ Al iniciar o al perder contexto: leer `MemoriaIa\00-INDEX.md` y abrir solo las n
   ---
   ```
 - Fichas de `estandares\` y `hu\`: reglas verificables (qué exige el documento), 10 a 20 líneas, con la ruta del archivo fuente.
-- Brechas con ID único: `SEG-xx` (seguridad), `COS-xx` (costos), `ARQ-xx` (arquitectura), `CUM-xx` (cumplimiento). Mismo ID en la nota IA y en `Docs\06-brechas\`. Último usado: SEG-17, COS-12, ARQ-72, CUM-01.
+- Brechas con ID único: `SEG-xx` (seguridad), `COS-xx` (costos), `ARQ-xx` (arquitectura), `CUM-xx` (cumplimiento). Mismo ID en la nota IA y en `Docs\06-brechas\`. Último usado: SEG-17, COS-12, ARQ-73, CUM-01.
 - Un repo = una ficha en `MemoriaIa/repos/<nombre-del-repo>.md`, con la plantilla [[plantilla-ficha-repo]]. Una carpeta por tipo de nota: cambios nuestros en `features`, incidentes en `inprod`, brechas en `auditorias`.
 - Validar antes de cerrar: `python C:\Users\rdpuser\Git\alfa-repos\scripts\validar-memoria.py` (frontmatter, enlaces, índice y fichas).
 - Al aprender algo nuevo: actualizar la nota existente antes de crear otra. Si es un tema nuevo, crear la nota y agregarla al índice.

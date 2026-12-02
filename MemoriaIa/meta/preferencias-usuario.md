@@ -1,7 +1,7 @@
 ---
 tipo: preferencia
 estado: vigente
-actualizado: 2026-12-01
+actualizado: 2026-12-02
 ---
 # Preferencias del usuario
 
@@ -21,12 +21,16 @@ actualizado: 2026-12-01
 - **Roles (2026-11-05):** nosotros somos Desarrollo y construimos todo el pipeline para entregarlo a Analítica (quien lo recibe y opera). La tarea y el incidente en prod ([[inprod-primas-arl-202606]]) son nuestros: los arreglamos nosotros antes de entregar, no se delegan a Analítica.
 - **ETL (2026-11-05):** cuidar especialmente los cálculos de montos y valores, el rendimiento y el costo de cómputo y de consultas (Athena). Detalle en `references\montos-rendimiento-costos.md` de la skill.
 
+- **Diagramas en el chat (2026-12-02):** en texto con caracteres de caja (`│ ├─ └─ ─►`), no en Mermaid. El usuario lo pidió explícitamente.
+
 ## Cómo trabajar con el usuario (aprendido en el incidente de prod, 2026-11-05)
 - **Validar con código, no suponer:** cada afirmación del análisis se comprueba con un script o consulta (PASS/FAIL) sobre la evidencia; marcar lo no comprobado como hipótesis. Ver [[inprod-primas-arl-202606]].
 - **Explicar en palabras cortas y simples** cuando lo pide; usar ejemplos o analogías, sin jerga.
 - **No usar la palabra "corrida" (2026-12-01):** en Colombia suena casi a grosería. Decir **"ejecución"** (y "ejecutar", "volver a ejecutar") en respuestas, documentos, scripts, salidas y memoria nueva.
 - **Los IDs de producto varían (2026-12-01):** nunca tratarlos como constantes en código, consultas ni configuración copiada a mano; salen de la configuración (PRG, `cnf-mallas`, catálogo) y se validan contra el ambiente antes de darlos por ciertos. Ver [[productos-genericos-emisiones]].
+- **Respuestas concretas, sin términos sueltos (2026-12-01):** nombrar siempre qué es, dónde está y quién lo usa. Ejemplo bueno: "La lista de tablas de Generales, que está en DynamoDB (`niif-dev-cnf-mallas`, ítem `MALLA#GENERALES` / `CICLO#001`) y que lee la lambda configuradora, tiene un grupo de más". Ejemplo malo: "la fase 10" o "la configuradora" sin decir de qué lista, tabla o componente se habla. Explicar como para alguien que no conoce el tema, sin asumir ni inventar: decir solo lo comprobado y marcar lo que no se sabe.
 - **Pasos para la consola web de AWS** (menús, qué mirar, qué concluir) y comandos listos para CloudShell; en DEV el usuario los ejecuta; para prod son de solo lectura y los corre el equipo de prod, que devuelve capturas o archivos. No hay acceso directo desde aquí.
+- **Código solo en `alfa-repos` (2026-12-02):** el único lugar de los repos es `C:\Users\rdpuser\Git\alfa-repos` (carpetas por tipo, ejemplo `glue\`, con los repos adentro). Solo editar y crear ramas; nunca repos nuevos, carpetas de repo, clones ni `git worktree`. Commits siempre sin coautor. Ver [[repo-alfa-repos]].
 - **Commits sin línea de coautor** y **push directo a `main`** (sin ramas ni PR) cuando lo pide ("sube a git"). Los pedidos de push suelen venir al final de cada tarea.
 - **Nombres de archivo fijos**, sin fecha ni hora (ejemplo: `evidencia-primas-arl-202606.zip`). Los `.gitignore` y `.gitattributes` van en la **raíz** del repo, no en subcarpetas.
 - Entregables del incidente en `errores\` (md + scripts). **Toda evidencia de AWS (dev y prod) va en `EvidenciasAws\<ambiente>-<tema>\`, fuera de Git** (decisión 2026-11-10). **Excepción (2026-11-25):** las salidas de validación de PCR van en Git, en `Tareas\Modularizacion\PCR\<malla>\validaciones\salidas\`, sin datos personales, IDs de cuenta, IP ni claves ([[proceso-pcr]]); ya no llega por `git pull`.

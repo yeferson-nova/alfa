@@ -1,7 +1,7 @@
 ---
 tipo: repo
 estado: vigente
-actualizado: 2026-11-30
+actualizado: 2026-12-02
 repo: data-datalake-niif-pcr-emisiones-glue-job
 categoria: glue
 paso: "2 · Bronce (extracción)"
@@ -36,5 +36,6 @@ malla: transversal
 
 ## Brechas y relacionadas
 - **ARQ-61** rutas quemadas por ambiente (`:52-53`, `:581`) y **ARQ-63** checkpoint reutilizado / `SUCCESS` con fuentes `INCOMPLETA` (`:607-611`, `:768-776`), versión `quality` `e1a13ac2`. Caso: [[inprod-pcr-emisiones-202606]].
+- **ARQ-73:** la validación técnica (`src/jobs/validacion_tecnica_emisiones.py`, segundo job del repo, sin modularizar) no aplica sus reglas a las tablas con datos. Trabajo en [[pendientes]].
 - Misma exposición que el proceso de extracción estándar a exclusión de llaves y Silver parcial: [[inprod-primas-arl-202606]]. PCR sin documento funcional: [[reunion-diseno-pcr]].
 - Relacionado: [[familia-mallas-alfaprd]], [[arquitectura-niif17]], [[repo-alfa-repos]]

@@ -1,11 +1,16 @@
 ---
 tipo: contexto
 estado: vigente
-actualizado: 2026-11-26
+actualizado: 2026-12-02
 ---
 # Repo `alfa-repos`: dónde vive ahora el código
 
 Este PC no ve la red de Alfa y el PC corporativo no ve este. Se pasan los cambios por un repo privado de la cuenta personal: `github.com/yeferson-nova/alfa-repos`, clonado en `C:\Users\rdpuser\Git\alfa-repos\`. **Todo el código (viejo y nuevo) vive allá; `alfa` quedó solo con lineamientos, documentación, memoria y evidencia.** Comandos: `COMANDOS-ALFA-REPOS.md` en la raíz de `alfa`; reglas y ciclo: `README.md` de `alfa-repos`.
+
+## Regla de trabajo (usuario, 2026-12-02)
+- `C:\Users\rdpuser\Git\alfa-repos` es el **único** lugar de los repos. Por tipo: `glue\`, `lambdas\`, `s3\`, `iac\`; dentro, una carpeta por repo (ejemplo: `glue\data-datalake-niif-pcr-emisiones-glue-job`). Es un solo Git: la rama activa aplica a todas las carpetas.
+- Permitido: editar archivos y crear ramas. Prohibido: crear repos nuevos o carpetas de repo, clones y copias de trabajo (`git worktree`). Antecedente: el 2026-12-01 se creó `C:\Users\rdpuser\Git\alfa-repos-emisiones-tiempos` (worktree de `feature/pcr-emisiones-tiempos`, con `9a761ec` y la sección 15 del README sin commit) sin preguntar; se retiró el 2026-12-02 y todo quedó en `alfa-repos`.
+- Commits siempre sin coautor.
 
 ## Cómo viaja
 - **Corporativo → aquí:** `scripts\exportar.ps1` copia la foto de `quality` (si no existe, `main`; si está vacía, `develop`) de cada repo de Alfa a `lambdas\`, `glue\`, `s3\`, `iac\`, y anota el commit en `VERSIONES.md`. La clave SSH se pide una vez (ssh-agent).

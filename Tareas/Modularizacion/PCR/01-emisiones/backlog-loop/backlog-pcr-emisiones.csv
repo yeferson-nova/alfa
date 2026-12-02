@@ -1,0 +1,72 @@
+﻿Categoría,Componente,Tarea,Asignado,Estado,Repo
+PCR-EMISIONES,Lambda configuration-general,Modularidad: separar en módulos conf_emisiones.py (1.237 líneas),Desarrollo,Pendiente,sc-datalake-niif-configuration-general
+PCR-EMISIONES,Lambda configuration-general,Observabilidad: registrar logs y usar el mismo ID de la Step Function,Desarrollo,Pendiente,sc-datalake-niif-configuration-general
+PCR-EMISIONES,Lambda configuration-general,"Pendientes técnicos: quitar las fases quemadas (4 a 9) y leerlas de la configuración, aceptar el ambiente prd y conservar las claves nuevas al publicar",Desarrollo,Pendiente,sc-datalake-niif-configuration-general
+PCR-EMISIONES,Job extraccion-estandar-emisiones,Modularidad: código separado en módulos con pruebas,Desarrollo,Terminado,data-datalake-niif-pcr-emisiones-glue-job
+PCR-EMISIONES,Job extraccion-estandar-emisiones,"Observabilidad: logs estructurados, trazas, errores clasificados e ID de ejecución",Desarrollo,Terminado,data-datalake-niif-pcr-emisiones-glue-job
+PCR-EMISIONES,Job extraccion-estandar-emisiones,"Tiempo: reducir la extracción de 321 a 128,8 minutos",Desarrollo,Terminado,data-datalake-niif-pcr-emisiones-glue-job
+PCR-EMISIONES,Job val-tecnica-emisiones,Modularidad: separar en módulos el script (1.105 líneas) y agregar pruebas,Desarrollo,Pendiente,data-datalake-niif-pcr-emisiones-glue-job
+PCR-EMISIONES,Job val-tecnica-emisiones,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas,Desarrollo,Pendiente,data-datalake-niif-pcr-emisiones-glue-job
+PCR-EMISIONES,Job val-tecnica-emisiones,Pendientes técnicos: detener el job cuando una tabla no se puede leer,Desarrollo,Pendiente,data-datalake-niif-pcr-emisiones-glue-job
+PCR-EMISIONES,Job val-tecnica-emisiones,"Pendientes técnicos: corregir las reglas de validación, que hoy no se aplican a las tablas con datos. El job val-tecnica-emisiones debe revisar que los datos de Bronce cumplan las reglas de nulo, tipo, longitud y precisión. Hoy arma esas reglas, pero en las tablas con datos nunca usa su resultado. Por eso, un SUCCESS no garantiza que los datos estén bien. Errores por corregir en validacion_tecnica_emisiones.py: (1) el bloque que suma los fallos (líneas 871 a 886) quedó dentro del caso de tabla sin filas y debe ejecutarse para las tablas con datos; (2) si la primera tabla que se valida tiene archivos pero no filas, el job falla porque fallos_tabla todavía no existe. Alcance: 2.858 reglas en 115 tablas (Vida 228, Generales 982, Satélites 1.648). Terminado cuando: un dato que incumple una regla queda reportado con su tabla, columna y regla, y el job no falla con una tabla sin filas. Ambos casos tienen pruebas.",Desarrollo,Pendiente,data-datalake-niif-pcr-emisiones-glue-job
+PCR-EMISIONES,Job remediacion-estandar,Modularidad: separar en módulos el script (741 líneas) y agregar pruebas (compartida: aplica también para PCR-CEDIDAS),Desarrollo,Pendiente,data-datalake-niif-rmd-ext-estandar-glue-job
+PCR-EMISIONES,Job remediacion-estandar,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas (compartida: aplica también para PCR-CEDIDAS),Desarrollo,Pendiente,data-datalake-niif-rmd-ext-estandar-glue-job
+PCR-EMISIONES,Job silver-vida,Modularidad: separar en módulos el script (669 líneas) y agregar pruebas,Desarrollo,Pendiente,data-datalake-emisiones-vida-glue-job
+PCR-EMISIONES,Job silver-vida,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas,Desarrollo,Pendiente,data-datalake-emisiones-vida-glue-job
+PCR-EMISIONES,Job silver-vida,Pendientes técnicos: validar el resultado antes de escribir y sacar los valores fijos del código,Desarrollo,Pendiente,data-datalake-emisiones-vida-glue-job
+PCR-EMISIONES,Job silver-generales,Modularidad: separar en módulos el script (1.268 líneas) y agregar pruebas,Desarrollo,Pendiente,data-datalake-emisiones-vida-glue-job
+PCR-EMISIONES,Job silver-generales,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas,Desarrollo,Pendiente,data-datalake-emisiones-vida-glue-job
+PCR-EMISIONES,Job silver-generales,"Pendientes técnicos: corregir el IVA de la comisión de recaudo y el tomador repetido, validar el resultado antes de escribir y sacar los valores fijos del código",Desarrollo,Pendiente,data-datalake-emisiones-vida-glue-job
+PCR-EMISIONES,Job silver-satelites,Modularidad: separar en módulos el script (720 líneas) y agregar pruebas,Desarrollo,Pendiente,data-datalake-emisiones-vida-glue-job
+PCR-EMISIONES,Job silver-satelites,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas,Desarrollo,Pendiente,data-datalake-emisiones-vida-glue-job
+PCR-EMISIONES,Job silver-satelites,Pendientes técnicos: reducir los conteos y unificar la carpeta de salida,Desarrollo,Pendiente,data-datalake-emisiones-vida-glue-job
+PCR-EMISIONES,Job scd,Modularidad: separar en módulos el script (673 líneas) y agregar pruebas (compartida: aplica también para PCR-CEDIDAS),Desarrollo,Pendiente,data-datalake-niif-rmd-ext-estandar-glue-job
+PCR-EMISIONES,Job scd,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas (compartida: aplica también para PCR-CEDIDAS),Desarrollo,Pendiente,data-datalake-niif-rmd-ext-estandar-glue-job
+PCR-EMISIONES,Job scd,"Pendientes técnicos: validar llaves repetidas y vacías, cuadrar los conteos y proteger Gold durante la escritura (compartida: aplica también para PCR-CEDIDAS)",Desarrollo,Pendiente,data-datalake-niif-rmd-ext-estandar-glue-job
+PCR-EMISIONES,Lambda composite-notification-evaluator,Modularidad: separar en módulos el script (528 líneas) (compartida: aplica también para PCR-CEDIDAS),Desarrollo,Pendiente,sc-datalake-niif-composite_notification_evaluator
+PCR-EMISIONES,Lambda composite-notification-evaluator,Observabilidad: registrar logs estructurados con el ID de ejecución (compartida: aplica también para PCR-CEDIDAS),Desarrollo,Pendiente,sc-datalake-niif-composite_notification_evaluator
+PCR-EMISIONES,Job certification,Modularidad: separar en módulos el script (851 líneas) y agregar pruebas (compartida: aplica también para PCR-CEDIDAS),Desarrollo,Pendiente,data-datalake-niif-certification-glue-job
+PCR-EMISIONES,Job certification,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas (compartida: aplica también para PCR-CEDIDAS),Desarrollo,Pendiente,data-datalake-niif-certification-glue-job
+PCR-EMISIONES,Job certification,Pendientes técnicos: reducir la lectura de Athena en las consultas de Emisiones,Desarrollo,Pendiente,data-datalake-niif-certification-glue-job
+PCR-CEDIDAS,Lambda manager-configuration,Modularidad: separar en módulos scheduler_configurators.py (545 líneas),Desarrollo,Pendiente,sc-datalake-niif-manager-configuration
+PCR-CEDIDAS,Lambda manager-configuration,Observabilidad: registrar logs estructurados al programar la malla,Desarrollo,Pendiente,sc-datalake-niif-manager-configuration
+PCR-CEDIDAS,Lambda configuration-general,Modularidad: crear el módulo de Primas Cedidas separado por responsabilidad y con pruebas,Desarrollo,Pendiente,sc-datalake-niif-configuration-general
+PCR-CEDIDAS,Lambda configuration-general,Observabilidad: registrar logs y usar el mismo ID de la Step Function,Desarrollo,Pendiente,sc-datalake-niif-configuration-general
+PCR-CEDIDAS,Lambda configuration-general,Pendientes técnicos: registrar la malla Primas Cedidas y publicar sus archivos de configuración,Desarrollo,Pendiente,sc-datalake-niif-configuration-general
+PCR-CEDIDAS,Job preparacion-reutilizables-emisiones,Modularidad: separar en módulos el script (122 líneas) y agregar pruebas,Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job preparacion-reutilizables-emisiones,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas,Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job preparacion-reutilizables-emisiones,Pendientes técnicos: validar los resultados antes de marcar READY y enlazarlos con la ejecución de Emisiones,Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job extraccion-estandar-primas-cedidas,Modularidad: código separado en módulos con pruebas,Desarrollo,En curso,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job extraccion-estandar-primas-cedidas,"Observabilidad: registrar logs estructurados, trazas, errores clasificados y métricas con el ID de ejecución",Desarrollo,En curso,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job extraccion-estandar-primas-cedidas,"Tiempo: reducir la extracción de 28,3 a 1,5 horas",Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job extraccion-estandar-primas-cedidas,Pendientes técnicos: corregir el error que hace fallar todas las fases,Desarrollo,En curso,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job extraccion-estandar-primas-cedidas,Pendientes técnicos: proteger el archivo parametros_extraccion.json entre fases y ejecuciones,Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job extraccion-estandar-primas-cedidas,Pendientes técnicos: comprobar las entradas antes de leer y sacar los valores fijos del código,Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job validacion-tecnica-primas-cedidas,Modularidad: separar en módulos el script (1.088 líneas) y agregar pruebas,Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job validacion-tecnica-primas-cedidas,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas,Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job validacion-tecnica-primas-cedidas,"Pendientes técnicos: corregir las reglas de validación, que hoy no se aplican a las tablas con datos",Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job validacion-tecnica-primas-cedidas,Pendientes técnicos: detener el job cuando una tabla no se puede leer o le falta una columna,Desarrollo,Pendiente,data-datalake-niif-pcr-cedidas-glue-job
+PCR-CEDIDAS,Job remediacion-estandar,Pendientes técnicos: leer Bronce por periodo y lote para que Cedidas funcione desde el segundo lote,Desarrollo,Pendiente,data-datalake-niif-rmd-ext-estandar-glue-job
+PCR-CEDIDAS,Job silver-primas-cedidas,Modularidad: separar en módulos el script (131 líneas) y agregar pruebas,Desarrollo,Pendiente,Por definir (sin repo)
+PCR-CEDIDAS,Job silver-primas-cedidas,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas,Desarrollo,Pendiente,Por definir (sin repo)
+PCR-CEDIDAS,Job silver-primas-cedidas,Pendientes técnicos: versionar el código en un repo y comparar sus reglas con el SQL de negocio,Desarrollo,Pendiente,Por definir (sin repo)
+PCR-CEDIDAS,Job certification,Pendientes técnicos: permitir Primas Cedidas y sacar del código la lista de carpetas,Desarrollo,Pendiente,data-datalake-niif-certification-glue-job
+PCR-CEDIDAS,Lambda notification-certification,Modularidad: separar en módulos el script (104 líneas),Desarrollo,Pendiente,sc-datalake-niif-notification-certification
+PCR-CEDIDAS,Lambda notification-certification,Observabilidad: registrar logs estructurados con el ID de ejecución,Desarrollo,Pendiente,sc-datalake-niif-notification-certification
+PCR-CEDIDAS,Lambda notification-certification,Pendientes técnicos: no ocultar el error cuando el job del correo no inicia,Desarrollo,Pendiente,sc-datalake-niif-notification-certification
+PCR-CEDIDAS,Job notification-certification,Modularidad: separar en módulos el script (725 líneas) y agregar pruebas,Desarrollo,Pendiente,data-datalake-niif-notification-certification-glue-job
+PCR-CEDIDAS,Job notification-certification,Observabilidad: usar el ID de ejecución y registrar logs estructurados y métricas,Desarrollo,Pendiente,data-datalake-niif-notification-certification-glue-job
+PCR-CEDIDAS,Lambda short-link-redirect,Modularidad: separar en módulos el script (82 líneas),Desarrollo,Pendiente,sc-datalake-niif-short-link-redirect
+PCR-CEDIDAS,Lambda short-link-redirect,Observabilidad: registrar logs estructurados sin el token ni la dirección del enlace,Desarrollo,Pendiente,sc-datalake-niif-short-link-redirect
+PCR-CEDIDAS,Lambda certification,Modularidad: separar en módulos el script (566 líneas),Desarrollo,Pendiente,sc-datalake-niif-certification
+PCR-CEDIDAS,Lambda certification,Observabilidad: registrar logs estructurados con el ID de ejecución y sin datos personales,Desarrollo,Pendiente,sc-datalake-niif-certification
+PCR-CEDIDAS,Lambda certification,Pendientes técnicos: quitar los valores por defecto que apuntan a QA y a Primas ARL,Desarrollo,Pendiente,sc-datalake-niif-certification
+PCR-CEDIDAS,Lambda copy-s3-certification,Modularidad: separar en módulos copy_s3.py (165 líneas),Desarrollo,Pendiente,sc-datalake-niif-copy-s3-certification
+PCR-CEDIDAS,Lambda copy-s3-certification,Observabilidad: registrar logs estructurados con el ID de ejecución,Desarrollo,Pendiente,sc-datalake-niif-copy-s3-certification
+PCR-CEDIDAS,Lambda copy-s3-certification,Pendientes técnicos: permitir Primas Cedidas y no terminar como exitosa cuando hay un error,Desarrollo,Pendiente,sc-datalake-niif-copy-s3-certification
+PCR-CEDIDAS,Lambda mov-s3-certification,Modularidad: separar en módulos move_s3.py (177 líneas),Desarrollo,Pendiente,sc-datalake-niif-mov-s3-certification
+PCR-CEDIDAS,Lambda mov-s3-certification,Observabilidad: registrar logs estructurados con el ID de ejecución,Desarrollo,Pendiente,sc-datalake-niif-mov-s3-certification
+PCR-CEDIDAS,Lambda mov-s3-certification,Pendientes técnicos: permitir Primas Cedidas y no terminar como exitosa cuando hay un error,Desarrollo,Pendiente,sc-datalake-niif-mov-s3-certification
+PCR-CEDIDAS,Lambda send-via-sftp,Modularidad: separar en módulos lambda_function.py (251 líneas),Desarrollo,Pendiente,sc-datalake-niif-send-via-sftp-lambda
+PCR-CEDIDAS,Lambda send-via-sftp,Observabilidad: registrar logs estructurados con el ID de ejecución,Desarrollo,Pendiente,sc-datalake-niif-send-via-sftp-lambda
+PCR-CEDIDAS,Lambda send-via-sftp,Pendientes técnicos: no terminar como exitosa cuando falla el envío a FIS,Desarrollo,Pendiente,sc-datalake-niif-send-via-sftp-lambda
