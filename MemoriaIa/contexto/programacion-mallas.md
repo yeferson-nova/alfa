@@ -1,7 +1,7 @@
 ---
 tipo: contexto
 estado: vigente
-actualizado: 2026-11-27
+actualizado: 2026-12-03
 ---
 # Programación de mallas: de `prg-programaciones` a la Step Function
 
@@ -25,7 +25,8 @@ actualizado: 2026-11-27
 ## Diferencias por ambiente (2026-11-27)
 - PRD: solo el manager sobre el stream; existen `configuration-general` y las 6 configuradoras por malla.
 - DEV: además, G3 (`programador-configuraciones`, sin IaC) con su propio mapa: queda el destino del último que escribe (ARQ-69). Ver [[inventario-lambdas]].
-- QA: el manager tiene el mismo mapa que PRD; si hay otra lambda en el stream, *por confirmar*.
+- QA (salidas del 2026-12-03, `Tareas/Fixs/EjecucuionemisionesQA/`): solo el manager lee el stream. El manager desplegado ya no tiene `EMISIONES` en `CONFIGURADORES_JSON` y desde el 30 nov los horarios llaman a `niif-qa-configuration-general`, que procesa la malla: el código desplegado es distinto al del repo (26 nov).
+- **Emisiones no arranca en QA (2026-12-03):** el horario se dispara y la lambda falla con `generales: fases invalidas [4, 5, 6, 7, 8, 9, 10]` (visto del 1 dic 17:36 al 2 dic 16:25, hora de Bogotá). Mismo bloqueo que tuvo DEV: fase 10 en `cnf-mallas`. ARL, ARP, RVI y Auxilios sí arrancan. Arreglo en [[pendientes]].
 
 ## Diagnóstico (solo lectura, cualquier ambiente)
 - `Tareas\Fixs\emisionesprod27\scripts\diag-despliegue-emisiones.sh <dev|qa|prd> [días]`. Muestra:

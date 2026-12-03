@@ -1,7 +1,7 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-11-19
+actualizado: 2026-12-03
 ---
 # Fix Primas ARL: SCD por periodo, extracción y calidad del código
 
@@ -46,6 +46,12 @@ Todo el desarrollo de código en 7 días hábiles, del 17 al 25 de noviembre de 
 - **Líder técnico:** 7) llaves repetidas: ¿falla el job o queda la más reciente? (SCD-03). 8) ¿umbral del freno 20 % para todas o por malla? 9) ¿entran en este fix las mitigaciones de extracción y remediación (EXT-01, EXT-04, registro de entrada, cuadre por lote)? 10) ¿el fix y las pruebas incluyen los SCD de satélites, generales y emisiones?
 - **DevOps:** 11) ~~versionado S3 de Gold~~ respondida 2026-11-18 (Carolina Posada): `alfa-datalake-{env}-gold` con versionado Enabled en DEV, QA y PRD, sin Lifecycle (las versiones viejas no se borran; propuesta: regla para versiones no vigentes, por costo). 12) ruta del script de los jobs SCD y validación técnica en DEV (el ajuste del 15 de noviembre fue solo en QA).
 - Las que más frenan: 1 y 7. La 2 ya no.
+
+## Cifra de ARL baja con `PERIODO =` (2026-12-03, hipótesis por validar en DEV)
+- **Síntoma (202603):** cierre ARP y correo de QA del 27 oct: 2.066 registros y 2.637.205.000. Correo del 23 nov: 706 y 2.416.419.900. Faltan 1.360 registros y 220.785.100. Evidencia: `Tareas\Fixs\primasARL\FixArl03-12-26\`.
+- **Comprobado en código:** la extracción filtra `PERIODO = 'P'`; la certificación (`primasArl.json`) suma `per_proceso_point = 'P'`, que Silver saca de `FEC_PROCESO_POINT`; la SQL de negocio filtra `FEC_PROCESO_POINT`. Con `=` no entran los endosos de otro `PERIODO` procesados en Point en P. Es la decisión del 2026-11-19 sobre el `where`, no la lógica de `scd.py` (solo inactiva lo que no llega).
+- **Por confirmar:** salida de `validar-cifras-arl-dev.sh` (solo lectura) y en qué ambiente salió el correo del 23 nov. Sin explicar: si el segmento 202603 ya tenía el lote de octubre, Silver debió releerlo completo.
+- **Propuesta:** `TO_CHAR(FEC_PROCESO_POINT,'YYYYMM') = 'P'` en `cnf-mallas`. Probado con `_resolver_where_periodo` de las dos lambdas: avanza de periodo sin cambiar código. Un rango `FEC_PROCESO_POINT >= DATE ...` **se queda congelado** en el primer mes (la regex no conoce esa columna y los marcadores se pierden al guardar). Al volver a ejecutar un periodo, la exclusión por llave conserva la versión vieja del endoso (EXT-02): revisar los segmentos.
 
 ## Pendiente
 - Enviar a BA las preguntas; respuesta a más tardar el viernes 20 de noviembre.

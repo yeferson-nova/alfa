@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-11-26
+actualizado: 2026-12-03
 ---
 # Cambios acumulados de `cnf-mallas` y la configuradora
 
@@ -44,4 +44,4 @@ Relacionado, pero no es `cnf-mallas` (DevOps): Step Function `niif-snf-emisiones
 ## Otras mallas
 | Malla | Cambio | Estado |
 |---|---|---|
-| ARL | `where` con `PERIODO = 'P'` en vez de `<=` ([[fix-scd-freno-periodo]]) | Git cambiado; QA y PRD pendientes |
+| ARL | `where` con `PERIODO = 'P'` en vez de `<=` ([[fix-scd-freno-periodo]]) | En revisión desde 2026-12-03 por cifra baja; no aplicar en PRD |
