@@ -1,0 +1,192 @@
+~ $ export AWS_PAGER=""
+~ $ export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
+~ $ cat > validar-programacion.py <<'PY'
+> import json, re, sys
+> from datetime import datetime, timedelta, timezone
+> import boto3
+> from botocore.exceptions import ClientError
+> AMB = sys.argv[1]
+> P = f"niif-{AMB}"
+> GRUPO = f"{P}-programacion-configuradores"
+> AHORA = datetime.now(timezone.utc)
+> DESDE = AHORA - timedelta(days=3)
+    > BOG = timezone(timedelta(hours=-5))
+> ddb, lam, sch, logs, cw, sfn = (boto3.client(s) for s in
+>     ("dynamodb", "lambda", "scheduler", "logs", "cloudwatch", "stepfunctions"))
+> hallazgos = []
+a> def limpiar(t):
+s>     t = re.sub(r"\d{12}", "<cuenta>", str(t))
+>     return re.sub(r"\S+@\S+", "<correo>", t).strip()
+> def paso(titulo, funcion):
+>     print(f"\n== {titulo}")
+m>     try:
+>         return funcion()
+>     except ClientError as e:
+>         print("NO SE PUDO LEER:", e.response["Error"]["Code"], limpiar(e.response["Error"]["Message"])[:200])
+> def existe(nombre):
+>     try:
+>         lam.get_function_configuration(FunctionName=nombre)
+>         return True
+>     except lam.exceptions.ResourceNotFoundException:
+>         return False
+> def programacion():
+>     item = ddb.get_item(TableName=f"{P}-prg-programaciones", ConsistentRead=True,
+>         Key={"PK": {"S": "PROGRAMACION#EMISIONES"}, "SK": {"S": "METADATA"}}).get("Item")
+>     if not item:
+>         hallazgos.append("No existe PROGRAMACION#EMISIONES / METADATA")
+lo>         return
+inato>     v = {k: next(iter(x.values())) for k, x in item.items()}
+>     for k in ("codigoMalla", "activo", "scheduleEstado", "scheduleState", "scheduleExpression",
+>               "scheduleTimezone", "scheduleName", "periodoNegocio", "fechaActualizacion"):
+>         print(f"{k}: {v.get(k, 'NO EXISTE')}")
+>     for k in ("codigoMalla", "scheduleName", "scheduleExpression", "scheduleTimezone", "periodoNegocio"):
+>         if not v.get(k):
+>             hallazgos.append(f"Falta el campo {k}")
+>     if v.get("activo") is not True:
+("li>         hallazgos.append("activo no es true (booleano)")
+>     if str(v.get("scheduleState", "DISABLED")).upper() != "ENABLED":
+>         hallazgos.append("scheduleState no es ENABLED: el horario queda apagado")
+>     if v.get("scheduleEstado") == "PENDIENTE":
+>         hallazgos.append("scheduleEstado sigue en PENDIENTE: el manager no creo el horario")
+>     elif v.get("scheduleEstado") != "PROGRAMADO":
+>         hallazgos.append("scheduleEstado debe guardarse en PENDIENTE para que el manager cree el horario")
+> def stream():
+bi>     t = ddb.describe_table(TableName=f"{P}-prg-programaciones")["Table"]
+e>     arn = t.get("LatestStreamArn")
+. >     if not arn or not t.get("StreamSpecification", {}).get("StreamEnabled"):
+>         hallazgos.append("El stream de la tabla esta apagado")
+>         return print("stream apagado")
+e>     activos = []
+>     for m in lam.list_event_source_mappings(EventSourceArn=arn)["EventSourceMappings"]:
+>         nombre = m["FunctionArn"].split(":function:")[1]
+>         print(nombre, "|", m["State"], "|", m.get("LastProcessingResult"))
+-g>         if m["State"] == "Enabled":
+>             activos.append(nombre)
+>     if not any(n.startswith(f"{P}-manager-configuration") for n in activos):
+n>         hallazgos.append("El manager no esta leyendo el stream")
+> def destino():
+a >     env = lam.get_function_configuration(FunctionName=f"{P}-manager-configuration")["Environment"]["Variables"]
+>     nombre = json.loads(env.get("CONFIGURADORES_JSON", "{}")).get("EMISIONES")
+>     print("EMISIONES apunta a:", nombre, "| existe:", existe(nombre) if nombre else False)
+>     print(f"{P}-configuration-general existe:", existe(f"{P}-configuration-general"))
+>     if not nombre:
+>         hallazgos.append("CONFIGURADORES_JSON del manager no tiene EMISIONES")
+>     elif not existe(nombre):
+>         hallazgos.append(f"El manager apunta a {nombre}, que NO existe")
+> def horarios():
+>     total = 0
+>     for pagina in sch.get_paginator("list_schedules").paginate(GroupName=GRUPO):
+>         for s in pagina["Schedules"]:
+>             if "emisiones" not in s["Name"].lower():
+>                 continue
+>             total += 1
+>             d = sch.get_schedule(GroupName=GRUPO, Name=s["Name"])
+>             entrada = json.loads(d["Target"].get("Input") or "{}")
+>             nombre = d["Target"]["Arn"].split(":")[-1]
+>             print(d["Name"], "|", d["ScheduleExpression"], d.get("ScheduleExpressionTimezone"), "|", d["State"])
+>             print("  destino:", nombre, "| campos que envia:", sorted(entrada))
+>             if nombre.endswith("configuration-general") and "codigoMalla" not in entrada:
+>                 hallazgos.append("El horario llama a configuration-general sin codigoMalla: la lambda lo rechaza")
+>     if not total:
+>         print("no hay horario vivo de Emisiones (los at() se borran despues de dispararse)")
+> def metricas():
+>     for m in ("InvocationAttemptCount", "TargetErrorCount", "InvocationDroppedCount"):
+>         r = cw.get_metric_statistics(Namespace="AWS/Scheduler", MetricName=m, StartTime=DESDE, EndTime=AHORA,
+>             Period=3600, Statistics=["Sum"], Dimensions=[{"Name": "ScheduleGroup", "Value": GRUPO}])["Datapoints"]
+>         horas = [f"{d['Timestamp'].astimezone(BOG):%d/%m %H}h={int(d['Sum'])}"
+>                  for d in sorted(r, key=lambda d: d["Timestamp"]) if d["Sum"]]
+>         print(m, "|", ", ".join(horas) or "0")
+>         if horas and m != "InvocationAttemptCount":
+>             hallazgos.append(f"El grupo de horarios (todas las mallas) tiene {m}: {', '.join(horas)}")
+> def registros(funcion, patron):
+>     def leer():
+>         salida = []
+>         for pagina in logs.get_paginator("filter_log_events").paginate(logGroupName=f"/aws/lambda/{funcion}",
+>                 startTime=int(DESDE.timestamp() * 1000), filterPattern=patron):
+>             salida += pagina["events"]
+>         for e in salida[-8:]:
+>             hora = datetime.fromtimestamp(e["timestamp"] / 1000, BOG)
+>             print(f"{hora:%d/%m %H:%M:%S}", limpiar(e["message"])[:450].replace("\n", " "))
+>         if not salida:
+>             print("sin registros")
+>     return leer
+> def ejecuciones():
+>     for pagina in sfn.get_paginator("list_state_machines").paginate():
+>         for m in pagina["stateMachines"]:
+>             if m["name"] == f"{P}-emisiones":
+>                 lista = sfn.list_executions(stateMachineArn=m["stateMachineArn"], maxResults=5)["executions"]
+>                 for e in lista:
+>                     print(e["name"], "|", e["status"], "|", f"{e['startDate'].astimezone(BOG):%d/%m %H:%M:%S}")
+>                 return None if lista else print("sin ejecuciones")
+>     hallazgos.append(f"No existe la Step Function {P}-emisiones")
+> print(f"ambiente: {AMB} | hora Bogota: {AHORA.astimezone(BOG):%Y-%m-%d %H:%M:%S} | revisa los ultimos 3 dias")
+> paso("1. Programacion en DynamoDB", programacion)
+> paso("2. Lambdas que leen el stream", stream)
+> paso("3. Lambda de destino en el manager", destino)
+> paso("4. Horario en EventBridge Scheduler", horarios)
+> paso("5. Disparos del grupo de horarios", metricas)
+> paso("6. Log del manager", registros(f"{P}-manager-configuration", "?EMISIONES ?ERROR ?Error"))
+> paso("7. Errores de configuration-general", registros(f"{P}-configuration-general", "?ERROR ?Error"))
+> paso("8. Ultimas ejecuciones de la Step Function", ejecuciones)
+> print("\n== RESULTADO")
+> print("\n".join(f"- {h}" for h in hallazgos) or "No se encontro una falla en estos puntos; revisar los pasos 5 a 8")
+> PY
+~ $ python3 validar-programacion.py qa
+ambiente: qa | hora Bogota: 2026-12-03 09:45:01 | revisa los ultimos 3 dias
+
+== 1. Programacion en DynamoDB
+codigoMalla: EMISIONES
+activo: True
+scheduleEstado: PROGRAMADO
+scheduleState: ENABLED
+scheduleExpression: at(2026-12-02T16:22:00)
+scheduleTimezone: America/Bogota
+scheduleName: niif-qa-emisiones-202608-20261120-163500
+periodoNegocio: 202607
+fechaActualizacion: 2026-12-02T21:20:48Z
+
+== 2. Lambdas que leen el stream
+
+niif-qa-manager-configuration | Enabled | OK
+
+== 3. Lambda de destino en el manager
+EMISIONES apunta a: None | existe: False
+niif-qa-configuration-general existe: True
+
+== 4. Horario en EventBridge Scheduler
+no hay horario vivo de Emisiones (los at() se borran despues de dispararse)
+
+== 5. Disparos del grupo de horarios
+InvocationAttemptCount | 30/11 11h=2, 30/11 14h=1, 30/11 17h=1, 01/12 07h=1, 01/12 08h=1, 01/12 09h=1, 01/12 10h=1, 01/12 14h=1, 01/12 16h=2, 01/12 17h=1, 02/12 15h=1, 03/12 07h=1, 03/12 08h=1
+TargetErrorCount | 0
+InvocationDroppedCount | 0
+
+== 6. Log del manager
+30/11 18:09:26 REPORT RequestId: 8c2ddb40-3f05-4941-8b8b-73d85c1028d0   Duration: 429.65 ms     Billed Duration: 430 ms Memory Size: 512 MB     Max Memory Used: 91 MB  Status: error   Error Type: Runtime.Unknown
+01/12 08:38:17 [INFO]   2026-12-01T13:38:17.263Z        821bc337-ca8a-4a7c-9048-6602762de134    Resultado Stream: {"estado": "PROCESADO_STREAM", "registrosRecibidos": 1, "resultados": [{"estado": "PROGRAMADO", "codigoMalla": "EMISIONES", "operacion": "CREADO", "scheduleName": "niif-qa-emisiones-202608-20261120-163500"}]}
+01/12 09:41:59 [INFO]   2026-12-01T14:41:59.649Z        4e2e4911-81db-4cd4-a4d1-83256d12388e    Resultado Stream: {"estado": "PROCESADO_STREAM", "registrosRecibidos": 1, "resultados": [{"estado": "PROGRAMADO", "codigoMalla": "EMISIONES", "operacion": "CREADO", "scheduleName": "niif-qa-emisiones-202608-20261120-163500"}]}
+01/12 09:45:12 [INFO]   2026-12-01T14:45:12.875Z        b29369f6-c731-45d5-838c-fcd483223a08    Resultado Stream: {"estado": "PROCESADO_STREAM", "registrosRecibidos": 1, "resultados": [{"estado": "PROGRAMADO", "codigoMalla": "EMISIONES", "operacion": "CREADO", "scheduleName": "niif-qa-emisiones-202608-20261120-163500"}]}
+01/12 15:28:43 [INFO]   2026-12-01T20:28:43.615Z        c29dccbe-eb72-4d20-886f-f2b4e895461c    Resultado Stream: {"estado": "PROCESADO_STREAM", "registrosRecibidos": 1, "resultados": [{"estado": "PROGRAMADO", "codigoMalla": "EMISIONES", "operacion": "CREADO", "scheduleName": "niif-qa-emisiones-202608-20261120-163500"}]}
+01/12 17:34:37 [INFO]   2026-12-01T22:34:37.270Z        32409f77-c17c-4938-a92a-70686ab1c69f    Resultado Stream: {"estado": "PROCESADO_STREAM", "registrosRecibidos": 1, "resultados": [{"estado": "PROGRAMADO", "codigoMalla": "EMISIONES", "operacion": "CREADO", "scheduleName": "niif-qa-emisiones-202608-20261120-163500"}]}
+01/12 17:36:41 [INFO]   2026-12-01T22:36:41.536Z        e1dccc49-f874-4f8a-a0a6-5bc908736a8e    Resultado Stream: {"estado": "PROCESADO_STREAM", "registrosRecibidos": 1, "resultados": [{"estado": "PROGRAMADO", "codigoMalla": "EMISIONES", "operacion": "CREADO", "scheduleName": "niif-qa-emisiones-202608-20261120-163500"}]}
+02/12 16:20:48 [INFO]   2026-12-02T21:20:48.470Z        bf4c37aa-dced-4de9-88e8-b15fdb39d7c4    Resultado Stream: {"estado": "PROCESADO_STREAM", "registrosRecibidos": 1, "resultados": [{"estado": "PROGRAMADO", "codigoMalla": "EMISIONES", "operacion": "CREADO", "scheduleName": "niif-qa-emisiones-202608-20261120-163500"}]}
+
+== 7. Errores de configuration-general
+01/12 17:36:22 [ERROR] ValueError: generales: fases invalidas [4, 5, 6, 7, 8, 9, 10] Traceback (most recent call last):   File "/var/task/lambda_function.py", line 348, in lambda_handler     resultado = modulo.lambda_handler(   File "/var/task/conf_emisiones.py", line 1010, in lambda_handler     validate_config(case, config)   File "/var/task/conf_emisiones.py", line 507, in validate_config     raise ValueError(f"{case}: fases invalidas {phases}")
+01/12 17:38:08 [ERROR] ValueError: generales: fases invalidas [4, 5, 6, 7, 8, 9, 10] Traceback (most recent call last):   File "/var/task/lambda_function.py", line 348, in lambda_handler     resultado = modulo.lambda_handler(   File "/var/task/conf_emisiones.py", line 1010, in lambda_handler     validate_config(case, config)   File "/var/task/conf_emisiones.py", line 507, in validate_config     raise ValueError(f"{case}: fases invalidas {phases}")
+01/12 17:38:09 [ERROR] ValueError: generales: fases invalidas [4, 5, 6, 7, 8, 9, 10] Traceback (most recent call last):   File "/var/task/lambda_function.py", line 348, in lambda_handler     resultado = modulo.lambda_handler(   File "/var/task/conf_emisiones.py", line 1010, in lambda_handler     validate_config(case, config)   File "/var/task/conf_emisiones.py", line 507, in validate_config     raise ValueError(f"{case}: fases invalidas {phases}")
+01/12 17:39:13 [ERROR] ValueError: generales: fases invalidas [4, 5, 6, 7, 8, 9, 10] Traceback (most recent call last):   File "/var/task/lambda_function.py", line 348, in lambda_handler     resultado = modulo.lambda_handler(   File "/var/task/conf_emisiones.py", line 1010, in lambda_handler     validate_config(case, config)   File "/var/task/conf_emisiones.py", line 507, in validate_config     raise ValueError(f"{case}: fases invalidas {phases}")
+01/12 17:41:09 [ERROR] ValueError: generales: fases invalidas [4, 5, 6, 7, 8, 9, 10] Traceback (most recent call last):   File "/var/task/lambda_function.py", line 348, in lambda_handler     resultado = modulo.lambda_handler(   File "/var/task/conf_emisiones.py", line 1010, in lambda_handler     validate_config(case, config)   File "/var/task/conf_emisiones.py", line 507, in validate_config     raise ValueError(f"{case}: fases invalidas {phases}")
+02/12 16:22:46 [ERROR] ValueError: generales: fases invalidas [4, 5, 6, 7, 8, 9, 10] Traceback (most recent call last):   File "/var/task/lambda_function.py", line 348, in lambda_handler     resultado = modulo.lambda_handler(   File "/var/task/conf_emisiones.py", line 1010, in lambda_handler     validate_config(case, config)   File "/var/task/conf_emisiones.py", line 507, in validate_config     raise ValueError(f"{case}: fases invalidas {phases}")
+02/12 16:23:49 [ERROR] ValueError: generales: fases invalidas [4, 5, 6, 7, 8, 9, 10] Traceback (most recent call last):   File "/var/task/lambda_function.py", line 348, in lambda_handler     resultado = modulo.lambda_handler(   File "/var/task/conf_emisiones.py", line 1010, in lambda_handler     validate_config(case, config)   File "/var/task/conf_emisiones.py", line 507, in validate_config     raise ValueError(f"{case}: fases invalidas {phases}")
+02/12 16:25:59 [ERROR] ValueError: generales: fases invalidas [4, 5, 6, 7, 8, 9, 10] Traceback (most recent call last):   File "/var/task/lambda_function.py", line 348, in lambda_handler     resultado = modulo.lambda_handler(   File "/var/task/conf_emisiones.py", line 1010, in lambda_handler     validate_config(case, config)   File "/var/task/conf_emisiones.py", line 507, in validate_config     raise ValueError(f"{case}: fases invalidas {phases}")
+
+== 8. Ultimas ejecuciones de la Step Function
+EMISIONES-202606-20261127T161627Z | ABORTED | 27/11 11:16:29
+EMISIONES-202606-20261125T200534Z | SUCCEEDED | 25/11 15:05:36
+EMISIONES-202608-20261124T223549Z | FAILED | 24/11 17:35:51
+EMISIONES-202607-20261124T145528Z | SUCCEEDED | 24/11 09:55:30
+EMISIONES-202606-20261123T205511Z | FAILED | 23/11 15:55:12
+
+== RESULTADO
+- CONFIGURADORES_JSON del manager no tiene EMISIONES
