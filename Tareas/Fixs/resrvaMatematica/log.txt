@@ -1,0 +1,300 @@
+export AWS_PAGER=""
+~ $ export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
+~ $ cat > programaciones.py <<'PY'
+> import json, re, sys
+> from datetime import datetime, timedelta, timezone
+> import boto3
+> from botocore.config import Config
+n> from botocore.exceptions import ClientError
+> AMB = sys.argv[1]
+> DIAS = int(sys.argv[2]) if len(sys.argv) > 2 else 7
+> P = f"niif-{AMB}"
+> GRUPO = f"{P}-programacion-configuradores"
+s> BOG = timezone(timedelta(hours=-5))
+> AHORA = datetime.now(timezone.utc)
+> DESDE = AHORA - timedelta(days=DIAS)
+> MARGEN = timedelta(minutes=15)
+> cfg = Config(retries={"max_attempts": 12, "mode": "adaptive"})
+> ddb, lam, sch, ct, cw, sfn = (boto3.client(s, config=cfg) for s in
+>     ("dynamodb", "lambda", "scheduler", "cloudtrail", "cloudwatch", "stepfunctions"))
+> hora = lambda f: f.astimezone(BOG).strftime("%d/%m %H:%M:%S")
+> limpiar = lambda t: re.sub(r"\S+@\S+", "<correo>", re.sub(r"\d{12}", "<cuenta>", str(t)))
+> def intentar(funcion, *args):
+>     try:
+}>         return funcion(*args)
+>     except ClientError as e:
+>         print("  NO SE PUDO LEER:", e.response["Error"]["Code"], limpiar(e.response["Error"]["Message"])[:180])
+> def programaciones():
+>     for pagina in ddb.get_paginator("scan").paginate(TableName=f"{P}-prg-programaciones",
+>             FilterExpression="begins_with(PK, :p) AND SK = :m",
+>             ExpressionAttributeValues={":p": {"S": "PROGRAMACION#"}, ":m": {"S": "METADATA"}}):
+>         for item in pagina["Items"]:
+>             v = {k: next(iter(x.values())) for k, x in item.items()}
+>             print(v["PK"].split("#", 1)[1])
+>             print("  " + " | ".join(f"{k}={v.get(k, 'NO EXISTE')}" for k in
+>                   ("activo", "scheduleEstado", "scheduleState", "periodoNegocio")))
+>             print("  " + " | ".join(f"{k}={v.get(k, 'NO EXISTE')}" for k in
+>                   ("scheduleExpression", "scheduleName", "fechaActualizacion")))
+> def horarios():
+>     total = 0
+>     for pagina in sch.get_paginator("list_schedules").paginate(GroupName=GRUPO):
++>         for s in pagina["Schedules"]:
+>             total += 1
+>             d = sch.get_schedule(GroupName=GRUPO, Name=s["Name"])
+>             campos = sorted(json.loads(d["Target"].get("Input") or "{}"))
+>             print(d["Name"], "|", d["ScheduleExpression"], "|", d["State"], "|", d["Target"]["Arn"].split(":")[-1])
+>             print("  campos que envia:", campos)
+>     print("horarios vivos:", total)
+> def maquinas():
+>     salida = {}
+>     for pagina in sfn.get_paginator("list_state_machines").paginate():
+>         for m in pagina["stateMachines"]:
+>             if not m["name"].startswith(P + "-") or m.get("type") == "EXPRESS":
+>                 continue
+">             lista = []
+>             for hoja in sfn.get_paginator("list_executions").paginate(stateMachineArn=m["stateMachineArn"]):
+>                 recientes = [e for e in hoja["executions"] if e["startDate"] >= DESDE]
+>                 lista += recientes
+>                 if len(recientes) < len(hoja["executions"]):
+>                     break
+>             salida[m["name"]] = lista
+>     return salida
+> def historial():
+>     salida = []
+>     for nombre in ("CreateSchedule", "UpdateSchedule", "DeleteSchedule"):
+>         for pagina in ct.get_paginator("lookup_events").paginate(StartTime=DESDE, EndTime=AHORA,
+>                 LookupAttributes=[{"AttributeKey": "EventName", "AttributeValue": nombre}]):
+>             for evento in pagina["Events"]:
+>                 e = json.loads(evento["CloudTrailEvent"])
+>                 r = e.get("requestParameters") or {}
+>                 if r.get("groupName") != GRUPO or e.get("errorCode"):
+>                     continue
+>                 expresion = str(r.get("scheduleExpression") or "")
+>                 m = re.fullmatch(r"at\((\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\)", expresion)
+>                 zona = timezone.utc if r.get("scheduleExpressionTimezone") in (None, "UTC") else BOG
+>                 salida.append({
+>                     "cuando": evento["EventTime"], "accion": nombre, "nombre": r.get("name"), "expresion": expresion,
+>                     "estado": r.get("state"), "lambda": ((r.get("target") or {}).get("arn") or "").split(":")[-1],
+>                     "dispara": datetime.fromisoformat(m.group(1)).replace(tzinfo=zona) if m else None})
+>     return sorted(salida, key=lambda x: x["cuando"])
+> def existe(nombre):
+>     try:
+>         lam.get_function_configuration(FunctionName=nombre)
+>         return True
+>     except lam.exceptions.ResourceNotFoundException:
+>         return False
+> def suma(metrica, funcion, inicio):
+>     r = cw.get_metric_statistics(Namespace="AWS/Lambda", MetricName=metrica, StartTime=inicio, EndTime=inicio + MARGEN,
+>         Period=60, Statistics=["Sum"], Dimensions=[{"Name": "FunctionName", "Value": funcion}])
+>     return int(sum(d["Sum"] for d in r["Datapoints"]))
+> def revisar(eventos, ejecuciones):
+>     conteo = {}
+>     for i, e in enumerate(eventos):
+>         if e["accion"] == "DeleteSchedule":
+>             continue
+>         print(f"\n{e['nombre']}")
+>         print(f"  guardado {hora(e['cuando'])} ({e['accion']}) | {e['expresion']} | {e['estado']} | llama a {e['lambda']}")
+>         posterior = next((x for x in eventos[i + 1:] if x["nombre"] == e["nombre"]), None)
+>         if not e["dispara"]:
+>             r = "SIN REVISAR: no es un horario de una sola vez"
+>         elif posterior and posterior["cuando"] < e["dispara"]:
+>             r = "REEMPLAZADO O BORRADO antes de su hora"
+>         elif e["estado"] == "DISABLED":
+>             r = "APAGADO: no se dispara"
+>         elif e["dispara"] < e["cuando"]:
+>             r = "HORA VENCIDA: se guardo despues de la hora programada"
+>         elif AHORA < e["dispara"] + MARGEN:
+>             r = "AUN NO SE PUEDE SABER: no han pasado 15 minutos desde su hora"
+>         elif not existe(e["lambda"]):
+>             r = "NO LANZO: la lambda de destino NO EXISTE"
+>         else:
+>             llamadas, errores = (suma(m, e["lambda"], e["dispara"]) for m in ("Invocations", "Errors"))
+>             caso = re.sub(r"^niif-[a-z]+-", "", e["nombre"])
+>             maquina = next((m for m in sorted(ejecuciones, key=len, reverse=True)
+>                             if (caso + "-").startswith(m[len(P) + 1:] + "-")), None)
+>             lanzadas = [x for x in ejecuciones.get(maquina, [])
+>                         if e["dispara"] <= x["startDate"] <= e["dispara"] + MARGEN]
+>             print(f"  en los 15 min siguientes: llamadas a la lambda={llamadas}, errores={errores}")
+>             for x in lanzadas:
+>                 print(f"  {maquina}: {x['name']} | {x['status']} | {hora(x['startDate'])}")
+>             if lanzadas:
+>                 r = "LANZO la Step Function"
+>             elif not maquina:
+>                 r = "SIN REVISAR: no se encontro la Step Function de esta malla"
+>             elif not llamadas:
+>                 r = "NO LANZO: la lambda no recibio la llamada"
+>             elif errores:
+>                 r = "NO LANZO: la lambda fue llamada y fallo"
+>             else:
+>                 r = "NO LANZO: la lambda termino sin error, pero no arranco la Step Function"
+>         print("  =>", r)
+>         conteo[r] = conteo.get(r, 0) + 1
+>     print("\n== 5. Resumen")
+>     for r, n in sorted(conteo.items()):
+>         print(n, "|", r)
+>     if not conteo:
+>         print("no se guardo ningun horario en el periodo revisado")
+> print(f"ambiente: {AMB} | ahora {hora(AHORA)} Bogota | revisa {DIAS} dias")
+> print("\n== 1. Programaciones guardadas hoy en DynamoDB")
+> intentar(programaciones)
+> print("\n== 2. Horarios que siguen vivos")
+> intentar(horarios)
+> print("\n== 3. Ejecuciones de cada Step Function")
+> ejecuciones = intentar(maquinas)
+> for nombre, lista in sorted((ejecuciones or {}).items()):
+>     print(f"{nombre}: {len(lista)}")
+>     for e in lista[:5]:
+>         print(f"  {hora(e['startDate'])} | {e['status']} | {e['name']}")
+> print("\n== 4. Cada horario guardado y que paso a su hora")
+> eventos = intentar(historial)
+> if eventos is not None and ejecuciones is not None:
+>     intentar(revisar, eventos, ejecuciones)
+> PY
+~ $ python3 programaciones.py qa 7 | tee programaciones-qa.txt
+ambiente: qa | ahora 03/12 09:47:04 Bogota | revisa 7 dias
+
+== 1. Programaciones guardadas hoy en DynamoDB
+PRIMAS_ARL
+  activo=True | scheduleEstado=PROGRAMADO | scheduleState=ENABLED | periodoNegocio=202504
+  scheduleExpression=at(2026-12-03T08:43:00) | scheduleName=niif-qa-primas-arl | fechaActualizacion=2026-12-03T13:42:23Z
+EMISIONES
+  activo=True | scheduleEstado=PROGRAMADO | scheduleState=ENABLED | periodoNegocio=202607
+  scheduleExpression=at(2026-12-02T16:22:00) | scheduleName=niif-qa-emisiones-202608-20261120-163500 | fechaActualizacion=2026-12-02T21:20:48Z
+RESERVA_MATEMATICA_ARP
+  activo=True | scheduleEstado=PROGRAMADO | scheduleState=ENABLED | periodoNegocio=202605
+  scheduleExpression=at(2026-12-03T09:36:00) | scheduleName=niif-qa-reserva-matematica-arp | fechaActualizacion=2026-12-03T14:34:37Z
+PRIMAS_RENTAS
+  activo=True | scheduleEstado=PENDIENTE | scheduleState=ENABLED | periodoNegocio=202606
+  scheduleExpression=at(2026-11-01T09:00:00) | scheduleName=niif-qa-primas-rentas | fechaActualizacion=2026-10-02T05:40:53Z
+PRIMAS_ENDOSOS
+  activo=True | scheduleEstado=PENDIENTE | scheduleState=ENABLED | periodoNegocio=202606
+  scheduleExpression=at(2026-11-01T14:00:00) | scheduleName=niif-qa-primas-endosos | fechaActualizacion=2026-10-02T05:40:53Z
+RESERVA_MATEMATICA_RVI
+  activo=True | scheduleEstado=PROGRAMADO | scheduleState=ENABLED | periodoNegocio=202606
+  scheduleExpression=at(2026-11-30T18:23:00) | scheduleName=niif-qa-reserva-matematica-rvi | fechaActualizacion=2026-11-30T23:21:19Z
+PCR_VIDA
+  activo=True | scheduleEstado=PENDIENTE | scheduleState=ENABLED | periodoNegocio=202606
+  scheduleExpression=at(2026-11-07T14:05:00) | scheduleName=niif-qa-pcr-vida-202606-20261105T192655Z-c5d4d6C9 | fechaActualizacion=2026-11-06T19:20:41Z
+AUXILIOS_FUNERARIOS
+  activo=True | scheduleEstado=PROGRAMADO | scheduleState=ENABLED | periodoNegocio=202602
+  scheduleExpression=at(2026-12-01T10:54:00) | scheduleName=niif-qa-auxilios-funerarios-una-vez | fechaActualizacion=2026-12-01T15:53:01Z
+
+== 2. Horarios que siguen vivos
+horarios vivos: 0
+
+== 3. Ejecuciones de cada Step Function
+niif-qa-auxilios-funerarios: 1
+  01/12 10:54:33 | FAILED | auxilios-202602-auto-20261201T155433Z-366b0eed
+niif-qa-campos-unica-vez: 0
+niif-qa-emisiones: 1
+  27/11 11:16:29 | ABORTED | EMISIONES-202606-20261127T161627Z
+niif-qa-gestor-archivos: 0
+niif-qa-primas-arl: 2
+  03/12 08:43:29 | SUCCEEDED | arl-202504-auto-20261203T134329Z-0e6b1171
+  01/12 17:52:37 | ABORTED | arl-202606-auto-20261201T225237Z-006b0f4f
+niif-qa-primas-endosos: 0
+niif-qa-primas-previsional: 0
+niif-qa-primas-rentas: 0
+niif-qa-reserva-matematica-arp: 2
+  03/12 09:36:10 | FAILED | arp-202605-auto-20261203T143610Z-8d6b117e
+  30/11 11:47:31 | SUCCEEDED | arp-202606-auto-20261130T164731Z-606b0da8
+niif-qa-reserva-matematica-rvi: 2
+  30/11 18:23:14 | SUCCEEDED | rvi-202606-auto-20261130T232314Z-986b0e05
+  30/11 12:13:06 | FAILED | rvi-202606-auto-20261130T171306Z-5e6b0dae
+
+== 4. Cada horario guardado y que paso a su hora
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 27/11 11:15:15 (CreateSchedule) | at(2026-11-27T11:16:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=2, errores=0
+  niif-qa-emisiones: EMISIONES-202606-20261127T161627Z | ABORTED | 27/11 11:16:29
+  => LANZO la Step Function
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 27/11 11:22:50 (CreateSchedule) | at(2026-11-27T11:24:00) | ENABLED | llama a niif-qa-configuration-emisiones
+  => NO LANZO: la lambda de destino NO EXISTE
+
+niif-qa-reserva-matematica-arp
+  guardado 30/11 11:46:20 (CreateSchedule) | at(2026-11-30T11:47:00) | ENABLED | llama a niif-qa-configuration-reserva-matematica-arp
+  en los 15 min siguientes: llamadas a la lambda=1, errores=0
+  niif-qa-reserva-matematica-arp: arp-202606-auto-20261130T164731Z-606b0da8 | SUCCEEDED | 30/11 11:47:31
+  => LANZO la Step Function
+
+niif-qa-reserva-matematica-rvi
+  guardado 30/11 12:11:43 (CreateSchedule) | at(2026-11-30T12:13:00) | ENABLED | llama a niif-qa-configuration-reserva-matematica-rvi
+  en los 15 min siguientes: llamadas a la lambda=1, errores=0
+  niif-qa-reserva-matematica-rvi: rvi-202606-auto-20261130T171306Z-5e6b0dae | FAILED | 30/11 12:13:06
+  => LANZO la Step Function
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 30/11 15:03:57 (CreateSchedule) | at(2026-11-26T22:00:00) | ENABLED | llama a niif-qa-configuration-general
+  => HORA VENCIDA: se guardo despues de la hora programada
+
+niif-qa-reserva-matematica-rvi
+  guardado 30/11 18:21:19 (CreateSchedule) | at(2026-11-30T18:23:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=1, errores=0
+  niif-qa-reserva-matematica-rvi: rvi-202606-auto-20261130T232314Z-986b0e05 | SUCCEEDED | 30/11 18:23:14
+  => LANZO la Step Function
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 01/12 08:38:16 (CreateSchedule) | at(2026-12-01T08:40:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=3, errores=3
+  => NO LANZO: la lambda fue llamada y fallo
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 01/12 09:41:59 (CreateSchedule) | at(2026-12-01T09:43:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=6, errores=6
+  => NO LANZO: la lambda fue llamada y fallo
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 01/12 09:45:12 (CreateSchedule) | at(2026-12-01T09:46:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=4, errores=4
+  => NO LANZO: la lambda fue llamada y fallo
+
+niif-qa-auxilios-funerarios-una-vez
+  guardado 01/12 10:53:01 (CreateSchedule) | at(2026-12-01T10:54:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=1, errores=0
+  niif-qa-auxilios-funerarios: auxilios-202602-auto-20261201T155433Z-366b0eed | FAILED | 01/12 10:54:33
+  => LANZO la Step Function
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 01/12 15:28:43 (CreateSchedule) | at(2026-12-01T15:30:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=3, errores=3
+  => NO LANZO: la lambda fue llamada y fallo
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 01/12 17:34:37 (CreateSchedule) | at(2026-11-26T22:00:00) | ENABLED | llama a niif-qa-configuration-general
+  => HORA VENCIDA: se guardo despues de la hora programada
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 01/12 17:36:41 (CreateSchedule) | at(2026-12-01T17:38:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=5, errores=4
+  => NO LANZO: la lambda fue llamada y fallo
+
+niif-qa-primas-arl
+  guardado 01/12 17:49:58 (CreateSchedule) | at(2026-12-01T17:52:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=1, errores=0
+  niif-qa-primas-arl: arl-202606-auto-20261201T225237Z-006b0f4f | ABORTED | 01/12 17:52:37
+  => LANZO la Step Function
+
+niif-qa-emisiones-202608-20261120-163500
+  guardado 02/12 16:20:48 (CreateSchedule) | at(2026-12-02T16:22:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=3, errores=3
+  => NO LANZO: la lambda fue llamada y fallo
+
+niif-qa-primas-arl
+  guardado 03/12 08:42:23 (CreateSchedule) | at(2026-12-03T08:43:00) | ENABLED | llama a niif-qa-configuration-general
+  en los 15 min siguientes: llamadas a la lambda=1, errores=0
+  niif-qa-primas-arl: arl-202504-auto-20261203T134329Z-0e6b1171 | SUCCEEDED | 03/12 08:43:29
+  => LANZO la Step Function
+
+niif-qa-reserva-matematica-arp
+  guardado 03/12 09:34:37 (CreateSchedule) | at(2026-12-03T09:36:00) | ENABLED | llama a niif-qa-configuration-general
+  => AUN NO SE PUEDE SABER: no han pasado 15 minutos desde su hora
+
+== 5. Resumen
+1 | AUN NO SE PUEDE SABER: no han pasado 15 minutos desde su hora
+2 | HORA VENCIDA: se guardo despues de la hora programada
+7 | LANZO la Step Function
+1 | NO LANZO: la lambda de destino NO EXISTE
+6 | NO LANZO: la lambda fue llamada y fallo
