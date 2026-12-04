@@ -1,0 +1,29 @@
+{
+  "resourceType": "glue",
+  "resource": "startJobRun.sync",
+  "error": "States.TaskFailed",
+  "cause": {
+    "AllocatedCapacity": 4,
+    "Arguments": {
+      "--RUTA_CONFIG_EXTRACCION": "s3://niif-qa-assets/primas-rentas/config_extraccion_primas_rentas.json"
+    },
+    "Attempt": 0,
+    "CompletedOn": 1796347010559,
+    "DPUSeconds": 3936,
+    "ErrorMessage": "ValueError: general/anp_distribucion_vig_pension: claves sin respaldo en su lote Bronze/Silver. No se excluye. Muestra: [Row(NID_DISTRIBUCION_VIGENCIA=Decimal('642926'), _lote_respaldo=1795038161), Row(NID_DISTRIBUCION_VIGENCIA=Decimal('71024'), _lote_respaldo=1795038161), Row(NID_DISTRIBUCION_VIGENCIA=Decimal('494599'), _lote_respaldo=1795038161)]",
+    "ExecutionTime": 984,
+    "GlueVersion": "4.0",
+    "Id": "jr_341d446c3ba23aac04f2c2809e7f2132c25a6d2ba34b442a51d6bfd4003ca209",
+    "JobMode": "SCRIPT",
+    "JobName": "niif-qa-extraccion-estandar-optimized",
+    "JobRunState": "FAILED",
+    "LastModifiedOn": 1796347010559,
+    "LogGroupName": "/aws-glue/jobs",
+    "MaxCapacity": 4,
+    "NumberOfWorkers": 4,
+    "PredecessorRuns": [],
+    "StartedOn": 1796346006717,
+    "Timeout": 2880,
+    "WorkerType": "G.1X"
+  }
+}
