@@ -1,0 +1,73 @@
+~ $ export AWS_PAGER=""
+~ $ echo "== 1. Ultima escritura de cada tabla"
+== 1. Ultima escritura de cada tabla
+~ $ for t in general/alfaprd_general_anp_movimientos_pago general/alfaprd_general_anp_distribucion_vig_pension general/alfaprd_general_anp_pensiones prv/alfaprd_prv_prv_rentas; do
+>   for c in bronce silver; do
+>     echo "$c $t: $(aws s3 ls "s3://alfa-datalake-qa-$c/niif/ALFAPRD/$t/" | grep parquet | awk '{print $1,$2}' | sort | sed -n '1p;$p' | tr '\n' '|')"
+>   done
+> done
+bronce general/alfaprd_general_anp_movimientos_pago: 2026-11-20 18:24:26|2026-11-20 18:24:41|
+silver general/alfaprd_general_anp_movimientos_pago: 2026-11-18 22:48:25|2026-11-20 18:38:41|
+bronce general/alfaprd_general_anp_distribucion_vig_pension: 2026-12-04 01:55:26|2026-12-04 01:55:28|
+silver general/alfaprd_general_anp_distribucion_vig_pension: 2026-11-18 22:48:49|2026-11-20 18:38:49|
+bronce general/alfaprd_general_anp_pensiones: 2026-12-04 01:55:39|2026-12-04 01:55:39|
+silver general/alfaprd_general_anp_pensiones: 2026-11-18 22:48:53|2026-11-20 18:38:54|
+bronce prv/alfaprd_prv_prv_rentas: 2026-12-04 02:05:44|2026-12-04 02:05:46|
+silver prv/alfaprd_prv_prv_rentas: 2026-11-18 22:48:58|2026-11-20 18:39:00|
+~ $ echo "== 2. Llaves guardadas por segmento"
+== 2. Llaves guardadas por segmento
+~ $ for s in general_anp_movimientos_pago general_anp_distribucion_vig_pension general_anp_pensiones prv_prv_rentas; do
+>   echo "$s:"; aws s3 ls "s3://niif-qa-assets/segmentos/niif17_202606_alfaprd_$s/llaves/"
+> done
+general_anp_movimientos_pago:
+                           PRE lote_cargue_id=1795038161/
+general_anp_distribucion_vig_pension:
+                           PRE lote_cargue_id=1795038161/
+general_anp_pensiones:
+                           PRE lote_cargue_id=1795038161/
+prv_prv_rentas:
+                           PRE lote_cargue_id=1795038161/
+~ $ echo "== 3. Ejecuciones desde el 18 nov (Rentas, RVI, Auxilios, Endosos)"
+== 3. Ejecuciones desde el 18 nov (Rentas, RVI, Auxilios, Endosos)
+~ $ aws stepfunctions list-state-machines --query 'stateMachines[].stateMachineArn' --output text | tr '\t' '\n' | grep -iE 'niif-qa' | grep -iE 'rentas|rvi|auxilio|endosos' | while read -r a; do
+>   aws stepfunctions list-executions --state-machine-arn "$a" --max-results 100 --query "executions[?startDate>='2026-11-18'].[startDate,stopDate,status,name]" --output text | sed "s|^|${a##*:} |"
+> done | sort -k2
+niif-qa-reserva-matematica-rvi 2026-11-18T14:20:36.680000+00:00 2026-11-18T16:29:24.988000+00:00        FAILED  rvi-202606-auto-20261118T142036Z-9c6afdb4
+niif-qa-auxilios-funerarios 2026-11-18T15:26:30.140000+00:00    2026-11-18T16:28:40.072000+00:00        FAILED  auxilios-202512-auto-20261118T152630Z-be6afdc3
+niif-qa-auxilios-funerarios 2026-11-18T19:18:32.470000+00:00    2026-11-18T19:55:50+00:00       SUCCEEDED       auxilios-202512-auto-20261118T191832Z-246afdf9
+niif-qa-reserva-matematica-rvi 2026-11-18T19:43:38.382000+00:00 2026-11-18T20:33:32.229000+00:00        SUCCEEDED       rvi-202606-auto-20261118T194338Z-cb6afdff
+niif-qa-primas-rentas 2026-11-18T21:42:04.021000+00:00  2026-11-18T21:55:40.003000+00:00        FAILED  rentas-202606-auto-20261118T214203Z-ba6afe1b
+niif-qa-primas-endosos 2026-11-18T21:42:26.182000+00:00 2026-11-18T21:59:39.194000+00:00        SUCCEEDED       endosos-202606-auto-20261118T214225Z-be6afe1b
+niif-qa-primas-rentas 2026-11-18T22:04:40.093000+00:00  2026-11-18T22:23:08.507000+00:00        FAILED  rentas-202606-auto-20261118T220439Z-fb6afe20
+niif-qa-primas-rentas 2026-11-18T22:24:26.985000+00:00  2026-11-18T22:49:47.800000+00:00        FAILED  rentas-202606-auto-20261118T222426Z-0a6afe25
+niif-qa-primas-endosos 2026-11-18T22:44:46.621000+00:00 2026-11-18T23:01:54.317000+00:00        SUCCEEDED       endosos-202606-auto-20261118T224446Z-fe6afe2a
+niif-qa-primas-rentas 2026-11-18T23:13:43.147000+00:00  2026-11-19T00:22:58.174000+00:00        SUCCEEDED       rentas-202606-auto-20261118T231343Z-b36afe30
+niif-qa-primas-endosos 2026-11-19T13:19:30.141000+00:00 2026-11-19T13:34:56.514000+00:00        SUCCEEDED       endosos-202606-auto-20261119T131929Z-396afef7
+niif-qa-primas-rentas 2026-11-19T13:32:18.065000+00:00  2026-11-19T14:08:50.105000+00:00        FAILED  rentas-202606-auto-20261119T133217Z-f16afefa
+niif-qa-primas-rentas 2026-11-19T14:44:09.074000+00:00  2026-11-19T15:56:44.236000+00:00        SUCCEEDED       rentas-202606-auto-20261119T144408Z-336aff0b
+niif-qa-auxilios-funerarios 2026-11-19T19:54:13.179000+00:00    2026-11-19T20:37:37.665000+00:00        SUCCEEDED       auxilios-202601-auto-20261119T195413Z-136aff53
+niif-qa-primas-rentas 2026-11-19T20:40:45.176000+00:00  2026-11-19T21:24:30.382000+00:00        SUCCEEDED       rentas-202601-auto-20261119T204045Z-ed6aff5e
+niif-qa-primas-endosos 2026-11-19T21:28:51.231000+00:00 2026-11-19T21:33:52.382000+00:00        FAILED  endosos-202601-auto-20261119T212851Z-ee6aff69
+niif-qa-primas-endosos 2026-11-19T21:38:28.966000+00:00 2026-11-19T21:55:01.353000+00:00        SUCCEEDED       endosos-202601-auto-20261119T213828Z-9f6aff6c
+niif-qa-primas-endosos 2026-11-19T22:00:44.384000+00:00 2026-11-19T22:25:43.747000+00:00        SUCCEEDED       endosos-202602-auto-20261119T220044Z-4a6aff71
+niif-qa-primas-rentas 2026-11-19T22:31:45.283000+00:00  2026-11-19T23:09:09.545000+00:00        SUCCEEDED       rentas-202602-auto-20261119T223145Z-1e6aff78
+niif-qa-primas-rentas 2026-11-19T23:30:36.251000+00:00  2026-11-20T00:20:53.027000+00:00        SUCCEEDED       rentas-202603-auto-20261119T233036Z-d56aff86
+niif-qa-primas-endosos 2026-11-20T00:35:18.190000+00:00 2026-11-20T00:58:06.743000+00:00        SUCCEEDED       endosos-202603-auto-20261120T003518Z-546aff95
+niif-qa-primas-rentas 2026-11-20T16:32:11.587000+00:00  2026-11-20T17:12:19.917000+00:00        SUCCEEDED       rentas-202604-auto-20261120T163211Z-df6b0076
+niif-qa-primas-endosos 2026-11-20T17:20:48.128000+00:00 2026-11-20T17:44:07.668000+00:00        SUCCEEDED       endosos-202604-auto-20261120T172047Z-3b6b0081
+niif-qa-primas-rentas 2026-11-20T18:12:09.403000+00:00  2026-11-20T18:49:47.548000+00:00        SUCCEEDED       rentas-202605-auto-20261120T181209Z-886b008d
+niif-qa-primas-endosos 2026-11-20T19:37:30.037000+00:00 2026-11-20T19:55:07.454000+00:00        SUCCEEDED       endosos-202605-auto-20261120T193729Z-e86b00a1
+niif-qa-reserva-matematica-rvi 2026-11-30T17:13:06.767000+00:00 2026-11-30T17:58:48.916000+00:00        FAILED  rvi-202606-auto-20261130T171306Z-5e6b0dae
+niif-qa-reserva-matematica-rvi 2026-11-30T23:23:14.640000+00:00 2026-12-01T00:24:13.281000+00:00        SUCCEEDED       rvi-202606-auto-20261130T232314Z-986b0e05
+niif-qa-auxilios-funerarios 2026-12-01T15:54:33.347000+00:00    2026-12-01T16:08:34.398000+00:00        FAILED  auxilios-202602-auto-20261201T155433Z-366b0eed
+niif-qa-primas-rentas 2026-12-04T01:00:06.458000+00:00  2026-12-04T01:19:15.759000+00:00        FAILED  rentas-202606-auto-20261204T010006Z-786b1210
+niif-qa-auxilios-funerarios 2026-12-04T01:35:24.277000+00:00    2026-12-04T01:44:15.196000+00:00        FAILED  auxilios-202602-auto-20261204T013524Z-4a6b1218
+niif-qa-reserva-matematica-rvi 2026-12-04T01:52:40.411000+00:00 2026-12-04T04:30:06.021000+00:00        SUCCEEDED       rvi-202606-auto-20261204T015240Z-b86b121c
+~ $ echo "== 4. Lote de la ultima extraccion de RVI, Auxilios y Rentas"
+== 4. Lote de la ultima extraccion de RVI, Auxilios y Rentas
+~ $ for m in reserva-matematica-rvi auxilios-funerarios primas-rentas; do
+>   echo "$m: $(aws s3 cp "s3://niif-qa-assets/$m/parametros_extraccion.json" - | python3 -c 'import json,sys; p=json.load(sys.stdin); print({k:p.get(k) for k in ("periodo_negocio","lote_cargue_id")})')"
+> done
+reserva-matematica-rvi: {'periodo_negocio': '202606', 'lote_cargue_id': 1796349214}
+auxilios-funerarios: {'periodo_negocio': '202602', 'lote_cargue_id': 1796348170}
+primas-rentas: {'periodo_negocio': '202606', 'lote_cargue_id': 1796346058}
