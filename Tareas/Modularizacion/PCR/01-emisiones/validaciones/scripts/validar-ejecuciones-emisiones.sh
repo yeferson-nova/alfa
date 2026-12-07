@@ -13,7 +13,7 @@ fi
 
 SALIDA="$HOME/validacion-emisiones-$AMBIENTE-$(date -u +%Y%m%dT%H%M%SZ).txt"
 python3 - "$AMBIENTE" "$DESDE" "$HORAS_ALERTA" <<'PY' | tee "$SALIDA"
-import json, sys
+import hashlib, json, sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 
@@ -31,7 +31,15 @@ STREAM_EVENTOS = "eventos/EMISIONES/%s/%s"
 DESDE_UTC = datetime.strptime(DESDE, "%Y-%m-%d").replace(tzinfo=BOGOTA).astimezone(timezone.utc)
 ACTIVOS = ("STARTING", "RUNNING", "STOPPING", "WAITING")
 
-glue, sfn, logs, sts = (boto3.client(n, region_name=REGION) for n in ("glue", "stepfunctions", "logs", "sts"))
+glue, sfn, logs, sts, s3, trail = (boto3.client(n, region_name=REGION) for n in ("glue", "stepfunctions", "logs", "sts", "s3", "cloudtrail"))
+CONOCIDOS = {
+    "EMISIONES_INICIO", "FASE_INICIO", "TABLA_FIN", "JDBC_PARTICIONADA", "CASO_EXTRACCION_OK", "EMISIONES_EXTRACCION_OK",
+    "EJECUCION_ID_RESUELTO", "CHECKPOINT_REUTILIZADO", "CONCURRENCIA_APLICADA", "CONTEXTO_SPARK_CARGADO",
+    "FILTRO_SPARK_APLICADO", "EQUIVALENCIA_FILTRO_SPARK", "COMPONENTE_INICIO", "COMPONENTE_FIN", "PASO_INICIO",
+    "PASO_FIN", "ERROR_CLASIFICADO", "METRICAS",
+}
+SOLO_MODULAR = {"CONCURRENCIA_APLICADA", "PASO_INICIO", "PASO_FIN", "COMPONENTE_INICIO", "COMPONENTE_FIN", "EJECUCION_ID_RESUELTO"}
+RUIDO_ERROR = ("AnalyzerLogHelper", "/usr/bin/java", "GlueExceptionAnalysisListener")
 
 
 def hora(valor):
@@ -162,9 +170,19 @@ def revisar_fases(eventos):
         return
     for e in fases:
         f = fin_fase.get((e.get("caso"), e.get("fase")))
-        estado = "%s en %s" % (f.get("resultado"), minutos(f.get("duracion_ms"))) if f else "SIN TERMINAR"
+        cerradas = {str(t.get("tabla_relativa", "")).strip("/").split("/")[-1].upper() for t in eventos
+                    if t["evento"] == "TABLA_FIN" and t.get("caso") == e.get("caso")}
+        pendientes = [t for t in (e.get("tablas") or []) if str(t).upper() not in cerradas]
+        if f:
+            estado = "%s en %s" % (f.get("resultado"), minutos(f.get("duracion_ms")))
+        elif not pendientes:
+            estado = "TABLAS CON TABLA_FIN"
+        else:
+            estado = "SIN TERMINAR"
         print("     %-12s fase %-4s modo %-17s concurrencia %-3s tablas %-3d inicio %s  %s" % (
             e.get("caso"), e.get("fase"), e.get("modo"), e.get("concurrencia_jdbc"), len(e.get("tablas") or []), hora(e["_ms"]), estado))
+        if estado == "SIN TERMINAR":
+            print("       tablas de la fase sin TABLA_FIN: %s" % pendientes)
 
 
 def revisar_tablas(eventos):
@@ -198,7 +216,15 @@ def pasos_abiertos(eventos):
 
 def revisar_abiertos(eventos, fin_ms):
     print("\n  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)")
-    abiertos = pasos_abiertos(eventos)
+    con_fin = {(e.get("caso"), e.get("tabla_relativa")) for e in eventos if e["evento"] == "TABLA_FIN"}
+    abiertos = []
+    for llave, ms in pasos_abiertos(eventos):
+        if llave[0] == "extraer_tabla" and (llave[1], llave[3]) in con_fin:
+            print("     %s/%s: sin PASO_FIN pero con TABLA_FIN, se da por terminada" % (llave[1], llave[3]))
+        else:
+            abiertos.append((llave, ms))
+    if not any(e["evento"] in SOLO_MODULAR for e in eventos):
+        print("     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.")
     if not abiertos:
         print("     Ninguno.")
         return []
@@ -220,7 +246,7 @@ def revisar_errores(eventos, jr):
     if not errores and not avisos:
         print("     Sin ERROR_CLASIFICADO ni ADVERTENCIA_ en los eventos.")
     lineas = [e["message"].strip() for e in eventos_del_stream(GRUPO_ERROR, jr, patron='?Traceback ?Exception ?"Error:" ?ERROR', max_paginas=20)]
-    lineas = [l for l in lineas if " WARN " not in l][-8:]
+    lineas = [l for l in lineas if " WARN " not in l and not any(r in l for r in RUIDO_ERROR)][-8:]
     if lineas:
         print("     Ultimas lineas de error en %s:" % GRUPO_ERROR)
         for l in lineas:
@@ -229,6 +255,14 @@ def revisar_errores(eventos, jr):
 
 def revisar_cierre(eventos, fin_ms, estado):
     print("\n  7. CIERRE")
+    otros = sorted({e["evento"] for e in eventos if e["evento"] not in CONOCIDOS and not str(e["evento"]).startswith("ADVERTENCIA_")})
+    if otros:
+        print("     Eventos que no existen en el codigo modular: %s" % otros)
+    if eventos:
+        print("     Ultimos eventos (completos):")
+        for e in eventos[-8:]:
+            dato = {k: v for k, v in e.items() if k not in ("_ms", "tablas", "datasets_extraidos", "runtimes", "casos")}
+            print("       %s %s" % (hora(e["_ms"]), json.dumps(dato, ensure_ascii=False, default=str)[:400]))
     casos_ok = [e.get("nombre_caso") for e in eventos if e["evento"] == "CASO_EXTRACCION_OK"]
     total_ok = any(e["evento"] == "EMISIONES_EXTRACCION_OK" for e in eventos)
     comp = next((e for e in eventos if e["evento"] == "COMPONENTE_FIN"), None)
@@ -254,6 +288,11 @@ def diagnostico(run, eventos, abiertos, horas):
         return "Quedo leyendo %s. Si no hay error, la consulta a Oracle no respondio: el DBA revisa la sesion del usuario del job." % ", ".join("%s/%s" % (k[1], k[3]) for k in tablas_abiertas)
     if contextos:
         return "Quedo cargando el contexto %s." % ", ".join("%s/%s" % (k[1], k[4]) for k in contextos)
+    fases_abiertas = [e for e in eventos if e["evento"] == "FASE_INICIO"]
+    if fases_abiertas and estado != "SUCCEEDED" and not any(e["evento"] in SOLO_MODULAR for e in eventos):
+        ultima = fases_abiertas[-1]
+        return "Ultima fase iniciada: %s fase %s con tablas %s; el ultimo evento fue %s. Si no hay error, la lectura de Oracle no respondio." % (
+            ultima.get("caso"), ultima.get("fase"), ultima.get("tablas"), eventos[-1]["evento"])
     if any(e["evento"] == "ERROR_CLASIFICADO" for e in eventos):
         return "Fallo con error clasificado (ver punto 6)."
     if estado == "SUCCEEDED":
@@ -279,6 +318,8 @@ def revisar_job(run):
         print("  ErrorMessage: %s" % run["ErrorMessage"][:500])
     eventos, origen = eventos_del_job(jr)
     print("  Eventos leidos: %d (origen: %s)" % (len(eventos), origen))
+    version = version_ejecucion(eventos, origen)
+    print("  VERSION DEL CODIGO EN ESTA EJECUCION: %s" % version)
     revisar_identidad(eventos)
     revisar_modo(eventos)
     revisar_paralelo_observado(eventos)
@@ -290,7 +331,7 @@ def revisar_job(run):
     revisar_cierre(eventos, fin_ms, estado)
     texto = diagnostico(run, eventos, abiertos, horas)
     print("\n  DIAGNOSTICO: %s" % texto)
-    return {"jr": jr, "estado": estado, "inicio": hora(inicio), "duracion": duracion(segundos), "alerta": bool(marca), "diagnostico": texto}
+    return {"version": version, "jr": jr, "estado": estado, "inicio": hora(inicio), "duracion": duracion(segundos), "alerta": bool(marca), "diagnostico": texto}
 
 
 def jobs_desde():
@@ -354,7 +395,14 @@ def revisar_mallas():
                 if jr:
                     jobs_por_malla[jr] = e["name"]
                 if tipo != "TaskSubmitted" and tipo != "TaskSucceeded":
-                    print("    %s: %s | %s" % (tipo, detalle.get("error"), str(detalle.get("cause"))[:400]))
+                    try:
+                        causa = json.loads(detalle.get("cause") or "{}")
+                    except ValueError:
+                        causa = {}
+                    if isinstance(causa, dict) and causa.get("JobName"):
+                        print("    %s: job %s %s %s | %s" % (tipo, causa.get("JobName"), causa.get("Id"), causa.get("JobRunState"), str(causa.get("ErrorMessage"))[:600]))
+                    else:
+                        print("    %s: %s | %s" % (tipo, detalle.get("error"), str(detalle.get("cause"))[:600]))
             if tipo in ("ExecutionAborted", "ExecutionFailed", "ExecutionTimedOut", "ExecutionRedriven"):
                 print("    %s %s" % (tipo, hora(ev["timestamp"])))
         for nombre, entro in abiertos.items():
@@ -362,6 +410,72 @@ def revisar_mallas():
     if not ejecuciones:
         print("  Sin ejecuciones desde %s." % DESDE)
     return jobs_por_malla
+
+
+def leer_s3(uri):
+    b, k = uri[5:].split("/", 1)
+    o = s3.get_object(Bucket=b, Key=k)
+    return o["Body"].read(), o["LastModified"]
+
+
+def revisar_codigo_actual(definicion, defecto):
+    titulo("VERSION DEL CODIGO QUE TIENE HOY EL JOB")
+    print("  Definicion del job modificada por ultima vez: %s" % hora(definicion.get("LastModifiedOn")))
+    script = definicion.get("Command", {}).get("ScriptLocation", "")
+    try:
+        cuerpo, fecha = leer_s3(script)
+    except (ClientError, ValueError) as error:
+        print("  No se pudo leer el script %s: %s" % (script, error))
+        return
+    texto = cuerpo.decode("utf-8", "replace")
+    lineas = texto.count("\n") + 1
+    if "emissions_extraction" in texto and lineas < 50:
+        version = "MODULAR (la nuestra): el script solo llama al paquete emissions_extraction"
+    elif "ESCRITURA_INICIO" in texto:
+        version = "NO MODULAR Y DISTINTA DEL ORIGINAL: escribe ESCRITURA_INICIO, que no esta en la copia del original"
+    elif '"evento":"FASE_INICIO"' in texto.replace(" ", ""):
+        version = "NO MODULAR: parece el job original anterior a la modularizacion (853 lineas en la copia de referencia)"
+    else:
+        version = "NO RECONOCIDA"
+    print("  Script : %s" % script)
+    print("           modificado %s | %d lineas | %d bytes | md5 %s" % (hora(fecha), lineas, len(cuerpo), hashlib.md5(cuerpo).hexdigest()))
+    print("  VERSION: %s" % version)
+    for uri in [u for u in defecto.get("--extra-py-files", "").split(",") if u.startswith("s3://")]:
+        try:
+            cuerpo, fecha = leer_s3(uri)
+            print("  Modulos: %s | modificado %s | %d bytes" % (uri, hora(fecha), len(cuerpo)))
+        except ClientError as error:
+            print("  Modulos: %s | no se pudo leer: %s" % (uri, error.response["Error"]["Code"]))
+    if "emissions_extraction" in texto and "--extra-py-files" not in defecto:
+        print("  AVISO: el script es modular pero el job no tiene --extra-py-files: fallara con ModuleNotFoundError.")
+
+
+def revisar_cambios_job():
+    print("\n  Cambios a la definicion del job desde 3 dias antes de %s (CloudTrail):" % DESDE)
+    try:
+        encontrados = []
+        for pagina in trail.get_paginator("lookup_events").paginate(
+                LookupAttributes=[{"AttributeKey": "ResourceName", "AttributeValue": JOB}],
+                StartTime=DESDE_UTC - timedelta(days=3)):
+            for e in pagina["Events"]:
+                if e["EventName"] in ("UpdateJob", "CreateJob", "DeleteJob"):
+                    detalle = json.loads(e.get("CloudTrailEvent", "{}"))
+                    emisor = detalle.get("userIdentity", {}).get("sessionContext", {}).get("sessionIssuer", {}).get("userName", "-")
+                    encontrados.append("    %s %s | rol %s" % (hora(e["EventTime"]), e["EventName"], emisor))
+        print("\n".join(sorted(encontrados)) if encontrados else "    Ninguno en CloudTrail.")
+    except ClientError as error:
+        print("    No se pudo consultar CloudTrail: %s" % error.response["Error"]["Code"])
+
+
+def version_ejecucion(eventos, origen):
+    nombres = {e["evento"] for e in eventos}
+    if nombres & SOLO_MODULAR or origen == "stream de eventos":
+        return "MODULAR (nuestra)"
+    if "ESCRITURA_INICIO" in nombres:
+        return "NO MODULAR, distinta del original (tiene ESCRITURA_INICIO)"
+    if nombres:
+        return "NO MODULAR (eventos como el original)"
+    return "SIN EVENTOS: no se puede saber"
 
 
 print("Validacion de Emisiones | ambiente %s | desde %s (Bogota) | alerta > %s h | %s" % (
@@ -374,6 +488,8 @@ defecto = definicion.get("DefaultArguments", {})
 print("Job %s | Glue %s | %s x %s | timeout %s min | --extra-py-files %s" % (
     JOB, definicion.get("GlueVersion"), definicion.get("NumberOfWorkers"), definicion.get("WorkerType"),
     definicion.get("Timeout"), defecto.get("--extra-py-files", "NO CONFIGURADO")))
+revisar_codigo_actual(definicion, defecto)
+revisar_cambios_job()
 
 jobs_por_malla = revisar_mallas()
 resumen = []
@@ -386,8 +502,8 @@ titulo("RESUMEN")
 if not resumen:
     print("  Sin ejecuciones del job desde %s." % DESDE)
 for f in resumen:
-    print("  %s %-9s %s %-12s %s malla %s\n      %s" % (
-        "!!" if f["alerta"] or f["estado"] != "SUCCEEDED" else "  ", f["estado"], f["inicio"], f["duracion"], f["jr"], f["malla"], f["diagnostico"]))
+    print("  %s %-9s %s %-12s %s malla %s\n      Version: %s\n      %s" % (
+        "!!" if f["alerta"] or f["estado"] != "SUCCEEDED" else "  ", f["estado"], f["inicio"], f["duracion"], f["jr"], f["malla"], f["version"], f["diagnostico"]))
 PY
 echo
 echo "Salida guardada en: $SALIDA"
