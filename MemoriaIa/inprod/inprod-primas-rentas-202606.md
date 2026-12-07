@@ -1,7 +1,7 @@
 ---
 tipo: inprod
 estado: vigente
-actualizado: 2026-11-19
+actualizado: 2026-12-04
 ---
 # Incidente: Primas Rentas 202606 con 75.181 registros en Silver frente a 401 del SQL de composición
 
@@ -133,6 +133,21 @@ Lectura: `expedidas_en_el_periodo` cerca de 401 confirma PR-1; `rentas_distintas
   - Falta: saber si es el servidor o la red. Julio: `COUNT(*)` con `FULL` y `SET TIMING ON` durante una corrida. DBA: eventos de espera ASH (`dba_hist_active_sess_history`) del 19 nov 09:44–10:25 hora Colombia. El usuario de Julio no tiene acceso a `v$` ni a `DBA_HIST`.
 - Scripts y comandos: `Tareas\Fixs\primasRentas\medir-tiempos-rentas.sh` (`{dev|qa} {todo|comparar|cruce}`). Los logs de Spark del job están en `sparkHistoryLogs/` del bucket de assets de Glue (`--enable-spark-ui` activo) y el bucket `niif-qa-assets` tiene versionado, que guarda el `parametros_extraccion.json` de cada corrida.
 - **Propuestas de brecha (sin ID, falta la confirmación del usuario):** `Retry` ante throttling en los `Consultar*`; `ResultPath` del registro de fallos; tablas generales compartidas que se sobrescriben entre mallas; lectura de Oracle por una sola conexión y sin filtro (costo y tiempo).
+
+## 9. QA (2026-12-04 01:00 UTC): la extracción falla al volver a ejecutar
+- **Síntoma:** `niif-qa-extraccion-estandar-optimized` falla con `general/anp_distribucion_vig_pension: claves sin respaldo en su lote Bronze/Silver` (lote 1795038161, del 18 nov). Evidencia: `Tareas\Fixs\primasRentas\FixEncontrado\1.txt`.
+- **No es el SCD (comprobado en código):** falla antes de Silver y de Gold, y `scd.py` solo escribe en la ruta de Gold, su control y `parametros_extraccion.json`. El error sale de `aplicar_exclusion_llaves_segmento` (`extraccion_estandar_optimized.py`), que ya estaba antes de nuestros cambios.
+- **Causa: ARQ-70 y ARQ-71, la misma familia de [[inprod-rvi-lotes-ausentes-qa-20261130]].**
+  - Bronce: una sola carpeta por tabla para Rentas, RVI, Auxilios y Endosos. Se reescribió varias veces después del 18 nov (Rentas de otros periodos, RVI) y ya no tiene el lote 1795038161; las llaves del segmento 202606 siguen apuntando a él (`2.txt`).
+  - Silver: el lote está en la raíz de la tabla (hay archivos del 18 nov). La remediación de QA (versión del 27 nov, no es nuestra) escribe ahora en `caso_uso=<caso>/data/` dentro de la misma tabla. **Cuando existe una carpeta `caso_uso=`, Spark ignora los archivos de la raíz**, y la extracción deja de ver el lote.
+  - RVI terminó bien el 1 dic 00:24 UTC y Rentas 202606 falló el 4 dic 01:16 UTC. `ANP_MOVIMIENTOS_PAGO` pasó porque el 30 nov se copió ese lote a `caso_uso=reserva_matematica_rvi/data/`.
+  - Comprobado en local (2026-12-04) con la función real `aplicar_exclusion_llaves_segmento` y Spark 3.5.5 (Glue 4.0 usa 3.3): solo raíz, pasa; raíz más `caso_uso=` con otro lote, mismo error de QA; `caso_uso=` con el lote copiado, pasa.
+  - Julio confirma que Reserva Matemática y Rentas comparten tablas. Falta ver en QA que exista `caso_uso=` en `anp_distribucion_vig_pension`.
+- **Alcance:** volver a ejecutar Rentas en cualquier periodo ya extraído antes del cambio (202601 a 202606) queda expuesto, y también Endosos y Auxilios.
+- **Autoría del cambio de ruta (revisado en Git el 2026-12-04):** ninguna rama ni parche nuestro modifica `remediacion_estandar.py`; los 3 commits del 27 nov donde aparece son copias (`sync:`) de `develop`, `quality` y `main` del corporativo. Entró al corporativo entre `0af0ca8` (18 nov) y `831a630` en `develop` o `c7ff4ac` en `quality` (21 nov). Autor: por confirmar con el `git log` del repo corporativo.
+- **Ya está en `main` corporativo (`e3c8032`, 26 nov) y probablemente en PRD:** el script de PRD, subido el 26 nov 21:02 UTC, pesa 25.964 bytes, igual que esa versión (la anterior, 24.090). El ETag no coincide con el md5; falta comparar el contenido.
+- **Para destrabar (propuesta):** copiar el lote 1795038161 de la raíz de Silver a `caso_uso=primas_rentas/data/` en las 5 tablas segmentadas de Rentas. Copiarlo solo para la extracción no alcanza: la remediación lo busca en la carpeta de su propio caso.
+- **Arreglo de fondo (sin decidir):** extracción y remediación con la misma ruta Silver, y Bronce sin `overwrite` de toda la tabla compartida.
 
 ## Hallazgo lateral: Primas Endosos (fuera de este fix)
 - En QA, `scd_primas_endosos` tiene **1 llave duplicada** entre los vigentes (llave `nid_renta`) y 0 llaves vacías. Una renta puede tener varios endosos, así que `nid_renta` sola podría no ser la llave correcta. Por revisar: el JSON del SCD de endosos y qué renta está duplicada. Las otras 5 tablas de Gold de QA tienen 0 duplicados y 0 llaves vacías.

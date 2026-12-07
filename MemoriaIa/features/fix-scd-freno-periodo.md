@@ -1,7 +1,7 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-12-03
+actualizado: 2026-12-04
 ---
 # Fix Primas ARL: SCD por periodo, extracción y calidad del código
 
@@ -51,8 +51,11 @@ Todo el desarrollo de código en 7 días hábiles, del 17 al 25 de noviembre de 
 - **Síntoma (202603):** cierre ARP y correo de QA del 27 oct: 2.066 registros y 2.637.205.000. Correo del 23 nov: 706 y 2.416.419.900. Faltan 1.360 registros y 220.785.100. Evidencia: `Tareas\Fixs\primasARL\FixArl03-12-26\`.
 - **Comprobado en código:** la extracción filtra `PERIODO = 'P'`; la certificación (`primasArl.json`) suma `per_proceso_point = 'P'`, que Silver saca de `FEC_PROCESO_POINT`; la SQL de negocio filtra `FEC_PROCESO_POINT`. Con `=` no entran los endosos de otro `PERIODO` procesados en Point en P. Es la decisión del 2026-11-19 sobre el `where`, no la lógica de `scd.py` (solo inactiva lo que no llega).
 - **Confirmado en DEV (2026-12-03, `validar-cifras-arl-dev.sh`):** Gold de DEV (cargado con `<=`) da 2.066 y 2.637.205.000, igual al cierre. Los endosos expedidos en 202603 suman exactamente 2.416.419.900, la cifra del correo; los 1.334 expedidos entre 201511 y 202602 suman 220.785.100, la diferencia. Sin explicar: 732 expedidos en 202603 frente a 706 del correo (26 registros que netean 0). El control de DEV es del 18 nov (202605), así que el correo del 23 nov no salió de DEV; falta mirar QA.
+- **Prueba en DEV, primer intento (2026-12-03 20:42 UTC):** la lambda publicó bien `TO_CHAR(...) = '202603'` y la extracción terminó; la Step Function falló después, en el crawler de Bronce, por `Rate exceeded` de Glue (límite de llamadas, ajeno al filtro). `startCrawler` y `getCrawler` no tienen `Retry` en `niif_sfn_primas_arl.json`: un límite momentáneo tumba la malla (decisión del usuario 2026-12-03: la IaC es de solo lectura para nosotros, no se toca; se espera y se vuelve a ejecutar).
+- **Validado en DEV (2026-12-03 21:33 UTC, `arl-202603-auto-20261203T210211Z-60a7e14c`, `SUCCEEDED`):** con el filtro por `FEC_PROCESO_POINT` entran 2.066 endosos y Gold queda con 2.066 activos y 2.637.205.000, solo 202603; 1.199.278 de otros periodos a inactivos, 0 versiones nuevas. El segundo intento recuperó de Bronce lo extraído en el primero. Falta ver la cifra en el correo, QA y Git (`config_extraccion_primas_arl.json` y su plantilla siguen con `PERIODO =`).
 - **Riesgo hallado:** `config_extraccion` y `parametros_extraccion.json` de DEV se reescribieron el 2026-12-03 14:55 UTC con el contenido de Git (lote de julio de 2026): el despliegue de `cfg-datalake-niif-config-s3` pisa el estado de la última ejecución. DEV quedó con `=` en S3 y `<= '202606'` en DynamoDB.
-- **Propuesta (script `cambiar-filtro-arl.sh`, probado solo con datos simulados; falta decisión del usuario):** `TO_CHAR(FEC_PROCESO_POINT,'YYYYMM') = 'P'` en `cnf-mallas`. Probado con `_resolver_where_periodo` de las dos lambdas: avanza de periodo sin cambiar código. Un rango `FEC_PROCESO_POINT >= DATE ...` **se queda congelado** en el primer mes (la regex no conoce esa columna y los marcadores se pierden al guardar). Al volver a ejecutar un periodo, la exclusión por llave conserva la versión vieja del endoso (EXT-02): revisar los segmentos.
+- **Decisión de negocio (Julio, 2026-12-04, por el usuario):** el comportamiento correcto es el de la SQL: el periodo de ARL se define por `FEC_PROCESO_POINT`. Reemplaza la decisión del 2026-11-19 (`PERIODO =`). La llave del SCD (póliza + endoso) no cambia.
+- **Filtro (script `cambiar-filtro-arl.sh`; aplicado por el usuario en `cnf-mallas` de DEV el 2026-12-03 20:38 UTC):** `TO_CHAR(FEC_PROCESO_POINT,'YYYYMM') = 'P'` en `cnf-mallas`. Probado con `_resolver_where_periodo` de las dos lambdas: avanza de periodo sin cambiar código. Un rango `FEC_PROCESO_POINT >= DATE ...` **se queda congelado** en el primer mes (la regex no conoce esa columna y los marcadores se pierden al guardar). Al volver a ejecutar un periodo, la exclusión por llave conserva la versión vieja del endoso (EXT-02): revisar los segmentos.
 
 ## Pendiente
 - Enviar a BA las preguntas; respuesta a más tardar el viernes 20 de noviembre.
