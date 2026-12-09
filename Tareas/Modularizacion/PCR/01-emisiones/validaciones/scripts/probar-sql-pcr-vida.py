@@ -211,14 +211,22 @@ SQL = {
     "INSURANCEOBJECTDCO": {"hoy": renderizar(ORIGINALES["INSURANCEOBJECTDCO"])},
     "OAVDEUDORES": {"hoy": renderizar(ORIGINALES["OAVDEUDORES"])},
 }
-SQL["URVDEUDORES"]["nueva"] = urv_sin_distinct(SQL["URVDEUDORES"]["hoy"])
-SQL["INSURANCEOBJECTDCO"]["nueva"] = insurance_min_analitico(SQL["INSURANCEOBJECTDCO"]["hoy"])
-SQL["OAVDEUDORES"]["superconjunto"] = oav_superconjunto(SQL["OAVDEUDORES"]["hoy"])
-
 print(f"Configuracion: {CONFIG_S3}")
 print(f"Periodo {CONFIG['periodo_negocio']}  ventana {INICIO} a {FIN}  esquema {ESQUEMA}")
 for tabla, sql in ORIGINALES.items():
     actual = huella_sql(sql)
     estado = "IGUAL a la analizada" if actual == HUELLAS_ANALIZADAS[tabla] else f"DISTINTA (analizada {HUELLAS_ANALIZADAS[tabla]})"
     print(f"{tabla:<20} huella SQL {actual}  {estado}")
+
+for tabla, version, armar in (
+    ("URVDEUDORES", "nueva", urv_sin_distinct),
+    ("INSURANCEOBJECTDCO", "nueva", insurance_min_analitico),
+    ("OAVDEUDORES", "superconjunto", oav_superconjunto),
+):
+    try:
+        SQL[tabla][version] = armar(SQL[tabla]["hoy"])
+        print(f"{tabla:<20} {version} armada")
+    except Exception as error:
+        print(f"{tabla:<20} {version} NO armada: {error}")
+        print("  inicio de la SQL de hoy: " + " ".join(SQL[tabla]["hoy"].split())[:400])
 print("Listo para medir")
