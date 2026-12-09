@@ -159,3 +159,6 @@ Se responden primero con `Tareas\Modularizacion\PCR\02-primas-cedidas\validacion
 - (Usuario/Manuel, 2026-11-30) ¿Qué versión es la base de Cedidas: `quality` (312 líneas) o el script que corre el job de DEV (379 líneas, sha `59c1ebd928fb`, fuera de Git)? Ninguna es segura como la que hizo la línea base: el script de DEV es del 29 nov 04:03 UTC, posterior a la última corrida.
 - ¿Por qué la primera vuelta de las fases 03-06 del lote `20261126000946` fue mucho más rápida que la que quedó (`04C` 2,2 frente a 570 min)? Hipótesis: cambio a lectura completa (hubo una prueba `03A_GROUPINFO_COMPLETO_TEST`).
 
+## Parámetros actuariales y pedido de DWH (2026-12-09, ver [[parametros-actuariales-prm]])
+- ¿Quién carga los CSV actuariales a Bronce (`NIIF17_TABLASMORTALIDADNIIF17` y demás) y quién los pasa al bucket PRM? Ningún repo lo hace; no es la Step Function `gestor-archivos`. Preguntar al dueño de Reserva Matemática.
+- (Andrés, DWH) ¿Qué es "gestor operativo" en el pedido de export: el gestor de configuración o el flujo completo de Emisiones? ¿"PDM" es el modelo físico de datos, y de qué capa?

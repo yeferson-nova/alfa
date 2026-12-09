@@ -26,6 +26,8 @@ actualizado: 2026-11-30
 | Cómo se programa una malla (PRG → schedule → configuradora → Step Function) o por qué no arrancó | [[programacion-mallas]] |
 | Observabilidad: logs, ID de punta a punta, duraciones, tableros y alertas | [[roadmap-observabilidad]] |
 | Optimizar el proceso PCR (Emisiones, Primas Cedidas, Reaseguros, Primas PCR) | [[proceso-pcr]], luego [[modularizacion-extraccion]] |
+| Parámetros actuariales (mortalidad, deslizamiento, prima de iliquidez), la base PRM, "PDM" o "gestor operativo" | [[parametros-actuariales-prm]] |
+| La Step Function `gestor-archivos` (cargue de Campos Única Vez) | [[gestor-archivos-step-function]] |
 | La Oracle Acsel-e de PCR: conexión, reglas, tamaños e índices, qué la hace lenta, % del tiempo en Oracle, alcance de las mejoras, solicitud al DBA y `em_1` | [[oracle-acsele-pcr]] |
 | Modularizar un componente (extracción, remediación, validación, SCD) y cerrar su deuda técnica | [[modularizacion]], luego la nota del componente (ej. [[modularizacion-extraccion]]) |
 | Cómo escribir código (estructura, errores, logs, pruebas, nombres) | [[est-desarrollo-hexagonal]] y [[est-gobierno-devops-niif]] |
@@ -65,8 +67,10 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[arquitectura-propuesta-niif17]]: nuestra segunda arquitectura (lambdas que faltan en la `Página-2`) y dónde difiere de la aprobada
 - [[familia-mallas-alfaprd]]: las 6 mallas, jobs del diagrama frente a los desplegados
 - [[inventario-lambdas]]: lambdas y Step Functions de DEV, con la evidencia de la limpieza
+- [[gestor-archivos-step-function]]: Step Function de carga por archivo de Campos Única Vez (landing → Bronce → Gold); no carga los parámetros actuariales
 - [[oracle-acsele-pcr]]: Oracle Acsel-e común a las mallas PCR: conexión, reglas, 93 tablas con tamaños e índices, lentitud, 87 % del tiempo en Oracle, alcance, solicitud al DBA y `em_1`
 - [[programacion-mallas]]: cómo una malla pasa de programada a corriendo, dónde se decide el destino, diferencias por ambiente y diagnóstico
+- [[parametros-actuariales-prm]]: los 6 CSV actuariales, Bronce `NIIF17_*`, bucket y base `niif-prm`; ningún job nuestro los lee
 - [[repos-alfa-notificacion]]: hallazgos R-01 a R-06 de los repos de la cadena de notificación
 - [[marco-normativo]]: Ley 1581, Decreto 1377 y circulares de la SFC
 - [[entorno-local-localstack]]: pruebas locales con LocalStack
