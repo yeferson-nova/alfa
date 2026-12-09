@@ -15,8 +15,10 @@
 #   mi-plan.json      {"sombra": bool, "concurrencia": true | {...}, "medir_lectura": bool,
 #                      "lectura_paralela": "archivo.json" | {"caso": {"tabla_relativa": {bloque}}},
 #                      "filtro_spark": "archivo.json" | {"caso": {"tabla_relativa": {bloque filtro_spark}}},
-#                      "configuracion_base": "pruebas-modular/<fecha>"}  (sin configuradora: toma los
+#                      "configuracion_base": "pruebas-modular/<fecha>",  (sin configuradora: toma los
 #                      config-original-<caso>.json de ese respaldo y les pone lote e id nuevos, como la configuradora)
+#                      "paquete_prueba": true}  (usa el modulos.zip subido con subir-paquete aunque el job ya tenga
+#                      --extra-py-files; sin ese zip no se lanza nada)
 # Los modos viejos siguen: ejecutar-sombra, ejecutar-concurrencia, ejecutar-diagnostico, ejecutar-lectura-paralela [ID].
 # Antes de escribir se valida todo (archivos, casos, tablas, bloques) y despues la configuracion de prueba con el
 # codigo del job (el mismo modulos.zip de la corrida); si algo falla no se escribe ni se lanza nada.
@@ -72,7 +74,8 @@ PLANES = {
 }
 MODOS_VIEJOS = {"ejecutar-sombra": "sombra", "ejecutar-concurrencia": "concurrencia",
                 "ejecutar-diagnostico": "diagnostico", "ejecutar-lectura-paralela": "lectura-paralela"}
-CLAVES_PLAN = ("sombra", "concurrencia", "medir_lectura", "lectura_paralela", "filtro_spark", "configuracion_base")
+CLAVES_PLAN = ("sombra", "concurrencia", "medir_lectura", "lectura_paralela", "filtro_spark", "configuracion_base",
+               "paquete_prueba")
 PREFIJO_CONFIG_ORIGINAL = "config-original-"
 ORDEN_CASOS = ("pcr_vida", "generales", "satelites")
 CAMPOS_BASE = ("nombre_caso", "periodo_negocio", "lote_cargue_id", "id_ejecucion", "archivo_activo_uri")
@@ -147,7 +150,7 @@ def subir_paquete():
     print("La definicion del job no se toca. Siguiente: bash probar-despliegue-dev.sh ejecutar")
 
 
-def verificar():
+def verificar(forzar_paquete=False):
     print("== 1. Definicion del job", JOB)
     job = glue.get_job(JobName=JOB)["Job"]
     da = job.get("DefaultArguments", {})
@@ -187,7 +190,7 @@ def verificar():
         except Exception as exc:
             print("  ", uri, "-> no se pudo leer:", type(exc).__name__)
     paquete_corrida = None
-    if not importable:
+    if not importable or forzar_paquete:
         manual = uri_paquete_manual(script)
         print("  paquete de prueba (solo para la corrida):")
         try:
@@ -213,7 +216,7 @@ def verificar():
 
     print("\n== Veredicto")
     a = veredicto(modular, "el script desplegado es la version modular")
-    c = veredicto(importable or bool(paquete_corrida),
+    c = veredicto((importable and not forzar_paquete) or bool(paquete_corrida),
                   "el paquete llega al job por --extra-py-files" + (" (paquete de prueba en la corrida)" if paquete_corrida else ""))
     d = veredicto(not en_curso and not corriendo, "no hay corridas en curso del job ni de la Step Function")
     if modular and not importable:
@@ -385,7 +388,8 @@ def cargar_plan(nombre):
         return None, [f"{nombre}: el plan debe ser un objeto JSON"]
     errores += [f"{nombre}: clave desconocida '{k}' (validas: {', '.join(CLAVES_PLAN)})" for k in crudo if k not in CLAVES_PLAN]
     plan = {"nombre": nombre, "sombra": bool(crudo.get("sombra")), "medir_lectura": bool(crudo.get("medir_lectura")),
-            "concurrencia": None, "lectura_paralela": None, "filtro_spark": None, "configuracion_base": None}
+            "concurrencia": None, "lectura_paralela": None, "filtro_spark": None, "configuracion_base": None,
+            "paquete_prueba": bool(crudo.get("paquete_prueba"))}
     base = crudo.get("configuracion_base")
     if base not in (None, False, ""):
         if not isinstance(base, str):
@@ -455,6 +459,7 @@ def resumen_plan(plan):
             f"{json.dumps(plan['concurrencia'], ensure_ascii=False) if plan['concurrencia'] else 'la de la configuracion'}"
             f" | lectura_paralela: {activas} tablas con particiones, {apagadas} apagadas"
             f" | filtro_spark propio: {', '.join(filtros) if filtros else 'ninguno'}"
+            f" | paquete: {'el de prueba (subir-paquete)' if plan['paquete_prueba'] else 'el del job'}"
             f" | configuracion: {('base ' + plan['configuracion_base'] + ' (SIN configuradora)') if plan['configuracion_base'] else 'la de la configuradora'}")
 
 
@@ -569,7 +574,7 @@ def ejecutar():
         return
     print("  ", resumen_plan(plan))
     print()
-    listo, runs, paquete_corrida, paquete_codigo = verificar()
+    listo, runs, paquete_corrida, paquete_codigo = verificar(plan["paquete_prueba"])
     if not listo:
         print("\nNo se lanza nada: el veredicto tiene FAIL.")
         return

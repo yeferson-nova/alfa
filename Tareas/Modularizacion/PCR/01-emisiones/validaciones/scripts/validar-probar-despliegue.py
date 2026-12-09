@@ -598,6 +598,34 @@ def escenarios_fallas(configs):
               "no se pudo cargar el codigo del job" in out and sin_efectos(st, 1), out)
     b.cerrar()
 
+    paquete_job = "glue/pcr/modulos.zip"
+
+    def job_con_paquete(plan, con_zip_prueba=True):
+        def preparar_x(x):
+            def ajustar(st):
+                st["s3"][f"{BUCKET_ASSETS}/{paquete_job}"] = [{"id": "v1", "fecha": "2026-11-27T18:49:00+00:00",
+                                                               "b64": b64(PAQUETE["zip"])}]
+                st["glue"]["job"]["DefaultArguments"]["--extra-py-files"] = f"s3://{BUCKET_ASSETS}/{paquete_job}"
+                if not con_zip_prueba:
+                    del st["s3"][f"{BUCKET_ASSETS}/{PAQUETE_KEY}"]
+            x.cambiar(ajustar)
+            x.escribir("f.json", plan)
+        return preparar_x
+
+    b, out, st = lanzar(configs, "ejecutar", "f.json", preparar=job_con_paquete({"paquete_prueba": True}))
+    comprobar("paquete_prueba: con --extra-py-files en el job, lanza con el zip de subir-paquete",
+              len(st["lanzadas"]) == 1
+              and st["lanzadas"][0]["Arguments"].get("--extra-py-files", "").endswith(PAQUETE_KEY), out)
+    b.cerrar()
+    b, out, st = lanzar(configs, "ejecutar", "f.json", preparar=job_con_paquete({}))
+    comprobar("sin paquete_prueba: con --extra-py-files en el job, no cambia el paquete",
+              len(st["lanzadas"]) == 1 and "--extra-py-files" not in st["lanzadas"][0]["Arguments"], out)
+    b.cerrar()
+    b, out, st = lanzar(configs, "ejecutar", "f.json",
+                        preparar=job_con_paquete({"paquete_prueba": True}, con_zip_prueba=False))
+    comprobar("paquete_prueba sin el zip de subir-paquete: FAIL sin escribir ni lanzar", sin_efectos(st, 0), out)
+    b.cerrar()
+
 
 def evento_tabla(caso, t, ms, lect, filas):
     return {"evento": "PASO_FIN", "paso": "extraer_tabla", "caso": caso, "tabla_relativa": t, "resultado": "OK",
