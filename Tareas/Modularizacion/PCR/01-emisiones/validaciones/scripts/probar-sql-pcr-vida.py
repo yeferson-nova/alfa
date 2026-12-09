@@ -1,9 +1,8 @@
-# Prueba en una sesion de Glue (DEV) de las SQL reescritas de PCR Vida.
-# Lee la configuracion publicada, arma la SQL de hoy y la nueva, y mide filas, huella y minutos.
+# Mide en una sesion de Glue (DEV) las SQL de extraccion publicadas, tabla por tabla.
+# Lee la configuracion de los 3 casos, arma la SQL como el job y mide filas, huella y minutos.
 # No escribe en S3 ni en DynamoDB. Solo imprime conteos y huellas, nunca datos.
-# Uso: primer statement = este archivo; luego medir("URVDEUDORES", "hoy"), medir("URVDEUDORES", "nueva"),
-#      medir("INSURANCEOBJECTDCO", "hoy"), medir("INSURANCEOBJECTDCO", "nueva"), medir_oav_superconjunto(),
-#      opcional medir("OAVDEUDORES", "hoy"), y resumen().
+# Uso: primer statement = este archivo; luego listar("pcr_vida"), medir("pcr_vida", "URVDEUDORES"),
+#      medir("pcr_vida", "URVDEUDORES", hints=True) y resumen().
 
 import hashlib
 import json
@@ -12,38 +11,27 @@ import time
 from datetime import datetime
 
 import boto3
-from pyspark import StorageLevel
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
-CONFIG_S3 = "s3://niif-dev-assets/pcr-vida/config_extraccion_pcr_vida.json"
+CASOS = {"pcr_vida": "pcr-vida", "generales": "generales", "satelites": "satelites"}
+BUCKET = "niif-dev-assets"
 AMBIENTE = "dev"
 FETCHSIZE = "50000"
-HUELLAS_ANALIZADAS = {
-    "URVDEUDORES": "7ed094158996",
-    "INSURANCEOBJECTDCO": "4b069115d3d9",
-    "OAVDEUDORES": "1878be44478b",
-}
-PARTICIONES = {
-    "URVDEUDORES": ("PK", "64597840901", "64758387847", 4),
-    "INSURANCEOBJECTDCO": ("OPERATIONPK", "1058383073", "1062367824", 4),
-}
 HINT = re.compile(r"/\*\+.*?\*/", re.S)
 MARCADOR = re.compile(r"\{[A-Z_]+\}")
 
 spark = SparkSession.builder.getOrCreate()
-RESULTADOS = {}
-DCOIDS = {}
+RESULTADOS = []
 
 
-def leer_s3(uri):
-    bucket, llave = uri[5:].split("/", 1)
-    return json.loads(boto3.client("s3").get_object(Bucket=bucket, Key=llave)["Body"].read())
+def leer_s3(llave):
+    return json.loads(boto3.client("s3").get_object(Bucket=BUCKET, Key=llave)["Body"].read())
 
 
 def tablas_con_sql(nodo):
     if isinstance(nodo, dict):
-        if "consulta_sql" in nodo and "tabla" in nodo:
+        if "tabla" in nodo and "estrategia_lectura" in nodo:
             yield nodo
         for valor in nodo.values():
             yield from tablas_con_sql(valor)
@@ -52,27 +40,22 @@ def tablas_con_sql(nodo):
             yield from tablas_con_sql(valor)
 
 
-def huella_sql(sql):
-    return hashlib.sha256(" ".join(sql.split()).encode()).hexdigest()[:12]
-
-
 def ventana(periodo):
     anio, mes = int(periodo[:4]), int(periodo[4:6])
-    inicio = datetime(anio, mes, 1)
-    fin = datetime(anio + (mes == 12), mes % 12 + 1, 1)
-    return inicio, fin
+    return datetime(anio, mes, 1), datetime(anio + (mes == 12), mes % 12 + 1, 1)
 
 
-def renderizar(sql):
+def renderizar(config, sql, hints):
+    inicio, fin = ventana(str(config["periodo_negocio"]))
     reemplazos = {
-        "{SCHEMA}": ESQUEMA,
-        "{START}": INICIO.strftime("%Y-%m-%d %H:%M:%S"),
-        "{END}": FIN.strftime("%Y-%m-%d %H:%M:%S"),
-        "{START_DATE}": INICIO.strftime("%Y-%m-%d"),
-        "{END_DATE}": FIN.strftime("%Y-%m-%d"),
-        "{PERIODO_NEGOCIO}": str(CONFIG["periodo_negocio"]),
+        "{SCHEMA}": config["fuente"]["schema"],
+        "{START}": inicio.strftime("%Y-%m-%d %H:%M:%S"),
+        "{END}": fin.strftime("%Y-%m-%d %H:%M:%S"),
+        "{START_DATE}": inicio.strftime("%Y-%m-%d"),
+        "{END_DATE}": fin.strftime("%Y-%m-%d"),
+        "{PERIODO_NEGOCIO}": str(config["periodo_negocio"]),
     }
-    salida = HINT.sub("", sql)
+    salida = sql if hints else HINT.sub("", sql)
     for marcador, valor in reemplazos.items():
         salida = salida.replace(marcador, valor)
     pendientes = MARCADOR.findall(salida)
@@ -96,48 +79,15 @@ def opciones_jdbc(nombre_conexion):
     }
 
 
-def urv_sin_distinct(sql):
-    nueva, cambios = re.subn(r"SELECT\s+DISTINCT\s+U\.\*", "SELECT U.*", sql, count=1)
-    if cambios != 1:
-        raise ValueError("URVDEUDORES: no se encontro SELECT DISTINCT U.*")
-    return nueva
-
-
-def insurance_min_analitico(sql):
-    columnas = re.match(r"\s*SELECT\s+(.*?)\s+FROM\s", sql, re.S).group(1)
-    pivote = re.search(r"JOIN\s+\((SELECT\s+DISTINCT\s+C\.ID\s+OPERATIONPK.*?)\)\s*U\s+ON\s+U\.OPERATIONPK\s*=\s*I\.OPERATIONPK", sql, re.S)
-    if not pivote or "T.STATUS=1" not in sql.replace(" ", ""):
-        raise ValueError("INSURANCEOBJECTDCO: la SQL no tiene la forma analizada")
-    internas = ", ".join(c.strip().replace("T.", "I.", 1) for c in columnas.split(","))
-    externas = ", ".join(c.strip().replace("T.", "Z.", 1) for c in columnas.split(","))
-    return (
-        f"SELECT {externas} FROM ("
-        f"SELECT {internas}, MIN(I.AGREGATEDOBJECTID) OVER (PARTITION BY I.OPERATIONPK, I.AGREGATEDPARENTID) MIN_OBJ "
-        f"FROM {ESQUEMA}.INSURANCEOBJECTDCO I "
-        f"WHERE EXISTS (SELECT 1 FROM ({pivote.group(1)}) U "
-        f"WHERE U.OPERATIONPK = I.OPERATIONPK AND U.RISK_ID = I.AGREGATEDPARENTID)) Z "
-        f"WHERE Z.AGREGATEDOBJECTID = Z.MIN_OBJ AND Z.STATUS = 1"
-    )
-
-
-def oav_superconjunto(sql):
-    columnas = re.match(r"\s*SELECT\s+(.*?)\s+FROM\s", sql, re.S).group(1)
-    return (
-        f"SELECT {columnas} FROM {ESQUEMA}.OAVDEUDORES T WHERE EXISTS ("
-        f"SELECT 1 FROM {ESQUEMA}.INSURANCEOBJECTDCO I JOIN {ESQUEMA}.CONTEXTOPERATION C ON C.ID = I.OPERATIONPK "
-        f"WHERE I.DCOID = T.PK AND I.STATUS = 1 AND C.STATUS IN (2) "
-        f"AND C.TIME_STAMP >= TO_DATE('{INICIO:%Y-%m-%d %H:%M:%S}','YYYY-MM-DD HH24:MI:SS') "
-        f"AND C.TIME_STAMP < TO_DATE('{FIN:%Y-%m-%d %H:%M:%S}','YYYY-MM-DD HH24:MI:SS'))"
-    )
-
-
-def leer(sql, particion=None):
-    lector = spark.read.format("jdbc").options(**JDBC).option("dbtable", f"({sql}) Q").option("fetchsize", FETCHSIZE)
-    if particion:
-        columna, inferior, superior, numero = particion
-        lector = (lector.option("partitionColumn", columna).option("lowerBound", inferior)
-                  .option("upperBound", superior).option("numPartitions", str(numero)))
-    return lector.load()
+def particion_de(tabla):
+    lectura = tabla.get("lectura_paralela") or {}
+    columna = lectura.get("partitionColumn") or lectura.get("columna_particion")
+    inferior = lectura.get("lowerBound") or lectura.get("limite_inferior")
+    superior = lectura.get("upperBound") or lectura.get("limite_superior")
+    numero = int(lectura.get("numero_particiones") or 1)
+    if lectura.get("habilitada") and columna and inferior is not None and superior is not None and numero > 1:
+        return str(columna), str(inferior), str(superior), numero
+    return None
 
 
 def huella(frame):
@@ -147,86 +97,47 @@ def huella(frame):
     return fila["filas"], hashlib.sha256(str(fila["suma"]).encode()).hexdigest()[:12]
 
 
-def imprimir(tabla, version, filas, firma, minutos, particiones):
-    print(f"{tabla:<20} {version:<14} filas={filas:>10}  huella={firma}  minutos={minutos:6.1f}  particiones={particiones}")
+def listar(caso):
+    for nombre, tabla in sorted(TABLAS[caso].items(), key=lambda x: (int(x[1].get("fase") or 0), x[0])):
+        sql = tabla.get("consulta_sql") or ""
+        print(f"fase {tabla.get('fase')!s:>2}  {nombre:<32} {tabla.get('estrategia_lectura'):<26} "
+              f"sql={len(sql):>5}  hints={'si' if HINT.search(sql) else 'no'}  particion={particion_de(tabla) is not None}")
 
 
-def medir(tabla, version):
-    sql = SQL[tabla][version]
-    particion = PARTICIONES.get(tabla)
-    frame = leer(sql, particion)
-    guardar_dcoid = tabla == "INSURANCEOBJECTDCO"
-    if guardar_dcoid:
-        frame = frame.persist(StorageLevel.MEMORY_AND_DISK)
+def medir(caso, nombre, hints=False):
+    tabla = TABLAS[caso][nombre.upper()]
+    if not tabla.get("consulta_sql"):
+        raise ValueError(f"{nombre} no tiene consulta_sql (estrategia {tabla.get('estrategia_lectura')})")
+    sql = renderizar(CONFIGS[caso], tabla["consulta_sql"], hints)
+    particion = particion_de(tabla)
+    lector = spark.read.format("jdbc").options(**JDBC).option("dbtable", f"({sql}) Q").option("fetchsize", FETCHSIZE)
+    if particion:
+        columna, inferior, superior, numero = particion
+        lector = (lector.option("partitionColumn", columna).option("lowerBound", inferior)
+                  .option("upperBound", superior).option("numPartitions", str(numero)))
     inicio = time.time()
-    filas, firma = huella(frame)
+    filas, firma = huella(lector.load())
     minutos = (time.time() - inicio) / 60
-    if guardar_dcoid:
-        DCOIDS[version] = frame.select("DCOID").distinct().persist(StorageLevel.MEMORY_AND_DISK)
-        DCOIDS[version].count()
-        frame.unpersist()
-    RESULTADOS[(tabla, version)] = (filas, firma, minutos)
-    imprimir(tabla, version, filas, firma, minutos, particion[3] if particion else 1)
+    fila = (caso, nombre.upper(), "con hints" if hints else "sin hints", filas, firma, minutos, particion[3] if particion else 1)
+    RESULTADOS.append(fila)
+    imprimir(*fila)
 
 
-def medir_oav_superconjunto():
-    if not DCOIDS:
-        raise ValueError("Primero medir INSURANCEOBJECTDCO (hoy o nueva)")
-    origen = "nueva" if "nueva" in DCOIDS else "hoy"
-    frame = leer(SQL["OAVDEUDORES"]["superconjunto"]).persist(StorageLevel.MEMORY_AND_DISK)
-    inicio = time.time()
-    filas_amplias = frame.count()
-    minutos = (time.time() - inicio) / 60
-    filtrado = frame.join(DCOIDS[origen].withColumnRenamed("DCOID", "PK"), "PK", "left_semi")
-    filas, firma = huella(filtrado)
-    frame.unpersist()
-    RESULTADOS[("OAVDEUDORES", "superconjunto")] = (filas, firma, minutos)
-    print(f"OAVDEUDORES          lectura amplia filas={filas_amplias:>10}  minutos={minutos:6.1f}  (DCOID de insuranceobjectdco {origen})")
-    imprimir("OAVDEUDORES", "filtrada Spark", filas, firma, minutos, 1)
+def imprimir(caso, nombre, modo, filas, firma, minutos, particiones):
+    print(f"{caso:<10} {nombre:<32} {modo:<10} filas={filas:>10}  huella={firma}  minutos={minutos:6.1f}  particiones={particiones}")
 
 
 def resumen():
-    print("=" * 100)
-    for tabla, nueva in (("URVDEUDORES", "nueva"), ("INSURANCEOBJECTDCO", "nueva"), ("OAVDEUDORES", "superconjunto")):
-        hoy, otra = RESULTADOS.get((tabla, "hoy")), RESULTADOS.get((tabla, nueva))
-        for version, dato in (("hoy", hoy), (nueva, otra)):
-            if dato:
-                imprimir(tabla, version, dato[0], dato[1], dato[2], "-")
-        if hoy and otra:
-            igual = "IGUAL" if hoy[:2] == otra[:2] else "DISTINTA"
-            print(f"  -> resultado {igual}; diferencia {otra[2] - hoy[2]:+.1f} min")
-    print("=" * 100)
+    print("=" * 110)
+    for fila in RESULTADOS:
+        imprimir(*fila)
+    print("=" * 110)
 
 
-CONFIG = leer_s3(CONFIG_S3)
-ESQUEMA = CONFIG["fuente"]["schema"]
-INICIO, FIN = ventana(str(CONFIG["periodo_negocio"]))
-JDBC = opciones_jdbc(CONFIG["fuente"]["connection_name"].replace("{env}", AMBIENTE))
-ORIGINALES = {str(t["tabla"]).upper(): t["consulta_sql"] for t in tablas_con_sql(CONFIG) if str(t["tabla"]).upper() in HUELLAS_ANALIZADAS}
-faltan = sorted(set(HUELLAS_ANALIZADAS) - set(ORIGINALES))
-if faltan:
-    raise ValueError("No estan en la configuracion: " + ", ".join(faltan))
-SQL = {
-    "URVDEUDORES": {"hoy": renderizar(ORIGINALES["URVDEUDORES"])},
-    "INSURANCEOBJECTDCO": {"hoy": renderizar(ORIGINALES["INSURANCEOBJECTDCO"])},
-    "OAVDEUDORES": {"hoy": renderizar(ORIGINALES["OAVDEUDORES"])},
-}
-print(f"Configuracion: {CONFIG_S3}")
-print(f"Periodo {CONFIG['periodo_negocio']}  ventana {INICIO} a {FIN}  esquema {ESQUEMA}")
-for tabla, sql in ORIGINALES.items():
-    actual = huella_sql(sql)
-    estado = "IGUAL a la analizada" if actual == HUELLAS_ANALIZADAS[tabla] else f"DISTINTA (analizada {HUELLAS_ANALIZADAS[tabla]})"
-    print(f"{tabla:<20} huella SQL {actual}  {estado}")
-
-for tabla, version, armar in (
-    ("URVDEUDORES", "nueva", urv_sin_distinct),
-    ("INSURANCEOBJECTDCO", "nueva", insurance_min_analitico),
-    ("OAVDEUDORES", "superconjunto", oav_superconjunto),
-):
-    try:
-        SQL[tabla][version] = armar(SQL[tabla]["hoy"])
-        print(f"{tabla:<20} {version} armada")
-    except Exception as error:
-        print(f"{tabla:<20} {version} NO armada: {error}")
-        print("  inicio de la SQL de hoy: " + " ".join(SQL[tabla]["hoy"].split())[:400])
+CONFIGS = {caso: leer_s3(f"{carpeta}/config_extraccion_{caso}.json") for caso, carpeta in CASOS.items()}
+TABLAS = {caso: {str(t["tabla"]).upper(): t for t in tablas_con_sql(cfg)} for caso, cfg in CONFIGS.items()}
+JDBC = opciones_jdbc(CONFIGS["pcr_vida"]["fuente"]["connection_name"].replace("{env}", AMBIENTE))
+for caso, cfg in CONFIGS.items():
+    con_sql = sum(1 for t in TABLAS[caso].values() if t.get("consulta_sql"))
+    print(f"{caso:<10} periodo {cfg.get('periodo_negocio')}  tablas {len(TABLAS[caso])}  con SQL {con_sql}")
 print("Listo para medir")

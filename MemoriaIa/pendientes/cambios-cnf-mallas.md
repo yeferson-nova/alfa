@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-03
+actualizado: 2026-12-09
 ---
 # Cambios acumulados de `cnf-mallas` y la configuradora
 
@@ -25,6 +25,7 @@ actualizado: 2026-12-03
 | 4 | Núcleo común | Igualar en Generales las 5 tablas del núcleo que difieren (`AGREGATEDPOLICY`, `PREPOLICY`, `EVENTDCO`, `RISKUNITDCO`, `PRODUCT`); incluir 55139 en el núcleo de PCR Vida y Satélites, o núcleo único con la unión de productos (ARQ-67) | Fase 2 | pendiente |
 | 5 | `control_extraccion` | `nucleo_comun_estricto`: `true` solo después del punto 4 | Fase 2 | pendiente |
 | 6 | Raíz, `control_extraccion` y tablas | Dejar de publicar claves sin efecto: `ventana_extraccion`, `filtros_efectivos`, `reglas_arquitectura`, `salida_runtime`, `modo_ejecucion`, `persistir_dataframe` y, por tabla, `fetchsize`, `alcance`, `tipo_tabla`, `orden_fase`, `oracle_parallel` | Fase 2 | pendiente; *propuesta:* `fetchsize` por tabla podría volverse efectivo en la fase 4 |
+| 6b | `CICLO#001` de los 3 casos | Quitar claves viejas sin lector (confirmado por Manuel; ningún job ni la configuradora las lee): `preservar_hints_oracle`, `proyectar_columnas`, `universos`, `query_timeout_segundos`, `umbral_broadcast_bytes`, `ajuste_rrc_iva_comision`. `CASCADA_POR_FASE` se queda: es valor en uso (`modos_paralelos`, `forma` de segmento, 3 tablas `modo_fase CASCADA`) | Limpieza 2026-12-09 | **aplicado en DEV 2026-12-09 19:08 UTC** (151 claves, SQL iguales, `origenActualizacion = LIMPIEZA_CLAVES_SIN_USO`) con `validaciones/scripts/limpiar-claves-cnf-mallas.sh`; respaldo en CloudShell `~/respaldo-cnf-mallas-dev-20261209T190843Z`. Falta probar con la malla, y QA/PRD |
 | 7 | `control_extraccion` | Claves de concurrencia (valores de hoy por defecto): `max_concurrencia_jdbc` 3, `modos_paralelos` [`PARALELO`, `PARALLEL`], `max_particiones_jdbc` 16, `casos_en_paralelo` false, `max_sesiones_oracle` (sin tope), `pausa_entre_fases_segundos` 0 | Fase 4 (`dba617a`) | pendiente; valores a acordar con Víctor |
 | 7c | `control_extraccion` y tablas | `nucleo_en_paralelo` (false), `medir_lectura` (false, solo corridas de diagnóstico), `particiones_escritura` (sin reparto; también por tabla), y `fetchsize` por tabla ahora efectivo (hoy igual a `fuente.fetchsize`, sin cambio). La configuradora ya las conserva (van dentro de `controlExtraccion` y de cada tabla) | Fase 4 (`c3abe1c`, `cf1538c`) | pendiente |
 | 7b | Caso y tablas de rama | `contextos_spark` por caso (SQL del contexto de negocio, `max_filas`) y `filtro_spark` por tabla (`modo`, `consulta_lectura`, `cruces`, `distinct`, `max_filas`). Primero en `SOMBRA`; `ACTIVO` solo con equivalencia probada en DEV | Fase 4 (`85ca142`) | pendiente. **Requiere código en la configuradora:** `contextos_spark` va en la raíz (se pierde) y las SQL de `contextos_spark.consulta_sql` y `filtro_spark.consulta_lectura` llevan marcadores que hoy no se renderizan. Las claves del 7 viven en `control_extraccion` y pasan solas |
