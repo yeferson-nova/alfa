@@ -491,6 +491,34 @@ Cedidas ya tiene parámetros propios, con otros nombres y sin tope de sesiones. 
 | `conexion.fetchsize` | Igual | `fuente.fetchsize` y `fetchsize` por tabla |
 | Archivo de control por fase | Sirve para saber qué fase terminó | `permitir_reanudacion` con checkpoint por tabla y lote |
 
+### 8.6 Una mejora solo cuenta cuando está activa en la malla
+**Aplica a todas las mallas de PCR: Emisiones (PCR Vida, Generales y Satélites), Primas Cedidas, Reaseguros y Primas PCR.** Que una optimización esté en el código o haya pasado una prueba en DEV no significa que la malla programada ya la use. Una mejora se da por cerrada solo cuando:
+1. está **activa** (modo `ACTIVO` o clave encendida), no en `SOMBRA`;
+2. está **cargada en la malla**: en `cnf-mallas` y en lo que publica la configuradora, sin inyecciones manuales en el JSON;
+3. una ejecución de la malla, lanzada como la lanza la programación, da **las mismas cifras y menos tiempo**.
+
+**Estado en Emisiones (2026-12-09):**
+
+| Mejora | En código | Probada en DEV | Activa en la malla | Qué falta |
+|---|---|---|---|---|
+| Paralelo, tope de sesiones y lectura partida (las 2:09 h) | Sí | Sí, con la configuración inyectada por el script de prueba | **No** | Cargar la configuración ganadora en `cnf-mallas` y en la configuradora |
+| Contexto en Spark + `filtro_spark` | Sí | Solo en `SOMBRA`: 31 tablas con las mismas filas | **No** | Ver abajo |
+| Reintento ante conexión perdida (`minutos_sin_datos_oracle`, `intentos_conexion_oracle`) | Sí | En pruebas del repo | **No** (usa los valores por defecto) | Llevar las claves a `cnf-mallas`, con el valor que deje la prueba de `SQLNET.EXPIRE_TIME` |
+
+**El filtro en Spark todavía no ahorra tiempo:**
+- **Nunca se ha ejecutado en modo `ACTIVO`.** En `SOMBRA` el job manda igual la SQL pesada a Oracle y solo compara: sirve para probar que las cifras no cambian, no para bajar el tiempo.
+- **Solo cubre tablas pequeñas:** 17 de Generales y 26 de Satélites. **PCR Vida tiene 0**, y es el camino crítico (termina en 128 de los 129 min). Sus tablas grandes (`oavdeudores`, `insuranceobjectdco`, `urvdeudores`, `stpo_policyparticipationdco`) necesitan su propio diseño de lectura (superconjunto + cruce exacto en Spark), con prueba en `SOMBRA` antes de activarlo.
+- **La configuradora no lo soporta todavía:** descarta `contextos_spark`, que va en la raíz del JSON, y no reemplaza los marcadores de las SQL de `contextos_spark` y `filtro_spark`.
+
+**Orden para cada malla:**
+1. Configuradora: que conozca y publique todas las claves del catálogo (8.3), incluidas `contextos_spark` y los marcadores de las SQL.
+2. `cnf-mallas`: cargar la configuración ganadora de la malla.
+3. Ejecución de la malla en DEV, lanzada por la programación, comparada con la referencia.
+4. `filtro_spark` de `SOMBRA` a `ACTIVO`, tabla por tabla, solo con equivalencia probada.
+5. Medir de nuevo y registrar en `tiempos\registro-tiempos.csv`.
+
+En Cedidas, Reaseguros y Primas PCR se aplica lo mismo a sus propias mejoras: nada cuenta como hecho hasta que esté activo en su malla.
+
 ---
 
 ## 9. Lista de verificación de cada componente

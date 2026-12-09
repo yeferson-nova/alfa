@@ -1,0 +1,729 @@
+Validacion de Emisiones | ambiente DEV | desde 2026-12-01 (Bogota) | alerta > 10.0 h | 2026-12-07 07:44:16
+Job niif-dev-extraccion-estandar-emisiones | Glue 4.0 | 10 x G.2X | timeout 2880 min | --extra-py-files NO CONFIGURADO
+
+====================================================================================================
+VERSION DEL CODIGO QUE TIENE HOY EL JOB
+====================================================================================================
+  Definicion del job modificada por ultima vez: 2026-12-06 11:10:26
+  Script : s3://niif-dev-assets/glue-resources/pcr-emisiones/extraccion_estandar_emisiones.py
+           modificado 2026-12-06 22:24:02 | 876 lineas | 32047 bytes | md5 743211b1b3189d350cb17e8f520deb58
+  VERSION: NO MODULAR Y DISTINTA DEL ORIGINAL: escribe ESCRITURA_INICIO, que no esta en la copia del original
+
+  Cambios a la definicion del job desde 3 dias antes de 2026-12-01 (CloudTrail):
+    Ninguno en CloudTrail.
+
+====================================================================================================
+STEP FUNCTION niif-dev-emisiones desde 2026-12-01
+====================================================================================================
+
+  EJECUCION EMISIONES-202606-20261201T180000Z | FAILED | inicio 2026-12-01 15:17:47 | fin 2026-12-01 15:17:49 | duracion 0 h 00 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    TaskFailed: ValueError | {"errorMessage":"generales: fases invalidas [4, 5, 6, 7, 8, 9, 10]","errorType":"ValueError","requestId":"c5848adc-b268-418e-b178-eac67b8e6909","stackTrace":["  File \"/var/task/lambda_function.py\", line 348, in lambda_handler\n    resultado = modulo.lambda_handler(\n","  File \"/var/task/conf_emisiones.py\", line 1010, in lambda_handler\n    validate_config(case, config)\n","  File \"/var/task/conf_emisiones.py\", line 507, in validate_config\n    raise ValueError(f\"{case}: fases invalidas {phases}\")\n"]}
+    ConfigurarEmisiones              2026-12-01 15:17:47 -> 2026-12-01 15:17:49  0 h 00 min
+    ExecutionFailed 2026-12-01 15:17:49
+    FalloMalla                       2026-12-01 15:17:49 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION b25c74c6-2019-4ded-8123-88f0b471dbc2 | FAILED | inicio 2026-12-01 15:58:33 | fin 2026-12-01 15:58:35 | duracion 0 h 00 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    TaskFailed: ValueError | {"errorMessage":"generales: fases invalidas [4, 5, 6, 7, 8, 9, 10]","errorType":"ValueError","requestId":"14a390dd-f2fa-41cc-afe1-28c86ebdfbcc","stackTrace":["  File \"/var/task/lambda_function.py\", line 348, in lambda_handler\n    resultado = modulo.lambda_handler(\n","  File \"/var/task/conf_emisiones.py\", line 1010, in lambda_handler\n    validate_config(case, config)\n","  File \"/var/task/conf_emisiones.py\", line 507, in validate_config\n    raise ValueError(f\"{case}: fases invalidas {phases}\")\n"]}
+    ConfigurarEmisiones              2026-12-01 15:58:33 -> 2026-12-01 15:58:35  0 h 00 min
+    ExecutionFailed 2026-12-01 15:58:35
+    FalloMalla                       2026-12-01 15:58:35 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION EMISIONES-202606-20261201T210809Z-b737bd069084 | FAILED | inicio 2026-12-01 16:08:57 | fin 2026-12-01 16:10:58 | duracion 0 h 02 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-01 16:08:57 -> 2026-12-01 16:09:00  0 h 00 min
+    TaskFailed: job niif-dev-extraccion-estandar-emisiones jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116 FAILED | An error occurred while calling o119.load. ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+    ExtraccionConsolidada            2026-12-01 16:09:00 -> 2026-12-01 16:10:58  0 h 01 min
+    ExecutionFailed 2026-12-01 16:10:58
+    FalloMalla                       2026-12-01 16:10:58 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION 5dabddff-c731-4644-a7d6-2e0413ad1e4c | FAILED | inicio 2026-12-01 17:20:12 | fin 2026-12-01 17:22:09 | duracion 0 h 01 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-01 17:20:12 -> 2026-12-01 17:20:16  0 h 00 min
+    TaskFailed: job niif-dev-extraccion-estandar-emisiones jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b FAILED | An error occurred while calling o119.load. ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+    ExtraccionConsolidada            2026-12-01 17:20:16 -> 2026-12-01 17:22:09  0 h 01 min
+    ExecutionFailed 2026-12-01 17:22:09
+    FalloMalla                       2026-12-01 17:22:09 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION ea89889c-5ea8-40bb-91e4-f776befdd370 | FAILED | inicio 2026-12-02 08:14:31 | fin 2026-12-02 08:14:33 | duracion 0 h 00 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    TaskFailed: ValueError | {"errorMessage":"generales: fases invalidas [4, 5, 6, 7, 8, 9, 10]","errorType":"ValueError","requestId":"9a054c49-a8f8-4b27-a48b-b43de87270c9","stackTrace":["  File \"/var/task/lambda_function.py\", line 348, in lambda_handler\n    resultado = modulo.lambda_handler(\n","  File \"/var/task/conf_emisiones.py\", line 1010, in lambda_handler\n    validate_config(case, config)\n","  File \"/var/task/conf_emisiones.py\", line 507, in validate_config\n    raise ValueError(f\"{case}: fases invalidas {phases}\")\n"]}
+    ConfigurarEmisiones              2026-12-02 08:14:31 -> 2026-12-02 08:14:33  0 h 00 min
+    ExecutionFailed 2026-12-02 08:14:33
+    FalloMalla                       2026-12-02 08:14:33 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION 95688189-8f29-4b1d-942a-fbccc1e71ba8 | FAILED | inicio 2026-12-02 08:18:23 | fin 2026-12-02 08:20:27 | duracion 0 h 02 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-02 08:18:23 -> 2026-12-02 08:18:25  0 h 00 min
+    TaskFailed: job niif-dev-extraccion-estandar-emisiones jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2 FAILED | An error occurred while calling o119.load. ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+    ExtraccionConsolidada            2026-12-02 08:18:25 -> 2026-12-02 08:20:27  0 h 02 min
+    ExecutionFailed 2026-12-02 08:20:27
+    FalloMalla                       2026-12-02 08:20:27 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION EMISIONES-202606-20261202T132909Z-2ccbea3e3ec2 | FAILED | inicio 2026-12-02 08:29:10 | fin 2026-12-02 08:31:21 | duracion 0 h 02 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-02 08:29:10 -> 2026-12-02 08:29:12  0 h 00 min
+    TaskFailed: job niif-dev-extraccion-estandar-emisiones jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be FAILED | An error occurred while calling o119.load. ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+    ExtraccionConsolidada            2026-12-02 08:29:12 -> 2026-12-02 08:31:21  0 h 02 min
+    ExecutionFailed 2026-12-02 08:31:21
+    FalloMalla                       2026-12-02 08:31:21 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION 17788518-158f-46b7-a239-c85b09e512ba | FAILED | inicio 2026-12-02 14:08:10 | fin 2026-12-02 14:09:13 | duracion 0 h 01 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-02 14:08:10 -> 2026-12-02 14:08:13  0 h 00 min
+    TaskFailed: job niif-dev-extraccion-estandar-emisiones jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c FAILED | An error occurred while calling o119.load. ORA-00942: table or view does not exist
+    ExtraccionConsolidada            2026-12-02 14:08:13 -> 2026-12-02 14:09:13  0 h 01 min
+    ExecutionFailed 2026-12-02 14:09:13
+    FalloMalla                       2026-12-02 14:09:13 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION f3ccec09-c6a1-4dd3-955f-10cd94450db7 | FAILED | inicio 2026-12-02 17:25:09 | fin 2026-12-03 00:01:02 | duracion 6 h 35 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-02 17:25:09 -> 2026-12-02 17:25:12  0 h 00 min
+    ExtraccionConsolidada            2026-12-02 17:25:12 -> 2026-12-02 23:58:31  6 h 33 min
+    IniciarCrawlerBronze             2026-12-02 23:58:31 -> 2026-12-02 23:58:31  0 h 00 min
+    EsperarCrawlerBronze             2026-12-02 23:58:31 -> 2026-12-02 23:59:01  0 h 00 min
+    ConsultarCrawlerBronze           2026-12-02 23:59:01 -> 2026-12-02 23:59:01  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-02 23:59:01 -> 2026-12-02 23:59:01  0 h 00 min
+    EsperarCrawlerBronze             2026-12-02 23:59:01 -> 2026-12-02 23:59:31  0 h 00 min
+    ConsultarCrawlerBronze           2026-12-02 23:59:31 -> 2026-12-02 23:59:32  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-02 23:59:32 -> 2026-12-02 23:59:32  0 h 00 min
+    EsperarCrawlerBronze             2026-12-02 23:59:32 -> 2026-12-03 00:00:02  0 h 00 min
+    ConsultarCrawlerBronze           2026-12-03 00:00:02 -> 2026-12-03 00:00:02  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-03 00:00:02 -> 2026-12-03 00:00:02  0 h 00 min
+    EsperarCrawlerBronze             2026-12-03 00:00:02 -> 2026-12-03 00:00:32  0 h 00 min
+    ConsultarCrawlerBronze           2026-12-03 00:00:32 -> 2026-12-03 00:00:32  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-03 00:00:32 -> 2026-12-03 00:00:32  0 h 00 min
+    EsperarCrawlerBronze             2026-12-03 00:00:32 -> 2026-12-03 00:01:02  0 h 00 min
+    TaskFailed: Glue.ThrottlingException | Rate exceeded (Service: Glue, Status Code: 400, Request ID: c785d148-effc-4fa0-900e-9b3e878f5272) (SDK Attempt Count: 1)
+    ConsultarCrawlerBronze           2026-12-03 00:01:02 -> 2026-12-03 00:01:02  0 h 00 min
+    ExecutionFailed 2026-12-03 00:01:02
+    FalloMalla                       2026-12-03 00:01:02 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION EMISIONES-202606-20261205T052530Z | FAILED | inicio 2026-12-05 00:25:32 | fin 2026-12-05 09:30:56 | duracion 9 h 05 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-05 00:25:32 -> 2026-12-05 00:25:33  0 h 00 min
+    ExtraccionConsolidada            2026-12-05 00:25:33 -> 2026-12-05 09:04:06  8 h 38 min
+    IniciarCrawlerBronze             2026-12-05 09:04:06 -> 2026-12-05 09:04:07  0 h 00 min
+    EsperarCrawlerBronze             2026-12-05 09:04:07 -> 2026-12-05 09:05:07  0 h 01 min
+    ConsultarCrawlerBronze           2026-12-05 09:05:07 -> 2026-12-05 09:05:07  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-05 09:05:07 -> 2026-12-05 09:05:07  0 h 00 min
+    EsperarCrawlerBronze             2026-12-05 09:05:07 -> 2026-12-05 09:06:07  0 h 01 min
+    ConsultarCrawlerBronze           2026-12-05 09:06:07 -> 2026-12-05 09:06:07  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-05 09:06:07 -> 2026-12-05 09:06:07  0 h 00 min
+    EsperarCrawlerBronze             2026-12-05 09:06:07 -> 2026-12-05 09:07:07  0 h 01 min
+    ConsultarCrawlerBronze           2026-12-05 09:07:07 -> 2026-12-05 09:07:07  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-05 09:07:07 -> 2026-12-05 09:07:07  0 h 00 min
+    ValidacionTecnica_GENERALES      2026-12-05 09:07:07 -> 2026-12-05 09:20:53  0 h 13 min
+    ValidacionTecnica_PCR_VIDA       2026-12-05 09:07:07 -> 2026-12-05 09:20:57  0 h 13 min
+    ValidacionTecnica_SATELITES      2026-12-05 09:07:07 -> 2026-12-05 09:21:32  0 h 14 min
+    Remediacion_SATELITES            2026-12-05 09:21:32 -> 2026-12-05 09:27:35  0 h 06 min
+    Remediacion_GENERALES            2026-12-05 09:20:53 -> 2026-12-05 09:28:57  0 h 08 min
+    TaskFailed: job niif-dev-silver-generales jr_57ddb6cde09884c8ad35409c28404acc419f9fea532ff7bc0e7ff4de080c4407 FAILED | AnalysisException:  Column agregatedobjectid#2580, agregatedparentid#2593, operationpk#2581 are ambiguous. It's probably because you joined several Datasets together, and some of these Datasets are the same. This column points to one of the Datasets but Spark is unable to figure out which one. Please alias the Datasets with different names via `Dataset.as` before joining them, and specify the column using qualified name, e.g. `df.as("a").join(df.as("b"), $"a.id" > $"b.id")`. You can also set spark.sql.analyzer.failAmbiguousSelfJoin to false to disable this check.        
+    PreparacionSilver_GENERALES      2026-12-05 09:28:57 -> 2026-12-05 09:30:56  0 h 01 min
+    ProcesamientoPorCaso             2026-12-05 09:07:07 -> 2026-12-05 09:30:56  0 h 23 min
+    ExecutionFailed 2026-12-05 09:30:56
+    Remediacion_PCR_VIDA             2026-12-05 09:20:57 -> SIN SALIR (0 h 09 min)
+    PreparacionSilver_SATELITES      2026-12-05 09:27:35 -> SIN SALIR (0 h 03 min)
+    FalloRama_GENERALES              2026-12-05 09:30:56 -> SIN SALIR (0 h 00 min)
+    FalloMalla                       2026-12-05 09:30:56 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION EMISIONES-202606-20261206T060204Z | ABORTED | inicio 2026-12-06 01:02:06 | fin 2026-12-06 10:35:17 | duracion 9 h 33 min | redrive 0 REDRIVABLE
+    ConfigurarEmisiones              2026-12-06 01:02:06 -> 2026-12-06 01:02:07  0 h 00 min
+    ExecutionAborted 2026-12-06 10:35:17
+    ExtraccionConsolidada            2026-12-06 01:02:07 -> SIN SALIR (9 h 33 min)
+
+  EJECUCION EMISIONES-202606-20261206T161531Z | ABORTED | inicio 2026-12-06 11:15:33 | fin 2026-12-06 21:47:05 | duracion 10 h 31 min | redrive 0 REDRIVABLE
+    ConfigurarEmisiones              2026-12-06 11:15:33 -> 2026-12-06 11:15:34  0 h 00 min
+    ExecutionAborted 2026-12-06 21:47:05
+    ExtraccionConsolidada            2026-12-06 11:15:34 -> SIN SALIR (10 h 31 min)
+
+  EJECUCION EMISIONES-202606-20261207T044832Z | ABORTED | inicio 2026-12-06 23:48:34 | fin 2026-12-07 07:34:27 | duracion 7 h 45 min | redrive 0 REDRIVABLE
+    ConfigurarEmisiones              2026-12-06 23:48:34 -> 2026-12-06 23:48:36  0 h 00 min
+    ExecutionAborted 2026-12-07 07:34:27
+    ExtraccionConsolidada            2026-12-06 23:48:36 -> SIN SALIR (7 h 45 min)
+
+====================================================================================================
+JOB jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116
+FAILED | inicio 2026-12-01 16:09:00 | fin 2026-12-01 16:10:21 | duracion 0 h 01 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  ErrorMessage: An error occurred while calling o119.load. ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+  Eventos leidos: 15 (origen: salida del driver)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : SERIE (casos_en_paralelo=False)
+     Nucleo         : SERIE (nucleo_en_paralelo=False)
+     Sesiones Oracle: None
+     pcr_vida     tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     generales    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     satelites    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-01 16:10:01  ERROR en 0.1 min
+
+  4. TABLAS
+     Iniciadas 1 | terminadas 1 {'ERROR': 1} | reutilizadas por checkpoint 0 | estados {}
+     Mas lentas:
+       emisiones_comun fase 1    acsele_alfa/contextoperation                  0.1 min ERROR
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     resolver_conexion caso -            fase -    -                                             desde 2026-12-01 16:10:01  (0 h 00 min abierto)
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 1, 'ADVERTENCIA_METRICAS_NO_PUBLICADAS': 1}
+     Ultimas lineas de error en /aws-glue/jobs/error:
+       2026-12-01 21:10:06,240 ERROR [main] glue.ProcessLauncher (Logging.scala:logError(77)): Error from Python:Traceback (most recent call last): |   File "/tmp/extraccion_estandar_emisiones.py", line 5, in <module> |     run_job() |   File "/tmp/modulos.zip/emissions_extraction/config/composition.py", line 98
+       java.lang.reflect.InvocationTargetException
+       Caused by: org.apache.spark.SparkUserAppException: User application exited with 1 | 	at org.apache.spark.deploy.PythonRunner$.main(PythonRunner.scala:111) | 	at org.apache.spark.deploy.PythonRunner.main(PythonRunner.scala)
+       2026-12-01 21:10:10,981 ERROR [shutdown-hook-0] util.Utils (Logging.scala:logError(98)): Uncaught exception in thread shutdown-hook-0 | java.lang.ExceptionInInitializerError: null | 	at com.amazon.ws.emr.hadoop.fs.files.TemporaryDirectoriesGenerator.createAndTrack(TemporaryDirectoriesGenerator.java:125)
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-01 16:10:01 {"marcaTiempo": "2026-12-01T21:10:01.375124+00:00", "nivel": "INFO", "mensaje": "Inicia un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261201T210809Z-b737b
+       2026-12-01 16:10:05 {"marcaTiempo": "2026-12-01T21:10:05.988065+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261201T210809Z-b737
+       2026-12-01 16:10:05 {"marcaTiempo": "2026-12-01T21:10:05.988111+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261201T210809Z-b737bd06908
+       2026-12-01 16:10:05 {"marcaTiempo": "2026-12-01T21:10:05.988200+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261201T210809Z-b737
+       2026-12-01 16:10:05 {"marcaTiempo": "2026-12-01T21:10:05.988269+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261201T210809Z-b737
+       2026-12-01 16:10:05 {"marcaTiempo": "2026-12-01T21:10:05.988324+00:00", "nivel": "INFO", "mensaje": "Termina la extraccion de Emisiones", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261201T210809Z-b7
+       2026-12-01 16:10:05 {"marcaTiempo": "2026-12-01T21:10:05.988379+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261201T210809Z-b737bd06908
+       2026-12-01 16:10:06 {"marcaTiempo": "2026-12-01T21:10:06.030702+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261201T210809Z-b7
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: ERROR
+     Ultimo evento 2026-12-01 16:10:06 (ADVERTENCIA_METRICAS_NO_PUBLICADAS): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Estado FAILED sin paso abierto claro: revisar los ultimos eventos y el grupo /aws-glue/jobs/error.
+
+====================================================================================================
+JOB jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b
+FAILED | inicio 2026-12-01 17:20:16 | fin 2026-12-01 17:21:12 | duracion 0 h 00 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  ErrorMessage: An error occurred while calling o119.load. ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+  Eventos leidos: 27 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261201222014 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion 5dabddff-c731-4644-a7d6-2e0413ad1e4c (origen STEP_FUNCTION, recibido 5dabddff-c731-4644-a7d6-2e0413ad1e4c)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : SERIE (casos_en_paralelo=False)
+     Nucleo         : SERIE (nucleo_en_paralelo=False)
+     Sesiones Oracle: None
+     pcr_vida     tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     generales    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     satelites    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-01 17:20:53  ERROR en 0.1 min
+
+  4. TABLAS
+     Iniciadas 1 | terminadas 1 {'ERROR': 1} | reutilizadas por checkpoint 0 | estados {}
+     Mas lentas:
+       emisiones_comun fase 1    acsele_alfa/contextoperation                  0.1 min ERROR
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     ERROR 2026-12-01 17:20:57 paso extraer_tabla caso emisiones_comun fase 1 tabla acsele_alfa/contextoperation
+           EXT-PER-002 | PERMISOS | Py4JJavaError: : java.sql.SQLException: ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2, 'ADVERTENCIA_METRICAS_NO_PUBLICADAS': 1}
+     Ultimas lineas de error en /aws-glue/jobs/error:
+       2026-12-01 22:20:57,607 ERROR [main] glue.ProcessLauncher (Logging.scala:logError(77)): Error from Python:Traceback (most recent call last): |   File "/tmp/extraccion_estandar_emisiones.py", line 5, in <module> |     run_job() |   File "/tmp/modulos.zip/emissions_extraction/config/composition.py", line 12
+       java.lang.reflect.InvocationTargetException
+       Caused by: org.apache.spark.SparkUserAppException: User application exited with 1 | 	at org.apache.spark.deploy.PythonRunner$.main(PythonRunner.scala:111)
+       2026-12-01 22:21:02,241 ERROR [shutdown-hook-0] util.Utils (Logging.scala:logError(98)): Uncaught exception in thread shutdown-hook-0 | java.lang.ExceptionInInitializerError: null | 	at com.amazon.ws.emr.hadoop.fs.files.TemporaryDirectoriesGenerator.createAndTrack(TemporaryDirectoriesGenerator.java:125)
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-01 17:20:57 {"marcaTiempo": "2026-12-01T22:20:57.317075+00:00", "nivel": "ERROR", "mensaje": "Error clasificado en la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "5dabddff-c731-4644-a7d6-2e0413ad1e4
+       2026-12-01 17:20:57 {"marcaTiempo": "2026-12-01T22:20:57.415636+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "5dabddff-c731-4644-a7d6-2e0413ad1e4c", "perio
+       2026-12-01 17:20:57 {"marcaTiempo": "2026-12-01T22:20:57.415715+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "5dabddff-c731-4644-a7d6-2e0413ad1e4c",
+       2026-12-01 17:20:57 {"marcaTiempo": "2026-12-01T22:20:57.415800+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "5dabddff-c731-4644-a7d6-2e0413ad1e4c",
+       2026-12-01 17:20:57 {"marcaTiempo": "2026-12-01T22:20:57.415832+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "5dabddff-c731-4644-a7d6-2e0413ad1e4c",
+       2026-12-01 17:20:57 {"marcaTiempo": "2026-12-01T22:20:57.415865+00:00", "nivel": "INFO", "mensaje": "Termina la extraccion de Emisiones", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "5dabddff-c731-4644-a7d6-2e0413ad1e4c
+       2026-12-01 17:20:57 {"marcaTiempo": "2026-12-01T22:20:57.415893+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "5dabddff-c731-4644-a7d6-2e0413ad1e4c", "perio
+       2026-12-01 17:20:57 {"marcaTiempo": "2026-12-01T22:20:57.456914+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "5dabddff-c731-4644-a7d6-2e0413ad1e4c
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: ERROR
+     Ultimo evento 2026-12-01 17:20:57 (ADVERTENCIA_METRICAS_NO_PUBLICADAS): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Fallo con error clasificado (ver punto 6).
+
+====================================================================================================
+JOB jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2
+FAILED | inicio 2026-12-02 08:18:25 | fin 2026-12-02 08:19:32 | duracion 0 h 01 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  ErrorMessage: An error occurred while calling o119.load. ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+  Eventos leidos: 28 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261202131823 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion 95688189-8f29-4b1d-942a-fbccc1e71ba8 (origen STEP_FUNCTION, recibido 95688189-8f29-4b1d-942a-fbccc1e71ba8)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : SERIE (casos_en_paralelo=False)
+     Nucleo         : SERIE (nucleo_en_paralelo=False)
+     Sesiones Oracle: None
+     pcr_vida     tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     generales    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     satelites    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-02 08:19:13  ERROR en 0.1 min
+
+  4. TABLAS
+     Iniciadas 1 | terminadas 1 {'ERROR': 1} | reutilizadas por checkpoint 0 | estados {}
+     Mas lentas:
+       emisiones_comun fase 1    acsele_alfa/contextoperation                  0.1 min ERROR
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     ERROR 2026-12-02 08:19:16 paso extraer_tabla caso emisiones_comun fase 1 tabla acsele_alfa/contextoperation
+           EXT-PER-002 | PERMISOS | Py4JJavaError: : java.sql.SQLException: ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2, 'ADVERTENCIA_METRICAS_NO_PUBLICADAS': 1}
+     Ultimas lineas de error en /aws-glue/jobs/error:
+       2026-12-02 13:19:17,252 ERROR [main] glue.ProcessLauncher (Logging.scala:logError(77)): Error from Python:Traceback (most recent call last): |   File "/tmp/extraccion_estandar_emisiones.py", line 5, in <module> |     run_job() |   File "/tmp/modulos.zip/emissions_extraction/config/composition.py", line 12
+       java.lang.reflect.InvocationTargetException
+       Caused by: org.apache.spark.SparkUserAppException: User application exited with 1 | 	at org.apache.spark.deploy.PythonRunner$.main(PythonRunner.scala:111) | 	at org.apache.spark.deploy.PythonRunner.main(PythonRunner.scala) | 	... 10 more
+       2026-12-02 13:19:21,855 ERROR [shutdown-hook-0] util.Utils (Logging.scala:logError(98)): Uncaught exception in thread shutdown-hook-0 | java.lang.ExceptionInInitializerError: null | 	at com.amazon.ws.emr.hadoop.fs.files.TemporaryDirectoriesGenerator.createAndTrack(TemporaryDirectoriesGenerator.java:125)
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-02 08:19:17 {"marcaTiempo": "2026-12-02T13:19:17.076937+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "95688189-8f29-4b1d-942a-fbccc1e71ba8", "perio
+       2026-12-02 08:19:17 {"marcaTiempo": "2026-12-02T13:19:17.077047+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "95688189-8f29-4b1d-942a-fbccc1e71ba8",
+       2026-12-02 08:19:17 {"marcaTiempo": "2026-12-02T13:19:17.077102+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "95688189-8f29-4b1d-942a-fbccc1e71ba8", "perio
+       2026-12-02 08:19:17 {"marcaTiempo": "2026-12-02T13:19:17.077172+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "95688189-8f29-4b1d-942a-fbccc1e71ba8",
+       2026-12-02 08:19:17 {"marcaTiempo": "2026-12-02T13:19:17.077223+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "95688189-8f29-4b1d-942a-fbccc1e71ba8",
+       2026-12-02 08:19:17 {"marcaTiempo": "2026-12-02T13:19:17.077273+00:00", "nivel": "INFO", "mensaje": "Termina la extraccion de Emisiones", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "95688189-8f29-4b1d-942a-fbccc1e71ba8
+       2026-12-02 08:19:17 {"marcaTiempo": "2026-12-02T13:19:17.077317+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "95688189-8f29-4b1d-942a-fbccc1e71ba8", "perio
+       2026-12-02 08:19:17 {"marcaTiempo": "2026-12-02T13:19:17.120700+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "95688189-8f29-4b1d-942a-fbccc1e71ba8
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: ERROR
+     Ultimo evento 2026-12-02 08:19:17 (ADVERTENCIA_METRICAS_NO_PUBLICADAS): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Fallo con error clasificado (ver punto 6).
+
+====================================================================================================
+JOB jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be
+FAILED | inicio 2026-12-02 08:29:13 | fin 2026-12-02 08:30:24 | duracion 0 h 01 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  ErrorMessage: An error occurred while calling o119.load. ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+  Eventos leidos: 27 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261202132911 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion EMISIONES-202606-20261202T132909Z-2ccbea3e3ec2 (origen STEP_FUNCTION, recibido EMISIONES-202606-20261202T132909Z-2ccbea3e3ec2)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : SERIE (casos_en_paralelo=False)
+     Nucleo         : SERIE (nucleo_en_paralelo=False)
+     Sesiones Oracle: None
+     pcr_vida     tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     generales    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     satelites    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-02 08:30:05  ERROR en 0.1 min
+
+  4. TABLAS
+     Iniciadas 1 | terminadas 1 {'ERROR': 1} | reutilizadas por checkpoint 0 | estados {}
+     Mas lentas:
+       emisiones_comun fase 1    acsele_alfa/contextoperation                  0.1 min ERROR
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     ERROR 2026-12-02 08:30:09 paso extraer_tabla caso emisiones_comun fase 1 tabla acsele_alfa/contextoperation
+           EXT-PER-002 | PERMISOS | Py4JJavaError: : java.sql.SQLException: ORA-01045: user DATALAKE_ACSELE_SOP lacks CREATE SESSION privilege; logon denied
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2, 'ADVERTENCIA_METRICAS_NO_PUBLICADAS': 1}
+     Ultimas lineas de error en /aws-glue/jobs/error:
+       2026-12-02 13:30:09,548 ERROR [main] glue.ProcessLauncher (Logging.scala:logError(77)): Error from Python:Traceback (most recent call last): |   File "/tmp/extraccion_estandar_emisiones.py", line 5, in <module> |     run_job() |   File "/tmp/modulos.zip/emissions_extraction/config/composition.py", line 12
+       java.lang.reflect.InvocationTargetException
+       Caused by: org.apache.spark.SparkUserAppException: User application exited with 1 | 	at org.apache.spark.deploy.PythonRunner$.main(PythonRunner.scala:111) | 	at org.apache.spark.deploy.PythonRunner.main(PythonRunner.scala) | 	... 10 more
+       2026-12-02 13:30:14,166 ERROR [shutdown-hook-0] util.Utils (Logging.scala:logError(98)): Uncaught exception in thread shutdown-hook-0 | java.lang.ExceptionInInitializerError: null | 	at com.amazon.ws.emr.hadoop.fs.files.TemporaryDirectoriesGenerator.createAndTrack(TemporaryDirectoriesGenerator.java:125)
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-02 08:30:09 {"marcaTiempo": "2026-12-02T13:30:09.222852+00:00", "nivel": "ERROR", "mensaje": "Error clasificado en la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261202T132909Z-2
+       2026-12-02 08:30:09 {"marcaTiempo": "2026-12-02T13:30:09.333449+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261202T132909Z-2ccbea3e3ec
+       2026-12-02 08:30:09 {"marcaTiempo": "2026-12-02T13:30:09.333557+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261202T132909Z-2ccb
+       2026-12-02 08:30:09 {"marcaTiempo": "2026-12-02T13:30:09.333686+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261202T132909Z-2ccb
+       2026-12-02 08:30:09 {"marcaTiempo": "2026-12-02T13:30:09.333737+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261202T132909Z-2ccb
+       2026-12-02 08:30:09 {"marcaTiempo": "2026-12-02T13:30:09.333788+00:00", "nivel": "INFO", "mensaje": "Termina la extraccion de Emisiones", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261202T132909Z-2c
+       2026-12-02 08:30:09 {"marcaTiempo": "2026-12-02T13:30:09.333834+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261202T132909Z-2ccbea3e3ec
+       2026-12-02 08:30:09 {"marcaTiempo": "2026-12-02T13:30:09.378962+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261202T132909Z-2c
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: ERROR
+     Ultimo evento 2026-12-02 08:30:09 (ADVERTENCIA_METRICAS_NO_PUBLICADAS): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Fallo con error clasificado (ver punto 6).
+
+====================================================================================================
+JOB jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c
+FAILED | inicio 2026-12-02 14:08:13 | fin 2026-12-02 14:09:11 | duracion 0 h 00 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  ErrorMessage: An error occurred while calling o119.load. ORA-00942: table or view does not exist
+  Eventos leidos: 27 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261202190811 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion 17788518-158f-46b7-a239-c85b09e512ba (origen STEP_FUNCTION, recibido 17788518-158f-46b7-a239-c85b09e512ba)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : SERIE (casos_en_paralelo=False)
+     Nucleo         : SERIE (nucleo_en_paralelo=False)
+     Sesiones Oracle: None
+     pcr_vida     tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     generales    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     satelites    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-02 14:08:52  ERROR en 0.1 min
+
+  4. TABLAS
+     Iniciadas 1 | terminadas 1 {'ERROR': 1} | reutilizadas por checkpoint 0 | estados {}
+     Mas lentas:
+       emisiones_comun fase 1    acsele_alfa/contextoperation                  0.1 min ERROR
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     ERROR 2026-12-02 14:08:56 paso extraer_tabla caso emisiones_comun fase 1 tabla acsele_alfa/contextoperation
+           EXT-ORI-001 | ORIGEN | Py4JJavaError: : java.sql.SQLSyntaxErrorException: ORA-00942: table or view does not exist
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2, 'ADVERTENCIA_METRICAS_NO_PUBLICADAS': 1}
+     Ultimas lineas de error en /aws-glue/jobs/error:
+       2026-12-02 19:08:56,668 ERROR [main] glue.ProcessLauncher (Logging.scala:logError(77)): Error from Python:Traceback (most recent call last): |   File "/tmp/extraccion_estandar_emisiones.py", line 5, in <module> |     run_job() |   File "/tmp/modulos.zip/emissions_extraction/config/composition.py", line 12
+       java.lang.reflect.InvocationTargetException
+       Caused by: org.apache.spark.SparkUserAppException: User application exited with 1 | 	at org.apache.spark.deploy.PythonRunner$.main(PythonRunner.scala:111) | 	at org.apache.spark.deploy.PythonRunner.main(PythonRunner.scala)
+       2026-12-02 19:09:01,291 ERROR [shutdown-hook-0] util.Utils (Logging.scala:logError(98)): Uncaught exception in thread shutdown-hook-0 | java.lang.ExceptionInInitializerError: null | 	at com.amazon.ws.emr.hadoop.fs.files.TemporaryDirectoriesGenerator.createAndTrack(TemporaryDirectoriesGenerator.java:125)
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-02 14:08:56 {"marcaTiempo": "2026-12-02T19:08:56.312082+00:00", "nivel": "ERROR", "mensaje": "Error clasificado en la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "17788518-158f-46b7-a239-c85b09e512b
+       2026-12-02 14:08:56 {"marcaTiempo": "2026-12-02T19:08:56.472385+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "17788518-158f-46b7-a239-c85b09e512ba", "perio
+       2026-12-02 14:08:56 {"marcaTiempo": "2026-12-02T19:08:56.472469+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "17788518-158f-46b7-a239-c85b09e512ba",
+       2026-12-02 14:08:56 {"marcaTiempo": "2026-12-02T19:08:56.472555+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "17788518-158f-46b7-a239-c85b09e512ba",
+       2026-12-02 14:08:56 {"marcaTiempo": "2026-12-02T19:08:56.472588+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "17788518-158f-46b7-a239-c85b09e512ba",
+       2026-12-02 14:08:56 {"marcaTiempo": "2026-12-02T19:08:56.472621+00:00", "nivel": "INFO", "mensaje": "Termina la extraccion de Emisiones", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "17788518-158f-46b7-a239-c85b09e512ba
+       2026-12-02 14:08:56 {"marcaTiempo": "2026-12-02T19:08:56.472649+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "17788518-158f-46b7-a239-c85b09e512ba", "perio
+       2026-12-02 14:08:56 {"marcaTiempo": "2026-12-02T19:08:56.511876+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "17788518-158f-46b7-a239-c85b09e512ba
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: ERROR
+     Ultimo evento 2026-12-02 14:08:56 (ADVERTENCIA_METRICAS_NO_PUBLICADAS): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Fallo con error clasificado (ver punto 6).
+
+====================================================================================================
+JOB jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0
+SUCCEEDED | inicio 2026-12-02 17:25:12 | fin 2026-12-02 23:58:22 | duracion 6 h 33 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 546 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261202222511 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion f3ccec09-c6a1-4dd3-955f-10cd94450db7 (origen STEP_FUNCTION, recibido f3ccec09-c6a1-4dd3-955f-10cd94450db7)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : SERIE (casos_en_paralelo=False)
+     Nucleo         : SERIE (nucleo_en_paralelo=False)
+     Sesiones Oracle: None
+     pcr_vida     tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     generales    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     satelites    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+
+  2. PARALELO OBSERVADO (inicio de cada caso y del nucleo)
+     emisiones_comun inicio 2026-12-02 17:25:54  fin 2026-12-02 17:55:39
+     pcr_vida     inicio 2026-12-02 17:55:39  fin 2026-12-02 20:29:19
+     generales    inicio 2026-12-02 20:29:19  fin 2026-12-02 21:45:26
+     satelites    inicio 2026-12-02 21:45:26  fin 2026-12-02 23:58:10
+     Entre el primer y el ultimo inicio hay 259.5 min: arrancaron uno tras otro (serie o espera)
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-02 17:25:54  OK en 8.4 min
+     emisiones_comun fase 2    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-02 17:34:19  OK en 2.5 min
+     emisiones_comun fase 3    modo PARALELO          concurrencia 3   tablas 5   inicio 2026-12-02 17:36:50  OK en 18.8 min
+     pcr_vida     fase 4    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-02 17:55:39  OK en 25.3 min
+     pcr_vida     fase 5    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-02 18:20:56  OK en 29.0 min
+     pcr_vida     fase 6    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-02 18:49:55  OK en 23.9 min
+     pcr_vida     fase 7    modo PARALELO          concurrencia 3   tablas 7   inicio 2026-12-02 19:13:49  OK en 29.7 min
+     pcr_vida     fase 8    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-02 19:43:32  OK en 6.3 min
+     pcr_vida     fase 9    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-02 19:49:47  OK en 39.5 min
+     generales    fase 4    modo CASCADA_POR_FASE  concurrencia 1   tablas 5   inicio 2026-12-02 20:29:19  OK en 9.8 min
+     generales    fase 5    modo CASCADA_POR_FASE  concurrencia 1   tablas 2   inicio 2026-12-02 20:39:09  OK en 11.6 min
+     generales    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-02 20:50:42  OK en 3.0 min
+     generales    fase 7    modo CASCADA_POR_FASE  concurrencia 1   tablas 6   inicio 2026-12-02 20:53:44  OK en 14.5 min
+     generales    fase 8    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-02 21:08:13  OK en 5.0 min
+     generales    fase 9    modo CASCADA_POR_FASE  concurrencia 1   tablas 23  inicio 2026-12-02 21:13:16  OK en 32.2 min
+     satelites    fase 4    modo CASCADA_POR_FASE  concurrencia 1   tablas 3   inicio 2026-12-02 21:45:26  OK en 4.6 min
+     satelites    fase 5    modo CASCADA_POR_FASE  concurrencia 1   tablas 2   inicio 2026-12-02 21:50:00  OK en 10.0 min
+     satelites    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-02 21:59:59  OK en 3.2 min
+     satelites    fase 7    modo CASCADA_POR_FASE  concurrencia 1   tablas 13  inicio 2026-12-02 22:03:09  OK en 62.8 min
+     satelites    fase 8    modo CASCADA_POR_FASE  concurrencia 1   tablas 5   inicio 2026-12-02 23:05:54  OK en 14.1 min
+     satelites    fase 9    modo CASCADA_POR_FASE  concurrencia 1   tablas 24  inicio 2026-12-02 23:20:02  OK en 38.1 min
+
+  4. TABLAS
+     Iniciadas 111 | terminadas 111 {'OK': 111} | reutilizadas por checkpoint 0 | estados {'COMPLETE': 111}
+     Mas lentas:
+       pcr_vida     fase 9    acsele_alfa/thirdpartymovementpolicy          39.5 min OK
+       pcr_vida     fase 5    acsele_alfa/insuranceobjectdco                29.0 min OK
+       pcr_vida     fase 4    acsele_alfa/urvdeudores                       25.3 min OK
+       pcr_vida     fase 6    acsele_alfa/oavdeudores                       23.9 min OK
+       pcr_vida     fase 7    acsele_alfa/stpo_policyparticipation          21.5 min OK
+       pcr_vida     fase 7    acsele_alfa/stpo_policyparticipationdco       19.8 min OK
+       satelites    fase 9    preagreement                                  17.1 min OK
+       pcr_vida     fase 7    acsele_alfa/stpo_insobjparticipationdco       15.1 min OK
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2, 'ADVERTENCIA_METRICAS_NO_PUBLICADAS': 1}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-02 23:58:10 {"marcaTiempo": "2026-12-03T04:58:10.975699+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "f3ccec09-c6a1-4dd3-955f-10cd94450db7",
+       2026-12-02 23:58:10 {"marcaTiempo": "2026-12-03T04:58:10.975788+00:00", "nivel": "INFO", "mensaje": "CASO_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "f3ccec09-c6a1-4dd3-955f-10cd94450db7", "periodo_nego
+       2026-12-02 23:58:10 {"marcaTiempo": "2026-12-03T04:58:10.976403+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "f3ccec09-c6a1-4dd3-955f-10cd94450db7",
+       2026-12-02 23:58:10 {"marcaTiempo": "2026-12-03T04:58:10.976450+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "f3ccec09-c6a1-4dd3-955f-10cd94450db7", "perio
+       2026-12-02 23:58:10 {"marcaTiempo": "2026-12-03T04:58:10.976510+00:00", "nivel": "INFO", "mensaje": "EMISIONES_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "f3ccec09-c6a1-4dd3-955f-10cd94450db7", "periodo
+       2026-12-02 23:58:10 {"marcaTiempo": "2026-12-03T04:58:10.976610+00:00", "nivel": "INFO", "mensaje": "Termina la extraccion de Emisiones", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "f3ccec09-c6a1-4dd3-955f-10cd94450db7
+       2026-12-02 23:58:10 {"marcaTiempo": "2026-12-03T04:58:10.976643+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "f3ccec09-c6a1-4dd3-955f-10cd94450db7", "perio
+       2026-12-02 23:58:11 {"marcaTiempo": "2026-12-03T04:58:11.096369+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "f3ccec09-c6a1-4dd3-955f-10cd94450db7
+     Casos con CASO_EXTRACCION_OK: ['pcr_vida', 'generales', 'satelites']
+     EMISIONES_EXTRACCION_OK: SI | COMPONENTE_FIN: OK
+     Ultimo evento 2026-12-02 23:58:11 (ADVERTENCIA_METRICAS_NO_PUBLICADAS): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Termino bien y dentro del tiempo.
+
+====================================================================================================
+JOB jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e
+SUCCEEDED | inicio 2026-12-05 00:25:33 | fin 2026-12-05 09:02:40 | duracion 8 h 37 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 593 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261205052532 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion EMISIONES-202606-20261205T052530Z (origen STEP_FUNCTION, recibido EMISIONES-202606-20261205T052530Z)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : SERIE (casos_en_paralelo=False)
+     Nucleo         : SERIE (nucleo_en_paralelo=False)
+     Sesiones Oracle: None
+     pcr_vida     tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     generales    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     satelites    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+
+  2. PARALELO OBSERVADO (inicio de cada caso y del nucleo)
+     emisiones_comun inicio 2026-12-05 00:26:30  fin 2026-12-05 00:57:27
+     pcr_vida     inicio 2026-12-05 00:57:27  fin 2026-12-05 04:12:01
+     generales    inicio 2026-12-05 04:12:01  fin 2026-12-05 06:15:33
+     satelites    inicio 2026-12-05 06:15:33  fin 2026-12-05 09:02:28
+     Entre el primer y el ultimo inicio hay 349.1 min: arrancaron uno tras otro (serie o espera)
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-05 00:26:30  OK en 8.8 min
+     emisiones_comun fase 2    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-05 00:35:19  OK en 2.8 min
+     emisiones_comun fase 3    modo PARALELO          concurrencia 3   tablas 5   inicio 2026-12-05 00:38:06  OK en 19.4 min
+     pcr_vida     fase 4    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-05 00:57:27  OK en 11.8 min
+     pcr_vida     fase 5    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-05 01:09:16  OK en 36.9 min
+     pcr_vida     fase 6    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-05 01:46:07  OK en 33.8 min
+     pcr_vida     fase 7    modo PARALELO          concurrencia 3   tablas 7   inicio 2026-12-05 02:19:56  OK en 27.6 min
+     pcr_vida     fase 8    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-05 02:47:35  OK en 6.2 min
+     pcr_vida     fase 9    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-05 02:53:47  OK en 78.2 min
+     generales    fase 4    modo CASCADA_POR_FASE  concurrencia 1   tablas 5   inicio 2026-12-05 04:12:01  OK en 10.3 min
+     generales    fase 5    modo CASCADA_POR_FASE  concurrencia 1   tablas 2   inicio 2026-12-05 04:22:17  OK en 16.3 min
+     generales    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-05 04:38:38  OK en 1.9 min
+     generales    fase 7    modo CASCADA_POR_FASE  concurrencia 1   tablas 6   inicio 2026-12-05 04:40:32  OK en 18.7 min
+     generales    fase 8    modo CASCADA_POR_FASE  concurrencia 1   tablas 7   inicio 2026-12-05 04:59:16  OK en 31.0 min
+     generales    fase 9    modo CASCADA_POR_FASE  concurrencia 1   tablas 23  inicio 2026-12-05 05:30:13  OK en 45.3 min
+     satelites    fase 4    modo CASCADA_POR_FASE  concurrencia 1   tablas 3   inicio 2026-12-05 06:15:33  OK en 3.6 min
+     satelites    fase 5    modo CASCADA_POR_FASE  concurrencia 1   tablas 2   inicio 2026-12-05 06:19:12  OK en 13.4 min
+     satelites    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-05 06:32:38  OK en 1.2 min
+     satelites    fase 7    modo CASCADA_POR_FASE  concurrencia 1   tablas 13  inicio 2026-12-05 06:33:50  OK en 65.3 min
+     satelites    fase 8    modo CASCADA_POR_FASE  concurrencia 1   tablas 11  inicio 2026-12-05 07:39:06  OK en 51.8 min
+     satelites    fase 9    modo CASCADA_POR_FASE  concurrencia 1   tablas 24  inicio 2026-12-05 08:30:52  OK en 31.6 min
+
+  4. TABLAS
+     Iniciadas 123 | terminadas 122 {'OK': 122} | reutilizadas por checkpoint 0 | estados {'COMPLETE': 123}
+     Mas lentas:
+       pcr_vida     fase 9    acsele_alfa/thirdpartymovementpolicy          78.2 min OK
+       pcr_vida     fase 5    acsele_alfa/insuranceobjectdco                36.9 min OK
+       pcr_vida     fase 6    acsele_alfa/oavdeudores                       33.8 min OK
+       generales    fase 8    thirdpartymovementpolicy                      20.9 min OK
+       emisiones_comun fase 3    acsele_alfa/prepolicy                         18.7 min OK
+       satelites    fase 8    openitemreference                             16.4 min OK
+       satelites    fase 9    preagreement                                  16.4 min OK
+       pcr_vida     fase 7    acsele_alfa/stpo_insobjparticipation          16.3 min OK
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     satelites/oapractiseguro: sin PASO_FIN pero con TABLA_FIN, se da por terminada
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2, 'ADVERTENCIA_METRICAS_NO_PUBLICADAS': 1}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-05 09:02:28 {"marcaTiempo": "2026-12-05T14:02:28.170637+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261205T052530Z", "p
+       2026-12-05 09:02:28 {"marcaTiempo": "2026-12-05T14:02:28.170716+00:00", "nivel": "INFO", "mensaje": "CASO_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261205T052530Z", "periodo_negocio
+       2026-12-05 09:02:28 {"marcaTiempo": "2026-12-05T14:02:28.171374+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261205T052530Z", "p
+       2026-12-05 09:02:28 {"marcaTiempo": "2026-12-05T14:02:28.171425+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261205T052530Z", "periodo_
+       2026-12-05 09:02:28 {"marcaTiempo": "2026-12-05T14:02:28.171487+00:00", "nivel": "INFO", "mensaje": "EMISIONES_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261205T052530Z", "periodo_ne
+       2026-12-05 09:02:28 {"marcaTiempo": "2026-12-05T14:02:28.171588+00:00", "nivel": "INFO", "mensaje": "Termina la extraccion de Emisiones", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261205T052530Z", 
+       2026-12-05 09:02:28 {"marcaTiempo": "2026-12-05T14:02:28.171622+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261205T052530Z", "periodo_
+       2026-12-05 09:02:28 {"marcaTiempo": "2026-12-05T14:02:28.285213+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261205T052530Z", 
+     Casos con CASO_EXTRACCION_OK: ['pcr_vida', 'generales', 'satelites']
+     EMISIONES_EXTRACCION_OK: SI | COMPONENTE_FIN: OK
+     Ultimo evento 2026-12-05 09:02:28 (ADVERTENCIA_METRICAS_NO_PUBLICADAS): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Termino bien y dentro del tiempo.
+
+====================================================================================================
+JOB jr_28d8e8ca2c09937cce93c19dee23421c4493de5f1efb5481307adf9abb51bbae
+STOPPED | inicio 2026-12-06 01:02:07 | fin 2026-12-06 10:36:20 | duracion 9 h 34 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 0 (origen: ninguno)
+  VERSION DEL CODIGO EN ESTA EJECUCION: SIN EVENTOS: no se puede saber
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     Sin eventos FASE_INICIO.
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Sin ERROR_CLASIFICADO ni ADVERTENCIA_ en los eventos.
+
+  7. CIERRE
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+
+  DIAGNOSTICO: Sin eventos del job: revisar ErrorMessage y el grupo /aws-glue/jobs/error (falla al arrancar, por ejemplo modulos faltantes).
+
+====================================================================================================
+JOB jr_ec93470ef7e026fa0105bbc18d463f356a2941cf0b7bebb7a0ac790dc8d28ac9
+STOPPED | inicio 2026-12-06 11:15:34 | fin 2026-12-06 21:47:49 | duracion 10 h 32 min  <<< MAS DE 10.0 H
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 2 (origen: salida del driver)
+  VERSION DEL CODIGO EN ESTA EJECUCION: NO MODULAR (eventos como el original)
+     Periodo 202606 | lote 20261206161533 | casos ['pcr_vida', 'generales', 'satelites']
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-06 11:16:24  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['CONTEXTOPERATION']
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Sin ERROR_CLASIFICADO ni ADVERTENCIA_ en los eventos.
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-06 11:16:24 {"evento": "EMISIONES_INICIO", "id_ejecucion": "EMISIONES-202606-20261206T161533Z", "periodo_negocio": "202606", "lote_cargue_id": 20261206161533, "casos_activos": ["pcr_vida", "generales", "satelites"]}
+       2026-12-06 11:16:24 {"evento": "FASE_INICIO", "caso": "emisiones_comun", "fase": 1, "modo": "CASCADA", "concurrencia_jdbc": 1}
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+     Ultimo evento 2026-12-06 11:16:24 (FASE_INICIO): 10 h 31 min antes del fin del job
+     AVISO: mas de 1 hora sin eventos. Si el job se detuvo, hasta 30 s de eventos sin enviar se pierden.
+
+  DIAGNOSTICO: Ultima fase iniciada: emisiones_comun fase 1 con tablas ['CONTEXTOPERATION']; el ultimo evento fue FASE_INICIO. Si no hay error, la lectura de Oracle no respondio.
+
+====================================================================================================
+JOB jr_0d5bb1e2194d2250512d33baa00f72a8457627fd8d4cfd0997447075f47a3321
+STOPPED | inicio 2026-12-06 23:48:36 | fin 2026-12-07 07:35:35 | duracion 7 h 46 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 7 (origen: salida del driver)
+  VERSION DEL CODIGO EN ESTA EJECUCION: NO MODULAR, distinta del original (tiene ESCRITURA_INICIO)
+     Periodo 202606 | lote 20261207044834 | casos ['pcr_vida', 'generales', 'satelites']
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-06 23:49:22  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['CONTEXTOPERATION']
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Sin ERROR_CLASIFICADO ni ADVERTENCIA_ en los eventos.
+
+  7. CIERRE
+     Eventos que no existen en el codigo modular: ['ESCRITURA_FIN', 'ESCRITURA_INICIO', 'JDBC_PREPARACION']
+     Ultimos eventos (completos):
+       2026-12-06 23:49:22 {"evento": "EMISIONES_INICIO", "id_ejecucion": "EMISIONES-202606-20261207T044834Z", "periodo_negocio": "202606", "lote_cargue_id": 20261207044834, "casos_activos": ["pcr_vida", "generales", "satelites"]}
+       2026-12-06 23:49:22 {"evento": "FASE_INICIO", "caso": "emisiones_comun", "fase": 1, "modo": "CASCADA", "concurrencia_jdbc": 1}
+       2026-12-06 23:49:22 {"evento": "JDBC_PREPARACION", "caso": "emisiones_comun", "tabla": "CONTEXTOPERATION", "tabla_relativa": "acsele_alfa/contextoperation", "fecha_inicio": "2026-12-07T04:49:22.104638+00:00"}
+       2026-12-06 23:49:29 {"evento": "ESCRITURA_INICIO", "caso": "emisiones_comun", "tabla_relativa": "acsele_alfa/contextoperation", "ruta": "s3://alfa-datalake-dev-bronce/niif/ACSELE/acsele_alfa/contextoperation/periodo_negocio=202606/lote_cargue_id=20261207044834/data/", "fecha_inicio": "2026-12-07T04:49:29.436277+00:00"}
+       2026-12-07 00:02:08 {"evento": "ESCRITURA_FIN", "caso": "emisiones_comun", "tabla_relativa": "acsele_alfa/contextoperation", "fecha_inicio": "2026-12-07T04:49:29.436277+00:00", "fecha_fin": "2026-12-07T05:02:08.185173+00:00"}
+       2026-12-07 00:02:18 {"evento": "JDBC_PREPARACION", "caso": "emisiones_comun", "tabla": "POLICYDCO", "tabla_relativa": "acsele_alfa/policydco", "fecha_inicio": "2026-12-07T05:02:18.598871+00:00"}
+       2026-12-07 00:02:19 {"evento": "ESCRITURA_INICIO", "caso": "emisiones_comun", "tabla_relativa": "acsele_alfa/policydco", "ruta": "s3://alfa-datalake-dev-bronce/niif/ACSELE/acsele_alfa/policydco/periodo_negocio=202606/lote_cargue_id=20261207044834/data/", "fecha_inicio": "2026-12-07T05:02:19.824987+00:00"}
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+     Ultimo evento 2026-12-07 00:02:19 (ESCRITURA_INICIO): 7 h 33 min antes del fin del job
+     AVISO: mas de 1 hora sin eventos. Si el job se detuvo, hasta 30 s de eventos sin enviar se pierden.
+
+  DIAGNOSTICO: Ultima fase iniciada: emisiones_comun fase 1 con tablas ['CONTEXTOPERATION']; el ultimo evento fue ESCRITURA_INICIO. Si no hay error, la lectura de Oracle no respondio.
+
+====================================================================================================
+RESUMEN
+====================================================================================================
+  !! FAILED    2026-12-01 16:09:00 0 h 01 min   jr_3357ed16257f41a18749d01f88a6edbbc41a3990d8d8770391c00fd2d35ca116 malla EMISIONES-202606-20261201T210809Z-b737bd069084
+      Version: MODULAR (nuestra)
+      Estado FAILED sin paso abierto claro: revisar los ultimos eventos y el grupo /aws-glue/jobs/error.
+  !! FAILED    2026-12-01 17:20:16 0 h 00 min   jr_ebd0722ba8f0850382e32e48c2ee3c6ae55d3c3b52c6dfee49106d33a2c4262b malla 5dabddff-c731-4644-a7d6-2e0413ad1e4c
+      Version: MODULAR (nuestra)
+      Fallo con error clasificado (ver punto 6).
+  !! FAILED    2026-12-02 08:18:25 0 h 01 min   jr_e22aaa9b25e76f423f0fcf260f3147f164c13ea91feb69738782ec05236066e2 malla 95688189-8f29-4b1d-942a-fbccc1e71ba8
+      Version: MODULAR (nuestra)
+      Fallo con error clasificado (ver punto 6).
+  !! FAILED    2026-12-02 08:29:13 0 h 01 min   jr_53f716c4e9c5ff4e5231ec21679cc6bb8c23763fb46b22e18f9dccdc8e8116be malla EMISIONES-202606-20261202T132909Z-2ccbea3e3ec2
+      Version: MODULAR (nuestra)
+      Fallo con error clasificado (ver punto 6).
+  !! FAILED    2026-12-02 14:08:13 0 h 00 min   jr_5f0459930d7faf25893f7fcb52d48908706c1fb5966920da713367a47df06c9c malla 17788518-158f-46b7-a239-c85b09e512ba
+      Version: MODULAR (nuestra)
+      Fallo con error clasificado (ver punto 6).
+     SUCCEEDED 2026-12-02 17:25:12 6 h 33 min   jr_12460495e65a16f3baf294592b0547b2b3d7e020a2ca97e156a52f17c4f485f0 malla f3ccec09-c6a1-4dd3-955f-10cd94450db7
+      Version: MODULAR (nuestra)
+      Termino bien y dentro del tiempo.
+     SUCCEEDED 2026-12-05 00:25:33 8 h 37 min   jr_f368ef0af13f822f397c97518c1739bfb3224728d6fd75d732421f6e4c34540e malla EMISIONES-202606-20261205T052530Z
+      Version: MODULAR (nuestra)
+      Termino bien y dentro del tiempo.
+  !! STOPPED   2026-12-06 01:02:07 9 h 34 min   jr_28d8e8ca2c09937cce93c19dee23421c4493de5f1efb5481307adf9abb51bbae malla EMISIONES-202606-20261206T060204Z
+      Version: SIN EVENTOS: no se puede saber
+      Sin eventos del job: revisar ErrorMessage y el grupo /aws-glue/jobs/error (falla al arrancar, por ejemplo modulos faltantes).
+  !! STOPPED   2026-12-06 11:15:34 10 h 32 min  jr_ec93470ef7e026fa0105bbc18d463f356a2941cf0b7bebb7a0ac790dc8d28ac9 malla EMISIONES-202606-20261206T161531Z
+      Version: NO MODULAR (eventos como el original)
+      Ultima fase iniciada: emisiones_comun fase 1 con tablas ['CONTEXTOPERATION']; el ultimo evento fue FASE_INICIO. Si no hay error, la lectura de Oracle no respondio.
+  !! STOPPED   2026-12-06 23:48:36 7 h 46 min   jr_0d5bb1e2194d2250512d33baa00f72a8457627fd8d4cfd0997447075f47a3321 malla EMISIONES-202606-20261207T044832Z
+      Version: NO MODULAR, distinta del original (tiene ESCRITURA_INICIO)
+      Ultima fase iniciada: emisiones_comun fase 1 con tablas ['CONTEXTOPERATION']; el ultimo evento fue ESCRITURA_INICIO. Si no hay error, la lectura de Oracle no respondio.

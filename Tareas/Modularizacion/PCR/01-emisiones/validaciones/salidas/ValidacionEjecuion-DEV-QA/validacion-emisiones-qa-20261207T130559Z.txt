@@ -1,0 +1,831 @@
+Validacion de Emisiones | ambiente QA | desde 2026-11-25 (Bogota) | alerta > 10.0 h | 2026-12-07 08:06:02
+Job niif-qa-extraccion-estandar-emisiones | Glue 4.0 | 10 x G.2X | timeout 2880 min | --extra-py-files NO CONFIGURADO
+
+====================================================================================================
+VERSION DEL CODIGO QUE TIENE HOY EL JOB
+====================================================================================================
+  Definicion del job modificada por ultima vez: 2026-12-06 22:03:15
+  Script : s3://niif-qa-assets/glue-resources/pcr-emisiones/extraccion_estandar_emisiones.py
+           modificado 2026-12-06 22:03:17 | 854 lineas | 31468 bytes | md5 67969ed520d408c235ada39f4eeeb932
+  VERSION: NO MODULAR: parece el job original anterior a la modularizacion (853 lineas en la copia de referencia)
+
+  Cambios a la definicion del job desde 3 dias antes de 2026-11-25 (CloudTrail):
+    Ninguno en CloudTrail.
+
+====================================================================================================
+STEP FUNCTION niif-qa-emisiones desde 2026-11-25
+====================================================================================================
+
+  EJECUCION EMISIONES-202606-20261125T200534Z | SUCCEEDED | inicio 2026-11-25 15:05:36 | fin 2026-11-25 21:33:02 | duracion 6 h 27 min | redrive 0 NOT_REDRIVABLE
+    ConfigurarEmisiones              2026-11-25 15:05:36 -> 2026-11-25 15:05:37  0 h 00 min
+    ExtraccionConsolidada            2026-11-25 15:05:37 -> 2026-11-25 20:29:25  5 h 23 min
+    IniciarCrawlerBronze             2026-11-25 20:29:25 -> 2026-11-25 20:29:26  0 h 00 min
+    EsperarCrawlerBronze             2026-11-25 20:29:26 -> 2026-11-25 20:29:56  0 h 00 min
+    ConsultarCrawlerBronze           2026-11-25 20:29:56 -> 2026-11-25 20:29:56  0 h 00 min
+    EvaluarCrawlerBronze             2026-11-25 20:29:56 -> 2026-11-25 20:29:56  0 h 00 min
+    EsperarCrawlerBronze             2026-11-25 20:29:56 -> 2026-11-25 20:30:26  0 h 00 min
+    ConsultarCrawlerBronze           2026-11-25 20:30:26 -> 2026-11-25 20:30:26  0 h 00 min
+    EvaluarCrawlerBronze             2026-11-25 20:30:26 -> 2026-11-25 20:30:26  0 h 00 min
+    EsperarCrawlerBronze             2026-11-25 20:30:26 -> 2026-11-25 20:30:56  0 h 00 min
+    ConsultarCrawlerBronze           2026-11-25 20:30:56 -> 2026-11-25 20:30:56  0 h 00 min
+    EvaluarCrawlerBronze             2026-11-25 20:30:56 -> 2026-11-25 20:30:56  0 h 00 min
+    EsperarCrawlerBronze             2026-11-25 20:30:56 -> 2026-11-25 20:31:26  0 h 00 min
+    ConsultarCrawlerBronze           2026-11-25 20:31:26 -> 2026-11-25 20:31:27  0 h 00 min
+    EvaluarCrawlerBronze             2026-11-25 20:31:27 -> 2026-11-25 20:31:27  0 h 00 min
+    EsperarCrawlerBronze             2026-11-25 20:31:27 -> 2026-11-25 20:31:57  0 h 00 min
+    ConsultarCrawlerBronze           2026-11-25 20:31:57 -> 2026-11-25 20:31:57  0 h 00 min
+    EvaluarCrawlerBronze             2026-11-25 20:31:57 -> 2026-11-25 20:31:57  0 h 00 min
+    EsperarCrawlerBronze             2026-11-25 20:31:57 -> 2026-11-25 20:32:27  0 h 00 min
+    ConsultarCrawlerBronze           2026-11-25 20:32:27 -> 2026-11-25 20:32:27  0 h 00 min
+    EvaluarCrawlerBronze             2026-11-25 20:32:27 -> 2026-11-25 20:32:27  0 h 00 min
+    ValidacionTecnica_SATELITES      2026-11-25 20:32:27 -> 2026-11-25 20:46:06  0 h 13 min
+    ValidacionTecnica_PCR_VIDA       2026-11-25 20:32:27 -> 2026-11-25 20:46:09  0 h 13 min
+    ValidacionTecnica_GENERALES      2026-11-25 20:32:27 -> 2026-11-25 20:46:46  0 h 14 min
+    Remediacion_SATELITES            2026-11-25 20:46:06 -> 2026-11-25 20:52:03  0 h 05 min
+    Remediacion_GENERALES            2026-11-25 20:46:46 -> 2026-11-25 20:54:32  0 h 07 min
+    Remediacion_PCR_VIDA             2026-11-25 20:46:09 -> 2026-11-25 21:00:05  0 h 13 min
+    PreparacionSilver_GENERALES      2026-11-25 20:54:32 -> 2026-11-25 21:00:33  0 h 06 min
+    PreparacionSilver_PCR_VIDA       2026-11-25 21:00:05 -> 2026-11-25 21:05:12  0 h 05 min
+    PreparacionSilver_SATELITES      2026-11-25 20:52:03 -> 2026-11-25 21:11:14  0 h 19 min
+    ProcesamientoPorCaso             2026-11-25 20:32:27 -> 2026-11-25 21:11:14  0 h 38 min
+    IniciarCrawlerSilver             2026-11-25 21:11:14 -> 2026-11-25 21:11:14  0 h 00 min
+    EsperarCrawlerSilver             2026-11-25 21:11:14 -> 2026-11-25 21:11:44  0 h 00 min
+    ConsultarCrawlerSilver           2026-11-25 21:11:44 -> 2026-11-25 21:11:44  0 h 00 min
+    EvaluarCrawlerSilver             2026-11-25 21:11:44 -> 2026-11-25 21:11:44  0 h 00 min
+    EsperarCrawlerSilver             2026-11-25 21:11:44 -> 2026-11-25 21:12:14  0 h 00 min
+    ConsultarCrawlerSilver           2026-11-25 21:12:14 -> 2026-11-25 21:12:14  0 h 00 min
+    EvaluarCrawlerSilver             2026-11-25 21:12:14 -> 2026-11-25 21:12:14  0 h 00 min
+    EsperarCrawlerSilver             2026-11-25 21:12:14 -> 2026-11-25 21:12:44  0 h 00 min
+    ConsultarCrawlerSilver           2026-11-25 21:12:44 -> 2026-11-25 21:12:45  0 h 00 min
+    EvaluarCrawlerSilver             2026-11-25 21:12:45 -> 2026-11-25 21:12:45  0 h 00 min
+    EsperarCrawlerSilver             2026-11-25 21:12:45 -> 2026-11-25 21:13:15  0 h 00 min
+    ConsultarCrawlerSilver           2026-11-25 21:13:15 -> 2026-11-25 21:13:15  0 h 00 min
+    EvaluarCrawlerSilver             2026-11-25 21:13:15 -> 2026-11-25 21:13:15  0 h 00 min
+    GoldSCD_SATELITES                2026-11-25 21:13:15 -> 2026-11-25 21:15:16  0 h 02 min
+    GoldSCD_GENERALES                2026-11-25 21:13:15 -> 2026-11-25 21:17:11  0 h 03 min
+    GoldSCD_PCR_VIDA                 2026-11-25 21:13:15 -> 2026-11-25 21:27:02  0 h 13 min
+    ProcesamientoSCD                 2026-11-25 21:13:15 -> 2026-11-25 21:27:02  0 h 13 min
+    IniciarCrawlerGold               2026-11-25 21:27:02 -> 2026-11-25 21:27:02  0 h 00 min
+    EsperarCrawlerGold               2026-11-25 21:27:02 -> 2026-11-25 21:27:32  0 h 00 min
+    ConsultarCrawlerGold             2026-11-25 21:27:32 -> 2026-11-25 21:27:32  0 h 00 min
+    EvaluarCrawlerGold               2026-11-25 21:27:32 -> 2026-11-25 21:27:32  0 h 00 min
+    EsperarCrawlerGold               2026-11-25 21:27:32 -> 2026-11-25 21:28:02  0 h 00 min
+    ConsultarCrawlerGold             2026-11-25 21:28:02 -> 2026-11-25 21:28:02  0 h 00 min
+    EvaluarCrawlerGold               2026-11-25 21:28:02 -> 2026-11-25 21:28:02  0 h 00 min
+    ResolverNotificacion             2026-11-25 21:28:02 -> 2026-11-25 21:28:04  0 h 00 min
+    EvaluarNotificacion              2026-11-25 21:28:04 -> 2026-11-25 21:28:04  0 h 00 min
+    CertificarEmisiones              2026-11-25 21:28:04 -> 2026-11-25 21:33:02  0 h 04 min
+    MallaCompletada                  2026-11-25 21:33:02 -> 2026-11-25 21:33:02  0 h 00 min
+
+  EJECUCION EMISIONES-202606-20261127T161627Z | ABORTED | inicio 2026-11-27 11:16:29 | fin 2026-11-27 11:17:51 | duracion 0 h 01 min | redrive 0 REDRIVABLE
+    ConfigurarEmisiones              2026-11-27 11:16:29 -> 2026-11-27 11:16:30  0 h 00 min
+    ExecutionAborted 2026-11-27 11:17:51
+    ExtraccionConsolidada            2026-11-27 11:16:30 -> SIN SALIR (0 h 01 min)
+
+  EJECUCION EMISIONES-202606-20261203T164329Z | FAILED | inicio 2026-12-03 11:43:31 | fin 2026-12-03 11:44:38 | duracion 0 h 01 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-03 11:43:31 -> 2026-12-03 11:43:32  0 h 00 min
+    TaskFailed: job niif-qa-extraccion-estandar-emisiones jr_6285e1922f435658ac282fde97decc53032d64eeccdaaf132da5e8fe6714ddcd FAILED | ModuleNotFoundError: No module named 'emissions_extraction'
+    ExtraccionConsolidada            2026-12-03 11:43:32 -> 2026-12-03 11:44:38  0 h 01 min
+    ExecutionFailed 2026-12-03 11:44:38
+    FalloMalla                       2026-12-03 11:44:38 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION EMISIONES-202606-20261203T170901Z | ABORTED | inicio 2026-12-03 12:09:02 | fin 2026-12-03 15:13:42 | duracion 3 h 04 min | redrive 0 REDRIVABLE
+    ConfigurarEmisiones              2026-12-03 12:09:02 -> 2026-12-03 12:09:04  0 h 00 min
+    ExecutionAborted 2026-12-03 15:13:42
+    ExtraccionConsolidada            2026-12-03 12:09:04 -> SIN SALIR (3 h 04 min)
+
+  EJECUCION EMISIONES-202606-20261203T202003Z | FAILED | inicio 2026-12-03 15:20:05 | fin 2026-12-03 19:03:26 | duracion 3 h 43 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-03 15:20:05 -> 2026-12-03 15:20:07  0 h 00 min
+    ExtraccionConsolidada            2026-12-03 15:20:07 -> 2026-12-03 18:53:46  3 h 33 min
+    IniciarCrawlerBronze             2026-12-03 18:53:46 -> 2026-12-03 18:53:47  0 h 00 min
+    EsperarCrawlerBronze             2026-12-03 18:53:47 -> 2026-12-03 18:54:17  0 h 00 min
+    ConsultarCrawlerBronze           2026-12-03 18:54:17 -> 2026-12-03 18:54:17  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-03 18:54:17 -> 2026-12-03 18:54:17  0 h 00 min
+    EsperarCrawlerBronze             2026-12-03 18:54:17 -> 2026-12-03 18:54:47  0 h 00 min
+    ConsultarCrawlerBronze           2026-12-03 18:54:47 -> 2026-12-03 18:54:47  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-03 18:54:47 -> 2026-12-03 18:54:47  0 h 00 min
+    EsperarCrawlerBronze             2026-12-03 18:54:47 -> 2026-12-03 18:55:17  0 h 00 min
+    ConsultarCrawlerBronze           2026-12-03 18:55:17 -> 2026-12-03 18:55:17  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-03 18:55:17 -> 2026-12-03 18:55:17  0 h 00 min
+    EsperarCrawlerBronze             2026-12-03 18:55:17 -> 2026-12-03 18:55:47  0 h 00 min
+    ConsultarCrawlerBronze           2026-12-03 18:55:47 -> 2026-12-03 18:55:47  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-03 18:55:47 -> 2026-12-03 18:55:47  0 h 00 min
+    EsperarCrawlerBronze             2026-12-03 18:55:47 -> 2026-12-03 18:56:17  0 h 00 min
+    ConsultarCrawlerBronze           2026-12-03 18:56:17 -> 2026-12-03 18:56:18  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-03 18:56:18 -> 2026-12-03 18:56:18  0 h 00 min
+    TaskFailed: job niif-qa-val-tecnica-emisiones jr_5366ee56c21fe01c0890b5290d6f9b8e2054a9604d2a1f7b69d37344c247f357 FAILED | ValueError: La tabla 'acsele_alfa/openitem' no aparece en parametros_extraccion. Clave normalizada: 'openitem'.
+    ValidacionTecnica_SATELITES      2026-12-03 18:56:18 -> 2026-12-03 19:03:26  0 h 07 min
+    ProcesamientoPorCaso             2026-12-03 18:56:18 -> 2026-12-03 19:03:26  0 h 07 min
+    ExecutionFailed 2026-12-03 19:03:26
+    ValidacionTecnica_PCR_VIDA       2026-12-03 18:56:18 -> SIN SALIR (0 h 07 min)
+    ValidacionTecnica_GENERALES      2026-12-03 18:56:18 -> SIN SALIR (0 h 07 min)
+    FalloRama_SATELITES              2026-12-03 19:03:26 -> SIN SALIR (0 h 00 min)
+    FalloMalla                       2026-12-03 19:03:26 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION EMISIONES-202606-20261204T080020Z | ABORTED | inicio 2026-12-04 03:00:22 | fin 2026-12-04 14:59:24 | duracion 11 h 59 min | redrive 0 REDRIVABLE
+    ConfigurarEmisiones              2026-12-04 03:00:22 -> 2026-12-04 03:00:23  0 h 00 min
+    ExecutionAborted 2026-12-04 14:59:24
+    ExtraccionConsolidada            2026-12-04 03:00:23 -> SIN SALIR (11 h 59 min)
+
+  EJECUCION EMISIONES-202606-20261204T212036Z | ABORTED | inicio 2026-12-04 16:20:38 | fin 2026-12-05 09:12:29 | duracion 16 h 51 min | redrive 0 REDRIVABLE
+    ConfigurarEmisiones              2026-12-04 16:20:38 -> 2026-12-04 16:20:39  0 h 00 min
+    ExecutionAborted 2026-12-05 09:12:29
+    ExtraccionConsolidada            2026-12-04 16:20:39 -> SIN SALIR (16 h 51 min)
+
+  EJECUCION EMISIONES-202606-20261205T145727Z | FAILED | inicio 2026-12-05 09:57:29 | fin 2026-12-05 15:47:49 | duracion 5 h 50 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-05 09:57:29 -> 2026-12-05 09:57:30  0 h 00 min
+    ExtraccionConsolidada            2026-12-05 09:57:30 -> 2026-12-05 15:35:50  5 h 38 min
+    IniciarCrawlerBronze             2026-12-05 15:35:50 -> 2026-12-05 15:35:51  0 h 00 min
+    EsperarCrawlerBronze             2026-12-05 15:35:51 -> 2026-12-05 15:36:51  0 h 01 min
+    ConsultarCrawlerBronze           2026-12-05 15:36:51 -> 2026-12-05 15:36:51  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-05 15:36:51 -> 2026-12-05 15:36:51  0 h 00 min
+    EsperarCrawlerBronze             2026-12-05 15:36:51 -> 2026-12-05 15:37:51  0 h 01 min
+    ConsultarCrawlerBronze           2026-12-05 15:37:51 -> 2026-12-05 15:37:51  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-05 15:37:51 -> 2026-12-05 15:37:51  0 h 00 min
+    EsperarCrawlerBronze             2026-12-05 15:37:51 -> 2026-12-05 15:38:51  0 h 01 min
+    ConsultarCrawlerBronze           2026-12-05 15:38:51 -> 2026-12-05 15:38:51  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-05 15:38:51 -> 2026-12-05 15:38:51  0 h 00 min
+    EsperarCrawlerBronze             2026-12-05 15:38:51 -> 2026-12-05 15:39:51  0 h 01 min
+    ConsultarCrawlerBronze           2026-12-05 15:39:51 -> 2026-12-05 15:39:52  0 h 00 min
+    EvaluarCrawlerBronze             2026-12-05 15:39:52 -> 2026-12-05 15:39:52  0 h 00 min
+    TaskFailed: job niif-qa-val-tecnica-emisiones jr_40f234eda61b11badd4df144b9bc04ca9a1775925d6d04aedbc0220972b2f6b5 FAILED | ValueError: La tabla 'acsele_alfa/openitem' no aparece en parametros_extraccion. Clave normalizada: 'openitem'.
+    ValidacionTecnica_SATELITES      2026-12-05 15:39:52 -> 2026-12-05 15:47:49  0 h 07 min
+    ProcesamientoPorCaso             2026-12-05 15:39:52 -> 2026-12-05 15:47:49  0 h 07 min
+    ExecutionFailed 2026-12-05 15:47:49
+    ValidacionTecnica_PCR_VIDA       2026-12-05 15:39:52 -> SIN SALIR (0 h 07 min)
+    ValidacionTecnica_GENERALES      2026-12-05 15:39:52 -> SIN SALIR (0 h 07 min)
+    FalloRama_SATELITES              2026-12-05 15:47:49 -> SIN SALIR (0 h 00 min)
+    FalloMalla                       2026-12-05 15:47:49 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION EMISIONES-202606-20261206T211951Z | FAILED | inicio 2026-12-06 16:19:53 | fin 2026-12-06 16:20:57 | duracion 0 h 01 min | redrive 0 REDRIVABLE
+    Error: FalloMallaEmisiones | La malla consolidada de Emisiones fallo
+    ConfigurarEmisiones              2026-12-06 16:19:53 -> 2026-12-06 16:19:54  0 h 00 min
+    TaskFailed: job niif-qa-extraccion-estandar-emisiones jr_e19d1822d6025e5e29178ca718dea4aae4ba7e457fed2b863f5ffe82555951fe FAILED | ModuleNotFoundError: No module named 'emissions_extraction'
+    ExtraccionConsolidada            2026-12-06 16:19:54 -> 2026-12-06 16:20:57  0 h 01 min
+    ExecutionFailed 2026-12-06 16:20:57
+    FalloMalla                       2026-12-06 16:20:57 -> SIN SALIR (0 h 00 min)
+
+  EJECUCION EMISIONES-202606-20261207T030426Z | RUNNING | inicio 2026-12-06 22:04:27 | fin EN CURSO | duracion 10 h 01 min | redrive 0 NOT_REDRIVABLE
+    ConfigurarEmisiones              2026-12-06 22:04:27 -> 2026-12-06 22:04:29  0 h 00 min
+    ExtraccionConsolidada            2026-12-06 22:04:29 -> SIN SALIR (10 h 01 min)
+
+====================================================================================================
+JOB jr_58891e459606b5ff3154ffa73bee29a733fff371f0541f6040cf992250f4ac0c
+SUCCEEDED | inicio 2026-11-25 15:05:38 | fin 2026-11-25 20:26:40 | duracion 5 h 21 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID NO
+  Eventos leidos: 115 (origen: salida del driver)
+  VERSION DEL CODIGO EN ESTA EJECUCION: NO MODULAR (eventos como el original)
+     Periodo 202606 | lote 20261125200536 | casos ['pcr_vida', 'generales', 'satelites']
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-11-25 15:06:24  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['CONTEXTOPERATION']
+     pcr_vida     fase 4    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-11-25 15:26:15  TABLAS CON TABLA_FIN
+     pcr_vida     fase 5    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-11-25 15:35:29  TABLAS CON TABLA_FIN
+     pcr_vida     fase 6    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-11-25 15:55:30  TABLAS CON TABLA_FIN
+     pcr_vida     fase 7    modo PARALELO          concurrencia 3   tablas 7   inicio 2026-11-25 16:13:16  TABLAS CON TABLA_FIN
+     pcr_vida     fase 8    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-11-25 16:31:47  TABLAS CON TABLA_FIN
+     pcr_vida     fase 9    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-11-25 16:36:28  TABLAS CON TABLA_FIN
+     generales    fase 4    modo CASCADA_POR_FASE  concurrencia 1   tablas 5   inicio 2026-11-25 16:50:45  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['EVENTTYPE']
+     satelites    fase 4    modo CASCADA_POR_FASE  concurrencia 1   tablas 3   inicio 2026-11-25 18:12:31  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['EVENTTYPE']
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {'COMPLETE': 90, 'SKIPPED_NOT_AVAILABLE': 13}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-11-25 20:23:39 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "urproteccionvida", "estado": "SKIPPED_NOT_AVAILABLE", "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/urproteccionvida/periodo_negocio=202606/lote_cargue_id=20261125200536/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/urproteccionvida/", "lote_cargue_id_dataset": 20261125
+       2026-11-25 20:25:03 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oapractiseguro", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oapractiseguro/periodo_negocio=202606/lote_cargue_id=20261125200536/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oapractiseguro/", "lote_cargue_id_dataset":
+       2026-11-25 20:25:34 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oapractiseguroplus", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oapractiseguroplus/periodo_negocio=202606/lote_cargue_id=20261125200536/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oapractiseguroplus/", "lote_cargue_
+       2026-11-25 20:25:55 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oafuturoprotegido", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oafuturoprotegido/periodo_negocio=202606/lote_cargue_id=20261125200536/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oafuturoprotegido/", "lote_cargue_id_
+       2026-11-25 20:26:07 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oavidaap", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oavidaap/periodo_negocio=202606/lote_cargue_id=20261125200536/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oavidaap/", "lote_cargue_id_dataset": 20261125200536, "
+       2026-11-25 20:26:26 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oasalvafactura", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oasalvafactura/periodo_negocio=202606/lote_cargue_id=20261125200536/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oasalvafactura/", "lote_cargue_id_dataset":
+       2026-11-25 20:26:27 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oapetlover", "estado": "SKIPPED_NOT_AVAILABLE", "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oapetlover/periodo_negocio=202606/lote_cargue_id=20261125200536/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oapetlover/", "lote_cargue_id_dataset": 20261125200536, "datos_nue
+       2026-11-25 20:26:28 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oaexequiastradicional", "estado": "SKIPPED_NOT_AVAILABLE", "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oaexequiastradicional/periodo_negocio=202606/lote_cargue_id=20261125200536/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oaexequiastradicional/", "lote_cargue_id_dat
+     Casos con CASO_EXTRACCION_OK: ['pcr_vida']
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+     Ultimo evento 2026-11-25 20:26:28 (TABLA_FIN): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Termino bien y dentro del tiempo.
+
+====================================================================================================
+JOB jr_d32e45470c50e31d22fc7f50e8d40da002329f0cfd2db06e05551b4623382e44
+STOPPED | inicio 2026-11-27 11:16:30 | fin 2026-11-27 11:19:03 | duracion 0 h 02 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID NO
+  Eventos leidos: 3 (origen: salida del driver)
+  VERSION DEL CODIGO EN ESTA EJECUCION: NO MODULAR (eventos como el original)
+     Periodo 202606 | lote 20261127161629 | casos ['pcr_vida', 'generales', 'satelites']
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-11-27 11:17:30  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['CONTEXTOPERATION']
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-11-27 11:17:25 {"evento": "ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE", "mensaje": "Los casos activos tienen diferencias en el SQL del nucleo comun. Se usara el nucleo del primer caso activo.", "caso_portador": "pcr_vida", "config_portadora": "s3://niif-qa-assets/pcr-vida/config_extraccion_pcr_vida.json"}
+       2026-11-27 11:17:30 {"evento": "EMISIONES_INICIO", "id_ejecucion": "EMISIONES-202606-20261127T161629Z", "periodo_negocio": "202606", "lote_cargue_id": 20261127161629, "casos_activos": ["pcr_vida", "generales", "satelites"]}
+       2026-11-27 11:17:30 {"evento": "FASE_INICIO", "caso": "emisiones_comun", "fase": 1, "modo": "CASCADA", "concurrencia_jdbc": 1}
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+     Ultimo evento 2026-11-27 11:17:30 (FASE_INICIO): 0 h 01 min antes del fin del job
+
+  DIAGNOSTICO: Ultima fase iniciada: emisiones_comun fase 1 con tablas ['CONTEXTOPERATION']; el ultimo evento fue FASE_INICIO. Si no hay error, la lectura de Oracle no respondio.
+
+====================================================================================================
+JOB jr_6285e1922f435658ac282fde97decc53032d64eeccdaaf132da5e8fe6714ddcd
+FAILED | inicio 2026-12-03 11:43:32 | fin 2026-12-03 11:44:21 | duracion 0 h 00 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID NO
+  ErrorMessage: ModuleNotFoundError: No module named 'emissions_extraction'
+  Eventos leidos: 0 (origen: ninguno)
+  VERSION DEL CODIGO EN ESTA EJECUCION: SIN EVENTOS: no se puede saber
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     Sin eventos FASE_INICIO.
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Sin ERROR_CLASIFICADO ni ADVERTENCIA_ en los eventos.
+     Ultimas lineas de error en /aws-glue/jobs/error:
+       2026-12-03 16:44:05,242 ERROR [main] glue.ProcessLauncher (Logging.scala:logError(77)): Error from Python:Traceback (most recent call last): |   File "/tmp/extraccion_estandar_emisiones.py", line 2, in <module> |     from emissions_extraction.config.composition import run_job | ModuleNotFoundError: No mod
+       java.lang.reflect.InvocationTargetException
+       Caused by: org.apache.spark.SparkUserAppException: User application exited with 1 | 	at org.apache.spark.deploy.PythonRunner$.main(PythonRunner.scala:111) | 	at org.apache.spark.deploy.PythonRunner.main(PythonRunner.scala)
+
+  7. CIERRE
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+
+  DIAGNOSTICO: Sin eventos del job: revisar ErrorMessage y el grupo /aws-glue/jobs/error (falla al arrancar, por ejemplo modulos faltantes).
+
+====================================================================================================
+JOB jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780
+STOPPED | inicio 2026-12-03 12:09:04 | fin 2026-12-03 15:14:43 | duracion 3 h 05 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID NO
+  Eventos leidos: 238 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261203170903 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion EMISIONES-202606-20261203T171051Z-9dd3a6065701 (origen GENERADO_EN_EXTRACCION, recibido None)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : SERIE (casos_en_paralelo=False)
+     Nucleo         : SERIE (nucleo_en_paralelo=False)
+     Sesiones Oracle: None
+     pcr_vida     tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     generales    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+     satelites    tablas por fase: SERIE    max_concurrencia_jdbc=3 modos_paralelos=['PARALELO', 'PARALLEL']
+
+  2. PARALELO OBSERVADO (inicio de cada caso y del nucleo)
+     emisiones_comun inicio 2026-12-03 12:10:51  fin 2026-12-03 12:34:34
+     pcr_vida     inicio 2026-12-03 12:34:34  fin 2026-12-03 14:22:44
+     generales    inicio 2026-12-03 14:22:44  fin SIN FIN
+     Entre el primer y el ultimo inicio hay 131.9 min: arrancaron uno tras otro (serie o espera)
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-03 12:10:51  OK en 5.8 min
+     emisiones_comun fase 2    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-03 12:16:38  OK en 3.7 min
+     emisiones_comun fase 3    modo PARALELO          concurrencia 3   tablas 5   inicio 2026-12-03 12:20:17  OK en 14.3 min
+     pcr_vida     fase 4    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-03 12:34:34  OK en 13.3 min
+     pcr_vida     fase 5    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-03 12:47:54  OK en 19.2 min
+     pcr_vida     fase 6    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-03 13:07:06  OK en 29.2 min
+     pcr_vida     fase 7    modo PARALELO          concurrencia 3   tablas 7   inicio 2026-12-03 13:36:16  OK en 23.9 min
+     pcr_vida     fase 8    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-03 14:00:07  OK en 5.0 min
+     pcr_vida     fase 9    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-03 14:05:08  OK en 17.6 min
+     generales    fase 4    modo CASCADA_POR_FASE  concurrencia 1   tablas 5   inicio 2026-12-03 14:22:44  OK en 7.7 min
+     generales    fase 5    modo CASCADA_POR_FASE  concurrencia 1   tablas 2   inicio 2026-12-03 14:30:27  OK en 8.7 min
+     generales    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-03 14:39:09  OK en 1.7 min
+     generales    fase 7    modo CASCADA_POR_FASE  concurrencia 1   tablas 6   inicio 2026-12-03 14:40:53  OK en 11.2 min
+     generales    fase 8    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-03 14:52:05  OK en 11.5 min
+     generales    fase 9    modo CASCADA_POR_FASE  concurrencia 1   tablas 23  inicio 2026-12-03 15:03:34  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['STTE_THIRDPARTY', 'STTE_THIRDPARTYADDRESSBOOK', 'DIRECCION', 'AGREGATEDINSURANCEOBJECT', 'PREAGREEMENT', 'POMIHOGARSEGURO', 'POVDEUDORES', 'POMASCOTAS', 'PODECENAL', 'POPROTECCIONFINANCIERA', 'CANCELARHOGAR', 'ANULAR', 'URVDEUDORES', 'URINCTERRDEUDORES', 'URMIHOGARSEGURO', 'URMASCOTAS', 'URDECENAL', 'URPROTECCIONFINANCIERA', 'OAINCTERRDEUDORES', 'OAMIHOGARSEGURO', 'OAMASCOTAS']
+
+  4. TABLAS
+     Iniciadas 43 | terminadas 43 {'OK': 43} | reutilizadas por checkpoint 0 | estados {'COMPLETE': 42}
+     Mas lentas:
+       pcr_vida     fase 6    acsele_alfa/oavdeudores                       29.2 min OK
+       pcr_vida     fase 5    acsele_alfa/insuranceobjectdco                19.2 min OK
+       pcr_vida     fase 7    acsele_alfa/stpo_policyparticipationdco       18.2 min OK
+       pcr_vida     fase 9    acsele_alfa/thirdpartymovementpolicy          17.6 min OK
+       pcr_vida     fase 7    acsele_alfa/stpo_insobjparticipation          14.2 min OK
+       pcr_vida     fase 4    acsele_alfa/urvdeudores                       13.3 min OK
+       emisiones_comun fase 3    acsele_alfa/prepolicy                         13.3 min OK
+       generales    fase 8    thirdpartymovementpolicy                      11.5 min OK
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     extraccion_emisiones caso -            fase -    -                                             desde 2026-12-03 12:09:50  (3 h 04 min abierto)
+     extraer_caso    caso generales    fase -    -                                             desde 2026-12-03 14:22:44  (0 h 51 min abierto)
+     extraer_fase    caso generales    fase 9    -                                             desde 2026-12-03 15:03:34  (0 h 11 min abierto)
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-03 15:06:35 {"marcaTiempo": "2026-12-03T20:06:35.611652+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T171051Z-9dd3a6065701"
+       2026-12-03 15:06:35 {"marcaTiempo": "2026-12-03T20:06:35.611777+00:00", "nivel": "INFO", "mensaje": "TABLA_FIN", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T171051Z-9dd3a6065701", "periodo_negoc
+       2026-12-03 15:06:35 {"marcaTiempo": "2026-12-03T20:06:35.611882+00:00", "nivel": "INFO", "mensaje": "Inicia un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T171051Z-9dd3a60
+       2026-12-03 15:10:07 {"marcaTiempo": "2026-12-03T20:10:07.578830+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T171051Z-9dd3a6
+       2026-12-03 15:10:07 {"marcaTiempo": "2026-12-03T20:10:07.639734+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T171051Z-9dd3a6065701"
+       2026-12-03 15:10:07 {"marcaTiempo": "2026-12-03T20:10:07.639823+00:00", "nivel": "INFO", "mensaje": "TABLA_FIN", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T171051Z-9dd3a6065701", "periodo_negoc
+       2026-12-03 15:10:07 {"marcaTiempo": "2026-12-03T20:10:07.639895+00:00", "nivel": "INFO", "mensaje": "Inicia un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T171051Z-9dd3a60
+       2026-12-03 15:13:17 {"marcaTiempo": "2026-12-03T20:13:17.720271+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T171051Z-9dd3a6
+     Casos con CASO_EXTRACCION_OK: ['pcr_vida']
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+     Ultimo evento 2026-12-03 15:13:17 (PASO_FIN): 0 h 01 min antes del fin del job
+
+  DIAGNOSTICO: Estado STOPPED sin paso abierto claro: revisar los ultimos eventos y el grupo /aws-glue/jobs/error.
+
+====================================================================================================
+JOB jr_dc17771b2ffc7f6809ba9c0d5ef433a78e6f311e5e10d34fcc38365e365a139e
+STOPPED | inicio 2026-12-03 12:09:27 | fin 2026-12-03 12:10:12 | duracion 0 h 00 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID NO
+  Eventos leidos: 0 (origen: ninguno)
+  VERSION DEL CODIGO EN ESTA EJECUCION: SIN EVENTOS: no se puede saber
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     Sin eventos FASE_INICIO.
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Sin ERROR_CLASIFICADO ni ADVERTENCIA_ en los eventos.
+
+  7. CIERRE
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+
+  DIAGNOSTICO: Sin eventos del job: revisar ErrorMessage y el grupo /aws-glue/jobs/error (falla al arrancar, por ejemplo modulos faltantes).
+
+====================================================================================================
+JOB jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69
+SUCCEEDED | inicio 2026-12-03 15:20:07 | fin 2026-12-03 18:53:26 | duracion 3 h 33 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 546 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261203202006 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion EMISIONES-202606-20261203T202003Z (origen STEP_FUNCTION, recibido EMISIONES-202606-20261203T202003Z)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : PARALELO (casos_en_paralelo=True)
+     Nucleo         : PARALELO (nucleo_en_paralelo=True)
+     Sesiones Oracle: 9
+     pcr_vida     tablas por fase: PARALELO max_concurrencia_jdbc=3 modos_paralelos=['CASCADA_POR_FASE', 'PARALELO', 'PARALLEL']
+     generales    tablas por fase: PARALELO max_concurrencia_jdbc=3 modos_paralelos=['CASCADA_POR_FASE', 'PARALELO', 'PARALLEL']
+     satelites    tablas por fase: PARALELO max_concurrencia_jdbc=3 modos_paralelos=['CASCADA_POR_FASE', 'PARALELO', 'PARALLEL']
+
+  2. PARALELO OBSERVADO (inicio de cada caso y del nucleo)
+     emisiones_comun inicio 2026-12-03 15:20:55  fin 2026-12-03 16:00:07
+     pcr_vida     inicio 2026-12-03 15:20:55  fin 2026-12-03 18:53:14
+     generales    inicio 2026-12-03 15:20:55  fin 2026-12-03 16:28:40
+     satelites    inicio 2026-12-03 15:20:55  fin 2026-12-03 16:33:33
+     Entre el primer y el ultimo inicio hay 0.0 min: arrancaron juntos (paralelo)
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-03 15:20:55  OK en 7.9 min
+     pcr_vida     fase 4    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-03 15:20:55  OK en 29.4 min
+     generales    fase 4    modo CASCADA_POR_FASE  concurrencia 3   tablas 5   inicio 2026-12-03 15:20:55  OK en 3.9 min
+     satelites    fase 4    modo CASCADA_POR_FASE  concurrencia 3   tablas 3   inicio 2026-12-03 15:20:55  OK en 3.7 min
+     satelites    fase 5    modo CASCADA_POR_FASE  concurrencia 2   tablas 2   inicio 2026-12-03 15:24:35  OK en 6.8 min
+     generales    fase 5    modo CASCADA_POR_FASE  concurrencia 2   tablas 2   inicio 2026-12-03 15:24:48  OK en 10.5 min
+     emisiones_comun fase 2    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-03 15:28:46  OK en 9.6 min
+     satelites    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-03 15:31:23  OK en 1.3 min
+     satelites    fase 7    modo CASCADA_POR_FASE  concurrencia 3   tablas 13  inicio 2026-12-03 15:32:44  OK en 29.0 min
+     generales    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-03 15:35:18  OK en 10.8 min
+     emisiones_comun fase 3    modo PARALELO          concurrencia 3   tablas 5   inicio 2026-12-03 15:38:24  OK en 21.7 min
+     generales    fase 7    modo CASCADA_POR_FASE  concurrencia 3   tablas 6   inicio 2026-12-03 15:46:08  OK en 21.6 min
+     pcr_vida     fase 5    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-03 15:50:20  OK en 44.8 min
+     satelites    fase 8    modo CASCADA_POR_FASE  concurrencia 3   tablas 5   inicio 2026-12-03 16:01:43  OK en 8.7 min
+     generales    fase 8    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-03 16:07:44  OK en 4.6 min
+     satelites    fase 9    modo CASCADA_POR_FASE  concurrencia 3   tablas 24  inicio 2026-12-03 16:10:27  OK en 23.1 min
+     generales    fase 9    modo CASCADA_POR_FASE  concurrencia 3   tablas 23  inicio 2026-12-03 16:12:22  OK en 16.3 min
+     pcr_vida     fase 6    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-03 16:35:07  OK en 19.4 min
+     pcr_vida     fase 7    modo PARALELO          concurrencia 3   tablas 7   inicio 2026-12-03 16:54:34  OK en 29.4 min
+     pcr_vida     fase 8    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-03 17:24:01  OK en 5.8 min
+     pcr_vida     fase 9    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-03 17:29:46  OK en 83.5 min
+
+  4. TABLAS
+     Iniciadas 111 | terminadas 111 {'OK': 111} | reutilizadas por checkpoint 0 | estados {'COMPLETE': 111}
+     Mas lentas:
+       pcr_vida     fase 9    acsele_alfa/thirdpartymovementpolicy          83.5 min OK
+       pcr_vida     fase 5    acsele_alfa/insuranceobjectdco                44.8 min OK
+       pcr_vida     fase 4    acsele_alfa/urvdeudores                       29.4 min OK
+       satelites    fase 9    preagreement                                  23.1 min OK
+       emisiones_comun fase 3    acsele_alfa/prepolicy                         21.7 min OK
+       pcr_vida     fase 7    acsele_alfa/stpo_policyparticipation          19.6 min OK
+       pcr_vida     fase 6    acsele_alfa/oavdeudores                       19.4 min OK
+       pcr_vida     fase 7    acsele_alfa/stpo_insobjparticipation          15.6 min OK
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2, 'ADVERTENCIA_METRICAS_NO_PUBLICADAS': 1}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-03 18:53:14 {"marcaTiempo": "2026-12-03T23:53:14.665387+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T202003Z", "per
+       2026-12-03 18:53:14 {"marcaTiempo": "2026-12-03T23:53:14.665459+00:00", "nivel": "INFO", "mensaje": "CASO_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T202003Z", "periodo_negocio":
+       2026-12-03 18:53:14 {"marcaTiempo": "2026-12-03T23:53:14.665808+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T202003Z", "per
+       2026-12-03 18:53:14 {"marcaTiempo": "2026-12-03T23:53:14.665853+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T202003Z", "periodo_ne
+       2026-12-03 18:53:14 {"marcaTiempo": "2026-12-03T23:53:14.666566+00:00", "nivel": "INFO", "mensaje": "EMISIONES_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T202003Z", "periodo_nego
+       2026-12-03 18:53:14 {"marcaTiempo": "2026-12-03T23:53:14.666828+00:00", "nivel": "INFO", "mensaje": "Termina la extraccion de Emisiones", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T202003Z", "p
+       2026-12-03 18:53:14 {"marcaTiempo": "2026-12-03T23:53:14.666895+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T202003Z", "periodo_ne
+       2026-12-03 18:53:14 {"marcaTiempo": "2026-12-03T23:53:14.794226+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_METRICAS_NO_PUBLICADAS", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261203T202003Z", "p
+     Casos con CASO_EXTRACCION_OK: ['generales', 'satelites', 'pcr_vida']
+     EMISIONES_EXTRACCION_OK: SI | COMPONENTE_FIN: OK
+     Ultimo evento 2026-12-03 18:53:14 (ADVERTENCIA_METRICAS_NO_PUBLICADAS): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Termino bien y dentro del tiempo.
+
+====================================================================================================
+JOB jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c
+STOPPED | inicio 2026-12-04 03:00:23 | fin 2026-12-04 14:59:51 | duracion 11 h 59 min  <<< MAS DE 10.0 H
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 465 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261204080022 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion EMISIONES-202606-20261204T080020Z (origen STEP_FUNCTION, recibido EMISIONES-202606-20261204T080020Z)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : PARALELO (casos_en_paralelo=True)
+     Nucleo         : PARALELO (nucleo_en_paralelo=True)
+     Sesiones Oracle: 9
+     pcr_vida     tablas por fase: PARALELO max_concurrencia_jdbc=3 modos_paralelos=['CASCADA_POR_FASE', 'PARALELO', 'PARALLEL']
+     generales    tablas por fase: PARALELO max_concurrencia_jdbc=3 modos_paralelos=['CASCADA_POR_FASE', 'PARALELO', 'PARALLEL']
+     satelites    tablas por fase: PARALELO max_concurrencia_jdbc=3 modos_paralelos=['CASCADA_POR_FASE', 'PARALELO', 'PARALLEL']
+
+  2. PARALELO OBSERVADO (inicio de cada caso y del nucleo)
+     emisiones_comun inicio 2026-12-04 03:01:30  fin 2026-12-04 03:32:09
+     pcr_vida     inicio 2026-12-04 03:01:30  fin SIN FIN
+     generales    inicio 2026-12-04 03:01:30  fin SIN FIN
+     satelites    inicio 2026-12-04 03:01:30  fin 2026-12-04 04:56:49
+     Entre el primer y el ultimo inicio hay 0.0 min: arrancaron juntos (paralelo)
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-04 03:01:30  OK en 5.0 min
+     pcr_vida     fase 4    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-04 03:01:30  OK en 57.4 min
+     generales    fase 4    modo CASCADA_POR_FASE  concurrencia 3   tablas 5   inicio 2026-12-04 03:01:30  OK en 20.7 min
+     satelites    fase 4    modo CASCADA_POR_FASE  concurrencia 3   tablas 3   inicio 2026-12-04 03:01:30  OK en 14.2 min
+     emisiones_comun fase 2    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-04 03:06:27  OK en 6.7 min
+     emisiones_comun fase 3    modo PARALELO          concurrencia 3   tablas 5   inicio 2026-12-04 03:13:08  OK en 19.0 min
+     satelites    fase 5    modo CASCADA_POR_FASE  concurrencia 2   tablas 2   inicio 2026-12-04 03:15:40  OK en 17.9 min
+     generales    fase 5    modo CASCADA_POR_FASE  concurrencia 2   tablas 2   inicio 2026-12-04 03:22:11  OK en 30.1 min
+     satelites    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-04 03:33:33  OK en 1.3 min
+     satelites    fase 7    modo CASCADA_POR_FASE  concurrencia 3   tablas 13  inicio 2026-12-04 03:34:54  OK en 34.2 min
+     generales    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-04 03:52:17  OK en 15.5 min
+     pcr_vida     fase 5    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-04 03:58:51  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['INSURANCEOBJECTDCO']
+     generales    fase 7    modo CASCADA_POR_FASE  concurrencia 3   tablas 6   inicio 2026-12-04 04:07:46  OK en 20.5 min
+     satelites    fase 8    modo CASCADA_POR_FASE  concurrencia 3   tablas 5   inicio 2026-12-04 04:09:05  OK en 17.6 min
+     satelites    fase 9    modo CASCADA_POR_FASE  concurrencia 3   tablas 24  inicio 2026-12-04 04:26:38  OK en 30.2 min
+     generales    fase 8    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-04 04:28:18  OK en 20.6 min
+     generales    fase 9    modo CASCADA_POR_FASE  concurrencia 3   tablas 23  inicio 2026-12-04 04:48:57  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['OAINCTERRDEUDORES']
+
+  4. TABLAS
+     Iniciadas 99 | terminadas 98 {'OK': 98} | reutilizadas por checkpoint 0 | estados {'COMPLETE': 97}
+     Mas lentas:
+       pcr_vida     fase 4    acsele_alfa/urvdeudores                       57.4 min OK
+       satelites    fase 9    preagreement                                  30.2 min OK
+       generales    fase 5    stps_agreementstaticdat                       30.1 min OK
+       generales    fase 4    agregatedriskunit                             20.7 min OK
+       generales    fase 8    thirdpartymovementpolicy                      20.6 min OK
+       generales    fase 7    stpo_policyparticipationdco                   20.5 min OK
+       satelites    fase 5    stps_agreementstaticdat                       17.9 min OK
+       generales    fase 6    stag_agreementversion                         15.5 min OK
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     extraccion_emisiones caso -            fase -    -                                             desde 2026-12-04 03:01:29  (11 h 58 min abierto)
+     extraer_caso    caso pcr_vida     fase -    -                                             desde 2026-12-04 03:01:30  (11 h 58 min abierto)
+     extraer_caso    caso generales    fase -    -                                             desde 2026-12-04 03:01:30  (11 h 58 min abierto)
+     extraer_fase    caso pcr_vida     fase 5    -                                             desde 2026-12-04 03:58:51  (11 h 01 min abierto)
+     extraer_tabla   caso pcr_vida     fase 5    acsele_alfa/insuranceobjectdco                desde 2026-12-04 03:58:51  (11 h 01 min abierto)
+     extraer_fase    caso generales    fase 9    -                                             desde 2026-12-04 04:48:57  (10 h 10 min abierto)
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-04 05:10:17 {"marcaTiempo": "2026-12-04T10:10:17.617623+00:00", "nivel": "INFO", "mensaje": "TABLA_FIN", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T080020Z", "periodo_negocio": "202606"
+       2026-12-04 05:10:24 {"marcaTiempo": "2026-12-04T10:10:24.833489+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T080020Z", "per
+       2026-12-04 05:10:24 {"marcaTiempo": "2026-12-04T10:10:24.833578+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T080020Z", "periodo_ne
+       2026-12-04 05:10:24 {"marcaTiempo": "2026-12-04T10:10:24.833732+00:00", "nivel": "INFO", "mensaje": "TABLA_FIN", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T080020Z", "periodo_negocio": "202606"
+       2026-12-04 05:11:34 {"marcaTiempo": "2026-12-04T10:11:34.243491+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T080020Z", "per
+       2026-12-04 05:11:34 {"marcaTiempo": "2026-12-04T10:11:34.299329+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T080020Z", "periodo_ne
+       2026-12-04 05:11:34 {"marcaTiempo": "2026-12-04T10:11:34.299541+00:00", "nivel": "INFO", "mensaje": "TABLA_FIN", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T080020Z", "periodo_negocio": "202606"
+       2026-12-04 05:14:44 {"marcaTiempo": "2026-12-04T10:14:44.156175+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T080020Z", "per
+     Casos con CASO_EXTRACCION_OK: ['satelites']
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+     Ultimo evento 2026-12-04 05:14:44 (PASO_FIN): 9 h 45 min antes del fin del job
+     AVISO: mas de 1 hora sin eventos. Si el job se detuvo, hasta 30 s de eventos sin enviar se pierden.
+
+  DIAGNOSTICO: Quedo leyendo pcr_vida/acsele_alfa/insuranceobjectdco. Si no hay error, la consulta a Oracle no respondio: el DBA revisa la sesion del usuario del job.
+
+====================================================================================================
+JOB jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a
+STOPPED | inicio 2026-12-04 16:20:39 | fin 2026-12-05 09:13:23 | duracion 16 h 52 min  <<< MAS DE 10.0 H
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 465 (origen: stream de eventos)
+  VERSION DEL CODIGO EN ESTA EJECUCION: MODULAR (nuestra)
+     Periodo 202606 | lote 20261204212038 | casos ['pcr_vida', 'generales', 'satelites']
+     id_ejecucion EMISIONES-202606-20261204T212036Z (origen STEP_FUNCTION, recibido EMISIONES-202606-20261204T212036Z)
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     Casos entre si : PARALELO (casos_en_paralelo=True)
+     Nucleo         : PARALELO (nucleo_en_paralelo=True)
+     Sesiones Oracle: 9
+     pcr_vida     tablas por fase: PARALELO max_concurrencia_jdbc=3 modos_paralelos=['CASCADA_POR_FASE', 'PARALELO', 'PARALLEL']
+     generales    tablas por fase: PARALELO max_concurrencia_jdbc=3 modos_paralelos=['CASCADA_POR_FASE', 'PARALELO', 'PARALLEL']
+     satelites    tablas por fase: PARALELO max_concurrencia_jdbc=3 modos_paralelos=['CASCADA_POR_FASE', 'PARALELO', 'PARALLEL']
+
+  2. PARALELO OBSERVADO (inicio de cada caso y del nucleo)
+     emisiones_comun inicio 2026-12-04 16:21:28  fin 2026-12-04 16:55:01
+     pcr_vida     inicio 2026-12-04 16:21:28  fin SIN FIN
+     generales    inicio 2026-12-04 16:21:28  fin SIN FIN
+     satelites    inicio 2026-12-04 16:21:28  fin 2026-12-04 17:57:10
+     Entre el primer y el ultimo inicio hay 0.0 min: arrancaron juntos (paralelo)
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-04 16:21:28  OK en 2.0 min
+     pcr_vida     fase 4    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-04 16:21:28  OK en 35.9 min
+     generales    fase 4    modo CASCADA_POR_FASE  concurrencia 3   tablas 5   inicio 2026-12-04 16:21:28  OK en 5.6 min
+     satelites    fase 4    modo CASCADA_POR_FASE  concurrencia 3   tablas 3   inicio 2026-12-04 16:21:28  OK en 5.4 min
+     emisiones_comun fase 2    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-04 16:23:26  OK en 10.9 min
+     satelites    fase 5    modo CASCADA_POR_FASE  concurrencia 2   tablas 2   inicio 2026-12-04 16:26:54  OK en 7.4 min
+     generales    fase 5    modo CASCADA_POR_FASE  concurrencia 2   tablas 2   inicio 2026-12-04 16:27:01  OK en 13.7 min
+     satelites    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-04 16:34:21  OK en 1.4 min
+     emisiones_comun fase 3    modo PARALELO          concurrencia 3   tablas 5   inicio 2026-12-04 16:34:22  OK en 20.6 min
+     satelites    fase 7    modo CASCADA_POR_FASE  concurrencia 3   tablas 13  inicio 2026-12-04 16:35:45  OK en 42.3 min
+     generales    fase 6    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-04 16:40:45  OK en 12.0 min
+     generales    fase 7    modo CASCADA_POR_FASE  concurrencia 3   tablas 6   inicio 2026-12-04 16:52:45  OK en 16.7 min
+     pcr_vida     fase 5    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-04 16:57:21  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['INSURANCEOBJECTDCO']
+     generales    fase 8    modo CASCADA_POR_FASE  concurrencia 1   tablas 1   inicio 2026-12-04 17:09:29  OK en 22.5 min
+     satelites    fase 8    modo CASCADA_POR_FASE  concurrencia 3   tablas 5   inicio 2026-12-04 17:18:06  OK en 10.0 min
+     satelites    fase 9    modo CASCADA_POR_FASE  concurrencia 3   tablas 24  inicio 2026-12-04 17:28:04  OK en 29.1 min
+     generales    fase 9    modo CASCADA_POR_FASE  concurrencia 3   tablas 23  inicio 2026-12-04 17:31:58  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['OAINCTERRDEUDORES']
+
+  4. TABLAS
+     Iniciadas 99 | terminadas 98 {'OK': 98} | reutilizadas por checkpoint 0 | estados {'COMPLETE': 97}
+     Mas lentas:
+       pcr_vida     fase 4    acsele_alfa/urvdeudores                       35.9 min OK
+       satelites    fase 9    preagreement                                  29.1 min OK
+       generales    fase 8    thirdpartymovementpolicy                      22.5 min OK
+       emisiones_comun fase 3    acsele_alfa/prepolicy                         20.6 min OK
+       satelites    fase 7    prethirdparty                                 14.8 min OK
+       satelites    fase 7    personanatural                                14.0 min OK
+       generales    fase 5    stps_agreementstaticdat                       13.7 min OK
+       satelites    fase 7    stte_thirdparty                               13.5 min OK
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     extraccion_emisiones caso -            fase -    -                                             desde 2026-12-04 16:21:27  (16 h 51 min abierto)
+     extraer_caso    caso pcr_vida     fase -    -                                             desde 2026-12-04 16:21:28  (16 h 51 min abierto)
+     extraer_caso    caso generales    fase -    -                                             desde 2026-12-04 16:21:28  (16 h 51 min abierto)
+     extraer_fase    caso pcr_vida     fase 5    -                                             desde 2026-12-04 16:57:21  (16 h 16 min abierto)
+     extraer_tabla   caso pcr_vida     fase 5    acsele_alfa/insuranceobjectdco                desde 2026-12-04 16:57:42  (16 h 15 min abierto)
+     extraer_fase    caso generales    fase 9    -                                             desde 2026-12-04 17:31:58  (15 h 41 min abierto)
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1, 'ADVERTENCIA_NUCLEO_COMUN_TABLAS': 1, 'ADVERTENCIA_CLAVES_SIN_EFECTO': 3, 'ADVERTENCIA_RUTA_SILVER_DERIVADA': 2}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-04 17:57:10 {"marcaTiempo": "2026-12-04T22:57:10.468443+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T212036Z", "per
+       2026-12-04 17:57:10 {"marcaTiempo": "2026-12-04T22:57:10.468556+00:00", "nivel": "INFO", "mensaje": "CASO_EXTRACCION_OK", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T212036Z", "periodo_negocio":
+       2026-12-04 17:57:10 {"marcaTiempo": "2026-12-04T22:57:10.469230+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T212036Z", "per
+       2026-12-04 17:57:10 {"marcaTiempo": "2026-12-04T22:57:10.469308+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T212036Z", "periodo_ne
+       2026-12-04 17:58:43 {"marcaTiempo": "2026-12-04T22:58:43.013055+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T212036Z", "per
+       2026-12-04 17:58:43 {"marcaTiempo": "2026-12-04T22:58:43.086029+00:00", "nivel": "INFO", "mensaje": "Metricas de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T212036Z", "periodo_ne
+       2026-12-04 17:58:43 {"marcaTiempo": "2026-12-04T22:58:43.086237+00:00", "nivel": "INFO", "mensaje": "TABLA_FIN", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T212036Z", "periodo_negocio": "202606"
+       2026-12-04 18:01:07 {"marcaTiempo": "2026-12-04T23:01:07.828735+00:00", "nivel": "INFO", "mensaje": "Termina un paso de la extraccion", "esquema": "niif17-log/1", "funcion": "niif-qa-extraccion-estandar-emisiones", "ambiente": "qa", "request_id": "jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261204T212036Z", "per
+     Casos con CASO_EXTRACCION_OK: ['satelites']
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+     Ultimo evento 2026-12-04 18:01:07 (PASO_FIN): 15 h 12 min antes del fin del job
+     AVISO: mas de 1 hora sin eventos. Si el job se detuvo, hasta 30 s de eventos sin enviar se pierden.
+
+  DIAGNOSTICO: Quedo leyendo pcr_vida/acsele_alfa/insuranceobjectdco. Si no hay error, la consulta a Oracle no respondio: el DBA revisa la sesion del usuario del job.
+
+====================================================================================================
+JOB jr_593cc77d92ce942d85168799d6ceb4507d0c03f5932f55693eac3ef9beea0736
+SUCCEEDED | inicio 2026-12-05 09:57:31 | fin 2026-12-05 15:32:08 | duracion 5 h 34 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 113 (origen: salida del driver)
+  VERSION DEL CODIGO EN ESTA EJECUCION: NO MODULAR (eventos como el original)
+     Periodo 202606 | lote 20261205145729 | casos ['pcr_vida', 'generales', 'satelites']
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-05 09:58:17  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['CONTEXTOPERATION']
+     pcr_vida     fase 4    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-05 10:33:39  TABLAS CON TABLA_FIN
+     pcr_vida     fase 5    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-05 10:42:43  TABLAS CON TABLA_FIN
+     pcr_vida     fase 6    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-05 11:03:29  TABLAS CON TABLA_FIN
+     pcr_vida     fase 7    modo PARALELO          concurrencia 3   tablas 7   inicio 2026-12-05 11:35:32  TABLAS CON TABLA_FIN
+     pcr_vida     fase 8    modo PARALELO          concurrencia 2   tablas 2   inicio 2026-12-05 12:03:08  TABLAS CON TABLA_FIN
+     pcr_vida     fase 9    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-05 12:09:47  TABLAS CON TABLA_FIN
+     generales    fase 4    modo CASCADA_POR_FASE  concurrencia 1   tablas 5   inicio 2026-12-05 12:30:21  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['EVENTTYPE']
+     satelites    fase 4    modo CASCADA_POR_FASE  concurrencia 1   tablas 3   inicio 2026-12-05 13:39:06  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['EVENTTYPE']
+     satelites    fase 7    modo CASCADA_POR_FASE  concurrencia 1   tablas 13  inicio 2026-12-05 13:51:49  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['DIRECCION']
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {'COMPLETE': 100}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-05 15:28:08 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "urproteccionvida", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/urproteccionvida/periodo_negocio=202606/lote_cargue_id=20261205145729/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/urproteccionvida/", "lote_cargue_id_dat
+       2026-12-05 15:30:14 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oapractiseguro", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oapractiseguro/periodo_negocio=202606/lote_cargue_id=20261205145729/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oapractiseguro/", "lote_cargue_id_dataset":
+       2026-12-05 15:30:42 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oapractiseguroplus", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oapractiseguroplus/periodo_negocio=202606/lote_cargue_id=20261205145729/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oapractiseguroplus/", "lote_cargue_
+       2026-12-05 15:31:06 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oafuturoprotegido", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oafuturoprotegido/periodo_negocio=202606/lote_cargue_id=20261205145729/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oafuturoprotegido/", "lote_cargue_id_
+       2026-12-05 15:31:19 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oavidaap", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oavidaap/periodo_negocio=202606/lote_cargue_id=20261205145729/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oavidaap/", "lote_cargue_id_dataset": 20261205145729, "
+       2026-12-05 15:31:39 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oasalvafactura", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oasalvafactura/periodo_negocio=202606/lote_cargue_id=20261205145729/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oasalvafactura/", "lote_cargue_id_dataset":
+       2026-12-05 15:31:45 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oapetlover", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oapetlover/periodo_negocio=202606/lote_cargue_id=20261205145729/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oapetlover/", "lote_cargue_id_dataset": 20261205145
+       2026-12-05 15:31:56 {"evento": "TABLA_FIN", "caso": "satelites", "tabla_relativa": "oaexequiastradicional", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/oaexequiastradicional/periodo_negocio=202606/lote_cargue_id=20261205145729/caso_uso=satelites/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/oaexequiastradicional/", "lot
+     Casos con CASO_EXTRACCION_OK: ['pcr_vida']
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+     Ultimo evento 2026-12-05 15:31:56 (TABLA_FIN): 0 h 00 min antes del fin del job
+
+  DIAGNOSTICO: Termino bien y dentro del tiempo.
+
+====================================================================================================
+JOB jr_e19d1822d6025e5e29178ca718dea4aae4ba7e457fed2b863f5ffe82555951fe
+FAILED | inicio 2026-12-06 16:19:54 | fin 2026-12-06 16:20:45 | duracion 0 h 00 min
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  ErrorMessage: ModuleNotFoundError: No module named 'emissions_extraction'
+  Eventos leidos: 0 (origen: ninguno)
+  VERSION DEL CODIGO EN ESTA EJECUCION: SIN EVENTOS: no se puede saber
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     Sin eventos FASE_INICIO.
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Sin ERROR_CLASIFICADO ni ADVERTENCIA_ en los eventos.
+     Ultimas lineas de error en /aws-glue/jobs/error:
+       2026-12-06 21:20:29,176 ERROR [main] glue.ProcessLauncher (Logging.scala:logError(77)): Error from Python:Traceback (most recent call last): |   File "/tmp/extraccion_estandar_emisiones.py", line 2, in <module> |     from emissions_extraction.config.composition import run_job | ModuleNotFoundError: No mod
+       java.lang.reflect.InvocationTargetException
+       Caused by: org.apache.spark.SparkUserAppException: User application exited with 1 | 	at org.apache.spark.deploy.PythonRunner$.main(PythonRunner.scala:111) | 	at org.apache.spark.deploy.PythonRunner.main(PythonRunner.scala) | 	... 10 more
+
+  7. CIERRE
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+
+  DIAGNOSTICO: Sin eventos del job: revisar ErrorMessage y el grupo /aws-glue/jobs/error (falla al arrancar, por ejemplo modulos faltantes).
+
+====================================================================================================
+JOB jr_49ca0403732d91358708a92c02bbce86f6883553aae0faffd438fe46c1832d77
+RUNNING | inicio 2026-12-06 22:04:29 | fin EN CURSO | duracion 10 h 03 min  <<< MAS DE 10.0 H
+====================================================================================================
+  Workers 10 x G.2X | timeout 2880 min | intento 0 | --extra-py-files NO (puede venir del job) | --EJECUCION_ID SI
+  Eventos leidos: 15 (origen: salida del driver)
+  VERSION DEL CODIGO EN ESTA EJECUCION: NO MODULAR (eventos como el original)
+     Periodo 202606 | lote 20261207030428 | casos ['pcr_vida', 'generales', 'satelites']
+
+  1. MODO CON QUE INICIO (evento CONCURRENCIA_APLICADA)
+     No hay evento CONCURRENCIA_APLICADA: el job fallo antes de extraer, el codigo desplegado no lo escribe o no se publico.
+
+  3. FASES (modo y concurrencia reales de cada fase)
+     emisiones_comun fase 1    modo CASCADA           concurrencia 1   tablas 1   inicio 2026-12-06 22:05:17  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['CONTEXTOPERATION']
+     pcr_vida     fase 4    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-06 22:55:18  TABLAS CON TABLA_FIN
+     pcr_vida     fase 5    modo PARALELO          concurrencia 3   tablas 3   inicio 2026-12-06 23:39:12  SIN TERMINAR
+       tablas de la fase sin TABLA_FIN: ['INSURANCEOBJECTDCO']
+
+  4. TABLAS
+     Iniciadas 0 | terminadas 0 {} | reutilizadas por checkpoint 0 | estados {'COMPLETE': 10}
+
+  5. PASOS QUE INICIARON Y NO TERMINARON (donde quedo)
+     Esta version no escribe PASO_INICIO/PASO_FIN: ver las fases SIN TERMINAR y los ultimos eventos.
+     Ninguno.
+
+  6. ERRORES Y AVISOS DEL JOB
+     Avisos: {'ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE': 1}
+
+  7. CIERRE
+     Ultimos eventos (completos):
+       2026-12-06 22:55:18 {"evento": "TABLA_FIN", "caso": "emisiones_comun", "tabla_relativa": "acsele_alfa/riskunitdco", "estado": "COMPLETE", "origen_compartido": true, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa/riskunitdco/periodo_negocio=202606/lote_cargue_id=20261207030428/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/acsele_alfa/riskunitdco/", "lote_cargue
+       2026-12-06 22:55:18 {"evento": "FASE_INICIO", "caso": "pcr_vida", "fase": 4, "modo": "PARALELO", "concurrencia_jdbc": 3}
+       2026-12-06 22:55:24 {"evento": "TABLA_FIN", "caso": "pcr_vida", "tabla_relativa": "acsele_alfa/preproduct", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa/preproduct/periodo_negocio=202606/lote_cargue_id=20261207030428/caso_uso=pcr_vida/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/acsele_alfa/preproduct/", "lo
+       2026-12-06 23:01:53 {"evento": "TABLA_FIN", "caso": "pcr_vida", "tabla_relativa": "acsele_alfa/stps_relationagreementpolicy", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa/stps_relationagreementpolicy/periodo_negocio=202606/lote_cargue_id=20261207030428/caso_uso=pcr_vida/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/
+       2026-12-06 23:39:12 {"evento": "TABLA_FIN", "caso": "pcr_vida", "tabla_relativa": "acsele_alfa/urvdeudores", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa/urvdeudores/periodo_negocio=202606/lote_cargue_id=20261207030428/caso_uso=pcr_vida/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/acsele_alfa/urvdeudores/", 
+       2026-12-06 23:39:12 {"evento": "FASE_INICIO", "caso": "pcr_vida", "fase": 5, "modo": "PARALELO", "concurrencia_jdbc": 3}
+       2026-12-06 23:39:32 {"evento": "TABLA_FIN", "caso": "pcr_vida", "tabla_relativa": "acsele_alfa/agregatedriskunit", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa/agregatedriskunit/periodo_negocio=202606/lote_cargue_id=20261207030428/caso_uso=pcr_vida/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/acsele_alfa/agr
+       2026-12-06 23:39:39 {"evento": "TABLA_FIN", "caso": "pcr_vida", "tabla_relativa": "acsele_alfa/stps_agreementstaticdat", "estado": "COMPLETE", "origen_compartido": false, "ruta_dataset_origen": "s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa/stps_agreementstaticdat/periodo_negocio=202606/lote_cargue_id=20261207030428/caso_uso=pcr_vida/data/", "ruta_dataset_destino": "s3://alfa-datalake-qa-silver/niif/ACSELE/acs
+     Casos con CASO_EXTRACCION_OK: ninguno
+     EMISIONES_EXTRACCION_OK: NO | COMPONENTE_FIN: NO
+     Ultimo evento 2026-12-06 23:39:39 (TABLA_FIN): 8 h 28 min antes del momento actual
+     AVISO: mas de 1 hora sin eventos. Si el job se detuvo, hasta 30 s de eventos sin enviar se pierden.
+
+  DIAGNOSTICO: Ultima fase iniciada: pcr_vida fase 5 con tablas ['AGREGATEDRISKUNIT', 'INSURANCEOBJECTDCO', 'STPS_AGREEMENTSTATICDAT']; el ultimo evento fue TABLA_FIN. Si no hay error, la lectura de Oracle no respondio.
+
+====================================================================================================
+RESUMEN
+====================================================================================================
+     SUCCEEDED 2026-11-25 15:05:38 5 h 21 min   jr_58891e459606b5ff3154ffa73bee29a733fff371f0541f6040cf992250f4ac0c malla EMISIONES-202606-20261125T200534Z
+      Version: NO MODULAR (eventos como el original)
+      Termino bien y dentro del tiempo.
+  !! STOPPED   2026-11-27 11:16:30 0 h 02 min   jr_d32e45470c50e31d22fc7f50e8d40da002329f0cfd2db06e05551b4623382e44 malla EMISIONES-202606-20261127T161627Z
+      Version: NO MODULAR (eventos como el original)
+      Ultima fase iniciada: emisiones_comun fase 1 con tablas ['CONTEXTOPERATION']; el ultimo evento fue FASE_INICIO. Si no hay error, la lectura de Oracle no respondio.
+  !! FAILED    2026-12-03 11:43:32 0 h 00 min   jr_6285e1922f435658ac282fde97decc53032d64eeccdaaf132da5e8fe6714ddcd malla EMISIONES-202606-20261203T164329Z
+      Version: SIN EVENTOS: no se puede saber
+      Sin eventos del job: revisar ErrorMessage y el grupo /aws-glue/jobs/error (falla al arrancar, por ejemplo modulos faltantes).
+  !! STOPPED   2026-12-03 12:09:04 3 h 05 min   jr_064161eaf77f0d93c77a0ac4d55adf023287a9c3f0d1a103cb4aa6e31025b780 malla EMISIONES-202606-20261203T170901Z
+      Version: MODULAR (nuestra)
+      Estado STOPPED sin paso abierto claro: revisar los ultimos eventos y el grupo /aws-glue/jobs/error.
+  !! STOPPED   2026-12-03 12:09:27 0 h 00 min   jr_dc17771b2ffc7f6809ba9c0d5ef433a78e6f311e5e10d34fcc38365e365a139e malla -
+      Version: SIN EVENTOS: no se puede saber
+      Sin eventos del job: revisar ErrorMessage y el grupo /aws-glue/jobs/error (falla al arrancar, por ejemplo modulos faltantes).
+     SUCCEEDED 2026-12-03 15:20:07 3 h 33 min   jr_90a16a1f187d0ba4209b3d9a7197d3cf49a8d19031e2ce91d367cff0fe597b69 malla EMISIONES-202606-20261203T202003Z
+      Version: MODULAR (nuestra)
+      Termino bien y dentro del tiempo.
+  !! STOPPED   2026-12-04 03:00:23 11 h 59 min  jr_34fde6a426b3d7ec9e902f03e20ab3b5e9a772d810e3ba6ab34590e263e4d24c malla EMISIONES-202606-20261204T080020Z
+      Version: MODULAR (nuestra)
+      Quedo leyendo pcr_vida/acsele_alfa/insuranceobjectdco. Si no hay error, la consulta a Oracle no respondio: el DBA revisa la sesion del usuario del job.
+  !! STOPPED   2026-12-04 16:20:39 16 h 52 min  jr_17684779a5ab95f30d71539c08a02722b0c1a312f38e9c4504a813eb3ee1840a malla EMISIONES-202606-20261204T212036Z
+      Version: MODULAR (nuestra)
+      Quedo leyendo pcr_vida/acsele_alfa/insuranceobjectdco. Si no hay error, la consulta a Oracle no respondio: el DBA revisa la sesion del usuario del job.
+     SUCCEEDED 2026-12-05 09:57:31 5 h 34 min   jr_593cc77d92ce942d85168799d6ceb4507d0c03f5932f55693eac3ef9beea0736 malla EMISIONES-202606-20261205T145727Z
+      Version: NO MODULAR (eventos como el original)
+      Termino bien y dentro del tiempo.
+  !! FAILED    2026-12-06 16:19:54 0 h 00 min   jr_e19d1822d6025e5e29178ca718dea4aae4ba7e457fed2b863f5ffe82555951fe malla EMISIONES-202606-20261206T211951Z
+      Version: SIN EVENTOS: no se puede saber
+      Sin eventos del job: revisar ErrorMessage y el grupo /aws-glue/jobs/error (falla al arrancar, por ejemplo modulos faltantes).
+  !! RUNNING   2026-12-06 22:04:29 10 h 03 min  jr_49ca0403732d91358708a92c02bbce86f6883553aae0faffd438fe46c1832d77 malla EMISIONES-202606-20261207T030426Z
+      Version: NO MODULAR (eventos como el original)
+      Ultima fase iniciada: pcr_vida fase 5 con tablas ['AGREGATEDRISKUNIT', 'INSURANCEOBJECTDCO', 'STPS_AGREEMENTSTATICDAT']; el ultimo evento fue TABLA_FIN. Si no hay error, la lectura de Oracle no respondio.

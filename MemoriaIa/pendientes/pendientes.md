@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-04
+actualizado: 2026-12-07
 ---
 # Pendientes
 
@@ -22,6 +22,13 @@ actualizado: 2026-12-04
   - [x] Backlog de desarrollo de toda la malla (2026-12-02): en el mismo HTML y CSV de Emisiones (`01-emisiones\backlog-loop\`, decisión del usuario: no crear otro), 42 tareas `PCR-CEDIDAS` y 9 compartidas que quedan una sola vez en `PCR-EMISIONES` con nota; flujo y repos en el README de la carpeta. Falta que el usuario lo pase a la lista.
   - [ ] Probar en DEV la remediación de Cedidas con dos lotes (en Spark local falla con `Conflicting directory structures`).
   - [ ] Con la salida: registrar tiempos, dar ID a las brechas confirmadas y pedir la orden para el paso 1 del plan (rama `feature/pcr-cedidas-modular`).
+
+## Emisiones: conexión perdida con Oracle (2026-12-07)
+- [x] Reintento ante conexión perdida (`ReadTimeout`, `keepAlive`, reintento de lectura, `TABLA_EN_CURSO`): commit `5127187` en `feature/pcr-emisiones-tiempos`, 359 pruebas. Claves nuevas en `control_extraccion`: `minutos_sin_datos_oracle`, `intentos_conexion_oracle`.
+- [ ] Llevar esas claves a `controlExtraccion` de `cnf-mallas` en DEV y probar el job completo en DEV.
+- [ ] Validar `SQLNET.EXPIRE_TIME = 10` (la DBA dice que ya lo aplicó): prueba QUIETA/LENTA en sesión de Glue en DEV lanzada el 2026-12-09 13:46 UTC (puertos 41410 y 41414); con el resultado, fijar `minutos_sin_datos_oracle` en `cnf-mallas`.
+- [ ] Activar en la malla lo ya probado (regla de [[proceso-pcr]], `Tareas\Modularizacion\README.md` §8.6), en todas las mallas PCR: configuradora con todas las claves del catálogo y `contextos_spark`; configuración ganadora en `cnf-mallas`; ejecución de la malla en DEV; `filtro_spark` de `SOMBRA` a `ACTIVO` tabla por tabla; diseño de `filtro_spark` para las tablas grandes de PCR Vida.
+- [ ] `GLUE_HASH` (heredado del job original) no funciona en Glue 4.0: Glue no acepta subconsulta en `dbtable` (`ORA-00942`, probado en sesión de Glue en DEV). Ninguna tabla lo usa hoy. Decisión del usuario: no se toca por ahora.
 
 ## Emisiones no arrancó en PRD (2026-11-27, ver [[inprod-emisiones-despliegue-prd-20261126]])
 - [ ] DevOps: `EMISIONES` hacia `configuration-general` en `conf_manager/parameters.tf:11`, aplicado por el pipeline en los 3 ambientes (ARQ-68).

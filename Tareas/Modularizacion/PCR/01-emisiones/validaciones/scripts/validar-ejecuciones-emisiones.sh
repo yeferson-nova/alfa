@@ -288,6 +288,11 @@ def diagnostico(run, eventos, abiertos, horas):
         return "Quedo leyendo %s. Si no hay error, la consulta a Oracle no respondio: el DBA revisa la sesion del usuario del job." % ", ".join("%s/%s" % (k[1], k[3]) for k in tablas_abiertas)
     if contextos:
         return "Quedo cargando el contexto %s." % ", ".join("%s/%s" % (k[1], k[4]) for k in contextos)
+    escritas = {(e.get("caso"), e.get("tabla_relativa")) for e in eventos if e["evento"] in ("ESCRITURA_FIN", "TABLA_FIN")}
+    escribiendo = [e for e in eventos if e["evento"] == "ESCRITURA_INICIO" and (e.get("caso"), e.get("tabla_relativa")) not in escritas]
+    if escribiendo and estado != "SUCCEEDED":
+        return "Quedo leyendo de Oracle y escribiendo %s desde %s (ESCRITURA_INICIO sin ESCRITURA_FIN)." % (
+            ", ".join("%s/%s" % (e.get("caso"), e.get("tabla_relativa")) for e in escribiendo), hora(escribiendo[0]["_ms"]))
     fases_abiertas = [e for e in eventos if e["evento"] == "FASE_INICIO"]
     if fases_abiertas and estado != "SUCCEEDED" and not any(e["evento"] in SOLO_MODULAR for e in eventos):
         ultima = fases_abiertas[-1]

@@ -1,7 +1,7 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-11-30
+actualizado: 2026-12-09
 ---
 # Proceso PCR: optimización, modularización y observabilidad
 
@@ -41,6 +41,10 @@ actualizado: 2026-11-30
 - Catálogo único en `Tareas\Modularizacion\README.md` §8.2-8.5: los nombres de Emisiones (`max_sesiones_oracle`, `max_particiones_jdbc`, `max_concurrencia_jdbc`, `modo_fase`, `lectura_paralela`, `pausa_entre_fases_segundos`, `permitir_reanudacion`, `fetchsize`, `particiones_escritura`, `medir_lectura`, `filtro_spark`…) valen para todo job PCR que lea Oracle.
 - Reglas: apagados por defecto (sin la clave, comportamiento original), mismo nombre y significado, tipos validados en `cargar_configuracion`, eventos `CONCURRENCIA_APLICADA` y `ADVERTENCIA_CLAVES_SIN_EFECTO`, y siempre en `cnf-mallas` y configuradora en el mismo cambio. Nombre nuevo solo si el catálogo no lo tiene.
 - Sin librería común (librería compartida = *propuesta*): cada job copia de `emissions_extraction` `concurrency_policy`, `read_plan`, `table_tuning`, `parallel_runs`, `glue_connection` y `oracle_reader` (más `spark_filter`/`spark_contexts` solo si aplica el filtro en Spark; en Cedidas no).
+
+## Regla: una mejora cuenta solo activa en la malla (usuario, 2026-12-09)
+- Aplica a **todas** las mallas PCR (Emisiones con PCR Vida, Generales y Satélites; Cedidas; Reaseguros; Primas PCR). Estar en código o probada en DEV no basta: debe estar en modo `ACTIVO`, cargada en `cnf-mallas` y en la configuradora (sin inyección manual) y validada en una ejecución de la malla. Humano: `Tareas\Modularizacion\README.md` §8.6.
+- Emisiones (2026-12-09): las 2:09 h se lograron con configuración inyectada por el script de prueba; la malla programada sigue como el original. `filtro_spark` **nunca se ha ejecutado en `ACTIVO`** (en `SOMBRA` la SQL pesada sigue yendo a Oracle: no ahorra) y **solo cubre tablas pequeñas** (Generales 17, Satélites 26, **PCR Vida 0**, que es el camino crítico). La configuradora descarta `contextos_spark` y no renderiza sus marcadores ([[cambios-cnf-mallas]] 7b). Las claves de reintento de Oracle tampoco están en `cnf-mallas`.
 
 ## Estado
 - Malla 1: línea base medida (tiempo por tabla y uso del clúster) y registrada en [[tiempos-pcr-emisiones]]. Pool de sesiones = 1 hoy, parametrizable; el clúster se queda igual y se usa al máximo. **Código modular listo (2026-11-25):** rama `feature/pcr-emisiones-modular` en `alfa-repos`, 155 pruebas en verde, 98 % de cobertura, mismo comportamiento que QA. Siguen: empaquetado (DevOps), equivalencia en DEV, deuda técnica, observabilidad y optimización. Detalle técnico en [[modularizacion-extraccion]].
