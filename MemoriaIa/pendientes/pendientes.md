@@ -221,6 +221,7 @@ actualizado: 2026-12-09
 - [ ] Diseñar la consolidación: extender el Gold SCD o un componente que lo reutilice, con vigencia de negocio por funcionalidad, baja por `INACTIVAR`, regla de F4 y `cerrar_ausentes = false`.
 - [ ] Desarrollo (propuesta): 8 JSON de caso y 8 de consolidación; Step Function genérica (recibe el caso) con disparo al subir el archivo; job del gestor que lea `LOTE_CARGUE_ID`, señale el rechazo y valide duplicados por clave; salida A al SFTP de FIS; salida B bajo demanda; avisos por SES de carga exitosa y rechazo (2 plantillas); pruebas con los 8 libros de escritorio (todas sus cargas).
 - [ ] Al corregir, evolucionar también los archivos de configuración del componente en el mismo cambio.
+- [ ] Estimar esfuerzo y partir en tareas sobre `Tareas\T5-gestor-parametros-actuariales\inventario-componentes.md` (30 componentes) después de cerrar las decisiones D1 a D10.
 - Carpeta de la tarea creada con confirmación del usuario: `Tareas\T5-gestor-parametros-actuariales\README.md`.
 
 ## Pedido de DWH: export del gestor operativo (2026-12-09, ver [[reunion-gestor-archivos-parametros-20261209]] §Pedido de DWH)

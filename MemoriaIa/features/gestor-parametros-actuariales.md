@@ -33,6 +33,10 @@ Carpeta de la tarea: `Tareas\T5-gestor-parametros-actuariales\README.md`. Docume
 - Hoja `RESUMEN` de `docs\Parametros NIIF17.xlsx`: registro de usuario y fecha por modificación; solo usuarios autorizados (seguridad del bucket `IN`). Valores en porcentaje ×100 ("dividir por 100": quién, por confirmar).
 - `.docx` (criterios): llaves parametrizables por función, jobs acoplables a las mallas, trazabilidad del proceso.
 
+## Inventario de componentes (2026-12-09)
+- `Tareas\T5-gestor-parametros-actuariales\inventario-componentes.md`: 30 componentes en 9 bloques (13 nuevos, 9 a modificar, 3 a reutilizar, 5 de configuración) y 10 decisiones (D1 a D10) que lo cambian. Sin estimaciones todavía.
+- Verificado en código e IaC: el crawler `crawler-previsional-bronze` ya tiene las 8 rutas `NIIF17_<PARAMETRO>/`; las carpetas de landing de los parámetros no existen (`cfg-datalake-niif-params-s3-landing` solo tiene Campos Única Vez y Primas Previsional); la IaC no tiene disparo por evento de S3; el permiso de SES es del rol del job de notificación, no del gestor; `notification_certification.py` exige `certCode` y crea enlaces cortos, así que el correo informativo es pieza nueva (reutiliza remitente, conjunto de configuración y plantillas de S3); los permisos del gestor y de su Step Function están limitados a Campos Única Vez y Previsional.
+
 ## Estado
 - Análisis hecho; sin código. Pendientes y preguntas en [[pendientes]] y [[preguntas-abiertas]] (§Gestor de parámetros). Siguiente: explicación de Julio y respuestas de Víctor (canal FIS, destinatarios de los avisos, estructura de cada `SRC`).
 - Relacionadas: [[parametros-actuariales-prm]].
