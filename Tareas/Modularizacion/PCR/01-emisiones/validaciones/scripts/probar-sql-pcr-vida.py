@@ -5,8 +5,11 @@
 #      medir("pcr_vida", "URVDEUDORES", hints=True) y resumen().
 #      rango_real("pcr_vida", "STPO_POLICYPARTICIPATIONDCO") consulta MIN y MAX de la columna de particion.
 #      medir(..., particiones=4) parte la lectura con ese rango real en lugar del configurado.
+#      partes("pcr_vida", "STPO_POLICYPARTICIPATIONDCO") muestra los bloques WITH que encuentra, sin ejecutar.
+#      medir_partes("pcr_vida", "STPO_POLICYPARTICIPATIONDCO") cuenta filas de cada bloque WITH y de la consulta final.
 #      lote([dict(caso=..., nombre=..., ...)], destino="s3://...", sesion=SID) ejecuta varias mediciones
 #      sin supervision, corta cada una al limite, guarda las lineas en S3 y al final intenta cerrar la sesion.
+#      Un paso con accion="medir_partes" mide por partes, con el limite aplicado a cada parte.
 
 import hashlib
 import json
@@ -153,6 +156,69 @@ def medir(caso, nombre, hints=False, particiones=None, origen=None):
     imprimir(*fila)
 
 
+def dividir_with(sql):
+    texto = sql.strip()
+    if not re.match(r"WITH\b", texto, re.I):
+        return [], texto
+    encabezado = re.compile(r"\s*,?\s*(\w+)\s*(?:\([^()]*\))?\s*AS\s*\(", re.I)
+    bloques, posicion = [], 4
+    while True:
+        coincidencia = encabezado.match(texto, posicion)
+        if not coincidencia:
+            break
+        indice, profundidad, en_literal = coincidencia.end(), 1, False
+        while profundidad:
+            caracter = texto[indice]
+            if en_literal:
+                en_literal = caracter != "'"
+            elif caracter == "'":
+                en_literal = True
+            elif caracter == "(":
+                profundidad += 1
+            elif caracter == ")":
+                profundidad -= 1
+            indice += 1
+        bloques.append((coincidencia.group(1).upper(), texto[:indice]))
+        posicion = indice
+    return bloques, texto[posicion:].strip()
+
+
+def partes(caso, nombre, hints=False):
+    tabla = TABLAS[caso][nombre.upper()]
+    bloques, final = dividir_with(renderizar(CONFIGS[caso], tabla["consulta_sql"], hints))
+    for bloque, cabeza in bloques:
+        print(f"bloque {bloque:<12} sql={len(cabeza):>6}")
+    print(f"final  {'':<12} sql={len(final):>6}  inicia: {final[:60]!r}")
+    return bloques, final
+
+
+def contar(sql):
+    fila = spark.read.format("jdbc").options(**JDBC).option("query", sql).option("fetchsize", FETCHSIZE).load().collect()[0]
+    return int(fila[0])
+
+
+def medir_partes(caso, nombre, hints=False, limite_minutos=None, al_terminar_parte=None):
+    bloques, final = partes(caso, nombre, hints)
+    cabeza_completa = bloques[-1][1] if bloques else ""
+    consultas = [(bloque, f"{cabeza} SELECT COUNT(*) N FROM {bloque}") for bloque, cabeza in bloques]
+    consultas.append(("FINAL", f"{cabeza_completa} SELECT COUNT(*) N FROM ({final}) F"))
+    modo = "con hints" if hints else "sin hints"
+    for parte, consulta in consultas:
+        inicio = time.time()
+        try:
+            filas = con_limite(lambda: contar(consulta), limite_minutos) if limite_minutos else contar(consulta)
+        except Exception as error:
+            registrar(f"{caso:<10} {nombre.upper():<32} {modo:<10} parte={parte:<8} FALLO tras "
+                      f"{(time.time() - inicio) / 60:.1f} min: {type(error).__name__}: {str(error)[:200]}")
+            if al_terminar_parte:
+                al_terminar_parte()
+            return
+        registrar(f"{caso:<10} {nombre.upper():<32} {modo:<10} parte={parte:<8} filas={filas:>12}  "
+                  f"minutos={(time.time() - inicio) / 60:6.1f}")
+        if al_terminar_parte:
+            al_terminar_parte()
+
+
 def imprimir(caso, nombre, modo, filas, firma, minutos, particiones):
     registrar(f"{caso:<10} {nombre:<32} {modo:<20} filas={filas:>10}  huella={firma}  minutos={minutos:6.1f}  particiones={particiones}")
 
@@ -184,8 +250,12 @@ def lote(pasos, destino, limite_minutos=60, sesion=None):
     guardar(destino)
     for paso in pasos:
         inicio = time.time()
+        argumentos = {clave: valor for clave, valor in paso.items() if clave != "accion"}
         try:
-            con_limite(lambda: medir(**paso), limite_minutos)
+            if paso.get("accion") == "medir_partes":
+                medir_partes(**argumentos, limite_minutos=limite_minutos, al_terminar_parte=lambda: guardar(destino))
+            else:
+                con_limite(lambda: medir(**argumentos), limite_minutos)
         except Exception as error:
             registrar(f"FALLO {paso} tras {(time.time() - inicio) / 60:.1f} min: {type(error).__name__}: {str(error)[:300]}")
         guardar(destino)

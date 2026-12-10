@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-09
+actualizado: 2026-12-10
 ---
 # Pendientes
 
@@ -25,9 +25,21 @@ actualizado: 2026-12-09
 
 ## Emisiones: SQL "pushdown Oracle" en DEV (2026-12-09)
 - Hecho: el 9 dic 03:36 UTC alguien cambió `CICLO#001` de PCR Vida, Generales y Satélites (`origenActualizacion = PUSHDOWN_ORACLE_SIN_TABLAS_COMPLETAS`): 19 tablas de PCR Vida con SQL nuevas (`WITH EM_1` con universos MES y VIGENTE, hints `MATERIALIZE`). Traen otro universo: no se comparan por huella con las viejas. Copia en `Tareas/Modularizacion/PCR/01-emisiones/validaciones/salidas/ValidacionesSQLPCR/`.
-- Hecho: la ejecución del 9 dic 04:13 con esas SQL duró 484 min y se detuvo a mano. Falta ver en qué tabla se quedó (`validar-ejecuciones-emisiones.sh dev 2026-12-07`).
+- Hecho: la ejecución del 9 dic 04:13 UTC con esas SQL duró 484 min y se detuvo a mano: núcleo 120 min, PCR Vida fase 7 con `STPO_POLICYPARTICIPATIONDCO` sin terminar; Generales y Satélites no empezaron (el 30 nov todo tardó 128,8 min).
+- Mediciones en sesión de Glue de DEV (3 G.1X, `probar-sql-pcr-vida.py` como medidor genérico, 2026-12-09/10). La Oracle de DEV varía hasta 2 veces entre ejecuciones: una medición no prueba mejora.
+
+  | Tabla | Sin hints | Con hints | Filas / huella | Particiones |
+  |---|---|---|---|---|
+  | `CONTEXTOPERATION` | 2,8 min | no medida | 4.115.931 / `20a9c185ab0f` | no se registró |
+  | `URVDEUDORES` | 38,7 min | 35,3 min | 3.704.700 / `db3ab7123b81` (igual) | 1 |
+  | `STPO_POLICYPARTICIPATIONDCO` | más de 60 (cancelada) | más de 60 (cancelada) | sin dato | 1 efectiva |
+
+  `URVDEUDORES` con la SQL vieja: 18,1 min sin partir y 11,9 con 4 particiones. `STPO_POLICYPARTICIPATIONDCO` tiene `lectura_paralela` `OPERATIONPK` de 0 a 70.000 millones en 4 particiones, pero los `OPERATIONPK` reales están cerca de 1.060 millones: todo cae en una partición. Al partir, Spark manda el `WITH` completo a Oracle una vez por partición.
+- Lote nocturno (2026-12-10 05:28 a 07:28 UTC): rango real de `OPERATIONPK` en `STPO_POLICYPARTICIPATIONDCO` = 217.260.303 a 1.083.920.920 (MIN/MAX tardó 3,7 y 10,6 min). Con 4 particiones sobre ese rango, sin hints y con hints: las dos cortadas a los 60 min (el MIN/MAX cuenta dentro de los 60). Resultado en `s3://aws-glue-assets-<cuenta>-us-east-1/temporary/pruebas-sql/resultado-20261210T0528.txt`. El rol de la sesión no escribe en `niif-dev-assets` ni puede cerrar la sesión (AccessDenied); sí escribe en el `--TempDir` del job. Sesión borrada.
+- Hecho: con la SQL nueva, `STPO_POLICYPARTICIPATIONDCO` no termina en 60 min con 1 ni con 4 particiones, con o sin hints. Causa sin confirmar.
+- [ ] Medir por partes la SQL de `STPO_POLICYPARTICIPATIONDCO` (conteo de `EM_1`, `EM_2`, `EM_VD` y la unión final) para ubicar dónde se va el tiempo.
 - [ ] El job `niif-dev-extraccion-estandar-emisiones` (un solo archivo, modificado 6 dic) apunta a `glue-resources/pcr-emisiones/extraccion_estandar_emisiones.py`, que da 404 en S3. Acordar con Manuel qué script queda antes de ejecutar la malla.
-- [ ] Nuestras reescrituras de `analisis-sql-pivote.md` y `probar-sql-pcr-vida.py` eran sobre las SQL viejas: no aplican hasta saber de quién son las nuevas.
+- [ ] Nuestras reescrituras de `analisis-sql-pivote.md` eran sobre las SQL viejas: no aplican hasta saber de quién son las nuevas. `probar-sql-pcr-vida.py` ya es medidor genérico: `listar`, `medir(caso, tabla, hints, particiones)`, `rango_real` y `lote` (sin supervisión, corte por tiempo, guarda en S3, intenta cerrar la sesión).
 - [x] Claves viejas quitadas en DEV ([[cambios-cnf-mallas]] fila 6b).
 
 ## Emisiones: conexión perdida con Oracle (2026-12-07)
