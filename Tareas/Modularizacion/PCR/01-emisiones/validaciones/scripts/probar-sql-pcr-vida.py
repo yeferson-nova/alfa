@@ -3,6 +3,8 @@
 # No escribe en S3 ni en DynamoDB. Solo imprime conteos y huellas, nunca datos.
 # Uso: primer statement = este archivo; luego listar("pcr_vida"), medir("pcr_vida", "URVDEUDORES"),
 #      medir("pcr_vida", "URVDEUDORES", hints=True) y resumen().
+#      rango_real("pcr_vida", "STPO_POLICYPARTICIPATIONDCO") consulta MIN y MAX de la columna de particion.
+#      medir(..., particiones=4) parte la lectura con ese rango real en lugar del configurado.
 
 import hashlib
 import json
@@ -79,9 +81,29 @@ def opciones_jdbc(nombre_conexion):
     }
 
 
+def columna_particion(tabla):
+    lectura = tabla.get("lectura_paralela") or {}
+    return lectura.get("partitionColumn") or lectura.get("columna_particion")
+
+
+def rango_real(caso, nombre, origen=None):
+    tabla = TABLAS[caso][nombre.upper()]
+    columna = columna_particion(tabla)
+    if not columna:
+        raise ValueError(f"{nombre} no tiene columna de particion en lectura_paralela")
+    esquema = CONFIGS[caso]["fuente"]["schema"]
+    consulta = f"SELECT MIN({columna}) MINIMO, MAX({columna}) MAXIMO FROM {esquema}.{origen or nombre.upper()}"
+    inicio = time.time()
+    fila = spark.read.format("jdbc").options(**JDBC).option("query", consulta).load().collect()[0]
+    minimo, maximo = int(fila["MINIMO"]), int(fila["MAXIMO"])
+    print(f"{nombre.upper()} {columna}: minimo={minimo} maximo={maximo} configurado={particion_de(tabla)} "
+          f"minutos={(time.time() - inicio) / 60:.1f}")
+    return columna, minimo, maximo
+
+
 def particion_de(tabla):
     lectura = tabla.get("lectura_paralela") or {}
-    columna = lectura.get("partitionColumn") or lectura.get("columna_particion")
+    columna = columna_particion(tabla)
     inferior = lectura.get("lowerBound") or lectura.get("limite_inferior")
     superior = lectura.get("upperBound") or lectura.get("limite_superior")
     numero = int(lectura.get("numero_particiones") or 1)
@@ -104,12 +126,15 @@ def listar(caso):
               f"sql={len(sql):>5}  hints={'si' if HINT.search(sql) else 'no'}  particion={particion_de(tabla) is not None}")
 
 
-def medir(caso, nombre, hints=False):
+def medir(caso, nombre, hints=False, particiones=None, origen=None):
     tabla = TABLAS[caso][nombre.upper()]
     if not tabla.get("consulta_sql"):
         raise ValueError(f"{nombre} no tiene consulta_sql (estrategia {tabla.get('estrategia_lectura')})")
     sql = renderizar(CONFIGS[caso], tabla["consulta_sql"], hints)
     particion = particion_de(tabla)
+    if particiones:
+        columna, minimo, maximo = rango_real(caso, nombre, origen)
+        particion = (str(columna), str(minimo), str(maximo + 1), int(particiones))
     lector = spark.read.format("jdbc").options(**JDBC).option("dbtable", f"({sql}) Q").option("fetchsize", FETCHSIZE)
     if particion:
         columna, inferior, superior, numero = particion
@@ -118,13 +143,14 @@ def medir(caso, nombre, hints=False):
     inicio = time.time()
     filas, firma = huella(lector.load())
     minutos = (time.time() - inicio) / 60
-    fila = (caso, nombre.upper(), "con hints" if hints else "sin hints", filas, firma, minutos, particion[3] if particion else 1)
+    modo = ("con hints" if hints else "sin hints") + (" rango real" if particiones else "")
+    fila = (caso, nombre.upper(), modo, filas, firma, minutos, particion[3] if particion else 1)
     RESULTADOS.append(fila)
     imprimir(*fila)
 
 
 def imprimir(caso, nombre, modo, filas, firma, minutos, particiones):
-    print(f"{caso:<10} {nombre:<32} {modo:<10} filas={filas:>10}  huella={firma}  minutos={minutos:6.1f}  particiones={particiones}")
+    print(f"{caso:<10} {nombre:<32} {modo:<20} filas={filas:>10}  huella={firma}  minutos={minutos:6.1f}  particiones={particiones}")
 
 
 def resumen():
