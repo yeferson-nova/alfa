@@ -1,14 +1,17 @@
 # Mide en una sesion de Glue (DEV) las SQL de extraccion publicadas, tabla por tabla.
 # Lee la configuracion de los 3 casos, arma la SQL como el job y mide filas, huella y minutos.
-# No escribe en S3 ni en DynamoDB. Solo imprime conteos y huellas, nunca datos.
+# No escribe en DynamoDB. Solo escribe en S3 si se usa lote(); guarda conteos y huellas, nunca datos.
 # Uso: primer statement = este archivo; luego listar("pcr_vida"), medir("pcr_vida", "URVDEUDORES"),
 #      medir("pcr_vida", "URVDEUDORES", hints=True) y resumen().
 #      rango_real("pcr_vida", "STPO_POLICYPARTICIPATIONDCO") consulta MIN y MAX de la columna de particion.
 #      medir(..., particiones=4) parte la lectura con ese rango real en lugar del configurado.
+#      lote([dict(caso=..., nombre=..., ...)], destino="s3://...", sesion=SID) ejecuta varias mediciones
+#      sin supervision, corta cada una al limite, guarda las lineas en S3 y al final intenta cerrar la sesion.
 
 import hashlib
 import json
 import re
+import threading
 import time
 from datetime import datetime
 
@@ -25,6 +28,7 @@ MARCADOR = re.compile(r"\{[A-Z_]+\}")
 
 spark = SparkSession.builder.getOrCreate()
 RESULTADOS = []
+REGISTRO = []
 
 
 def leer_s3(llave):
@@ -96,8 +100,8 @@ def rango_real(caso, nombre, origen=None):
     inicio = time.time()
     fila = spark.read.format("jdbc").options(**JDBC).option("query", consulta).load().collect()[0]
     minimo, maximo = int(fila["MINIMO"]), int(fila["MAXIMO"])
-    print(f"{nombre.upper()} {columna}: minimo={minimo} maximo={maximo} configurado={particion_de(tabla)} "
-          f"minutos={(time.time() - inicio) / 60:.1f}")
+    registrar(f"{nombre.upper()} {columna}: minimo={minimo} maximo={maximo} configurado={particion_de(tabla)} "
+              f"minutos={(time.time() - inicio) / 60:.1f}")
     return columna, minimo, maximo
 
 
@@ -150,7 +154,49 @@ def medir(caso, nombre, hints=False, particiones=None, origen=None):
 
 
 def imprimir(caso, nombre, modo, filas, firma, minutos, particiones):
-    print(f"{caso:<10} {nombre:<32} {modo:<20} filas={filas:>10}  huella={firma}  minutos={minutos:6.1f}  particiones={particiones}")
+    registrar(f"{caso:<10} {nombre:<32} {modo:<20} filas={filas:>10}  huella={firma}  minutos={minutos:6.1f}  particiones={particiones}")
+
+
+def registrar(linea):
+    REGISTRO.append(linea)
+    print(linea)
+
+
+def guardar(destino):
+    bucket, llave = destino.replace("s3://", "", 1).split("/", 1)
+    boto3.client("s3").put_object(Bucket=bucket, Key=llave, Body=("\n".join(REGISTRO) + "\n").encode("utf-8"))
+
+
+def con_limite(funcion, limite_minutos):
+    contexto = spark.sparkContext
+    grupo = f"lote-{int(time.time())}"
+    contexto.setJobGroup(grupo, grupo, interruptOnCancel=True)
+    temporizador = threading.Timer(limite_minutos * 60, lambda: contexto.cancelJobGroup(grupo))
+    temporizador.start()
+    try:
+        return funcion()
+    finally:
+        temporizador.cancel()
+
+
+def lote(pasos, destino, limite_minutos=60, sesion=None):
+    registrar(f"inicio lote {datetime.utcnow():%Y-%m-%d %H:%M:%S} UTC  limite {limite_minutos} min por medicion")
+    guardar(destino)
+    for paso in pasos:
+        inicio = time.time()
+        try:
+            con_limite(lambda: medir(**paso), limite_minutos)
+        except Exception as error:
+            registrar(f"FALLO {paso} tras {(time.time() - inicio) / 60:.1f} min: {type(error).__name__}: {str(error)[:300]}")
+        guardar(destino)
+    registrar(f"fin lote {datetime.utcnow():%Y-%m-%d %H:%M:%S} UTC")
+    guardar(destino)
+    if sesion:
+        try:
+            boto3.client("glue").stop_session(Id=sesion)
+        except Exception as error:
+            registrar(f"No se pudo cerrar la sesion: {type(error).__name__}")
+            guardar(destino)
 
 
 def resumen():
