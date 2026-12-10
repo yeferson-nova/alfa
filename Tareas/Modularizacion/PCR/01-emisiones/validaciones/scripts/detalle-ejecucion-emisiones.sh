@@ -331,7 +331,7 @@ def tiempos(eventos, ahora, fases_por_caso):
 
 def errores():
     titulo("8. ERRORES DEL DRIVER (grupo /aws-glue/jobs/error, sin ruido de Spark)")
-    registros = leer_stream(GRUPO_ERROR, JR, patron='?ORA- ?Exception ?Traceback ?"ERROR "', max_paginas=50)
+    registros = leer_stream(GRUPO_ERROR, JR, patron='?"ORA-" ?Exception ?Traceback ?ERROR', max_paginas=50)
     ruido = ("AnalyzerLogHelper", "/usr/bin/java", "GlueExceptionAnalysisListener", "WARN ")
     lineas = [r for r in registros if not any(x in r["message"] for x in ruido)]
     print("  Lineas encontradas: %d (se muestran las ultimas 20)" % len(lineas))
@@ -344,10 +344,12 @@ def historial():
     print("  Referencia: %s" % LINEA_BASE_DEV)
     ejecuciones = glue.get_job_runs(JobName=JOB, MaxResults=10).get("JobRuns", [])
     for r in ejecuciones:
-        print("  %s %-10s %7s min %6.1f DPU-h %s x %s %s" % (
+        print("  %s %-10s %7s min %6.1f DPU-h %s x %s %s %s" % (
             hora(r.get("StartedOn")), r["JobRunState"], "%.0f" % (r.get("ExecutionTime", 0) / 60),
             (r.get("DPUSeconds") or 0) / 3600, r.get("WorkerType"), r.get("NumberOfWorkers"),
-            "<- esta" if r["Id"] == JR else ""))
+            r["Id"], "<- esta" if r["Id"] == JR else ""))
+        if r.get("ErrorMessage"):
+            print("      error: %s" % ocultar(r["ErrorMessage"])[:250])
 
 
 ahora = datetime.now(timezone.utc)
