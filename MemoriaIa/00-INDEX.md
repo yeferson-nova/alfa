@@ -67,10 +67,10 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[arquitectura-propuesta-niif17]]: nuestra segunda arquitectura (lambdas que faltan en la `Página-2`) y dónde difiere de la aprobada
 - [[familia-mallas-alfaprd]]: las 6 mallas, jobs del diagrama frente a los desplegados
 - [[inventario-lambdas]]: lambdas y Step Functions de DEV, con la evidencia de la limpieza
-- [[gestor-archivos-step-function]]: Step Function de carga por archivo de Campos Única Vez (landing → Bronce → Gold); no carga los parámetros actuariales
+- [[gestor-archivos-step-function]]: Step Function de carga por archivo de Campos Única Vez (landing → Bronce → Gold), su revisión previa al desarrollo y las brechas; base para cargar los 8 parámetros actuariales
 - [[oracle-acsele-pcr]]: Oracle Acsel-e común a las mallas PCR: conexión, reglas, 93 tablas con tamaños e índices, lentitud, 87 % del tiempo en Oracle, alcance, solicitud al DBA y `em_1`
 - [[programacion-mallas]]: cómo una malla pasa de programada a corriendo, dónde se decide el destino, diferencias por ambiente y diagnóstico
-- [[parametros-actuariales-prm]]: los 6 CSV actuariales, Bronce `NIIF17_*`, bucket y base `niif-prm`; ningún job nuestro los lee
+- [[parametros-actuariales-prm]]: los 8 parámetros actuariales (6 CSV en Docs), Bronce `NIIF17_*`, bucket y base `niif-prm`, jobs `files-bronce-quality` y `prm-historic`; ningún job de los repos los lee
 - [[repos-alfa-notificacion]]: hallazgos R-01 a R-06 de los repos de la cadena de notificación
 - [[marco-normativo]]: Ley 1581, Decreto 1377 y circulares de la SFC
 - [[entorno-local-localstack]]: pruebas locales con LocalStack
@@ -99,7 +99,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 
 **pendientes:** [[pendientes]] · [[preguntas-abiertas]] · [[cambios-cnf-mallas]]
 
-**reuniones:** [[reunion-diseno-pcr]] · [[reunion-extraccion-victor]] · [[reunion-modularizacion-optimizacion-20261201]]
+**reuniones:** [[reunion-diseno-pcr]] · [[reunion-extraccion-victor]] · [[reunion-modularizacion-optimizacion-20261201]] · [[reunion-gestor-archivos-parametros-20261209]]
 
 **estandares:** [[est-etl]] · [[est-datastage]] · [[est-versionamiento-codigo]] · [[est-codigo-seguro]] · [[est-databrew]] · [[est-nuevos-cargues]] · [[est-gobierno-devops-niif]] · [[est-desarrollo-hexagonal]] · [[est-pull-requests]]
 

@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-04
+actualizado: 2026-12-09
 ---
 # Preguntas abiertas
 
@@ -162,3 +162,11 @@ Se responden primero con `Tareas\Modularizacion\PCR\02-primas-cedidas\validacion
 ## Parámetros actuariales y pedido de DWH (2026-12-09, ver [[parametros-actuariales-prm]])
 - ¿Quién carga los CSV actuariales a Bronce (`NIIF17_TABLASMORTALIDADNIIF17` y demás) y quién los pasa al bucket PRM? Ningún repo lo hace; no es la Step Function `gestor-archivos`. Preguntar al dueño de Reserva Matemática.
 - (Andrés, DWH) ¿Qué es "gestor operativo" en el pedido de export: el gestor de configuración o el flujo completo de Emisiones? ¿"PDM" es el modelo físico de datos, y de qué capa?
+
+## Gestor de parámetros actuariales (2026-12-09, ver [[reunion-gestor-archivos-parametros-20261209]])
+- Actualización de la pregunta anterior: sí existen los jobs `files-bronce-quality` y `prm-historic` (IaC `iac-analytics-datalake-niif`); falta saber quién los ejecuta, cómo, y obtener sus scripts. "GestOper" es el nombre del archivo de tablas origen de la reunión de parámetros; no está confirmado que sea el "gestor operativo" que pide DWH (ver pedido de DWH abajo).
+- ¿La ejecución es por parámetro (8) o por funcionalidad (4)?
+- ¿El paso del S3 (`IN`) a la Step Function es automático o lo inicia el usuario?
+- ¿El parámetro nuevo necesita aprobación antes de regir? ¿Quién aprueba?
+- ¿Frecuencia de entrega y formato (Excel con hoja `SRC`)?
+- ¿Quién consulta `niif_prm_*` al final y cómo se usan `OUT_A1` y `OUT_B1` en certificación?

@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-07
+actualizado: 2026-12-09
 ---
 # Pendientes
 
@@ -212,3 +212,16 @@ actualizado: 2026-12-07
 - [ ] **Incidente en prod, caso 9411325 (2026-11-11):** el enlace de certificación de Auxilios Funerarios tiene un espacio en el host. Diagnóstico hecho; la corrección no se ha entregado. Ver [[inprod-enlaces-cognito-9411325]].
 - [ ] **Repo:** decidir si se commitea el `.gitignore` local (vuelve a ignorar `EvidenciasAws/`) y si se saca del índice la evidencia de prod subida en `0c5931a`.
 - [ ] **Repo:** `.claude` está en `.gitignore`, así que la skill `niif17-alfa` **no viaja** con el repo. Decidir si se versiona (por ejemplo, con la excepción `!.claude/skills/`).
+
+## Gestor de parámetros actuariales (2026-12-09, ver [[reunion-gestor-archivos-parametros-20261209]])
+- Plazo: máximo 1 mes por ahora; falta refinar lo técnico. Revisión previa de lo existente en `Docs\05-arquitectura\Reuniones\GestorArchivos-20261209\pre-desarrollo-gestor-archivos.md` y resumen en [[gestor-archivos-step-function]].
+- [ ] Esperar la explicación de Julio (cómo funcionaba antes y cómo funciona ahora) y actualizar el análisis previo.
+- [ ] Resolver con Víctor y Reserva Matemática: ejecución por parámetro (8) o por funcionalidad (4); disparo automático o manual; si se necesita aprobación; formato y frecuencia de entrega.
+- [ ] Conseguir los scripts `files_bronce_dev_quality_extract.py` y `params_prm_dev_historic.py` (no están en ningún repo).
+- [ ] Probar si el Gold SCD actual cubre las 4 funcionalidades solo con configuración (llaves y `cerrar_ausentes`).
+- [ ] Desarrollo (propuesta): 8 JSON de caso y 8 de Gold; Step Function genérica (recibe el caso); job del gestor que lea `LOTE_CARGUE_ID`, señale el rechazo, valide duplicados por clave; salidas `OUT_A1` y `OUT_B1`; notificación; pruebas con los 8 libros de escritorio.
+- [ ] Al corregir, evolucionar también los archivos de configuración del componente en el mismo cambio.
+
+## Pedido de DWH: export del gestor operativo (2026-12-09, ver [[reunion-gestor-archivos-parametros-20261209]] §Pedido de DWH)
+- [ ] Decidir con Andrés Castañeda qué se entrega: la última versión de Manuel en QA (propuesta del usuario si hay que entregar ya) o la optimizada de DEV cuando esté lista. Hoy no está lista: faltan los cambios de tiempos y las pruebas de las SQL en `cnf-mallas`.
+- [ ] Aclarar qué piezas cubre el "gestor operativo" (repo `iac-analytics-datalake-niif-operations-manager`, flujo de Emisiones, parámetros).

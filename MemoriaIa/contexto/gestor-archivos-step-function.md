@@ -24,12 +24,18 @@ Falla en cualquier paso → crawler de logs → RegistrarFalloPipeline
 
 ## Qué valida el job
 - Un solo `CAMPOS_UNICA_VEZ.xlsx`, hoja `Hoja1`, en `s3://niif-<amb>-landing/NIIF17_CAMPOS_UNICA_VEZ/IN/`.
-- Existencia, nombre, extensión, hoja, estructura y orden de columnas, nulos, tipos, dominios (ej. `RAMO`), cantidad de archivos, vacío, encabezados duplicados y duplicados.
+- Existencia, nombre, extensión, hoja, estructura y orden de columnas, nulos, tipos, dominios (ej. `RAMO`), cantidad de archivos y vacío. Duplicados: el JSON los declara pero el código no los verifica por clave (ver revisión previa abajo).
 - Válido: Bronce `NIIF17_CAMPOS_UNICA_VEZ/CAMPOS_UNICA_VEZ/` con `ID_LOTE_CARGUE` y número de registro (`overwrite`), archivo a `OUT`. Inválido: a `ERROR`, detalle en Silver `LOGS/FILES_VALIDATION/`.
 
 ## Uso real en DEV (consola, 2026-12-09)
 - Creada el 11 sept 2026. 6 ejecuciones manuales `cargue-unico-*` en 15 meses: 3 fallidas el 29 sept, 2 fallidas y 1 exitosa el 22 oct (00:59, 7 min 20 s). Ninguna después. Es un cargue único, no periódico.
 - QA: por confirmar con DevOps (`list-executions`).
+
+## Revisión previa al desarrollo (2026-12-09)
+Detalle en `Docs\05-arquitectura\Reuniones\GestorArchivos-20261209\pre-desarrollo-gestor-archivos.md`. Lo esencial:
+- El job Gold SCD (`niif-<amb>-gold-scd`) ya es un consolidador SCD tipo 2 dirigido por JSON, con las mismas columnas de vigencia de `PRM_1`; las 4 funcionalidades se pueden expresar con llaves y `cerrar_ausentes` (*por probar*).
+- Brechas del gestor: lote no llega a Bronce (`LOTE_CARGUE_ID` no se lee, queda 0), el bloque `validaciones` del JSON no se lee, no hay chequeo de duplicados por clave (corrige la lista de arriba, que venía del JSON), el rechazo se detecta solo porque falta el archivo en `OUT`, no se notifica, `pipeline_id` fijo, sin pruebas.
+- Correcciones a "Qué valida el job": duplicados y banderas de `validaciones` salen del JSON, no del código.
 
 ## Límites y opciones
 - No procesa los CSV de [[parametros-actuariales-prm]]: el `--CONFIG_KEY` está fijo.
