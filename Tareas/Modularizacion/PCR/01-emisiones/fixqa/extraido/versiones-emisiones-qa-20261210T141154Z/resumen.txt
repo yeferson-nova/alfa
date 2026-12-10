@@ -1,0 +1,185 @@
+Versiones y ejecuciones de Emisiones | ambiente QA | 2026-12-10 09:11:54 (Bogota) | solo lectura, sin CloudWatch
+Job niif-qa-extraccion-estandar-emisiones | definicion modificada 2026-12-07 10:32:04 | G.2X x 10 | --extra-py-files no tiene
+
+====================================================================================================
+1. VERSIONES DEL SCRIPT EN S3 (s3://niif-qa-assets/glue-resources/pcr-emisiones/extraccion_estandar_emisiones.py)
+====================================================================================================
+  2026-12-03 13:19:38 |     6 lineas | sha256 afd594b05c6b | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-03 15:56:07 |     6 lineas | sha256 afd594b05c6b | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-05 09:08:55 |     6 lineas | sha256 afd594b05c6b | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-05 09:34:44 |     6 lineas | sha256 afd594b05c6b | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-05 09:46:26 |     6 lineas | sha256 afd594b05c6b | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-05 09:54:14 |   854 lineas | sha256 07d1fd4e7213 | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-05 09:54:26 |   854 lineas | sha256 07d1fd4e7213 | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-06 11:10:09 |     6 lineas | sha256 afd594b05c6b | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-06 22:00:49 |   854 lineas | sha256 07d1fd4e7213 | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-06 22:01:52 |   854 lineas | sha256 07d1fd4e7213 | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-06 22:03:17 |   854 lineas | sha256 07d1fd4e7213 | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-07 10:32:07 |   854 lineas | sha256 07d1fd4e7213 | DESCONOCIDA
+      reconoce CASCADA_POR_FASE: no
+  2026-12-09 15:21:00 |  1255 lineas | sha256 da66a2fc0f32 | DESCONOCIDA
+      eventos que no tiene el original: BROADCAST_UMBRAL, ESCRITURA_ERROR, ESCRITURA_FIN, ESCRITURA_INICIO, JDBC_PREPARACION, REPARTICION_ESCRITURA, SEMIJOIN_UNIVERSO, UNIVERSOS_INICIO, UNIVERSO_OK, UNIVERSO_VACIO
+      reconoce CASCADA_POR_FASE: no
+  2026-12-09 15:27:20 |  1255 lineas | sha256 37b7394b8902 | DESCONOCIDA
+      eventos que no tiene el original: BROADCAST_UMBRAL, ESCRITURA_ERROR, ESCRITURA_FIN, ESCRITURA_INICIO, JDBC_PREPARACION, REPARTICION_ESCRITURA, SEMIJOIN_UNIVERSO, UNIVERSOS_INICIO, UNIVERSO_OK, UNIVERSO_VACIO
+      reconoce CASCADA_POR_FASE: no
+  2026-12-09 15:54:48 |  1255 lineas | sha256 37b7394b8902 | DESCONOCIDA
+      eventos que no tiene el original: BROADCAST_UMBRAL, ESCRITURA_ERROR, ESCRITURA_FIN, ESCRITURA_INICIO, JDBC_PREPARACION, REPARTICION_ESCRITURA, SEMIJOIN_UNIVERSO, UNIVERSOS_INICIO, UNIVERSO_OK, UNIVERSO_VACIO
+      reconoce CASCADA_POR_FASE: no
+
+====================================================================================================
+2. EJECUCIONES: QUE SCRIPT Y QUE CONFIGURACION ESTABAN VIGENTES AL INICIO
+====================================================================================================
+
+  jr_f519d220d7fb66a428d69f9301940de66eeb9b8d7835962a29e410cbbaf5fd06 | 2026-12-09 17:59:54 | FAILED    | 734 min | 244.7 DPU-h
+    error: ValueError: preproduct: universo no definido ua14c784856
+    script vigente: subido 2026-12-09 15:54:48 | sha256 37b7394b8902 | 1255 lineas | DESCONOCIDA
+    config pcr_vida   subida 2026-12-09 17:59:53 | lote 20261209225952 | EMISIONES_EXTRACCION_V1 | nucleo 7 | caso 18 | fases caso {(4, 'PARALELO'): 3, (5, 'PARALELO'): 3, (6, 'PARALELO'): 2, (7, 'PARALELO'): 7, (8, 'PARALELO'): 2, (9, 'CASCADA'): 1}
+    config generales  subida 2026-12-09 17:59:54 | lote 20261209225952 | EMISIONES_EXTRACCION_V1 | nucleo 7 | caso 44 | fases caso {(4, 'CASCADA_POR_FASE'): 5, (5, 'CASCADA_POR_FASE'): 2, (6, 'CASCADA_POR_FASE'): 1, (7, 'CASCADA_POR_FASE'): 6, (8, 'CASCADA_POR_FASE'): 7, (9, 'CASCADA_POR_FASE'): 23}
+    config satelites  subida 2026-12-09 17:59:54 | lote 20261209225952 | EMISIONES_EXTRACCION_V1 | nucleo 7 | caso 54 | fases caso {(4, 'CASCADA_POR_FASE'): 3, (5, 'CASCADA_POR_FASE'): 2, (6, 'CASCADA_POR_FASE'): 1, (7, 'CASCADA_POR_FASE'): 13, (8, 'CASCADA_POR_FASE'): 11, (9, 'CASCADA_POR_FASE'): 24}
+    Bronce del lote 20261209225952 (checkpoint _control/_SUCCESS.json de cada tabla):
+    caso              tablas  COMPLETE  REUSED  sin_chk sin_dato              primera               ultima      min
+    emisiones_comun        7         7       0        0        0  2026-12-09 18:01:30  2026-12-09 18:41:38     40.1
+      mas lentas: acsele_alfa/prepolicy 24.8 min | acsele_alfa/eventdco 8.6 min | acsele_alfa/contextoperation 6.8 min | acsele_alfa/riskunitdco 6.2 min | acsele_alfa/agregatedpolicy 5.3 min | acsele_alfa/policydco 4.5 min | acsele_alfa/product 0.1 min
+        acsele_alfa/contextoperation                  COMPLETE           4115931 reg     1 arch     37.3 MB  2026-12-09 18:01:30 -> 2026-12-09 18:08:20  6.8 min
+        acsele_alfa/policydco                         COMPLETE           4115765 reg     1 arch    109.6 MB  2026-12-09 18:08:21 -> 2026-12-09 18:12:50  4.5 min
+        acsele_alfa/agregatedpolicy                   COMPLETE           4002747 reg     1 arch     83.9 MB  2026-12-09 18:16:37 -> 2026-12-09 18:21:54  5.3 min
+        acsele_alfa/eventdco                          COMPLETE           4115660 reg     1 arch     70.3 MB  2026-12-09 18:16:50 -> 2026-12-09 18:25:25  8.6 min
+        acsele_alfa/prepolicy                         COMPLETE           4115660 reg     1 arch    158.3 MB  2026-12-09 18:16:51 -> 2026-12-09 18:41:38  24.8 min
+        acsele_alfa/product                           COMPLETE                14 reg     1 arch      0.0 MB  2026-12-09 18:25:26 -> 2026-12-09 18:25:29  0.1 min
+        acsele_alfa/riskunitdco                       COMPLETE           4115660 reg     1 arch    192.4 MB  2026-12-09 18:25:52 -> 2026-12-09 18:32:06  6.2 min
+    pcr_vida              18        18       0        0        0  2026-12-09 18:41:47  2026-12-10 06:14:00    692.2
+      mas lentas: acsele_alfa/stpo_policyparticipationdco 456.7 min | acsele_alfa/stts_role 333.4 min | acsele_alfa/thirdpartymovementpolicy 105.8 min | acsele_alfa/stpo_policyparticipation 30.5 min | acsele_alfa/agregatedinsuranceobject 30.2 min | acsele_alfa/oavdeudores 30.2 min | acsele_alfa/insuranceobjectdco 26.8 min | acsele_alfa/prethirdparty 26.1 min | acsele_alfa/stpo_insobjparticipation 23.5 min | acsele_alfa/stpo_insobjparticipationdco 16.3 min
+        acsele_alfa/preproduct                        COMPLETE                 1 reg     1 arch      0.0 MB  2026-12-09 18:41:47 -> 2026-12-09 18:41:50  0.0 min
+        acsele_alfa/stps_relationagreementpolicy      COMPLETE          18664524 reg     1 arch     98.7 MB  2026-12-09 18:41:47 -> 2026-12-09 18:45:20  3.6 min
+        acsele_alfa/urvdeudores                       COMPLETE           3704700 reg     1 arch    122.1 MB  2026-12-09 18:49:49 -> 2026-12-09 19:06:04  16.2 min
+        acsele_alfa/stps_agreementstaticdat           COMPLETE               361 reg     1 arch      0.0 MB  2026-12-09 19:06:05 -> 2026-12-09 19:06:16  0.2 min
+        acsele_alfa/agregatedriskunit                 COMPLETE            238297 reg     1 arch      5.8 MB  2026-12-09 19:07:11 -> 2026-12-09 19:09:18  2.1 min
+        acsele_alfa/insuranceobjectdco                COMPLETE           3812459 reg     1 arch    194.9 MB  2026-12-09 19:16:20 -> 2026-12-09 19:43:06  26.8 min
+        acsele_alfa/stag_agreementversion             COMPLETE              1148 reg     1 arch      0.0 MB  2026-12-09 19:43:07 -> 2026-12-09 19:43:12  0.1 min
+        acsele_alfa/oavdeudores                       COMPLETE           3704700 reg     1 arch    268.2 MB  2026-12-09 19:51:09 -> 2026-12-09 20:21:19  30.2 min
+        acsele_alfa/stpo_policyparticipation          COMPLETE           7293797 reg     1 arch    147.8 MB  2026-12-09 20:38:23 -> 2026-12-09 21:08:52  30.5 min
+        acsele_alfa/agregatedinsuranceobject          COMPLETE           3722509 reg     1 arch     62.6 MB  2026-12-09 20:38:23 -> 2026-12-09 21:08:35  30.2 min
+        acsele_alfa/stpo_policyparticipationdco       COMPLETE         236127952 reg     1 arch   6918.2 MB  2026-12-09 20:38:24 -> 2026-12-10 04:15:07  456.7 min
+        acsele_alfa/stpo_insobjparticipationdco       COMPLETE           3812459 reg     1 arch    151.3 MB  2026-12-09 21:20:29 -> 2026-12-09 21:36:48  16.3 min
+        acsele_alfa/stpo_insobjparticipation          COMPLETE           3722509 reg     1 arch    112.9 MB  2026-12-09 21:20:40 -> 2026-12-09 21:44:09  23.5 min
+        acsele_alfa/stts_role                         COMPLETE                 8 reg     1 arch      0.0 MB  2026-12-09 21:44:10 -> 2026-12-10 03:17:32  333.4 min
+        acsele_alfa/prethirdparty                     COMPLETE           2645183 reg     4 arch    124.3 MB  2026-12-09 21:46:42 -> 2026-12-09 22:12:50  26.1 min
+        acsele_alfa/preagreement                      COMPLETE              1146 reg     1 arch      0.0 MB  2026-12-10 04:15:08 -> 2026-12-10 04:20:22  5.2 min
+        acsele_alfa/eventtype                         COMPLETE               113 reg     1 arch      0.0 MB  2026-12-10 04:15:08 -> 2026-12-10 04:15:11  0.0 min
+        acsele_alfa/thirdpartymovementpolicy          COMPLETE          36702661 reg     1 arch    892.3 MB  2026-12-10 04:28:13 -> 2026-12-10 06:14:00  105.8 min
+    generales             44         0       0        0       44                    -                    -        -
+      sin checkpoint o sin datos: preproduct, stps_relationagreementpolicy, agregatedriskunit, preriskunits, eventtype, stps_agreementstaticdat, insuranceobjectdco, stag_agreementversion, stpo_policyparticipation, stpo_policyparticipationdco, stpo_ruparticipationdco, stpo_ruparticipation, stpo_insobjparticipationdco, stpo_insobjparticipation, thirdpartymovementpolicy, stts_role, prethirdparty, stte_thirdparty, stte_thirdpartyaddressbook, direccion, agregatedinsuranceobject, preagreement, pomihogarseguro, povdeudores, pomascotas, podecenal, poproteccionfinanciera, cancelarhogar, anular, urvdeudores, urincterrdeudores, urmihogarseguro, urmascotas, urdecenal, urproteccionfinanciera, oaincterrdeudores, oamihogarseguro, oamascotas, openitem, openitemreference, uaadetail, property, stca_doctype, stst_systemproperty
+        preproduct                                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stps_relationagreementpolicy                  SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        agregatedriskunit                             SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        preriskunits                                  SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        eventtype                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stps_agreementstaticdat                       SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        insuranceobjectdco                            SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stag_agreementversion                         SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_policyparticipation                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_policyparticipationdco                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_ruparticipationdco                       SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_ruparticipation                          SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_insobjparticipationdco                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_insobjparticipation                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        thirdpartymovementpolicy                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stts_role                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        prethirdparty                                 SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stte_thirdparty                               SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stte_thirdpartyaddressbook                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        direccion                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        agregatedinsuranceobject                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        preagreement                                  SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        pomihogarseguro                               SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        povdeudores                                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        pomascotas                                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        podecenal                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        poproteccionfinanciera                        SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        cancelarhogar                                 SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        anular                                        SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urvdeudores                                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urincterrdeudores                             SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urmihogarseguro                               SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urmascotas                                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urdecenal                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urproteccionfinanciera                        SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oaincterrdeudores                             SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oamihogarseguro                               SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oamascotas                                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        openitem                                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        openitemreference                             SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        uaadetail                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        property                                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stca_doctype                                  SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stst_systemproperty                           SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+    satelites             54         0       0        0       54                    -                    -        -
+      sin checkpoint o sin datos: preproduct, stps_relationagreementpolicy, eventtype, stps_agreementstaticdat, insuranceobjectdco, stag_agreementversion, stpo_policyparticipation, stpo_policyparticipationdco, stpo_insobjparticipationdco, stpo_insobjparticipation, stts_role, prethirdparty, thirdpartyrole, aseguradovida, agregatedinsuranceobject, personanatural, stte_thirdparty, stte_thirdpartyaddressbook, direccion, coveragedco, cobertura, stri_reinsurancekind, openitem, openitemreference, uaadetail, property, participacionintermediarios, thirdpartymovementpolicy, preagreement, cancelarvidaap, cancelarpys, anular, popractiseguro, poaccpersonales, povidaap, popetlover, poproteccionsalud, poproteccionvida, urvdeudores, urpractiseguro, ursalvafactura, urpetlover, urexequiastradicional, urproteccionsalud, urproteccionvida, oapractiseguro, oapractiseguroplus, oafuturoprotegido, oavidaap, oasalvafactura, oapetlover, oaexequiastradicional, stca_doctype, stst_systemproperty
+        preproduct                                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stps_relationagreementpolicy                  SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        eventtype                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stps_agreementstaticdat                       SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        insuranceobjectdco                            SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stag_agreementversion                         SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_policyparticipation                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_policyparticipationdco                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_insobjparticipationdco                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stpo_insobjparticipation                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stts_role                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        prethirdparty                                 SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        thirdpartyrole                                SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        aseguradovida                                 SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        agregatedinsuranceobject                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        personanatural                                SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stte_thirdparty                               SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stte_thirdpartyaddressbook                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        direccion                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        coveragedco                                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        cobertura                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stri_reinsurancekind                          SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        openitem                                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        openitemreference                             SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        uaadetail                                     SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        property                                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        participacionintermediarios                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        thirdpartymovementpolicy                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        preagreement                                  SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        cancelarvidaap                                SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        cancelarpys                                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        anular                                        SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        popractiseguro                                SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        poaccpersonales                               SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        povidaap                                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        popetlover                                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        poproteccionsalud                             SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        poproteccionvida                              SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urvdeudores                                   SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urpractiseguro                                SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        ursalvafactura                                SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urpetlover                                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urexequiastradicional                         SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urproteccionsalud                             SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        urproteccionvida                              SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oapractiseguro                                SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oapractiseguroplus                            SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oafuturoprotegido                             SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oavidaap                                      SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oasalvafactura                                SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oapetlover                                    SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        oaexequiastradicional                         SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stca_doctype                                  SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+        stst_systemproperty                           SIN_DATOS             None reg     0 arch      0.0 MB  - -> -  - min
+
+Archivos en /home/cloudshell-user/versiones-emisiones-qa-20261210T141154Z: resumen.txt, tablas.csv y script-<sha12>.py (una copia por version del script)

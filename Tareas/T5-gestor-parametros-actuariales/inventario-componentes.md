@@ -28,7 +28,7 @@ Convenciones:
 
 | ID | Componente | Tipo | Repo o lugar | Qué hay hoy (verificado) | Qué hay que hacer | Responsable | Decisión |
 |---|---|---|---|---|---|---|---|
-| A1 | Carpetas de landing por parámetro | Configuración | `cfg-datalake-niif-params-s3-landing` | Solo existen `NIIF17_CAMPOS_UNICA_VEZ` y `NIIF17_PRIMAS_PREVISIONAL` (`IN`, `OUT`, `ERROR`, `METADATA`) | Crear las 8 carpetas `NIIF17_<PARAMETRO>` con sus 4 subcarpetas | Desarrollo | |
+| A1 | Carpetas de landing por parámetro | Configuración | `cfg-datalake-niif-params-s3-landing` | En el repo solo existen `NIIF17_CAMPOS_UNICA_VEZ` y `NIIF17_PRIMAS_PREVISIONAL`. En QA (consola, 2026-12-10) las 8 carpetas `NIIF17_<PARAMETRO>` existen en el bucket `alfa-datalake-qa-langding`, que es de la solución de GFT (Julio), no del gestor de Manuel | Llevar las 8 carpetas al repo y confirmar qué bucket usa el gestor (la IaC dice `<proyecto>-<amb>-landing`) | Desarrollo | |
 | A2 | Disparo al subir el archivo | Nuevo | IaC `iac-analytics-datalake-niif-operations-manager` (stack de almacenamiento y Step Functions) | No hay en la IaC ninguna regla de evento de S3 ni de EventBridge sobre landing; la Step Function se inicia a mano | Regla que, al crear un objeto en `NIIF17_<PARAMETRO>/IN/`, inicie la Step Function con el parámetro como entrada. Habilitar los eventos del bucket de landing | DevOps (diseño nuestro) | D2 |
 | A3 | Control de quién sube y registro de usuario y fecha | Nuevo | IAM o política del bucket de landing; registro en DynamoDB o CloudTrail | No hay. Lo exige la hoja `RESUMEN` de `Parametros NIIF17.xlsx` | Limitar la escritura en `IN` a los usuarios autorizados de Actuaría y guardar quién subió cada archivo y cuándo | DevOps y Desarrollo | D7 |
 

@@ -30,6 +30,14 @@ JOB = "niif-%s-extraccion-estandar-emisiones" % AMBIENTE
 HUELLAS = {
     "2086a5a0cb8ebc0344e0bb761373440bdb59b7b74460d5223132444041423f05":
         "quality del repo data-datalake-niif-pcr-emisiones-glue-job (job original, 853 lineas)",
+    "07d1fd4e72135e7ee13ed5aeabc12e550f89e1596c59bf7a4ebb26be25f4ede1":
+        "quality con fin de linea CRLF (mismo codigo que el job original)",
+    "afd594b05c6ba1f9e8ad763cfd6fa6306ef634f3b27769b25053b417d122347f":
+        "script delgado modular (requiere --extra-py-files)",
+    "da66a2fc0f32abf3634520fdf9174c0ade7c6d19d1afad8ef0c455a1e772bc8d":
+        "codigo con universos, NO esta en el repo (termina en run_job)",
+    "37b7394b8902f3796eb084e9f797f6e82b9187318c192b2c456c601569b35adf":
+        "codigo con universos, NO esta en el repo (fallo en jr_f519)",
 }
 EVENTOS_ORIGINAL = {
     "ADVERTENCIA_NUCLEO_COMUN_SQL_DIFERENTE", "CASO_EXTRACCION_OK", "EMISIONES_EXTRACCION_OK",
@@ -209,8 +217,9 @@ filas_csv = []
 for r in ejecuciones:
     inicio = r["StartedOn"]
     argumentos = {**defecto, **r.get("Arguments", {})}
-    print("\n  %s | %s | %-9s | %.0f min | %.1f DPU-h" % (
-        r["Id"], hora(inicio), r["JobRunState"], r.get("ExecutionTime", 0) / 60, (r.get("DPUSeconds") or 0) / 3600))
+    transcurrido = minutos(inicio, r.get("CompletedOn") or datetime.now(timezone.utc))
+    print("\n  %s | %s | %-9s | %s min transcurridos | %.1f DPU-h" % (
+        r["Id"], hora(inicio), r["JobRunState"], texto_min(transcurrido), (r.get("DPUSeconds") or 0) / 3600))
     if r.get("ErrorMessage"):
         print("    error: %s" % re.sub(r"\b\d{12}\b", "<cuenta>", r["ErrorMessage"])[:300])
     v = vigente_en(versiones_script, inicio)
