@@ -1,11 +1,15 @@
 ---
 tipo: contexto
 estado: vigente
-actualizado: 2026-11-30
+actualizado: 2026-12-09
 ---
 # Traspaso entre sesiones (leer primero en una sesión nueva o remota)
 
 Este es el estado al 2026-11-11 para que otra sesión de Claude (local o remota) siga sin perder contexto. **La memoria local de Claude (`~/.claude/...`) está vacía; todo vive en este repo.** Hay que leer `CLAUDE.md` (el índice), esta nota y la skill `.claude\skills\niif17-alfa\`. **Ojo:** `.claude` está en `.gitignore`, así que la skill solo existe en la máquina del usuario. Una sesión remota no la tiene y se guía por esta nota y por [[est-desarrollo-hexagonal]].
+
+## Sesión 2026-12-09: gestor de parámetros actuariales (tarea nueva)
+- Reunión con Víctor, Julio y Zulmira ([[reunion-gestor-archivos-parametros-20261209]]). Tarea en [[gestor-parametros-actuariales]]: gestor de archivos + consolidación por funcionalidad; vigentes directo al SFTP de FIS para Prophet, sin certificación; salida B bajo demanda; aviso de rechazo.
+- Hecho: cruce transcripción ↔ presentación ↔ pruebas de escritorio ↔ código en `Docs\05-arquitectura\Reuniones\GestorArchivos-20261209\cruce-transcripcion-ppt.md`; capturas 02 a 11 eliminadas (salían de la presentación). Corrección: el Gold SCD no alcanza solo con configuración (`cerrar_ausentes` debe ir en `false`, falta vigencia de negocio e `INACTIVAR`). Sin código.
 
 ## Sesión 2026-11-30: PCR Primas Cedidas (malla 2) entra al plan
 - **Emisiones cerrada en tiempo:** corrida final en DEV de 128,8 min (2:09), PASS ([[tiempos-pcr-emisiones]]).

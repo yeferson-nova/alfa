@@ -163,10 +163,13 @@ Se responden primero con `Tareas\Modularizacion\PCR\02-primas-cedidas\validacion
 - ¿Quién carga los CSV actuariales a Bronce (`NIIF17_TABLASMORTALIDADNIIF17` y demás) y quién los pasa al bucket PRM? Ningún repo lo hace; no es la Step Function `gestor-archivos`. Preguntar al dueño de Reserva Matemática.
 - (Andrés, DWH) ¿Qué es "gestor operativo" en el pedido de export: el gestor de configuración o el flujo completo de Emisiones? ¿"PDM" es el modelo físico de datos, y de qué capa?
 
-## Gestor de parámetros actuariales (2026-12-09, ver [[reunion-gestor-archivos-parametros-20261209]])
-- Actualización de la pregunta anterior: sí existen los jobs `files-bronce-quality` y `prm-historic` (IaC `iac-analytics-datalake-niif`); falta saber quién los ejecuta, cómo, y obtener sus scripts. "GestOper" es el nombre del archivo de tablas origen de la reunión de parámetros; no está confirmado que sea el "gestor operativo" que pide DWH (ver pedido de DWH abajo).
-- ¿La ejecución es por parámetro (8) o por funcionalidad (4)?
-- ¿El paso del S3 (`IN`) a la Step Function es automático o lo inicia el usuario?
-- ¿El parámetro nuevo necesita aprobación antes de regir? ¿Quién aprueba?
-- ¿Frecuencia de entrega y formato (Excel con hoja `SRC`)?
-- ¿Quién consulta `niif_prm_*` al final y cómo se usan `OUT_A1` y `OUT_B1` en certificación?
+## Gestor de parámetros actuariales (2026-12-09, tarea [[gestor-parametros-actuariales]])
+- Actualización de la pregunta anterior: sí existen los jobs `files-bronce-quality` y `prm-historic` (IaC `iac-analytics-datalake-niif`); son la solución de GFT y hoy se ejecutan a mano (Julio). Faltan sus scripts. "GestOper" es el nombre del archivo de tablas origen; no está confirmado que sea el "gestor operativo" que pide DWH.
+- ~~¿El parámetro nuevo necesita aprobación?~~ **Resuelta (Víctor, 2026-12-09):** no; los vigentes van directo al SFTP de FIS, sin certificación.
+- ~~¿Formato de entrega?~~ **Resuelta:** Excel con hoja `SRC` (Víctor). Frecuencia: unos mensuales (vigencia anual o trimestral), otros bajo demanda.
+- ~~¿Quién consulta `niif_prm_*` al final?~~ **Resuelta:** Prophet, por el SFTP de FIS (salida A). La salida B es bajo demanda.
+- ¿Ejecución por parámetro (8) o por funcionalidad (4)? Lo dicho apunta a por parámetro.
+- ¿Mecanismo del disparo al subir al S3 (Víctor dijo que debe activarse solo)?
+- ¿Canal y carpeta de FIS para la salida A: Lambda SFTP del bucket de transporte o `EnvioSftpFis` (bucket `landing-prophet`)? ¿Nombre y formato del archivo?
+- ~~¿Medio del aviso?~~ **Resuelta (usuario, 2026-12-09):** correo por el SES de los jobs, de carga exitosa y de rechazo. Abierto: ¿destinatarios? ¿Cómo se solicita y entrega la salida B?
+- ¿Estructura definitiva de cada `SRC` (encabezados y columnas de control distintos entre modelo y pruebas)? ¿Quién divide entre 100 los porcentajes? ¿Cómo se cumple la hoja `RESUMEN` (registro de usuario y fecha, solo usuarios autorizados)?

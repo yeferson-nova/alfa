@@ -9,6 +9,7 @@ Esta carpeta reúne el trabajo asignado sobre la plataforma AWS de NIIF 17. Aqu�
 | `T1-notificaciones\` | Cambio de SNS a SES, correo HTML, alertas de fallo y escenarios de notificación. |
 | `T2-lambdas-gestor-configuracion\` | Unificar el modelo de programación de las lambdas. |
 | `T3-validaciones-reserva-matematica\` | Validaciones de consistencia de los datos procesados. |
+| `T5-gestor-parametros-actuariales\` | Cargue de los 8 parámetros actuariales con el gestor de archivos, consolidación de su historia y entrega de los vigentes a FIS para Prophet (2026-12-09). |
 | `Modularizacion\` | Tarea transversal (2026-11-20): pasar los jobs genéricos a código modular, cerrar su deuda técnica junto con la configuración y dejar la observabilidad. Primer componente: `Extraccion\`. |
 | `T1-notificaciones\propuesta-observabilidad-eventos.md` | Propuesta pendiente de validar: plano técnico (alertas a ServiceNow) y plano de negocio (eventos a SES y Power BI). |
 | `riesgos-flujo-glue-notificacion.md` | Análisis transversal (T1, T2 y T3): riesgos del paso de datos de Glue a la Lambda de Notificación y patrón propuesto de manifiesto + Step Functions. |
@@ -60,6 +61,7 @@ Cada solución se revisa en tres frentes: **seguridad**, **costos** (en especial
 | T1 | Notificaciones | El correo de certificación y los avisos de fallo no cumplen el formato esperado ni los controles de seguridad, y soporte no se entera cuando un proceso falla. | T2 (logs y errores comunes) |
 | T2 | Lambdas del gestor de configuración | Conviven varios modelos de programación. Eso dificulta mantener, probar y monitorear, y no se alinea con el estándar de componentes dirigidos por metadata. | Nada; es la base |
 | T3 | Validaciones de reserva matemática | Hoy se certifican y envían cifras sin comprobar que sean consistentes. Un error llega al cálculo actuarial y al cierre contable. | T2 y la definición funcional (en curso) |
+| T5 | Gestor de parámetros actuariales | Los parámetros se cargan a mano con la solución del proveedor anterior, que no está en producción, y Prophet no recibe los vigentes de forma automática. | Respuestas de Arquitectura (canal a FIS, estructura de cada archivo) |
 
 **Orden recomendado:** T2 → T1 (SES y HTML) → T1 (alertas y escenarios) → T3.
 

@@ -1,7 +1,7 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-11-18
+actualizado: 2026-12-09
 ---
 # Tareas del plan de trabajo AWS
 
@@ -14,6 +14,8 @@ Fuente: `Tareas\TareasAsignadas.txt`. Versión humana con contexto completo: `Ta
    - 1d. Revisar escenarios adicionales de notificación que hagan falta.
 2. **Lambdas del gestor de configuración:** unificar el modelo de programación (debe ser uno solo). Transversal a los pasos 2 y 3.
 3. **Reserva matemática:** validaciones para detectar errores de consistencia de la data procesada (definición funcional en proceso). Es el cambio principal del paso 3.
+
+4. **Gestor de parámetros actuariales** (2026-12-09, plazo 9 dic a 9 ene, en paralelo con PCR): operacionalizar el cargue de los 8 parámetros con el gestor de archivos y un componente de consolidación. Carpeta `Tareas\T5-gestor-parametros-actuariales\`. Ver [[gestor-parametros-actuariales]].
 
 ## Orden sugerido
 2 (base) -> 1a/1b -> 1c/1d -> 3 (al cerrar la definición funcional; mientras tanto, esqueleto del validador).

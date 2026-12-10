@@ -1,7 +1,7 @@
 ---
 tipo: contexto
 estado: vigente
-actualizado: 2026-11-30
+actualizado: 2026-12-09
 ---
 # Índice de la memoria de IA
 
@@ -28,6 +28,7 @@ actualizado: 2026-11-30
 | Optimizar el proceso PCR (Emisiones, Primas Cedidas, Reaseguros, Primas PCR) | [[proceso-pcr]], luego [[modularizacion-extraccion]] |
 | Parámetros actuariales (mortalidad, deslizamiento, prima de iliquidez), la base PRM, "PDM" o "gestor operativo" | [[parametros-actuariales-prm]] |
 | La Step Function `gestor-archivos` (cargue de Campos Única Vez) | [[gestor-archivos-step-function]] |
+| La tarea del gestor de parámetros actuariales (consolidación por funcionalidad, salida a FIS para Prophet) | [[gestor-parametros-actuariales]] |
 | La Oracle Acsel-e de PCR: conexión, reglas, tamaños e índices, qué la hace lenta, % del tiempo en Oracle, alcance de las mejoras, solicitud al DBA y `em_1` | [[oracle-acsele-pcr]] |
 | Modularizar un componente (extracción, remediación, validación, SCD) y cerrar su deuda técnica | [[modularizacion]], luego la nota del componente (ej. [[modularizacion-extraccion]]) |
 | Cómo escribir código (estructura, errores, logs, pruebas, nombres) | [[est-desarrollo-hexagonal]] y [[est-gobierno-devops-niif]] |
@@ -91,6 +92,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[modularizacion-extraccion]]: modelo de ciclos de Víctor y lectura de dependencias por rangos (opción D, en diseño)
 - [[productos-genericos-emisiones]]: productos como dato (catálogo, mapa de conceptos y controles), piloto Pymes; sin tocar la Oracle ni hacerle espejo (propuesta, 2026-11-25)
 - [[diseno-propuesto]]: cambios propuestos en el paso 3 (sin confirmar)
+- [[gestor-parametros-actuariales]]: tarea nueva (2026-12-09, 1 mes): gestor de archivos + consolidación por funcionalidad, vigentes al SFTP de FIS sin certificación; reglas de las pruebas de escritorio y brechas del Gold SCD
 - [[fix-scd-freno-periodo]]: fix completo de Primas ARL (SCD por periodo, extracción, calidad del código), 33 hallazgos y plan de 7 días
 
 **inprod:** [[inprod-primas-arl-202606]] · [[inprod-primas-rentas-202606]] · [[inprod-enlaces-cognito-9411325]] · [[inprod-pcr-emisiones-202606]] (PRD frente a QA, diagnóstico por capas) · [[inprod-emisiones-despliegue-prd-20261126]] (schedule a una lambda inexistente; riesgo ARQ-62) · [[inprod-rvi-lotes-ausentes-qa-20261130]] (remediación RVI sin lote: ruta Silver `caso_uso`, Bronce reescrito, despliegue que pisa el estado)

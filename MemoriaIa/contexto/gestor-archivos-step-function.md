@@ -33,11 +33,11 @@ Falla en cualquier paso → crawler de logs → RegistrarFalloPipeline
 
 ## Revisión previa al desarrollo (2026-12-09)
 Detalle en `Docs\05-arquitectura\Reuniones\GestorArchivos-20261209\pre-desarrollo-gestor-archivos.md`. Lo esencial:
-- El job Gold SCD (`niif-<amb>-gold-scd`) ya es un consolidador SCD tipo 2 dirigido por JSON, con las mismas columnas de vigencia de `PRM_1`; las 4 funcionalidades se pueden expresar con llaves y `cerrar_ausentes` (*por probar*).
+- El job Gold SCD (`niif-<amb>-gold-scd`) es un consolidador SCD tipo 2 dirigido por JSON, pero **no cubre las 4 funcionalidades solo con configuración** (corregido el 2026-12-09 con las pruebas de escritorio): usa la hora de ejecución como vigencia, `cerrar_ausentes` vale `true` por defecto (los parámetros necesitan `false`) y no lee `INACTIVAR`. Detalle en [[gestor-parametros-actuariales]].
 - Brechas del gestor: lote no llega a Bronce (`LOTE_CARGUE_ID` no se lee, queda 0), el bloque `validaciones` del JSON no se lee, no hay chequeo de duplicados por clave (corrige la lista de arriba, que venía del JSON), el rechazo se detecta solo porque falta el archivo en `OUT`, no se notifica, `pipeline_id` fijo, sin pruebas.
 - Correcciones a "Qué valida el job": duplicados y banderas de `validaciones` salen del JSON, no del código.
 
 ## Límites y opciones
 - No procesa los CSV de [[parametros-actuariales-prm]]: el `--CONFIG_KEY` está fijo.
-- *Propuesta:* el job es genérico por JSON; con un JSON por parámetro y una ejecución que pase su `--CONFIG_KEY` podría cargarlos. No existe hoy.
+- *Propuesta:* el job es genérico por JSON; con un JSON por parámetro y una ejecución que pase su `--CONFIG_KEY` podría cargarlos. No existe hoy. Es la base de la tarea [[gestor-parametros-actuariales]] (Víctor: reutilizar el gestor, no empezar de cero).
 - Las carpetas de landing las crea [[cfg-datalake-niif-params-s3-landing]].

@@ -21,6 +21,9 @@ actualizado: 2026-12-09
 - Única referencia: el job de la IaC `…-primasarl-silver-transformation` con `--PARAMS_NAME ['deslizamiento','gastos']` en Parameter Store; su script (`pcrtradicional_silver_dev_transformation.py`) no está en ningún repo. Parece declaración vieja.
 - *Por confirmar:* quién ejecuta el paso Bronce → PRM y quién consume `niif_prm_*`. Existen los jobs `files-bronce-quality` y `prm-historic` (IaC `iac-analytics-datalake-niif`, `glue_jobs/parameters.tf`), pero sus scripts no están en ningún repo y ninguna Step Function los encadena. Ver [[reunion-gestor-archivos-parametros-20261209]].
 
+## Destino y tarea nueva (2026-12-09)
+- Consumidor final: Prophet (Actuaría), que lee los vigentes de cada parámetro en el SFTP de FIS. La operacionalización es la tarea [[gestor-parametros-actuariales]]; el flujo manual actual (`files-bronce-quality` → `prm-historic`) es la solución de GFT, no desplegada en PRD.
+
 ## Step Function `gestor-archivos`
 - No carga estos CSV: solo procesa el Excel de Campos Única Vez. Detalle en [[gestor-archivos-step-function]].
 
