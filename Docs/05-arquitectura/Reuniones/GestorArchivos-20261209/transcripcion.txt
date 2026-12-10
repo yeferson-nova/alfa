@@ -1,0 +1,514 @@
+Julio Alberto Mesias Guzman  0:03
+Sí.
+
+Zulmira Oliveros Henao  0:05
+Vale, entonces si quieres arranca y le vas contando a Jefferson mientras Vic se une, o sea, pues en qué hiciste de pruebas, cuáles son las funcionalidades como para que lo entiendan.
+
+Julio Alberto Mesias Guzman  0:16
+Está visto.
+So, tengo acá.
+Espérame, yo hago una suita como aquí.
+Te voy a compartir, yo lo tengo en un notepad, así yo me yo me yo me entiendo.
+Me avisas cuando cuando vean mi pantalla.
+
+Zulmira Oliveros Henao  0:52
+¿Quién te avisa?
+Jefferson.
+
+Andres Mauricio Castañeda Castañeda  0:54
+Ya se ve.
+
+Julio Alberto Mesias Guzman  0:54
+¿Usted?
+
+Yeferson Nova Almanza  0:56
+Ah, yo ya estoy viendo, podemos grabar la sesión.
+
+Julio Alberto Mesias Guzman  0:58
+Listo, sí, ya está.
+
+Zulmira Oliveros Henao  0:59
+sí, necesita.
+
+Andres Mauricio Castañeda Castañeda  1:00
+Ya está grabando.
+
+Zulmira Oliveros Henao  1:01
+Sí.
+
+Julio Alberto Mesias Guzman  1:03
+Bueno, listo. Bueno, dentro de la administración de parámetros, como lo mencionó Zul, nos entregó cuatro funcionalidades que son estas.
+¿Qué vemos aquí? Entonces para cada funcionalidad se cargan ciertos archivos.
+para la funcionalidad uno se debe cargar el archivo ipz tasa técnica Entonces se hacen las validaciones correspondientes y se cargan aquí hacen las validaciones de de formato de Campos vacíos nombres de Campos y se cargan aquí
+Luego se ejecuta otro otro yo que es el que lee lo que está en bronce y lo carga en en.
+en pm que es esto prácticamente lo mismo y así para todas las funcionalidades entonces la funcionalidad uno tiene carga el archivo ipz técnica la funcionalidad dos carga gastos y prima liquidez la funcionalidad tres carga deslizamiento
+Y factor beneficiarios.
+La funcionalidad cuatro carga tablas mortalidad NIIF cuatro, tablas mortalidad NIIF 17 y factor mejora tablas mortalidad NIIF 17.
+En este momento el proceso se hace ejecutando en este orden, entonces se ejecuta el yo este yo, que es, como te decía, valida la.
+La completitud de to de los archivos.
+El crawler, pues que es el que.
+Hola, la información de cada tabla de bronce.
+Hey.
+Este yo este yo carga este debería ser 2.52.
+este yo carga en caso de que no pase las validaciones este yo se ejecuta y carga una tabla de logs que indica las fallas que que se encuentran o porque no se cargan los archivos independientemente de la funcionalidad
+Luego, ya cuando cuando ha superado las validaciones de del archivo, se ejecuta el job de.
+De PRM y el crawler de PRM, que es el que pobla las tablas de PRM respectivamente de cada funcionalidad.
+Esos a grandes rasgos es el proceso normal que estamos haciendo en este momento, entonces.
+No sé si esto a este, a este proceso que ya existe, se le va a agregar la operacionalización.
+
+Yeferson Nova Almanza  3:51
+Please.
+Y.
+I didn't.
+It.
+
+Julio Alberto Mesias Guzman  4:03
+Contame.
+
+Yeferson Nova Almanza  4:03
+Sí, justo iba a mencionar eso, justo iba a mencionar eso porque bueno, lo que tú me pasaste ahorita de los archivos y eso yo lo puedo valer en el código, pero no entiendo qué es operacionalización, o sea, cuál es el objetivo de eso.
+
+Julio Alberto Mesias Guzman  4:11
+Mhm.
+
+Yeferson Nova Almanza  4:18
+O sea que no entiendo qué tengo que hacer, pues entiendo que hay unos archivos que se cargan, que hay una este función que los ejecuta y los pone en bronce y son unos parámetros que hay un yot por ahí que todavía no tengo claro que los usa.
+
+Julio Alberto Mesias Guzman  4:30
+No, no, no.
+Actualmente, Jeffer, esto se hace manualmente, entonces, digamos, para la funcionalidad uno.
+Que descargar este archivo IPZ tasa técnica, entonces se ejecuta en este orden: primero este yo, luego el crawler, luego este yo.
+
+Yeferson Nova Almanza  4:46
+Okay, o sea, operacionalizar escoger esto manual. Operacionalizar es pasar esto manual a algo a algo automático. Okay. Y cuál es el requerimiento? O sea, quién lo va a hacer? Cuál es el esperado? Se va a cargar por dónde? Quién nos entrega el archivo?
+
+Julio Alberto Mesias Guzman  4:51
+Y voy a automatizarlo.
+sí, sale.
+Bueno, los archivos, los archivos, pues entendemos que nos los debería pasar los usuarios. Ya nosotros tenemos unos archivos de prueba.
+Esos yo te los puedo compartir los que estamos usando en este momento.
+
+Yeferson Nova Almanza  5:27
+Sí, a lo que me refiero es que no entiendo cuál es el flujo como tal, o sea, ahorita nosotros lo cargamos, pero cuando se entregue el proyecto, cuál es el flujo? Los usuarios x entregan los archivos a quién o dónde o cómo. Luego nosotros cogemos esos archivos y ejecutamos la este función.
+Y ejecutamos estos pasos. ¿Y qué pasa después? Ya ahí finaliza, esa es la parte que no entiendo cuál es el flujo.
+
+Zulmira Oliveros Henao  5:53
+I finally.
+Jefferson.
+Ya Víctor se une porque realmente él es la persona que tiene ese contexto. Sí, Julio, solo de pronto te estaba mencionando desde la parte de las pruebas lo que él tiene en conocimiento de las funcionalidades. Sí, porque en realidad ahí lo que buscamos y como decía Julio, o sea, es que.
+
+Yeferson Nova Almanza  6:06
+Ah, okay.
+
+Zulmira Oliveros Henao  6:18
+Cuando se aplica esa capa operativa que la tiene más clara Victor, es me imagino yo que automatizar esos archivos que de alguna manera esos archivos o se disparan a través de algún proceso para que lleguen al SFTP de fees, que allá hay una carpeta donde llegan los archivos en capa oro.
+Y esos archivos los lee la herramienta profet, que es la que usa Constanza y Javier para hacer los modelos actuariales. Sí, entonces el alcance de lo que hay que hacer te lo tiene que explicar Víctor, que ya llegó. Hola, Vicky.
+
+Victor Daniel Cortes Restrepo  6:52
+Buenas, ¿cómo van?
+
+Yeferson Nova Almanza  6:55
+There you.
+
+Zulmira Oliveros Henao  6:55
+¿Todo bien y tú?
+
+Victor Daniel Cortes Restrepo  6:58
+bien, bueno, empecemos por el principio.
+
+Zulmira Oliveros Henao  6:59
+Vivir, perdón, yo te había dejado por fuera, pero bueno, qué pena ahí la molestia. Sí, dale, si quieres cuéntale entonces a Jefferson para que él sepa qué tiene que hacer.
+
+Victor Daniel Cortes Restrepo  7:09
+Contemos de qué se trata el gestor de parámetros.
+
+Zulmira Oliveros Henao  7:11
+Mhm.
+Dale.
+
+Victor Daniel Cortes Restrepo  7:21
+Realmente el gestor de parámetros es una solución que fue solicitada por el equipo de actuaría, dado que el módulo de parámetros que tiene fees o que incorpora fees, pues tiene un costo muy elevado para la compañía. Entonces no se llega a un breakpoint con.
+Con el ejercicio y con las necesidades de la solución que tienen ellos allá.
+Por lo cual, entonces lo que nos solicitaron es gestionar una cantidad de parámetros que tienen que generar una preservación de la historia.
+Sí.
+¿Cuáles son los parámetros que ellos están manejando y cómo los están manejando? Ellos lo manejan a nivel de unos archivos. Esos archivos son unos exceles que van cargando a nivel como ellos lo manejan es a nivel de vectores de vectorización los argumentos que ellos necesitan. Entonces está el parámetro de ipeza de tasa técnica prima de liquidez del.
+Miento, gastos, factor de cambio, tablas de mortalidad tanto.
+Por año 17 y un factor de mejora sobre esas tablas de mortalidad.
+Esos son realmente los parámetros que ellos ya van a manejar. ¿Listo ahora, cuál es la situación o las premisas que se solicitaron en su momento a nivel solución?
+Pues que se tiene que guardar esa preservación de la historia de cada uno de los parámetros que la gestión de cada uno de los parámetros sea realizada por el área usuaria.
+Por eso se disponibilizaron unos exceles.
+Que sea una solución, pues que vaya guardando este a nivel paramétrico, que se pueda gestionar a nivel paramétrico y que sea una solución que funcione a nivel de servicio.
+Esas fueron las cuatro premisas que que se trabajaron para cumplir con esas cuatro premisas, pues entonces lo que se hicieron fue desarrollar 8 pruebas de escritorio.
+¿Perdón, 8 pruebas de escritorio que va para cada uno de los argumentos técnicos o de los parámetros? Sí.
+¿Y entre esos ejercicios o esas pruebas de escritorio que se validaron con los usuarios a nivel funcional?
+Pues, se se evidenciaron cuatro funcionalidades compartidas entre los 8 parámetros pa poder realizar qué la preservación de la historia o la consolidación de los mismos.
+Sí.
+Entonces, está la primera.
+Prueba de escritorio el primer tipo de prueba de escritorio o, o mejor dicho, el ejercicio de pruebas de escritorio.
+¿Cómo se escribe? Pues es se.
+Se describen de la siguiente manera, en la explicación de colores está que el azul, el verde, son los atributos de cambio frecuentes, el azul.
+Pues en atributos llave el violeta es el atributo que se usa en caso de requerir inactivar directamente una configuración.
+¿Por qué es inactiva directamente una configuración? Pues porque hay parámetros que no alcanzan a terminar de pronto las vigencias que ellos tenían planteadas y tienen que darles debajo anterior con de manera anticipada.
+O hay parámetros que a pesar de que fueron apagados en algún momento por su vigencia y demás, pues vuelven a ser restituidos. Entonces vuelve a tener una nueva vigencia y demás.
+¿Listo?
+Las las hojas SRC muestran es como la la hoja que que va a diligenciar, pues el equipo de negocio con la cual debería llegar.
+A nivel de la explicación de la siguiente hoja que son las PRM.
+Pues ahí tienen sus colores, que son no en verde los atributos de cambio con sus ejemplos azules, el atributo llave, el crema, el atributo, que es responsabilidad de la automatización. O sea, que se crean una vez que yo voy a.
+A ir automatizando a se o a ir realizando la consolidación y digamos que el PRM lo que define es el universo histórico del catálogo de los parámetros.
+Sí, sí, quedan activos y no quedan activos y demás.
+Los parte PRS que tiene prácticamente la misma descripción, lo que define es los registros que van a quedar activos.
+O que se encuentran activos en ese momento, sí.
+Los que seas tan persistidos.
+Y la salida son los. Es la solicitud que debería llegar, digamos, a nivel de.
+The profit o the fish, sí.
+Para este ejercicio.
+No se tenía planteado en su momento.
+Cómo se debían llevar si tenían que cumplir en ese momento con las notificaciones o con las certificaciones o no.
+Y para el el momento, ya posteriori, en las últimas reuniones ahí zulme, tú me tú me corriges, si no es así, lo que se dijo es que tiene que pasar de manera directa, o sea.
+Cada vez que se ejecute alguna carga de un parámetro, pues se debe llegar los los los parámetros.
+Y los registros activos del parámetro deben llegar y actualizar. Si ahí, en el Sptp Defprop.
+Sí, entonces ya ya es de manera directa, no es que ellos tengan que validar y que tengan que hacer todo el proceso de certificación que se maneja para el resto de archivos, sino que cada vez que nosotros vaya y que o que el negocio ejecute un parámetro, pues se lo va llevando.
+Va llevando la lista de actualizados completica listo de los vigentes completicas por cada uno de los de los parámetros que se van a manejar.
+Y la salida B son los históricos.
+Estos históricos es más que todo como para que vayan tomando referencia de lo que van cargando.
+Sí.
+Al final, este quedó bajo demanda.
+Listo ellos deben solicitar que pues se les se les pase la la consulta de históricos, pero.
+Pues ahí queda estipulado de que obviamente debe venir una consulta global para un parámetro explicado y que se le meta, digamos, el parámetro de tiempo o el o el periodo de tiempo.
+Y los vigentes a ese periodo de tiempo deberían establecerse listo. Así debería funcionar esa consulta.
+¿Qué va a ser bajo la tutoría de la demanda? ¿Listo?
+Cómo se dividieron los parámetros de acuerdo a las funcionalidades para la funcionalidad.
+Uno, pues está el IPZ Sacnica para la funcionalidad 2 está la prima de liquidez y de gastos para la funcionalidad 3 está el deslizamiento del factor de cambio, beneficiarios y para la funcionalidad cambio está las tablas de mortalidad y su factor de mejora.
+Listo tanto para nive cuatro como para nivel 17.
+Entonces, así quedaría en el Grupo de funcionalidades que ustedes van a ver ahí, aquí están como los ejemplos de los procesos.
+Y digamos que el ejercicio, solución que se debía realizar en ese momento.
+¿Listo?
+¿Ese ejercicio es solución?
+Quedó.
+Eduard amarrado. ¿Un modelo relacional?
+Sí, porque en su momento se amarraban a modelos relacionales.
+Ahora toca amarrarlo.
+Al ejercicio nuestro.
+Sí que ahí viene el cambio.
+Sí, ese ejercicio nuestro es el que debería comandar.
+Cómo se va a condicionar el asunto y si viene desde el gestor de parámetros o no viene desde el gestor de parámetros, realmente el gestor de parámetros, si yo lo veo bajo la tutela. Ag, el ejercicio nuevo es tener el gestor de archivos que ya está operacionalizado, pero con un componente de consolidación que debería respetar, como las cuatro funcionalidades.
+Sí, y dependiendo del del parámetro que se esté cargando, pues debería él tomar alguna de las funcionalidades que realmente las funcionalidades son maneras de consolidar la información.
+Sí. Cómo se consolida la información, cómo se llevan esas esa preservación de la historia es una funcionalidad porque todas funcionan de manera distinta o lo consolidan de manera distinta.
+Ahí, en los ejercicios de las pruebas de escritorio, cuándo cuando los vean pues se van a dar cuenta de cómo de cómo ellas consolidan de manera diferente y porque se agrupan en esas cuatro funcionalidades.
+Entonces, realmente lo que debería suceder es que yo para poder cargar el archivo poder automatizarlo, pues debería utilizar el el gestor de archivos que se que ya está operacionalizado, pero.
+Anexarle las funcionalidad de consolidación.
+De acuerdo a que a las gestión de de consolidación que nosotros tenemos que hacer en los parámetros.
+Eso debería ser la la, la necesidad real de operacionalizar el ejercicio.
+¿Ahora, Jefferson tenía varias preguntas, son, Mercedes? Cuénteme después del contexto.
+
+Yeferson Nova Almanza  16:36
+No, no estaba ya pensando, porque si quieres, déjame el diagrama de un momento.
+
+Victor Daniel Cortes Restrepo  16:41
+Dale, dale tranquilo.
+Ah, bueno, la documentación ya está en el sharepoint.
+Entonces, si quieren, venga, copiamos Bing.
+¿Por qué?
+Esta documentación ya estaba en el proyecto y yo se los voy compartiendo mientras tú.
+¿Vas pensando por acá?
+Pa que la puedas ver que esa esa presentación ya estaba allá y como esto lo hizo un equipo anterior, pues no hay ningún inconveniente.
+¿Ah, bueno, aquí lo que te comentaba ya no se necesita este email de notificación ni de nada, sino que lo que sube el el usuario debería ir directico al SFTP, vale?
+Los que se encuentren vigentes la lista de vigentes.
+
+Yeferson Nova Almanza  17:38
+El usuario lo sube, que a esa carpeta es que.
+Uno, c 3.
+Victor Daniel Cortes Restrepo  17:42
+Es un s 3 exactamente.
+
+Yeferson Nova Almanza  17:46
+Y el usuario lo va a subir al s 3.
+
+Victor Daniel Cortes Restrepo  17:49
+¿Lo Subí al s 3 exactamente, y ahí en el s 3, pues entonces ya debería activarse el el ejercicio del gestor de archivos, cierto?
+No sé si tú has visto el gestor de archivos o si alguna vez manu te mostró el kel vo Operacionalizó.
+
+Yeferson Nova Almanza  18:08
+No, no, no lo he visto.
+Pero pero lo lo miro y cualquier cosa también te molesta.
+
+Victor Daniel Cortes Restrepo  18:09
+No.
+Exacto. Entonces él tiene sus, él funciona igual. Haz de cuenta como el job de extracción, no la diferencia. ¿Cuál es? ¿Que él? Él tiene un mix entre.
+
+Yeferson Nova Almanza  18:18
+Sí.
+
+Victor Daniel Cortes Restrepo  18:24
+Entre la extracción y el validador.
+¿Sí, por qué? Porque él no va a remediar, pero él sí tiene reglas de validación.
+Cierto que va que qué debería de validar el nombre, la ubicación, las cabeceras. ¿Si me hago enteré?
+Como toda la estructura del archivo que te están ofreciendo y los tipos de datos se los debe validar.
+Listo entonces es lo que debería hacer. Es que si tú subes un archivo y no cumple con esas reglas de validación, que son las de, no sé un ejemplo, el parámetro YPZ, esa técnica.
+Eh, pues de debería devolvérselo de una vez al al negocio y ahí sí le vota la notificación y le dice, señor Javier González.
+¿El archivo que su merced me me subió, pues no cumple con con la estructura, cierto?
+Del parámetro IPC, tasa técnica. Eso es lo que debería votar el man.
+¿Eh? Y si sube perfectamente, pues nada es lo es lo que debería hacer es llevar y consolidarlo en alguna de las 4:00 funcionalidades.
+¿Que tú vas a ver en las gestiones de las pruebas de escritorio?
+¿Listo?
+Y que también puedes ver en un ejercicio que nos entregó el proveedor anterior.
+Porque ellos entregaron ya la solución y ahí están.
+La diferencia es que esa configuración venía por modelo relacional y esa configuración ya no nos, pues no está acorde a lo que hoy nosotros manejamos en operacionalización.
+Para la configuración de los componentes.
+Entonces toca, esa es la parte que toca ajustar realmente.
+
+Yeferson Nova Almanza  20:04
+O K Te voy a tratar de paráfrase, parafrasear un poquito.
+
+Victor Daniel Cortes Restrepo  20:08
+Dale.
+
+Yeferson Nova Almanza  20:09
+Yo creo que el gestor de archivos básicamente que las función reciba un jason como parámetro como entrada, el job le el Excel que o bueno el archivo que que va a entregar el usuario.
+Hay 8 archivos de configuración, uno por parámetro, con su cada funcionalidad, que ahorita no entro a detalle porque no los he visto.
+Un componente de consolidación que, según la funcionalidad, cierra la vigencia anterior o a ver una nueva vigencia.
+Y notificar al usuario.
+
+Victor Daniel Cortes Restrepo  20:38
+Hay algunos con vigencia, hay otros que son por actualización, hay unos que el usuario maneja esa vigencia, ahí vas a ver las funcionalidades.
+¿Listo?
+
+Yeferson Nova Almanza  20:49
+O K sí, el detalle como que ya entró con el archivo.
+
+Victor Daniel Cortes Restrepo  20:52
+Exacto.
+
+Yeferson Nova Almanza  20:52
+Tengo una pregunta, el. El formato del archivo que sube el usuario LC 3 son me compartió Julie por interno que son unos.
+¿Como los CSVS, o sea, es un Excel o qué es lo que ellos van a subir ahí?
+
+Victor Daniel Cortes Restrepo  21:06
+Sí, eso en excelis.
+
+Yeferson Nova Almanza  21:08
+¿Luis, qué pasa si el Excel está en formatos equivocados?
+
+Julio Alberto Mesias Guzman  21:08
+Son excelles, pero.
+Yo te.
+Los que yo te compartí.
+Son otros, son ya cuando están en pereme los los iniciales son otros.
+
+Yeferson Nova Almanza  21:16
+Automokin.
+Sí, dale, dale, pero bueno, ahí va la pregunta, como son archivos de Excel.
+Si están mal, mal el archivo falla el flujo y le notifica al al usuario archivo mal cargado, mal raptado.
+
+Victor Daniel Cortes Restrepo  21:31
+Sí, sí, porque no cumple con el la regla del archivo.
+Sí, porque no no cumple con la regla de la estructura del archivo.
+
+Yeferson Nova Almanza  21:36
+¿Listo dentro de la documentación que tú subiste?
+Listo, dale dentro del la documentación que tú puedas subirte al sharepoint. Está la estructura del archivo.
+
+Victor Daniel Cortes Restrepo  21:46
+Sí, ahí están las estructuras y juli tiene.
+No sé si juli tiene unas muestras también de las pruebas que se hicieron.
+Por si los quieres ver.
+
+Yeferson Nova Almanza  22:00
+Yo las se, las pido a Julio a Julio y creo que los archivos no son grandes sí, o sea, son simplemente unas filas que van a subir ahí a como configuraciones básicas.
+¿No van a hacer miles de registros? Pues sí.
+Victor Daniel Cortes Restrepo  22:11
+No el máximo archivo que se maneja creo que son de 52 parámetros vigentes por temporada.
+Son archivos pequeñitos.
+
+Yeferson Nova Almanza  22:19
+Simples o K pertex.
+
+Julio Alberto Mesias Guzman  22:20
+Creo que el más tiene son 120 120 filas.
+Creo que es el realidad.
+
+Yeferson Nova Almanza  22:24
+Digamos que sean menos de 1000.
+
+Julio Alberto Mesias Guzman  22:26
+Ajá, sí.
+
+Victor Daniel Cortes Restrepo  22:29
+Sí, o sea realmente, y eso no cambia, o sea.
+Eso no cambia como al mes.
+Hay algunos parámetros que sí son mensuales que ellos van agregando que tienen una vigencia anual o que tienen una vigencia trimestral, pero hay otros que son bajo demanda.
+Sí.
+Entonces también por eso, la libertad de la consolidación, sí.
+Entonces, la idea es que ellos pudiesen manejar sus vectorizaciones de negocio porque realmente las funcionalidades que sí que nosotros las llevamos con consolidación, pero.
+¿Pero para ellos son el los momentos en los que ellos deben persistir para el negocio de esa historia, cierto?
+¿Realmente es eso?
+¿Ellos lo que llaman a esas líneas de de de actualización o de actualización, los llaman vectores, listo?
+
+Yeferson Nova Almanza  23:20
+¿Listo de uno?
+Entiendo, a grandes rasgos lo que toca hacer acá, no sé, creo que.
+Lo que Andrés está en.
+En otra sesión clave en pausa porque venía a las preguntas.
+¿Cuáles son las fechas de entregas?
+De esto, pero bueno, yo creo que lo hablo con él en el Daily.
+
+Victor Daniel Cortes Restrepo  23:47
+Por el momento tranquilo con la con la pre, con la, pues con la documentación revisa lo que hay. Revísalo que debería formarse el deber ser de hoy en día. ¿Cierto que?
+
+Yeferson Nova Almanza  23:55
+Sí.
+
+Victor Daniel Cortes Restrepo  23:57
+Realmente es lo que estamos buscando, el deber ser de hoy en día.
+Revisa el gestor de archivos para que manu te lo explique.
+Sí y juli creo que también hizo pruebas sobre el gestor de archivos, cierto Julio.
+Tú ya hiciste pruebas sobre esa operacionalización del gestor de archivos porque ya deberían haber cargado previsional, debía haberse cargado.
+
+Julio Alberto Mesias Guzman  24:14
+Sí, sí, Sara.
+Sí, previsional y cargónico y carbónico.
+
+Victor Daniel Cortes Restrepo  24:19
+¿Ah o K?
+
+Julio Alberto Mesias Guzman  24:20
+Ajá.
+
+Victor Daniel Cortes Restrepo  24:21
+¿Entonces, para qué? ¿Para que porfa le ayudes a a Jefferson a entender cómo funciona ese gestor de archivos hoy en día?
+¿Cómo haces las pruebas?
+Bueno, y si si hay algo que que de pronto nos hayamos comido con él.
+En el momento de operacionalizar porque vamos a tener que rehusar con, en este caso, la idea no es que hagas cosas desde cero, sino que.
+Adaptes lo que ya hay.
+¿Listo?
+Si algo te sirve, adaptalo, si algo no existe, pues ahí sí lo hacemos.
+
+Yeferson Nova Almanza  24:58
+De una compra, Victor no, por ahora yo no tengo más preguntas.
+¿Me van a salir cuando empiece a revisar los documentos?
+
+Victor Daniel Cortes Restrepo  25:04
+Y aquí con gusto, cualquier cosa que necesites hoy.
+
+Yeferson Nova Almanza  25:12
+Por mi lado quedó o K.
+
+Victor Daniel Cortes Restrepo  25:18
+¿Listo muchachos?
+
+Julio Alberto Mesias Guzman  25:23
+De mi parte. Entonces quedaría pendiente con jefer explicarle cómo está funcionando ahorita y.
+Creo que ya el ajustar cierto.
+
+Victor Daniel Cortes Restrepo  25:29
+Y cómo funcionaba anteriormente Juli por o sea, las pruebas que hiciste para recibirle ayer a al proveedor anterior que fue GF mal no me acuerdo y las pruebas que hiciste para recibirle a manu, la operacionalización del gestor de archivos.
+Para que jeffer tenga el contexto completo.
+
+Julio Alberto Mesias Guzman  25:43
+Ah, bueno estas.
+Sí, correcto, sí, mira, esta es la las de gfti fueron, fue Manuel. O sea, había que ejecutar manualmente cada uno.
+Y cuando fallaba, pues se registraba la falla en en con este job de.
+De de errores en una tablita.
+Ya con con manu, pues solamente en caso de que no pase las las validaciones, no, no más no, finaliza el el job y el job es el que trae el mensaje.
+Entonces, por el momento, solamente está así.
+Creo que sí hay que tal vez optimizar más el de Malu, porque está cargando previsional, pues está por aparte, y tiene pues sus propias validaciones. Gestor de archivos es el que está cargando, cargue único que es el de que usamos para reserva matemática y pues tiene su jason de configuración.
+Entonces, no sé si para cada para cada formato debería para cada sí, para cada funcionalidad debería cargar.
+Según uno diferente o o que sea parametrizado.
+
+Victor Daniel Cortes Restrepo  26:52
+La la configuración primordial no, porque se supone que el gestor archivos debería funcionar igual en todos los casos.
+
+Julio Alberto Mesias Guzman  26:54
+Ajá.
+
+Victor Daniel Cortes Restrepo  26:58
+¿La parte paramétrica sí, porque se supone que los archivos tienen una estructura diferente, no?
+
+Julio Alberto Mesias Guzman  27:01
+Exacto.
+
+Victor Daniel Cortes Restrepo  27:04
+Y la parte de validación Eh, que es la otra partecita que debe reutilizar el viejo Jefferson también debería, o sea, la parte primordial o el kernel de configuración. Debería quedar igualito, pero la parte de regla sí debería cambiar. Pues porque Jefferson va a validar otras reglas.
+
+Julio Alberto Mesias Guzman  27:04
+Ajá.
+
+Victor Daniel Cortes Restrepo  27:18
+¿De acuerdo a los archivos, cierto?
+El nombre de las columnas, el tipo de dato, el orden. Sí, me hago entender, eso es lo que debería validar ahí el viejo Jefferson.
+
+Julio Alberto Mesias Guzman  27:32
+Ajá.
+
+Victor Daniel Cortes Restrepo  27:35
+Pero sí, esa sería la base, pues para que él pudiera entender bien cómo debería ser el asunto.
+
+Zulmira Oliveros Henao  27:36
+Y.
+¿Pregunta YYY si en esos esa media hora que nos queda ahí Julio y le podría explicar entonces a Jefferson de cómo estaba antes, cuando la recibió a Jeff Ty cómo ahorita con?
+
+Yeferson Nova Almanza  27:51
+Sí, yo ahí survime uno con con Víctor YY hago las, las los necesario, quiero como leer un poquito ponerme más en contexto, lo queus que me envía Victor para cuando me explique Julio, entonces ya tener más preguntas.
+Zulmira Oliveros Henao  27:51
+Con la.
+Mhm.
+O K.
+Vale jeffer porque la idea es que.
+El administrador de parámetros como tal, el desarrollo, aunque fue probado por el usuario, no se ha desplegado en producción y ese toca desplegarlo eventualmente, y eso es uno y 2.
+La línea de tiempo de de de la operacionalización del administrador, pues debe ir en paralelo con PCR tradicional.
+Sí.
+Entonces casi que nos quedan 2 meses.
+Perdón, de 9 diciembre al 9 de enero, un mes.
+Sí.
+
+Yeferson Nova Almanza  28:42
+Sí, solmit es algo que ya entro a validar con Andrés de la priorización de las tareas.
+
+Zulmira Oliveros Henao  28:47
+Sí, sí, sí.
+
+Yeferson Nova Almanza  28:49
+YY el refinamiento.
+Pues que vamos a tener de los componentes porque pues ahí van a surgir pregunticas pero pero pues ahorita no, no.
+Pues sí, ni sí ni no, o sea por ahora yo digo, pero pero pues hace parte como entender más el contexto.
+Y de los archivos que envió Víctor y lo que me hace el Carrefour.
+
+Zulmira Oliveros Henao  29:08
+Dale igual, igual es más o menos como para que te hagas idea de una línea de tiempo. Yo sé que la idea es que revises con Andrés el tema de las prioridades, obviamente, PCR siempre ha tenido la prioridad, pero sí hay que ir mirando en algunos espacios o cómo nos organizamos para ir revisando esa parte de del administrar. Porque cuando cony se lee por pregunta por eso vaina empieza.
+A molestar, sí.
+¿Ehm, entonces es más o menos como la línea de tiempo que tenemos ahí, miramos y vamos a necesitar un espacio adicional, pues cómo lo lo sacamos?
+Pero la idea es que por lo menos cony SEPA que sí ya se está revisando el tema o que ya por lo menos se está pensando en pasarlo a producción.
+Si no este año empezando el otro, sí.
+
+Yeferson Nova Almanza  29:55
+Dale.
+
+Zulmira Oliveros Henao  29:55
+¿Listo?
+Muchas gracias jeffer.
+Entonces entiendo que va a salir primero la documentación antes de que Julio pase a Explicarte.
+
+Yeferson Nova Almanza  30:02
+Este.
+Muchísimas.
+Entender un poquito lo que lo que Victor pasó, subió los archivos YY luego ya ahí yo le escribo al a Julio para para que me explique.
+
+Zulmira Oliveros Henao  30:10
+Ajá.
+¿Listo?
+Vale de uno, muchas gracias, muchachos.
+Gracias vic.
+Victor Daniel Cortes Restrepo  30:17
+Vale, muchas gracias, buena tarde.
+
+Zulmira Oliveros Henao  30:18
+Bueno, se cuidan un abrazo, chao chao.
+
+Yeferson Nova Almanza  30:19
+Desde muchachos.
+
+Julio Alberto Mesias Guzman  30:20
+Gracias, feliz tarde.
+
+Victor Daniel Cortes Restrepo  30:21
+Chao.
