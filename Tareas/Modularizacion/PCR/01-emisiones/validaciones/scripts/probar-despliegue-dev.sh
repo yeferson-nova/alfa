@@ -5,13 +5,13 @@
 #   bash probar-despliegue-dev.sh ejecutar [PLAN] [ID]     -> verificar, respaldar, configurar con el PLAN y lanzar el job
 #   bash probar-despliegue-dev.sh seguir <JobRunId> [JobRunId de referencia] -> estado, eventos, respaldo y comparacion
 #
-# PLAN es un nombre o un archivo .json. Sin PLAN se usa linea-base. Cambios solo en el JSON de esta corrida (cnf-mallas no se toca):
+# PLAN es un nombre o un archivo .json. Sin PLAN se usa linea-base. Cambios solo en el JSON de esta ejecucion (cnf-mallas no se toca):
 #   linea-base        la configuracion tal como la deja la configuradora
 #   concurrencia      + casos en paralelo, CASCADA_POR_FASE en paralelo, tope de 9 sesiones (CONCURRENCIA_PRUEBA)
 #   sombra            + filtro_spark en SOMBRA (filtro_spark_bloques.py y tamanos-oracle-acsele.json en la carpeta)
 #   diagnostico       sombra + concurrencia + medir_lectura (equivalencia; el tiempo total no sirve de medida)
 #   lectura-paralela  concurrencia + medir_lectura + lectura_paralela de lectura-paralela-prueba.json
-#   tiempo            concurrencia + lectura_paralela, sin sombra ni medir_lectura (corrida limpia de tiempo)
+#   tiempo            concurrencia + lectura_paralela, sin sombra ni medir_lectura (ejecucion limpia de tiempo)
 #   mi-plan.json      {"sombra": bool, "concurrencia": true | {...}, "medir_lectura": bool,
 #                      "lectura_paralela": "archivo.json" | {"caso": {"tabla_relativa": {bloque}}},
 #                      "filtro_spark": "archivo.json" | {"caso": {"tabla_relativa": {bloque filtro_spark}}},
@@ -21,7 +21,7 @@
 #                      --extra-py-files; sin ese zip no se lanza nada)
 # Los modos viejos siguen: ejecutar-sombra, ejecutar-concurrencia, ejecutar-diagnostico, ejecutar-lectura-paralela [ID].
 # Antes de escribir se valida todo (archivos, casos, tablas, bloques) y despues la configuracion de prueba con el
-# codigo del job (el mismo modulos.zip de la corrida); si algo falla no se escribe ni se lanza nada.
+# codigo del job (el mismo modulos.zip de la ejecucion); si algo falla no se escribe ni se lanza nada.
 # Salida: probar-despliegue-dev-<modo>-<fecha>.txt -> guardarla en ../salidas/
 export AWS_PAGER=""
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
@@ -189,17 +189,17 @@ def verificar(forzar_paquete=False):
                 importable, paquete_codigo = True, paquete_codigo or uri
         except Exception as exc:
             print("  ", uri, "-> no se pudo leer:", type(exc).__name__)
-    paquete_corrida = None
+    paquete_ejecucion = None
     if not importable or forzar_paquete:
         manual = uri_paquete_manual(script)
-        print("  paquete de prueba (solo para la corrida):")
+        print("  paquete de prueba (solo para la ejecucion):")
         try:
             if revisar_zip(manual, leer_s3(manual)):
-                paquete_corrida = paquete_codigo = manual
+                paquete_ejecucion = paquete_codigo = manual
         except Exception as exc:
             print("  ", manual, "-> no existe o no se pudo leer:", type(exc).__name__)
 
-    print("\n== 5. Corridas del job desde el despliegue")
+    print("\n== 5. Ejecuciones del job desde el despliegue")
     runs = glue.get_job_runs(JobName=JOB, MaxResults=10)["JobRuns"]
     en_curso = [r for r in runs if r["JobRunState"] in ESTADOS_ACTIVOS]
     for r in runs:
@@ -216,13 +216,13 @@ def verificar(forzar_paquete=False):
 
     print("\n== Veredicto")
     a = veredicto(modular, "el script desplegado es la version modular")
-    c = veredicto((importable and not forzar_paquete) or bool(paquete_corrida),
-                  "el paquete llega al job por --extra-py-files" + (" (paquete de prueba en la corrida)" if paquete_corrida else ""))
-    d = veredicto(not en_curso and not corriendo, "no hay corridas en curso del job ni de la Step Function")
+    c = veredicto((importable and not forzar_paquete) or bool(paquete_ejecucion),
+                  "el paquete llega al job por --extra-py-files" + (" (paquete de prueba en la ejecucion)" if paquete_ejecucion else ""))
+    d = veredicto(not en_curso and not corriendo, "no hay ejecuciones en curso del job ni de la Step Function")
     if modular and not importable:
         print("ALERTA: la definicion del job no tiene el paquete; la malla fallara al arrancar "
               "(ModuleNotFoundError: emissions_extraction) hasta que DevOps lo agregue a la IaC.")
-    return a and c and d, runs, paquete_corrida, paquete_codigo
+    return a and c and d, runs, paquete_ejecucion, paquete_codigo
 
 
 def rutas_actuales(runs):
@@ -565,7 +565,7 @@ def plan_y_id():
 
 def ejecutar():
     nombre_plan, id_ejecucion = plan_y_id()
-    print("== 0. Plan de la corrida")
+    print("== 0. Plan de la ejecucion")
     plan, errores = cargar_plan(nombre_plan)
     for e in errores:
         print("   ", e)
@@ -574,7 +574,7 @@ def ejecutar():
         return
     print("  ", resumen_plan(plan))
     print()
-    listo, runs, paquete_corrida, paquete_codigo = verificar(plan["paquete_prueba"])
+    listo, runs, paquete_ejecucion, paquete_codigo = verificar(plan["paquete_prueba"])
     if not listo:
         print("\nNo se lanza nada: el veredicto tiene FAIL.")
         return
@@ -606,7 +606,7 @@ def ejecutar():
               "| id configuradora:", res.get("idEjecucion"), "| casos:", len(rutas))
         configs = {uri: json.loads(leer_s3(uri)) for uri in rutas}
 
-    print("\n== 8b. Ajustes del plan en el JSON de esta corrida (cnf-mallas no se toca)")
+    print("\n== 8b. Ajustes del plan en el JSON de esta ejecucion (cnf-mallas no se toca)")
     nuevas, detalle, errores = preparar(configs, plan)
     for e in errores:
         print("   ", e)
@@ -660,11 +660,11 @@ def ejecutar():
     argumentos = {"--RUTAS_CONFIG_EXTRACCION": json.dumps(rutas)}
     if id_ejecucion:
         argumentos["--EJECUCION_ID"] = id_ejecucion
-    if paquete_corrida:
-        argumentos["--extra-py-files"] = paquete_corrida
-        print("paquete solo para esta corrida:", paquete_corrida)
+    if paquete_ejecucion:
+        argumentos["--extra-py-files"] = paquete_ejecucion
+        print("paquete solo para esta ejecucion:", paquete_ejecucion)
     run_id = glue.start_job_run(JobName=JOB, Arguments=argumentos)["JobRunId"]
-    estado = {"job_run_id": run_id, "plan": plan["nombre"], "paquete_corrida": paquete_corrida,
+    estado = {"job_run_id": run_id, "plan": plan["nombre"], "paquete_ejecucion": paquete_ejecucion,
               "lote": res.get("loteCargueId"), "periodo": res.get("periodoNegocio"),
               "id_configuradora": res.get("idEjecucion"), "id_enviado": argumentos.get("--EJECUCION_ID"),
               "rutas": rutas, "carpeta": carpeta}
@@ -708,7 +708,7 @@ def fin_de_tablas(ev):
     return [e for e in ev if e.get("evento") == "PASO_FIN" and e.get("paso") == "extraer_tabla"]
 
 
-def carpeta_de_corrida(run_id):
+def carpeta_de_ejecucion(run_id):
     if not os.path.isdir(CARPETA_PRUEBAS):
         return None
     for d in sorted(os.listdir(CARPETA_PRUEBAS)):
@@ -723,11 +723,11 @@ def minutos(ms):
 
 
 def comparar_con_referencia(ev, ref_id):
-    print("\n== 2d. Comparacion por tabla con la corrida de referencia", ref_id)
+    print("\n== 2d. Comparacion por tabla con la ejecucion de referencia", ref_id)
     try:
         ref = glue.get_job_run(JobName=JOB, RunId=ref_id)["JobRun"]
     except Exception as exc:
-        print("   no se pudo leer la corrida de referencia:", type(exc).__name__)
+        print("   no se pudo leer la ejecucion de referencia:", type(exc).__name__)
         return
     ev_ref = eventos(ref_id)
     print(f"   referencia: {ref['JobRunState']} | minutos {ref.get('ExecutionTime', 0) / 60:.1f} | DPU-seg {ref.get('DPUSeconds')}")
@@ -743,7 +743,7 @@ def comparar_con_referencia(ev, ref_id):
 
 
 def comparar_con_respaldo(carpeta):
-    print("\n== 3. Comparacion con la corrida anterior (respaldo)")
+    print("\n== 3. Comparacion con la ejecucion anterior (respaldo)")
     antes = json.load(open(os.path.join(carpeta, "antes.json"), encoding="utf-8"))
     todo_ok = True
     for caso, previo in antes.items():
@@ -772,7 +772,7 @@ def comparar_con_respaldo(carpeta):
         for t in destinos[:5]:
             print(f"   silver {t}: {a[t].get('ruta_dataset_destino')} -> {n[t].get('ruta_dataset_destino')}")
         todo_ok = veredicto(not faltan and not distintas,
-                            f"{caso}: mismas tablas y filas que la corrida anterior"
+                            f"{caso}: mismas tablas y filas que la ejecucion anterior"
                             + (f" ({len(vivas)} con aviso de tabla viva)" if vivas else "")) and todo_ok
     return todo_ok
 
@@ -783,8 +783,8 @@ def seguir():
         return
     run_id = args[1]
     r = glue.get_job_run(JobName=JOB, RunId=run_id)["JobRun"]
-    carpeta = carpeta_de_corrida(run_id)
-    print("== 1. Corrida", run_id)
+    carpeta = carpeta_de_ejecucion(run_id)
+    print("== 1. Ejecucion", run_id)
     print("estado:", r["JobRunState"], "| inicio:", r["StartedOn"].isoformat(),
           "| minutos:", f"{r.get('ExecutionTime', 0)/60:.1f}", "| DPU-seg:", r.get("DPUSeconds"))
     print("argumentos:", {k: v for k, v in r.get("Arguments", {}).items() if k in ("--EJECUCION_ID",)} or "(sin --EJECUCION_ID)")
@@ -866,7 +866,7 @@ def seguir():
             print("sin log de errores")
         return
     if r["JobRunState"] != "SUCCEEDED" or not carpeta:
-        print("\nLa comparacion con el respaldo se hace cuando la corrida termina en SUCCEEDED y existe su respaldo.")
+        print("\nLa comparacion con el respaldo se hace cuando la ejecucion termina en SUCCEEDED y existe su respaldo.")
         return
     comparar_con_respaldo(carpeta)
 

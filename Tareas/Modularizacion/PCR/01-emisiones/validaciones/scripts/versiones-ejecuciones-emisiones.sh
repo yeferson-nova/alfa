@@ -153,8 +153,10 @@ def ruta(valor):
     return str(valor or "").replace("{env}", AMBIENTE).rstrip("/")
 
 
-def revisar_tabla(raiz, tabla, periodo, lote):
+def revisar_tabla(raiz, tabla, periodo, lote, caso_uso):
     prefijo = "%s/%s/periodo_negocio=%s/lote_cargue_id=%s/" % (raiz, relativa(tabla), periodo, lote)
+    if caso_uso:
+        prefijo += "caso_uso=%s/" % caso_uso
     cubeta, llave = partir(prefijo)
     datos, punto_control, bytes_datos = [], None, 0
     for pagina in s3.get_paginator("list_objects_v2").paginate(Bucket=cubeta, Prefix=llave):
@@ -211,7 +213,7 @@ else:
             break
     ejecuciones = ejecuciones[:int(CANTIDAD)]
 
-titulo("2. EJECUCIONES: QUE SCRIPT Y QUE CONFIGURACION ESTABAN VIGENTES AL INICIO")
+titulo("2. EJECUCIONES: SCRIPT VIGENTE AL INICIO Y CONFIGURACION VIGENTE HASTA 2 MIN DESPUES DEL INICIO")
 VERSIONES_CONFIG = {}
 filas_csv = []
 for r in ejecuciones:
@@ -236,7 +238,7 @@ for r in ejecuciones:
     for uri in uris:
         if uri not in VERSIONES_CONFIG:
             VERSIONES_CONFIG[uri] = versiones_de(uri)
-        vc = vigente_en(VERSIONES_CONFIG[uri], inicio)
+        vc = vigente_en(VERSIONES_CONFIG[uri], inicio + timedelta(seconds=120))
         if not vc:
             print("    %s: sin version anterior al inicio" % uri)
             continue
@@ -248,13 +250,19 @@ for r in ejecuciones:
             dict(sorted(Counter((f, m) for f, m, _ in tablas_caso(config)).items(), key=lambda x: int(x[0][0])))))
     if not configs:
         continue
-    periodo, lote = configs[0].get("periodo_negocio"), configs[0].get("lote_cargue_id")
-    grupos = [("emisiones_comun", ruta(configs[0].get("rutas", {}).get("s3_bronze_comun") or configs[0].get("rutas", {}).get("s3_bronze_base")), tablas_nucleo(configs[0]))]
-    grupos += [(c.get("nombre_caso"), ruta(c.get("rutas", {}).get("s3_bronze_base")), tablas_caso(c)) for c in configs]
-    print("    Bronce del lote %s (checkpoint _control/_SUCCESS.json de cada tabla):" % lote)
+    lotes = sorted({str(c.get("lote_cargue_id")) for c in configs})
+    if len(lotes) > 1:
+        print("    AVISO: las configs leidas tienen lotes distintos %s; el job exige uno solo (validate_execution)" % lotes)
+    primera_config = configs[0]
+    grupos = [("emisiones_comun", ruta(primera_config.get("rutas", {}).get("s3_bronze_comun") or primera_config.get("rutas", {}).get("s3_bronze_base")),
+               tablas_nucleo(primera_config), primera_config.get("periodo_negocio"), primera_config.get("lote_cargue_id"), None)]
+    grupos += [(c.get("nombre_caso"), ruta(c.get("rutas", {}).get("s3_bronze_base")), tablas_caso(c),
+                primera_config.get("periodo_negocio"), primera_config.get("lote_cargue_id"), c.get("nombre_caso")) for c in configs]
+    print("    Bronce del lote %s (checkpoint _control/_SUCCESS.json de cada tabla, cada caso en su caso_uso=):" % primera_config.get("lote_cargue_id"))
     print("    %-16s %7s %9s %7s %8s %8s %20s %20s %8s" % ("caso", "tablas", "COMPLETE", "REUSED", "sin_chk", "sin_dato", "primera", "ultima", "min"))
-    for caso, raiz, tablas in grupos:
-        filas = [revisar_tabla(raiz, t, periodo, lote) for _, _, t in tablas]
+    for caso, raiz, tablas, periodo, lote, caso_uso in grupos:
+        print("    %s | lote %s | %s" % (caso, lote, raiz))
+        filas = [revisar_tabla(raiz, t, periodo, lote, caso_uso) for _, _, t in tablas]
         estados = Counter(f["estado"] for f in filas)
         inicios = [f["inicio"] for f in filas if f["inicio"]]
         fines = [f["fin"] for f in filas if f["fin"]]

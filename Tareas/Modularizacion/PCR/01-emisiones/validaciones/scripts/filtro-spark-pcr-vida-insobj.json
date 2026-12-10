@@ -1,0 +1,38 @@
+{
+  "pcr_vida": {
+    "acsele_alfa/stpo_insobjparticipation": {
+      "modo": "SOMBRA",
+      "consulta_lectura": "SELECT T.AGREGATEDOBJECTID, T.AGREGATEDPARENTID, T.DESCRIPTION, T.OPERATIONPK, T.ROL_ID, T.THIRDPARTYID, T.TIME_STAMP FROM {SCHEMA}.STPO_INSOBJPARTICIPATION T WHERE EXISTS (SELECT 1 FROM {SCHEMA}.AGREGATEDINSURANCEOBJECT A WHERE A.AGREGATEDINSURANCEOBJECTID = T.AGREGATEDPARENTID)",
+      "cruces": [
+        {
+          "origen": "acsele_alfa/stpo_insobjparticipationdco",
+          "mapeo": [
+            {
+              "origen": "AGREGATEDOBJECTID",
+              "destino": "AGREGATEDOBJECTID"
+            }
+          ]
+        }
+      ],
+      "distinct": true,
+      "max_filas": 25000000
+    },
+    "acsele_alfa/agregatedinsuranceobject": {
+      "modo": "SOMBRA",
+      "consulta_lectura": "SELECT AIO.AGREGATEDINSURANCEOBJECTID, AIO.AGREGATEDRISKUNITID, AIO.OPERATIONPK, AIO.TIME_STAMP FROM {SCHEMA}.AGREGATEDINSURANCEOBJECT AIO",
+      "cruces": [
+        {
+          "origen": "acsele_alfa/stpo_insobjparticipation",
+          "mapeo": [
+            {
+              "origen": "AGREGATEDPARENTID",
+              "destino": "AGREGATEDINSURANCEOBJECTID"
+            }
+          ]
+        }
+      ],
+      "distinct": true,
+      "max_filas": 25000000
+    }
+  }
+}

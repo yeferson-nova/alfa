@@ -507,7 +507,7 @@ def escenarios_fallas(configs):
     def en_curso(x):
         x.cambiar(lambda st: st["glue"]["runs"].insert(0, {"Id": "jr_vivo", "JobRunState": "RUNNING", "StartedOn": "2026-11-27T23:00:00+00:00"}))
     b, out, st = lanzar(configs, "ejecutar", "tiempo", preparar=en_curso)
-    comprobar("corrida en curso: no lanza ni configura", "No se lanza nada" in out and sin_efectos(st, 0), out)
+    comprobar("ejecucion en curso: no lanza ni configura", "No se lanza nada" in out and sin_efectos(st, 0), out)
     b.cerrar()
 
     b, out, st = lanzar(configs, "ejecutar-algo")
@@ -663,7 +663,7 @@ def escenarios_seguir(configs):
     b.cambiar(nuevos)
     out = b.correr("seguir", rid)
     comprobar("seguir: +6 filas en 18,5 M es aviso de tabla viva y PASS",
-              "PASS pcr_vida: mismas tablas y filas que la corrida anterior (1 con aviso de tabla viva)" in out, out)
+              "PASS pcr_vida: mismas tablas y filas que la ejecucion anterior (1 con aviso de tabla viva)" in out, out)
     comprobar("seguir: 50 mil filas menos es FAIL", "FAIL generales" in out and "17272245 -> 17222245" in out, out)
     comprobar("seguir: tabla que desaparece es FAIL", "FAIL satelites" in out and "solo en antes: property" in out, out)
     comprobar("seguir: respaldo contra la version de la extraccion (rutas iguales)",
