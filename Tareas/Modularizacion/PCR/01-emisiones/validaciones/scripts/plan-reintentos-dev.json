@@ -1,0 +1,6 @@
+{
+  "concurrencia": {
+    "minutos_sin_datos_oracle": 1,
+    "intentos_conexion_oracle": 2
+  }
+}
