@@ -75,3 +75,27 @@ satelites 20261210150552 EMISIONES-202606-20261210T150552Z 2026-12-10T15:05:54+0
 niif-qa-preparacion-reutilizables-emisiones     s3://niif-qa-assets/glue-resources/pcr-cedidas/jobs/reutilizables_emisiones.py
 ~ $ aws stepfunctions describe-state-machine --state-machine-arn "$SM" --query definition --output text | grep -o -i 'reutiliz[a-z_-]*' | sort -u
 ~ $
+
+~ $ aws s3 ls s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables/periodo_negocio=202606/ --recursive | tail -20
+~ $ aws glue get-jobs --query "Jobs[?contains(Name,'reutiliz')].[Name,Command.ScriptLocation]" --output text
+ 
+niif-qa-preparacion-reutilizables-emisiones     s3://niif-qa-assets/glue-resources/pcr-cedidas/jobs/reutilizables_emisiones.py
+~ $ aws stepfunctions describe-state-machine --state-machine-arn "$SM" --query definition --output text | grep -o -i 'reutiliz[a-z_-]*' | sort -u
+~ $ 
+~ $ 
+~ $ 
+~ $ SM=$(aws stepfunctions list-state-machines --query "stateMachines[?name=='niif-qa-emisiones'].stateMachineArn" --output text)
+~ $ ARN=$(aws stepfunctions list-executions --state-machine-arn "$SM" --status-filter FAILED --query "executions[?name=='EMISIONES-202606-20261210T150550Z'].executionArn" --output text)
+~ $ echo "$ARN"
+arn:aws:states:us-east-1:533267205627:execution:niif-qa-emisiones:EMISIONES-202606-20261210T150550Z
+~ $ aws stepfunctions redrive-execution --execution-arn "$ARN"
+{
+    "redriveDate": "2026-12-11T13:39:51.207000+00:00"
+}
+~ $ aws stepfunctions describe-execution --execution-arn "$ARN" --query '[status,redriveCount,redriveDate]'
+[
+    "FAILED",
+    1,
+    "2026-12-11T13:39:51.207000+00:00"
+]
+~ $  
