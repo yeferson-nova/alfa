@@ -190,3 +190,18 @@ nohup: ignoring input
 
 [2026-12-11 08:52:29] crawler niif-qa-crawler-bronze lanzado
  
+
+ $ aws glue get-job --job-name niif-qa-preparacion-reutilizables-emisiones --query 'Job.DefaultArguments'
+{
+    "--enable-spark-ui": "true",
+    "--enable-metrics": "true",
+    "--spark-event-logs-path": "s3://aws-glue-assets-533267205627-us-east-1/sparkHistoryLogs/",
+    "--enable-job-insights": "true",
+    "--enable-glue-datacatalog": "true",
+    "--enable-continuous-cloudwatch-log": "true",
+    "--RUTA_CONFIG": "s3://niif-qa-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json",
+    "--job-bookmark-option": "job-bookmark-disable",
+    "--job-language": "python",
+    "--TempDir": "s3://aws-glue-assets-533267205627-us-east-1/temporary/"
+}
+~ $
