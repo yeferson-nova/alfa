@@ -189,8 +189,34 @@ nohup: ignoring input
 [2026-12-11 08:52:28] parametros_extraccion.json de satelites: lote estado tablas = 20261210150552 SUCCESS 59
 
 [2026-12-11 08:52:29] crawler niif-qa-crawler-bronze lanzado
+ [2026-12-11 08:57:42] crawler niif-qa-crawler-bronze termino: SUCCEEDED None
+[2026-12-11 08:57:42] rama pcr_vida: inicia
+[2026-12-11 08:57:43] niif-qa-val-tecnica-emisiones lanzado: jr_e2dac0abd9914d855640687c2bdf464e52c0a63063fc03d8db89371bdc105a36
+[2026-12-11 08:57:47] rama generales: inicia
+[2026-12-11 08:57:48] niif-qa-val-tecnica-emisiones lanzado: jr_af1f19ae2806f2f3fe0d186441eb6286fe31984d22585841ea8b266563840580
+[2026-12-11 08:57:52] rama satelites: inicia
+[2026-12-11 08:57:53] niif-qa-val-tecnica-emisiones lanzado: jr_34c74fcb5de49652c43a8654f638cf58b7b0a49a9e9c164db7f209385a698b6f
+[2026-12-11 08:57:53] niif-qa-val-tecnica-emisiones lanzado: jr_34c74fcb5de49652c43a8654f638cf58b7b0a49a9e9c164db7f209385a698b6f
+ [2026-12-11 09:08:55] niif-qa-val-tecnica-emisiones jr_e2dac0abd9914d855640687c2bdf464e52c0a63063fc03d8db89371bdc105a36 SUCCEEDED en 621 s
+[2026-12-11 09:08:56] niif-qa-remediacion-estandar lanzado: jr_6aa65f8f8f3c9ca823d6b74a5c190635797cbc9fbcf30b41360aeae8eebe3b45
+[2026-12-11 09:08:59] niif-qa-val-tecnica-emisiones jr_af1f19ae2806f2f3fe0d186441eb6286fe31984d22585841ea8b266563840580 SUCCEEDED en 643 s
+[2026-12-11 09:09:00] niif-qa-remediacion-estandar lanzado: jr_bc98161ae999f45bff99f7319379b587b3453a6510e8f87f09aab13ee2f5dcbd
+ [2026-12-11 09:09:58] niif-qa-remediacion-estandar jr_6aa65f8f8f3c9ca823d6b74a5c190635797cbc9fbcf30b41360aeae8eebe3b45 SUCCEEDED en 44 s
+[2026-12-11 09:09:59] niif-qa-silver-vida lanzado: jr_d48ee4a0443448cac5655e9517a9d83b140aff41056b5215ac5a09914167580e
+[2026-12-11 09:10:05] niif-qa-val-tecnica-emisiones jr_34c74fcb5de49652c43a8654f638cf58b7b0a49a9e9c164db7f209385a698b6f SUCCEEDED en 703 s
+[2026-12-11 09:10:06] niif-qa-remediacion-estandar lanzado: jr_22e769155e928a65e539a671a60d03086d2320cee97e58f5649c58ddb16f9e6a
+[2026-12-11 09:11:00] niif-qa-silver-vida jr_d48ee4a0443448cac5655e9517a9d83b140aff41056b5215ac5a09914167580e termino en FAILED: 36     AnalysisException: Path does not exist: s3://alfa-datalake-qa-silver/niif/ACSELE/acsele_alfa/contextoperation/periodo_negocio=202606/lote_cargue_id=20261210150552/caso_uso=pcr_vida/data
+[2026-12-11 09:11:01] rama pcr_vida: FALLO en preparacion Silver
+[2026-12-11 09:11:03] niif-qa-remediacion-estandar jr_bc98161ae999f45bff99f7319379b587b3453a6510e8f87f09aab13ee2f5dcbd SUCCEEDED en 88 s
+[2026-12-11 09:11:04] niif-qa-silver-generales lanzado: jr_572a4d167a2831a16bc87460ff7ba60a3afae200c453c38c7847f3d987f1fd93
+[2026-12-11 09:12:06] niif-qa-silver-generales jr_572a4d167a2831a16bc87460ff7ba60a3afae200c453c38c7847f3d987f1fd93 termino en FAILED: 46        ValueError: Dataset requerido no disponible: contextoperation
+[2026-12-11 09:12:06] rama generales: FALLO en preparacion Silver
+[2026-12-11 09:13:10] niif-qa-remediacion-estandar jr_22e769155e928a65e539a671a60d03086d2320cee97e58f5649c58ddb16f9e6a SUCCEEDED en 135 s
+[2026-12-11 09:13:11] niif-qa-silver-satelites lanzado: jr_1c702bdc8f905e5c5d4ce657b8ac99edaeb6a28383e8a33bc0db64c18b876700
  
-
+ 
+ 
+ 
  $ aws glue get-job --job-name niif-qa-preparacion-reutilizables-emisiones --query 'Job.DefaultArguments'
 {
     "--enable-spark-ui": "true",
