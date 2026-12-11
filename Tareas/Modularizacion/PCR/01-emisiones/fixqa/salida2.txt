@@ -1,0 +1,32 @@
+~ $ for c in pcr_vida generales satelites; do aws s3 cp s3://niif-qa-assets/$c/config_extraccion_$c.json - | grep -o '"lote_cargue_id"[^,]*'; done
+"lote_cargue_id": 20261120172310
+"lote_cargue_id": {
+"lote_cargue_id": 20261210150552
+"lote_cargue_id": 20261210150552
+~ $
+
+~ $ SM=$(aws stepfunctions list-state-machines --query "stateMachines[?name=='niif-qa-emisiones'].stateMachineArn" --output text)
+~ $ aws stepfunctions describe-state-machine --state-machine-arn "$SM" --query definition --output text | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["StartAt"]); [print(k, "->", v.get("Type"), v.get("Resource",""), v.get("Next","FIN")) for k,v in d["States"].items()]'
+ConfigurarEmisiones
+ConfigurarEmisiones -> Task arn:aws:states:::lambda:invoke ExtraccionConsolidada
+ExtraccionConsolidada -> Task arn:aws:states:::glue:startJobRun.sync IniciarCrawlerBronze
+ProcesamientoPorCaso -> Parallel  IniciarCrawlerSilver
+ResolverNotificacion -> Task arn:aws:states:::lambda:invoke EvaluarNotificacion
+EvaluarNotificacion -> Choice  FIN
+CertificarEmisiones -> Task arn:aws:states:::glue:startJobRun.sync MallaCompletada
+EsperandoNotificacion -> Succeed  FIN
+MallaCompletada -> Succeed  FIN
+FalloMalla -> Fail  FIN
+IniciarCrawlerBronze -> Task arn:aws:states:::aws-sdk:glue:startCrawler EsperarCrawlerBronze
+EsperarCrawlerBronze -> Wait  ConsultarCrawlerBronze
+ConsultarCrawlerBronze -> Task arn:aws:states:::aws-sdk:glue:getCrawler EvaluarCrawlerBronze
+EvaluarCrawlerBronze -> Choice  FIN
+IniciarCrawlerSilver -> Task arn:aws:states:::aws-sdk:glue:startCrawler EsperarCrawlerSilver
+EsperarCrawlerSilver -> Wait  ConsultarCrawlerSilver
+ConsultarCrawlerSilver -> Task arn:aws:states:::aws-sdk:glue:getCrawler EvaluarCrawlerSilver
+EvaluarCrawlerSilver -> Choice  FIN
+ProcesamientoSCD -> Parallel  IniciarCrawlerGold
+IniciarCrawlerGold -> Task arn:aws:states:::aws-sdk:glue:startCrawler EsperarCrawlerGold
+EsperarCrawlerGold -> Wait  ConsultarCrawlerGold
+ConsultarCrawlerGold -> Task arn:aws:states:::aws-sdk:glue:getCrawler EvaluarCrawlerGold
+Evalua
