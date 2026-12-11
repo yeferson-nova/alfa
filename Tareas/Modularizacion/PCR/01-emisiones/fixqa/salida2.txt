@@ -99,3 +99,33 @@ arn:aws:states:us-east-1:533267205627:execution:niif-qa-emisiones:EMISIONES-2026
     "2026-12-11T13:39:51.207000+00:00"
 ]
 ~ $  
+
+
+
+~ $ aws stepfunctions describe-execution --execution-arn "$ARN" --query '[status,redriveCount,redriveStatus,error,cause]' --output json
+[
+    "FAILED",
+    1,
+    "REDRIVABLE",
+    "FalloMallaEmisiones",
+    "La malla consolidada de Emisiones fallo"
+]
+~ $ aws stepfunctions get-execution-history --execution-arn "$ARN" --reverse-order --max-items 12 --query 'events[].[timestamp,type,stateEnteredEventDetails.name,executionFailedEventDetails.error,taskFailedEventDetails.error,taskFailedEventDetails.cause]' --output text | cut -c1-400
+2026-12-11T13:39:51.259000+00:00        ExecutionFailed None    FalloMallaEmisiones     None    None
+2026-12-11T13:39:51.207000+00:00        ExecutionRedriven       None    None    None    None
+2026-12-10T22:44:49.358000+00:00        ExecutionFailed None    FalloMallaEmisiones     None    None
+2026-12-10T22:44:49.317000+00:00        FailStateEntered        FalloMalla      None    None    None
+2026-12-10T22:44:49.317000+00:00        TaskStateExited None    None    None    None
+2026-12-10T22:44:49.300000+00:00        TaskFailed      None    None    States.TaskFailed       {"AllocatedCapacity":20,"Arguments":{"--RUTAS_CONFIG_EXTRACCION":"[\"s3://niif-qa-assets/pcr-vida/config_extraccion_pcr_vida.json\",\"s3://niif-qa-assets/generales/config_extraccion_generales.json\",\"s3://niif-qa-assets/satelites/config_extraccion_satelites.json\"]","--EJECUCION_ID":"EMISIONES-202606-20261210T150550Z"},"Attem
+2026-12-10T15:05:53.724000+00:00        TaskSubmitted   None    None    None    None
+2026-12-10T15:05:53.545000+00:00        TaskStarted     None    None    None    None
+2026-12-10T15:05:53.484000+00:00        TaskScheduled   None    None    None    None
+2026-12-10T15:05:53.484000+00:00        TaskStateEntered        ExtraccionConsolidada   None    None    None
+2026-12-10T15:05:53.484000+00:00        TaskStateExited None    None    None    None
+2026-12-10T15:05:53.469000+00:00        TaskSucceeded   None    None    None    None
+None
+~ $ aws glue get-job-runs --job-name niif-qa-extraccion-estandar-emisiones --max-items 2 --query 'JobRuns[].[Id,StartedOn,JobRunState,ErrorMessage]' --output text
+jr_e208927f385dbea99cfc6a7256aa82bd030e2ff205dcb14c456ad3de2322b6a2     2026-12-10T23:07:45.186000+00:00        SUCCEEDED       None
+jr_a10d94967393ba0dc8f570f512e991f12eaf3a64add9f806ea4986c607d1d361     2026-12-10T15:05:53.679000+00:00        FAILED  An error occurred while calling o2742.save. Listener refused the connection with the following error:
+None
+~ $
