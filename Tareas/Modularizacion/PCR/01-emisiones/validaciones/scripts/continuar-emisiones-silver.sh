@@ -4,6 +4,7 @@ set -uo pipefail
 AMBIENTE="${1:-qa}"
 EJECUCION_ID="${2:?Uso: bash continuar-emisiones-silver.sh qa <EJECUCION_ID de la Step Function> [lote esperado]}"
 LOTE_ESPERADO="${3:-}"
+CASOS="${CASOS:-pcr_vida generales satelites}"
 REGION="${AWS_REGION:-us-east-1}"
 ASSETS="s3://niif-${AMBIENTE}-assets"
 SILVER="s3://alfa-datalake-${AMBIENTE}-silver/niif"
@@ -99,18 +100,22 @@ rama() {
   avisar "rama $caso: OK"
 }
 
-avisar "Continuar Emisiones despues de la extraccion | ambiente $AMBIENTE | EJECUCION_ID $EJECUCION_ID | log en $CARPETA_LOG"
+avisar "Continuar Emisiones despues de la extraccion | ambiente $AMBIENTE | casos $CASOS | EJECUCION_ID $EJECUCION_ID | log en $CARPETA_LOG"
 revisar_parametros || { avisar "Se detiene: falta o no coincide parametros_extraccion.json"; exit 1; }
-esperar_crawler "$CRAWLER_BRONZE" || { avisar "Se detiene: fallo el crawler de Bronce"; exit 1; }
+if [ "${SIN_CRAWLER_BRONZE:-0}" = "1" ]; then
+  avisar "crawler $CRAWLER_BRONZE omitido (SIN_CRAWLER_BRONZE=1)"
+else
+  esperar_crawler "$CRAWLER_BRONZE" || { avisar "Se detiene: fallo el crawler de Bronce"; exit 1; }
+fi
 
 declare -A PID
-for caso in pcr_vida generales satelites; do
+for caso in $CASOS; do
   rama "$caso" &
   PID[$caso]=$!
   sleep 5
 done
 fallidas=""
-for caso in pcr_vida generales satelites; do
+for caso in $CASOS; do
   wait "${PID[$caso]}" || fallidas="$fallidas $caso"
 done
 if [ -n "$fallidas" ]; then
