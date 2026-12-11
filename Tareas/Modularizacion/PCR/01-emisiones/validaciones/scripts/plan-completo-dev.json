@@ -8,5 +8,6 @@
     "minutos_sin_datos_oracle": 60,
     "intentos_conexion_oracle": 3
   },
-  "lectura_paralela": "lectura-paralela-final.json"
+  "lectura_paralela": "lectura-paralela-final.json",
+  "paquete_prueba": true
 }

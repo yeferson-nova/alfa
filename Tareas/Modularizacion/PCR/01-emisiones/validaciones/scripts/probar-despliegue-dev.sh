@@ -675,9 +675,16 @@ def ejecutar():
 
 def eventos(run_id):
     vistos = []
+    for secuencia in (f"eventos/EMISIONES/{JOB}/{run_id}", run_id):
+        vistos.extend(eventos_de_secuencia(secuencia))
+    return vistos
+
+
+def eventos_de_secuencia(secuencia):
+    vistos = []
     token = None
     while True:
-        kw = {"logGroupName": GRUPO_SALIDA, "logStreamNames": [run_id], "filterPattern": '"evento"'}
+        kw = {"logGroupName": GRUPO_SALIDA, "logStreamNames": [secuencia], "filterPattern": '"evento"'}
         if token:
             kw["nextToken"] = token
         try:

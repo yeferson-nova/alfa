@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-10
+actualizado: 2026-12-11
 ---
 # Pendientes
 
@@ -22,6 +22,14 @@ actualizado: 2026-12-10
   - [x] Backlog de desarrollo de toda la malla (2026-12-02): en el mismo HTML y CSV de Emisiones (`01-emisiones\backlog-loop\`, decisión del usuario: no crear otro), 42 tareas `PCR-CEDIDAS` y 9 compartidas que quedan una sola vez en `PCR-EMISIONES` con nota; flujo y repos en el README de la carpeta. Falta que el usuario lo pase a la lista.
   - [ ] Probar en DEV la remediación de Cedidas con dos lotes (en Spark local falla con `Conflicting directory structures`).
   - [ ] Con la salida: registrar tiempos, dar ID a las brechas confirmadas y pedir la orden para el paso 1 del plan (rama `feature/pcr-cedidas-modular`).
+
+## Emisiones QA 11 dic (incidente [[inprod-emisiones-qa-20261211]])
+- [ ] Antes de volver a ejecutar Emisiones: la ruta de Satélites en `config_preparacion_reutilizables_emisiones.json` está fija en el `ejecucion_preparacion` del 11 dic. Hay que hacer que Silver Satélites escriba por periodo o que la config lo resuelva.
+- [ ] Llevar la config corregida de reutilizables a `cfg-datalake-niif-config-s3/src/primas-cedidas/` (rama nueva). Si no, el próximo despliegue la pisa.
+- [ ] Confirmar con DevOps el commit de `EscribirReutilizablesEmisiones` en `silver_emisiones_job_policy` y el prefijo en `ListBucketsSilverEmisiones`.
+- [ ] Avisar al responsable de IVA/RRC: 5 archivos revertidos en QA; el cambio debe llegar completo (extracción de las 6 tablas, configs sin el reemplazo `DEV`→`qa`, scripts y SCD) y sin subir `parametros_extraccion.json`.
+- [ ] Remediación (`data-datalake-niif-rmd-ext-estandar-glue-job`): copiar a Silver las `REUSED` que falten.
+- [ ] Revisar `em_st_cob` (1 archivo) si Cedidas sale sin coberturas.
 
 ## Emisiones: SQL "pushdown Oracle" en DEV (2026-12-09)
 - Hecho: el 9 dic 03:36 UTC alguien cambió `CICLO#001` de PCR Vida, Generales y Satélites (`origenActualizacion = PUSHDOWN_ORACLE_SIN_TABLAS_COMPLETAS`): 19 tablas de PCR Vida con SQL nuevas (`WITH EM_1` con universos MES y VIGENTE, hints `MATERIALIZE`). Traen otro universo: no se comparan por huella con las viejas. Copia en `Tareas/Modularizacion/PCR/01-emisiones/validaciones/salidas/ValidacionesSQLPCR/`.
