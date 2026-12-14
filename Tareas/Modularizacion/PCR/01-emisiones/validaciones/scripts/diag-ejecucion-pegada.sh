@@ -55,6 +55,8 @@ consultar() {
 
   consultar "9. Últimas 60 líneas de error del driver y ejecutores (Spark, JDBC)" /aws-glue/jobs/error \
     "fields @timestamp, @logStream, @message | filter @logStream like /$RUN/ and (@message like /(?i)(exception|timeout|timed out|ORA-|SQLRecoverable|Lost executor|stage|Killed|OutOfMemory)/) | sort @timestamp desc | limit 60"
-} 2>&1 | sed -E 's#(https?://[^ ]*X-Amz-[^ ]*)#<url-firmada-omitida>#g' | tee "$SALIDA"
+} 2>&1 | sed -E -e 's#(https?://[^ ]*X-Amz-[^ ]*)#<url-firmada-omitida>#g' \
+             -e 's#[[:space:]]Cq[A-Za-z0-9+/=]{40,}$##' \
+             -e 's#[0-9]{1,3}(\.[0-9]{1,3}){3}#<ip-omitida>#g' | tee "$SALIDA"
 
 echo "Archivo: $SALIDA"

@@ -1,0 +1,1021 @@
+===== 1. Ejecución =====
+{
+    "estado": "STOPPED",
+    "inicio": "2026-12-11T20:26:10.004000+00:00",
+    "fin": "2026-12-12T22:22:18.224000+00:00",
+    "segundos": 93303,
+    "timeout": 2880,
+    "dpu_h": 1866076.0,
+    "error": null
+}
+
+===== 2. Argumentos de resiliencia y plan (sin secretos) =====
+    "--extra-py-files": "s3://niif-dev-assets/glue-resources/pcr-emisiones/pruebas-manuales/modulos.zip"
+
+===== 3. Eventos por tipo (/aws-glue/jobs/output, Complete) =====
+TABLA_EN_CURSO	881	2026-12-11 20:31:57.799	2026-12-12 22:22:16.451
+METRICAS	59	2026-12-11 20:27:27.601	2026-12-12 09:45:46.718
+PASO_FIN	69	2026-12-11 20:26:57.960	2026-12-12 09:45:46.718
+ERROR_CLASIFICADO	2	2026-12-11 22:23:48.042	2026-12-12 09:45:46.706
+ERROR_REINTENTOS_AGOTADOS_ORACLE	1	2026-12-12 09:45:46.618	2026-12-12 09:45:46.618
+ADVERTENCIA_REINTENTO_CONEXION_ORACLE	3	2026-12-12 01:44:04.306	2026-12-12 05:44:40.686
+TABLA_FIN	47	2026-12-11 20:27:27.602	2026-12-12 05:20:26.931
+PASO_INICIO	73	2026-12-11 20:26:57.799	2026-12-12 05:20:23.172
+CONEXION_ORACLE_RECUPERADA	1	2026-12-12 05:09:49.142	2026-12-12 05:09:49.142
+FASE_INICIO	14	2026-12-11 20:26:58.312	2026-12-12 01:05:21.599
+CONCURRENCIA_APLICADA	1	2026-12-11 20:26:58.309	2026-12-11 20:26:58.309
+EMISIONES_INICIO	1	2026-12-11 20:26:58.309	2026-12-11 20:26:58.309
+CONEXION_ORACLE_CONFIGURADA	1	2026-12-11 20:26:58.309	2026-12-11 20:26:58.309
+ADVERTENCIA_CLAVES_SIN_EFECTO	3	2026-12-11 20:26:57.962	2026-12-11 20:26:57.965
+ADVERTENCIA_RUTA_SILVER_DERIVADA	2	2026-12-11 20:26:57.962	2026-12-11 20:26:57.963
+EJECUCION_ID_RESUELTO	1	2026-12-11 20:26:57.961	2026-12-11 20:26:57.961
+COMPONENTE_INICIO	1	2026-12-11 20:26:57.799	2026-12-11 20:26:57.799
+
+===== 4. Propiedades JDBC con que arrancó (/aws-glue/jobs/output, Complete) =====
+2026-12-11 20:26:58.309	{"marcaTiempo": "2026-12-11T20:26:58.309554+00:00", "nivel": "INFO", "mensaje": "CONEXION_ORACLE_CONFIGURADA", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "CONEXION_ORACLE_CONFIGURADA", "minutos_sin_datos_oracle": 60, "intentos_conexion_oracle": 3, "propiedades_jdbc": {"oracle.jdbc.ReadTimeout": "3600000", "oracle.net.keepAlive": "true"}}	CqEBCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI2GhgCBq9etYcAAAAANh/rwgAGscXGMAAAA3IgASiHs6a2pjQw8ZqotqY0OCRA2rMBSI5qUMxGIAIQCxgB
+
+===== 5. Reintentos y pérdidas de conexión con Oracle (/aws-glue/jobs/output, Complete) =====
+2026-12-11 22:23:48.042	ERROR_CLASIFICADO	satelites	7	direccion	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAjhwaCgAGscd+gAAAA1IgASifk9K5pjQwyqLSuaY0OARAkhxIjDhQmiMgAhADGAE=
+2026-12-12 01:44:04.306	ADVERTENCIA_REINTENTO_CONEXION_ORACLE	pcr_vida	5	acsele_alfa/insuranceobjectdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAArio+GQAGscppoAAAA6IgASjOl6i/pjQw0tevv6Y0OARAphVIlyNQsxYgAhADGAE=
+2026-12-12 02:19:39.293	ADVERTENCIA_REINTENTO_CONEXION_ORACLE	generales	8	uaadetail	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAArjKYsAAGscru4AAAA6IgASicsajApjQwnf+xwKY0OARA3xRImyJQtxUgAhADGAE=
+2026-12-12 05:09:49.142	CONEXION_ORACLE_RECUPERADA	generales	8	uaadetail	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAjrMo8AAGsc1sUAAAA1IgASiFipfFpjQw1pOhxaY0OARAzhNI4h5QhxMgAhADGAE=
+2026-12-12 05:44:40.686	ADVERTENCIA_REINTENTO_CONEXION_ORACLE	pcr_vida	5	acsele_alfa/insuranceobjectdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAArmLV+QAGsc3z4AAAA6IgASjYo5fGpjQw7uegxqY0OANAzhBI8SJQjRYgAhACGAE=
+2026-12-12 09:45:46.618	ERROR_REINTENTOS_AGOTADOS_ORACLE	pcr_vida	5	acsele_alfa/insuranceobjectdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbfArnQAGsdF4gAAAA6IgASj1robNpjQw+t6TzaY0OANArxBIjCJQ0hUgAhACGAE=
+2026-12-12 09:45:46.706	ERROR_CLASIFICADO	pcr_vida	5	acsele_alfa/insuranceobjectdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq+2cywAAAAAOyqSQgAGsdF6QAAAAsIgASio35PNpjQw0t+TzaY0OAJAuAxI3yVQtBcgAhABGAE=
+
+===== 6. Último latido por tabla (tabla en curso al detenerse) (/aws-glue/jobs/output, Complete) =====
+generales	8	thirdpartymovementpolicy	2026-12-12 22:22:16.451	256
+generales	8	openitem	2026-12-12 22:17:16.451	255
+pcr_vida	5	acsele_alfa/insuranceobjectdco	2026-12-12 09:42:07.419	144
+generales	8	stca_doctype	2026-12-12 05:17:04.203	1
+generales	8	property	2026-12-12 05:12:04.145	1
+generales	8	uaadetail	2026-12-12 05:07:04.069	46
+generales	8	openitemreference	2026-12-12 01:17:01.143	3
+generales	7	stpo_insobjparticipationdco	2026-12-12 01:02:00.970	34
+generales	7	stpo_policyparticipationdco	2026-12-12 00:57:00.919	3
+satelites	7	stpo_insobjparticipationdco	2026-12-12 00:42:00.692	39
+generales	7	stpo_insobjparticipation	2026-12-11 22:41:59.338	1
+generales	7	stpo_policyparticipation	2026-12-11 22:36:59.281	5
+satelites	7	stte_thirdpartyaddressbook	2026-12-11 22:21:59.088	1
+satelites	7	personanatural	2026-12-11 22:21:59.088	2
+satelites	7	aseguradovida	2026-12-11 22:16:59.030	3
+satelites	7	agregatedinsuranceobject	2026-12-11 22:11:59.030	1
+generales	5	insuranceobjectdco	2026-12-11 22:11:59.030	2
+satelites	7	thirdpartyrole	2026-12-11 22:06:58.982	1
+satelites	7	prethirdparty	2026-12-11 22:01:58.936	2
+satelites	7	stpo_insobjparticipation	2026-12-11 22:01:58.936	3
+generales	4	preriskunits	2026-12-11 22:01:58.877	19
+satelites	7	stpo_policyparticipation	2026-12-11 21:51:58.791	5
+satelites	7	stpo_policyparticipationdco	2026-12-11 21:46:58.734	4
+emisiones_comun	3	acsele_alfa/prepolicy	2026-12-11 21:41:58.679	3
+pcr_vida	5	acsele_alfa/agregatedriskunit	2026-12-11 21:31:58.529	1
+pcr_vida	4	acsele_alfa/urvdeudores	2026-12-11 21:26:58.482	12
+satelites	5	insuranceobjectdco	2026-12-11 21:26:58.482	10
+emisiones_comun	3	acsele_alfa/riskunitdco	2026-12-11 21:11:58.319	2
+emisiones_comun	3	acsele_alfa/eventdco	2026-12-11 21:06:58.256	5
+generales	4	agregatedriskunit	2026-12-11 21:06:58.206	8
+
+===== 7. Tablas terminadas: última hora de fin (/aws-glue/jobs/output, Complete) =====
+2026-12-12 09:45:46.718	PASO_FIN	pcr_vida	5	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAjxZkzwAGsdF8YAAAA1IgASjd35PNpjQw1daYzaY0OAdAzyFIwCFQrBUgAhADGAE=
+2026-12-12 09:45:46.718	PASO_FIN	pcr_vida	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAjxZkzwAGsdF8YAAAA1IgASjd35PNpjQw1daYzaY0OAdAzyFIwCFQrBUgAhAEGAE=
+2026-12-12 09:45:46.717	PASO_FIN	pcr_vida	5	acsele_alfa/insuranceobjectdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAjxZkzwAGsdF8YAAAA1IgASjd35PNpjQw1daYzaY0OAdAzyFIwCFQrBUgAhABGAE=
+2026-12-12 05:20:26.931	TABLA_FIN	generales	stst_systemproperty	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAGQeHGgAGsc2eAAAAA5IgASiE7cfFpjQwq4LOxaY0OAdAzS5IlTVQriIgAhAFGAE=
+2026-12-12 05:20:26.930	PASO_FIN	generales	8	stst_systemproperty	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAGQeHGgAGsc2eAAAAA5IgASiE7cfFpjQwq4LOxaY0OAdAzS5IlTVQriIgAhADGAE=
+2026-12-12 05:20:23.173	TABLA_FIN	generales	stca_doctype	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAGQeHGgAGsc2eAAAAA5IgASiE7cfFpjQwq4LOxaY0OAdAzS5IlTVQriIgAhACGAE=
+2026-12-12 05:20:23.121	PASO_FIN	generales	8	stca_doctype	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq+2cywAAAAAOtKi2QAGsc2SoAAAAsIgASjL2rvFpjQw0ezHxaY0OARA3RNIzB9QxxMgAhADGAE=
+2026-12-12 05:15:38.615	TABLA_FIN	generales	property	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAjrXGywAGsc2HsAAAA1IgASj2vbbFpjQwkdq7xaY0OARAmRlIxzBQsB4gAhACGAE=
+2026-12-12 05:15:38.551	PASO_FIN	generales	8	property	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAArlwCsQAGsc2CMAAAA6IgASixsqnFpjQwt722xaY0OARA1BNIyR9QxBMgAhADGAE=
+2026-12-12 05:09:49.197	TABLA_FIN	generales	uaadetail	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAv8RUNQAGsc13cAAAASIgASiNlKHFpjQw5bGpxaY0OAVA2x5IoTJQux8gAhADGAE=
+2026-12-12 05:09:49.197	PASO_FIN	generales	8	uaadetail	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAv8RUNQAGsc13cAAAASIgASiNlKHFpjQw5bGpxaY0OAVA2x5IoTJQux8gAhAAGAE=
+2026-12-12 01:19:38.259	TABLA_FIN	generales	openitemreference	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAAriUOAAAGscoXwAAAA6IgASiSmta+pjQwt/bevqY0OARAvRlI7DBQ1R4gAhACGAE=
+2026-12-12 01:19:38.210	PASO_FIN	generales	8	openitemreference	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAAriSlQwAGscoRUAAAA6IgASjXzsy+pjQw4pnWvqY0OARA6xNIwR9QvBMgAhADGAE=
+2026-12-12 01:05:21.599	PASO_FIN	generales	7	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAGFlMZgAGscndMAAAA5IgASi+9aG+pjQw6v2nvqY0OAlAvDNIuj5QxCcgAhACGAE=
+2026-12-12 01:05:21.598	TABLA_FIN	generales	stpo_insobjparticipationdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAGFlMZgAGscndMAAAA5IgASi+9aG+pjQw6v2nvqY0OAlAvDNIuj5QxCcgAhABGAE=
+2026-12-12 01:05:21.540	PASO_FIN	generales	7	stpo_insobjparticipationdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbQZc6gAGscnYwAAAA6IgASiK1pW+pjQwhPWhvqY0OAJAwgpIgh9Q/RIgAhABGAE=
+2026-12-12 01:00:20.359	TABLA_FIN	generales	stpo_policyparticipationdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAAriCDkQAGscnQIAAAA6IgASiHxI++pjQw19WVvqY0OANA9RRInDBQhB4gAhABGAE=
+2026-12-12 01:00:20.295	PASO_FIN	generales	7	stpo_policyparticipationdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq9etYcAAAAANncFTgAGscnGMAAAA3IgASj3rYO+pjQwx8OPvqY0OANAqw9Itx9QshMgAhACGAE=
+2026-12-12 00:46:05.354	PASO_FIN	satelites	7	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq+2cywAAAAAOmruSQAGscmT4AAAAsIgASiorNu9pjQwjt3evaY0OAZA+hxI+CFQ4BUgAhACGAE=
+2026-12-12 00:46:05.354	PASO_FIN	satelites	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq+2cywAAAAAOmruSQAGscmT4AAAAsIgASiorNu9pjQwjt3evaY0OAZA+hxI+CFQ4BUgAhADGAE=
+2026-12-12 00:46:05.225	PASO_FIN	satelites	7	stpo_insobjparticipationdco	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbP6s9gAGscmNkAAAA6IgASiutcy9pjQwqavbvaY0OANAsQ9I8B9Q6xMgAhACGAE=
+2026-12-11 22:42:52.575	TABLA_FIN	generales	stpo_insobjparticipation	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAArgCI5wAGscfVsAAAA6IgASifkJi6pjQwi5inuqY0OANA5RRI3y9Qxx0gAhABGAE=
+2026-12-11 22:42:52.523	PASO_FIN	generales	7	stpo_insobjparticipation	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAjiLtQwAGsce/4AAAA1IgASiq8JS6pjQw64+YuqY0OARAjxRIgCBQ+xMgAhADGAE=
+2026-12-11 22:37:29.520	TABLA_FIN	generales	stpo_policyparticipation	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq9etYcAAAAANkuE3QAGscfAoAAAA3IgASiutIS6pjQw8e+UuqY0OARA4RlI5jBQzh4gAhACGAE=
+2026-12-11 22:37:29.467	PASO_FIN	generales	7	stpo_policyparticipation	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbM0yHAAGscesUAAAA6IgASiRyIK6pjQw+7OEuqY0OARAkxRIliBQkRQgAhADGAE=
+2026-12-11 22:24:29.339	PASO_FIN	satelites	7	stte_thirdpartyaddressbook	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbMi6uwAGsceBMAAAA6IgASjaotK5pjQwm+XUuaY0OARA7xNIiSBQ3hMgAhADGAE=
+2026-12-11 22:23:48.058	PASO_FIN	satelites	7	direccion	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbMi6uwAGsceBMAAAA6IgASjaotK5pjQwm+XUuaY0OARA7xNIiSBQ3hMgAhABGAE=
+2026-12-11 22:23:46.079	TABLA_FIN	satelites	personanatural	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAjhwaCgAGscd+gAAAA1IgASifk9K5pjQwyqLSuaY0OARAkhxIjDhQmiMgAhACGAE=
+2026-12-11 22:23:46.028	PASO_FIN	satelites	7	personanatural	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq+2cywAAAAAOjGMHQAGscd/AAAAAsIgASiwz8u5pjQw7JLSuaY0OAZAzR1IgCFQ+xQgAhAFGAE=
+2026-12-11 22:20:54.116	TABLA_FIN	satelites	stte_thirdparty	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrAYwM8AAAAAGYMLrwAGscd1UAAAAfIgASjj08e5pjQw987LuaY0OARAxRlI1DBQvR4gAhACGAE=
+
+===== 8. Últimos 60 eventos del job (/aws-glue/jobs/output, Complete) =====
+2026-12-12 22:22:16.451	{"marcaTiempo": "2026-12-12T22:22:16.451368+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1276.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkDBJDwAGsdyO0AAAA1IgASij59PipjQwg4/m4qY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 22:17:16.451	{"marcaTiempo": "2026-12-12T22:17:16.451175+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1271.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkDBJDwAGsdyO0AAAA1IgASij59PipjQwg4/m4qY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 22:17:16.395	{"marcaTiempo": "2026-12-12T22:17:16.395170+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1271.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkC5E8QAGsdx60AAAA1IgASiKv8HipjQw6+bT4qY0OAJAxglI0xpQpBAgAhABGAE=
+2026-12-12 22:12:16.394	{"marcaTiempo": "2026-12-12T22:12:16.394972+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1266.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkC5E8QAGsdx60AAAA1IgASiKv8HipjQw6+bT4qY0OAJAxglI0xpQpBAgAhAAGAE=
+2026-12-12 22:12:16.340	{"marcaTiempo": "2026-12-12T22:12:16.340503+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1266.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHSrwwAAAAAAL0+XwAGsdxlwAAAAsIgASj0lq/ipjQw1L7B4qY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 22:07:16.340	{"marcaTiempo": "2026-12-12T22:07:16.340310+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1261.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHSrwwAAAAAAL0+XwAGsdxlwAAAAsIgASj0lq/ipjQw1L7B4qY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 22:07:16.278	{"marcaTiempo": "2026-12-12T22:07:16.278752+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1261.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbyD36gAGsdxU0AAAA6IgASjW7pzipjQwtpav4qY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 22:02:16.278	{"marcaTiempo": "2026-12-12T22:02:16.278559+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1256.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbyD36gAGsdxU0AAAA6IgASjW7pzipjQwtpav4qY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 22:02:16.224	{"marcaTiempo": "2026-12-12T22:02:16.224633+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1256.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkCjwEQAGsdxGIAAAA1IgASjAxoripjQwoO6c4qY0OAJAxglI0xpQpBAgAhABGAE=
+2026-12-12 21:57:16.224	{"marcaTiempo": "2026-12-12T21:57:16.224452+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1251.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkCjwEQAGsdxGIAAAA1IgASjAxoripjQwoO6c4qY0OAJAxglI0xpQpBAgAhAAGAE=
+2026-12-12 21:57:16.167	{"marcaTiempo": "2026-12-12T21:57:16.167966+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1251.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkCb+ygAGsdwygAAAA1IgASinnvjhpjQwh8aK4qY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 21:52:16.167	{"marcaTiempo": "2026-12-12T21:52:16.167770+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1246.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkCb+ygAGsdwygAAAA1IgASinnvjhpjQwh8aK4qY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 21:52:16.114	{"marcaTiempo": "2026-12-12T21:52:16.114941+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1246.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAAr0XKhQAGsdwfoAAAA6IgASiS9uXhpjQw8p344aY0OAJAxglI0hpQoxAgAhABGAE=
+2026-12-12 21:47:16.114	{"marcaTiempo": "2026-12-12T21:47:16.114747+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1241.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAAr0XKhQAGsdwfoAAAA6IgASiS9uXhpjQw8p344aY0OAJAxglI0hpQoxAgAhAAGAE=
+2026-12-12 21:47:16.035	{"marcaTiempo": "2026-12-12T21:47:16.035717+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1241.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAAr0R0TgAGsdwK4AAAA6IgASjjzdPhpjQww/Xl4aY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 21:42:16.035	{"marcaTiempo": "2026-12-12T21:42:16.035513+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1236.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAAr0R0TgAGsdwK4AAAA6IgASjjzdPhpjQww/Xl4aY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 21:42:15.979	{"marcaTiempo": "2026-12-12T21:42:15.979841+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1236.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAG8r6kwAGsdv4IAAAA5IgASjLpcHhpjQwq83T4aY0OAJAxglI0xpQpBAgAhABGAE=
+2026-12-12 21:37:15.979	{"marcaTiempo": "2026-12-12T21:37:15.979547+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1231.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAG8r6kwAGsdv4IAAAA5IgASjLpcHhpjQwq83T4aY0OAJAxglI0xpQpBAgAhAAGAE=
+2026-12-12 21:37:15.922	{"marcaTiempo": "2026-12-12T21:37:15.922798+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1231.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAG8aUDQAGsdvhkAAAA5IgASiy/a7hpjQwkqXB4aY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 21:32:15.922	{"marcaTiempo": "2026-12-12T21:32:15.922580+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1226.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAG8aUDQAGsdvhkAAAA5IgASiy/a7hpjQwkqXB4aY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 21:32:15.868	{"marcaTiempo": "2026-12-12T21:32:15.868905+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1226.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbxHTpgAGsdvPoAAAA6IgASic1ZzhpjQw/Pyu4aY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 21:27:15.868	{"marcaTiempo": "2026-12-12T21:27:15.868722+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1221.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbxHTpgAGsdvPoAAAA6IgASic1ZzhpjQw/Pyu4aY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 21:27:15.813	{"marcaTiempo": "2026-12-12T21:27:15.813362+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1221.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAG78WLAAGsdu8AAAAA5IgASiFrYrhpjQw5dSc4aY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 21:22:15.813	{"marcaTiempo": "2026-12-12T21:22:15.813159+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1216.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAG78WLAAGsdu8AAAAA5IgASiFrYrhpjQw5dSc4aY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 21:22:15.757	{"marcaTiempo": "2026-12-12T21:22:15.757098+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1216.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkBn78QAGsdurgAAAA1IgASjshPjgpjQwzayK4aY0OAJAxglI0hpQoxAgAhABGAE=
+2026-12-12 21:17:15.756	{"marcaTiempo": "2026-12-12T21:17:15.756899+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1211.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBqxmKsUAAAAAkBn78QAGsdurgAAAA1IgASjshPjgpjQwzayK4aY0OAJAxglI0hpQoxAgAhAAGAE=
+2026-12-12 21:17:15.703	{"marcaTiempo": "2026-12-12T21:17:15.703700+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1211.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHSrwwAAAAAAK2u7wAGsduawAAAAsIgASjX3OXgpjQwt4T44KY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 21:12:15.703	{"marcaTiempo": "2026-12-12T21:12:15.703503+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1206.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHSrwwAAAAAAK2u7wAGsduawAAAAsIgASjX3OXgpjQwt4T44KY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 21:12:15.644	{"marcaTiempo": "2026-12-12T21:12:15.644896+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1206.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbwmKUwAGsduGkAAAA6IgASi8tNPgpjQwnNzl4KY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 21:07:15.644	{"marcaTiempo": "2026-12-12T21:07:15.644701+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1201.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbwmKUwAGsduGkAAAA6IgASi8tNPgpjQwnNzl4KY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 21:07:15.593	{"marcaTiempo": "2026-12-12T21:07:15.593099+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1201.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAG7AfggAGsdtywAAAA5IgASiojMHgpjQwibTT4KY0OAJAxglI0hpQoxAgAhABGAE=
+2026-12-12 21:02:15.592	{"marcaTiempo": "2026-12-12T21:02:15.592895+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1196.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHECOkAAAAAG7AfggAGsdtywAAAA5IgASiojMHgpjQwibTT4KY0OAJAxglI0hpQoxAgAhAAGAE=
+2026-12-12 21:02:15.528	{"marcaTiempo": "2026-12-12T21:02:15.527986+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1196.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAweWBQQAGsdth8AAAASIgASiH5K7gpjQw6IvB4KY0OAJAxglI1RpQphAgAhABGAE=
+2026-12-12 20:57:15.527	{"marcaTiempo": "2026-12-12T20:57:15.527790+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1191.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAweWBQQAGsdth8AAAASIgASiH5K7gpjQw6IvB4KY0OAJAxglI1RpQphAgAhAAGAE=
+2026-12-12 20:57:15.433	{"marcaTiempo": "2026-12-12T20:57:15.433188+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1191.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbwKdfwAGsdtMEAAAA6IgASjIu5zgpjQwqeOu4KY0OAJAxglI0xpQpBAgAhABGAE=
+2026-12-12 20:52:15.432	{"marcaTiempo": "2026-12-12T20:52:15.432977+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1186.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbwKdfwAGsdtMEAAAA6IgASjIu5zgpjQwqeOu4KY0OAJAxglI0xpQpBAgAhAAGAE=
+2026-12-12 20:52:15.353	{"marcaTiempo": "2026-12-12T20:52:15.353880+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1186.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwd+77gAGsds8UAAAASIgASiZk4rgpjQw+bqc4KY0OAJAxglI0hpQoxAgAhABGAE=
+2026-12-12 20:47:15.353	{"marcaTiempo": "2026-12-12T20:47:15.353652+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1181.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwd+77gAGsds8UAAAASIgASiZk4rgpjQw+bqc4KY0OAJAxglI0hpQoxAgAhAAGAE=
+2026-12-12 20:47:15.295	{"marcaTiempo": "2026-12-12T20:47:15.295953+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1181.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHSrwwAAAAAAKUNhwAGsdsp4AAAAsIgASj/6vffpjQw35KK4KY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 20:42:15.295	{"marcaTiempo": "2026-12-12T20:42:15.295700+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1176.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHSrwwAAAAAAKUNhwAGsdsp4AAAAsIgASj/6vffpjQw35KK4KY0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 20:42:15.234	{"marcaTiempo": "2026-12-12T20:42:15.234540+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1176.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHSrwwAAAAAAKNbJgAGsdsTUAAAAsIgASjiwuXfpjQwwur336Y0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 20:37:15.234	{"marcaTiempo": "2026-12-12T20:37:15.234279+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1171.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrHSrwwAAAAAAKNbJgAGsdsTUAAAAsIgASjiwuXfpjQwwur336Y0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 20:37:15.173	{"marcaTiempo": "2026-12-12T20:37:15.173592+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1171.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrAYwM8AAAAAGqtKQQAGsdsEsAAAAfIgASjFmtPfpjQwpcLl36Y0OAJAxglI0BpQoRAgAhABGAE=
+2026-12-12 20:32:15.173	{"marcaTiempo": "2026-12-12T20:32:15.173373+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1166.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrAYwM8AAAAAGqtKQQAGsdsEsAAAAfIgASjFmtPfpjQwpcLl36Y0OAJAxglI0BpQoRAgAhAAGAE=
+2026-12-12 20:32:15.107	{"marcaTiempo": "2026-12-12T20:32:15.107075+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1166.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAArzKMdQAGsdrzsAAAA6IgASii8sDfpjQwg5rT36Y0OAJAxglI0xpQpBAgAhABGAE=
+2026-12-12 20:27:15.106	{"marcaTiempo": "2026-12-12T20:27:15.106876+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1161.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAArzKMdQAGsdrzsAAAA6IgASii8sDfpjQwg5rT36Y0OAJAxglI0xpQpBAgAhAAGAE=
+2026-12-12 20:27:15.050	{"marcaTiempo": "2026-12-12T20:27:15.050261+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1161.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbvXeYwAGsdrcsAAAA6IgASiKyq7fpjQw6vHA36Y0OAJAxglI1RpQphAgAhABGAE=
+2026-12-12 20:22:15.050	{"marcaTiempo": "2026-12-12T20:22:15.049997+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1156.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq6yOOoAAAABbvXeYwAGsdrcsAAAA6IgASiKyq7fpjQw6vHA36Y0OAJAxglI1RpQphAgAhAAGAE=
+2026-12-12 20:22:14.991	{"marcaTiempo": "2026-12-12T20:22:14.991035+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1156.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrAYwM8AAAAAGqedhQAGsdrIkAAAAfIgASjuoZzfpjQwz8mu36Y0OAJAxglI0xpQpBAgAhABGAE=
+2026-12-12 20:17:14.990	{"marcaTiempo": "2026-12-12T20:17:14.990803+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1151.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrAYwM8AAAAAGqedhQAGsdrIkAAAAfIgASjuoZzfpjQwz8mu36Y0OAJAxglI0xpQpBAgAhAAGAE=
+2026-12-12 20:17:14.932	{"marcaTiempo": "2026-12-12T20:17:14.932823+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1151.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwcv4DwAGsdq8kAAAASIgASjU+YnfpjQwtKGc36Y0OAJAxglI0hpQoxAgAhABGAE=
+2026-12-12 20:12:14.932	{"marcaTiempo": "2026-12-12T20:12:14.932576+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1146.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwcv4DwAGsdq8kAAAASIgASjU+YnfpjQwtKGc36Y0OAJAxglI0hpQoxAgAhAAGAE=
+2026-12-12 20:12:14.878	{"marcaTiempo": "2026-12-12T20:12:14.878952+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1146.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAAry3MhwAGsdqoYAAAA6IgASi+0ffepjQwnvmJ36Y0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 20:07:14.878	{"marcaTiempo": "2026-12-12T20:07:14.878744+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1141.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBrATUwoAAAAAry3MhwAGsdqoYAAAA6IgASi+0ffepjQwnvmJ36Y0OAJAxglI0RpQohAgAhAAGAE=
+2026-12-12 20:07:14.830	{"marcaTiempo": "2026-12-12T20:07:14.830056+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1141.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwcYopgAGsdqW8AAAASIgASitqeXepjQwjtH33qY0OAJAxglI1BpQpRAgAhABGAE=
+2026-12-12 20:02:14.829	{"marcaTiempo": "2026-12-12T20:02:14.829850+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1136.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwcYopgAGsdqW8AAAASIgASitqeXepjQwjtH33qY0OAJAxglI1BpQpRAgAhAAGAE=
+2026-12-12 20:02:14.771	{"marcaTiempo": "2026-12-12T20:02:14.771585+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1136.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwcKsjQAGsdqAcAAAASIgASiTgdPepjQw86jl3qY0OAJAxglI1xpQqBAgAhABGAE=
+2026-12-12 19:57:14.771	{"marcaTiempo": "2026-12-12T19:57:14.771382+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1131.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwcKsjQAGsdqAcAAAASIgASiTgdPepjQw86jl3qY0OAJAxglI1xpQqBAgAhAAGAE=
+2026-12-12 19:57:14.701	{"marcaTiempo": "2026-12-12T19:57:14.701125+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "thirdpartymovementpolicy", "minutos_leyendo": 1131.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwcBitAAGsdpxYAAAASIgASjs2MDepjQwzYDT3qY0OAJAxglI0RpQohAgAhABGAE=
+2026-12-12 19:52:14.700	{"marcaTiempo": "2026-12-12T19:52:14.700920+00:00", "nivel": "INFO", "mensaje": "TABLA_EN_CURSO", "esquema": "niif17-log/1", "funcion": "niif-dev-extraccion-estandar-emisiones", "ambiente": "dev", "request_id": "jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27", "malla": "EMISIONES", "etapa": "extraccion", "ejecucion_id": "EMISIONES-202606-20261211T202657Z-80cd009e42fa", "periodo_negocio": "202606", "lote_cargue_id": 20261211202607, "evento": "TABLA_EN_CURSO", "caso": "generales", "fase": 8, "tabla_relativa": "openitem", "minutos_leyendo": 1126.9}	CqABCmUKIjUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9vdXRwdXQQABokNTE4ZTU4ODEtNmVjOS00MmQ2LTk5YWItYTI1MzZjNGU2M2JmIg4I0L2jtqY0ELfyiuOmNEDAsem3lzJIABI1GhgCBq8cfrIAAAAAwcBitAAGsdpxYAAAASIgASjs2MDepjQwzYDT3qY0OAJAxglI0RpQohAgAhAAGAE=
+
+===== 9. Últimas 60 líneas de error del driver y ejecutores (Spark, JDBC) (/aws-glue/jobs/error, Complete) =====
+2026-12-12 21:21:58.519	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 21:21:58,460 INFO [Executor task launch worker for task 0.0 in stage 354.0 (TID 2433)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1507 spilling sort data of 11.8 GiB to disk (14  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB+zdQAAAAAq66dAAAax26rAAAADUiABKKrjhuGmNDD3pYnhpjQ4B0DAD0jiEFCLCyACEAYYAQ==
+2026-12-12 20:25:19.137	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-ba590097880b2078a2bb9bd9e63aedf86a1ba1fa	2026-12-12 20:25:19,081 INFO [Executor task launch worker for task 0.0 in stage 355.0 (TID 2434)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1506 spilling sort data of 11.8 GiB to disk (13  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAzvj51AAax2tUgAAAA4iABKJaatN+mNDCh6LnfpjQ4BkCWDUiREFC6CiACEAUYAQ==
+2026-12-12 18:50:47.539	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 18:50:47,481 INFO [Executor task launch worker for task 0.0 in stage 354.0 (TID 2433)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1507 spilling sort data of 11.8 GiB to disk (13  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB/HdwAAAAAwJlbjAAax2XKwAAACciABKNb729ymNDDz0t/cpjQ4BkCWDUiREFC6CiACEAUYAQ==
+2026-12-12 17:38:10.493	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-ba590097880b2078a2bb9bd9e63aedf86a1ba1fa	2026-12-12 17:38:10,432 INFO [Executor task launch worker for task 0.0 in stage 355.0 (TID 2434)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1506 spilling sort data of 11.8 GiB to disk (12  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGrTdpjgAAAAFTqkfpAAax2GFAAAAD4iABKPrQ0NqmNDCrlNbapjQ4DUDsGkjuEVCXDCACEAUYAQ==
+2026-12-12 16:13:48.691	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 16:13:48,633 INFO [Executor task launch worker for task 0.0 in stage 354.0 (TID 2433)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1507 spilling sort data of 11.8 GiB to disk (12  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGr3eLpQAAAADi+q9xAAax1yogAAAHUiABKNrWoNimNDD5mabYpjQ4FEDCKEjRElD6DCACEAUYAQ==
+2026-12-12 14:48:00.801	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-ba590097880b2078a2bb9bd9e63aedf86a1ba1fa	2026-12-12 14:48:00,745 INFO [Executor task launch worker for task 0.0 in stage 355.0 (TID 2434)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1506 spilling sort data of 11.8 GiB to disk (11  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB/HdwAAAAAvxoosAAax1eeAAAACciABKKHI5tWmNDDozOfVpjQ4B0DAD0jzEFCcCyACEAAYAQ==
+2026-12-12 13:35:55.607	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 13:35:55,550 INFO [Executor task launch worker for task 0.0 in stage 354.0 (TID 2433)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1507 spilling sort data of 11.8 GiB to disk (11  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB/HdwAAAAAvqrDdAAax1NpgAAACciABKNfJ3tOmNDDXyd7TpjQ4AUCJAkilDFDPBiACEAAYAQ==
+2026-12-12 11:57:40.081	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-ba590097880b2078a2bb9bd9e63aedf86a1ba1fa	2026-12-12 11:57:40,025 INFO [Executor task launch worker for task 0.0 in stage 355.0 (TID 2434)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1506 spilling sort data of 11.8 GiB to disk (10  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB+zdQAAAAAqGbOqAAax02oQAAADUiABKPHe9tCmNDDx3vbQpjQ4AUCJAkimDFDQBiACEAAYAQ==
+2026-12-12 10:58:51.971	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 10:58:51,917 INFO [Executor task launch worker for task 0.0 in stage 354.0 (TID 2433)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1507 spilling sort data of 11.8 GiB to disk (10  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHXghTAAax0oegAAADUiABKMOzn8+mNDDDs5/PpjQ4AUCJAkioDFDSBiACEAAYAQ==
+2026-12-12 09:45:46.197	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 09:45:46,196 ERROR [spark-listener-group-shared] glueexceptionanalysis.GlueExceptionAnalysisListener (Logging.scala:logError(9)): [Glue Exception Analysis] {"Event":"GlueExceptionAnalysisJobFailed","Timestamp":1797068746196,"Failure Reason":"JobFailed(org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 407.0 failed 4 times, most recent failure: Lost task 0.3 in stage 407.0 (TID 2616) (10.156.220.146 executor 2): java.sql.SQLRecoverableException: IO Error: Socket read timed out","Stack Trace":[{"Declaring Class":"org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 407.0 failed 4 times, most recent failure: Lost task 0.3 in stage 407.0 (TID 2616) (10.156.220.146 executor 2): java.sql.SQLRecoverableException: IO Error: Socket read timed out","Method Name":"TopLevelFailedReason","File Name":"TopLevelFailedReason","Line Number":-1},{"Declaring Class":"oracle.jdbc.driver.T4CPreparedStatement","Method Name":"executeForDescribe","File Name":"T4CPreparedStatement.java","Line Number":949},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"prepareDefineBufferAndExecute","File Name":"OracleStatement.java","Line Number":1171},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"executeMaybeDescribe","File Name":"OracleStatement.java","Line Number":1100},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"executeSQLSelect","File Name":"OracleStatement.java","Line Number":1425},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"doExecuteWithTimeout","File Name":"OracleStatement.java","Line Number":1308},{"Declaring Class":"oracle.jdbc.driver.OraclePreparedStatement","Method Name":"executeInternal","File Name":"OraclePreparedStatement.java","Line Number":3745},{"Declaring Class":"oracle.jdbc.driver.OraclePreparedStatement","Method Name":"executeQuery","File Name":"OraclePreparedStatement.java","Line Number":3854},{"Declaring Class":"oracle.jdbc.driver.OraclePreparedStatementWrapper","Method Name":"executeQuery","File Name":"OraclePreparedStatementWrapper.java","Line Number":1097},{"Declaring Class":"org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD","Method Name":"compute","File Name":"JDBCRDD.scala","Line Number":314},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.rdd.MapPartitionsRDD","Method Name":"compute","File Name":"MapPartitionsRDD.scala","Line Number":52},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.rdd.MapPartitionsRDD","Method Name":"compute","File Name":"MapPartitionsRDD.scala","Line Number":52},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.rdd.MapPartitionsRDD","Method Name":"compute","File Name":"MapPartitionsRDD.scala","Line Number":52},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.shuffle.ShuffleWriteProcessor","Method Name":"write","File Name":"ShuffleWriteProcessor.scala","Line Number":59},{"Declaring Class":"org.apache.spark.scheduler.ShuffleMapTask","Method Name":"runTask","File Name":"ShuffleMapTask.scala","Line Number":99},{"Declaring Class":"org.apache.spark.scheduler.ShuffleMapTask","Method Name":"runTask","File Name":"ShuffleMapTask.scala","Line Number":52},{"Declaring Class":"org.apache.spark.scheduler.Task","Method Name":"run","File Name":"Task.scala","Line Number":138},{"Declaring Class":"org.apache.spark.executor.Executor$TaskRunner","Method Name":"$anonfun$run$3","File Name":"Executor.scala","Line Number":548},{"Declaring Class":"org.apache.spark.util.Utils$","Method Name":"tryWithSafeFinally","File Name":"Utils.scala","Line Number":1516},{"Declaring Class":"org.apache.spark.executor.Executor$TaskRunner","Method Name":"run","File Name":"Executor.scala","Line Number":551},{"Declaring Class":"java.util.concurrent.ThreadPoolExecutor","Method Name":"runWorker","File Name":"ThreadPoolExecutor.java","Line Number":1149},{"Declaring Class":"java.util.concurrent.ThreadPoolExecutor$Worker","Method Name":"run","File Name":"ThreadPoolExecutor.java","Line Number":624},{"Declaring Class":"java.lang.Thread","Method Name":"run","File Name":"Thread.java","Line Number":750},{"Declaring Class":" oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out","Method Name":"CausedBy","File Name":"CausedBy","Line Number":-1},{"Declaring Class":"oracle.net.nt.TimeoutSocketChannel","Method Name":"handleInterrupt","File Name":"TimeoutSocketChannel.java","Line Number":543},{"Declaring Class":"oracle.net.nt.TimeoutSocketChannel","Method Name":"read","File Name":"TimeoutSocketChannel.java","Line Number":419},{"Declaring Class":"oracle.net.ns.NSProtocolNIO","Method Name":"doSocketRead","File Name":"NSProtocolNIO.java","Line Number":1118},{"Declaring Class":"oracle.net.ns.NIOPacket","Method Name":"readHeader","File Name":"NIOPacket.java","Line Number":266},{"Declaring Class":"oracle.net.ns.NIOPacket","Method Name":"readPacketFromSocketChannel","File Name":"NIOPacket.java","Line Number":198},{"Declaring Class":"oracle.net.ns.NIOPacket","Method Name":"readFromSocketChannel","File Name":"NIOPacket.java","Line Number":140},{"Declaring Class":"oracle.net.ns.NIOPacket","Method Name":"readFromSocketChannel","File Name":"NIOPacket.java","Line Number":113},{"Declaring Class":"oracle.net.ns.NIONSDataChannel","Method Name":"readDataFromSocketChannel","File Name":"NIONSDataChannel.java","Line Number":97},{"Declaring Class":"oracle.jdbc.driver.T4CMAREngineNIO","Method Name":"prepareForUnmarshall","File Name":"T4CMAREngineNIO.java","Line Number":833},{"Declaring Class":"oracle.jdbc.driver.T4CMAREngineNIO","Method Name":"unmarshalUB1","File Name":"T4CMAREngineNIO.java","Line Number":486},{"Declaring Class":"oracle.jdbc.driver.T4CTTIfun","Method Name":"receive","File Name":"T4CTTIfun.java","Line Number":621},{"Declaring Class":"oracle.jdbc.driver.T4CTTIfun","Method Name":"doRPC","File Name":"T4CTTIfun.java","Line Number":298},{"Declaring Class":"oracle.jdbc.driver.T4C8Oall","Method Name":"doOALL","File Name":"T4C8Oall.java","Line Number":497},{"Declaring Class":"oracle.jdbc.driver.T4CPreparedStatement","Method Name":"doOall8","File Name":"T4CPreparedStatement.java","Line Number":151},{"Declaring Class":"oracle.jdbc.driver.T4CPreparedStatement","Method Name":"executeForDescribe","File Name":"T4CPreparedStatement.java","Line Number":936}],"Job Id":269,"Job Result":"JobFailed","Failed Stage Id":407}
+	CqABCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjYaGAIGsB/HdwAAAAAvVI5jAAax0XswAAACciABKJbbk82mNDDV25PNpjQ4CUDD5gJI9ilQoCQgAhAIGAE=
+2026-12-12 09:45:46.194	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 09:45:46,139 ERROR [spark-listener-group-shared] glueexceptionanalysis.GlueExceptionAnalysisListener (Logging.scala:logError(9)): [Glue Exception Analysis] {"Event":"GlueExceptionAnalysisStageFailed","Timestamp":1797068746135,"Failure Reason":"Job aborted due to stage failure: Task 0 in stage 407.0 failed 4 times, most recent failure: Lost task 0.3 in stage 407.0 (TID 2616) (10.156.220.146 executor 2): java.sql.SQLRecoverableException: IO Error: Socket read timed out","Stack Trace":[{"Declaring Class":"oracle.jdbc.driver.T4CPreparedStatement","Method Name":"executeForDescribe","File Name":"T4CPreparedStatement.java","Line Number":949},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"prepareDefineBufferAndExecute","File Name":"OracleStatement.java","Line Number":1171},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"executeMaybeDescribe","File Name":"OracleStatement.java","Line Number":1100},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"executeSQLSelect","File Name":"OracleStatement.java","Line Number":1425},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"doExecuteWithTimeout","File Name":"OracleStatement.java","Line Number":1308},{"Declaring Class":"oracle.jdbc.driver.OraclePreparedStatement","Method Name":"executeInternal","File Name":"OraclePreparedStatement.java","Line Number":3745},{"Declaring Class":"oracle.jdbc.driver.OraclePreparedStatement","Method Name":"executeQuery","File Name":"OraclePreparedStatement.java","Line Number":3854},{"Declaring Class":"oracle.jdbc.driver.OraclePreparedStatementWrapper","Method Name":"executeQuery","File Name":"OraclePreparedStatementWrapper.java","Line Number":1097},{"Declaring Class":"org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD","Method Name":"compute","File Name":"JDBCRDD.scala","Line Number":314},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.rdd.MapPartitionsRDD","Method Name":"compute","File Name":"MapPartitionsRDD.scala","Line Number":52},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.rdd.MapPartitionsRDD","Method Name":"compute","File Name":"MapPartitionsRDD.scala","Line Number":52},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.rdd.MapPartitionsRDD","Method Name":"compute","File Name":"MapPartitionsRDD.scala","Line Number":52},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.shuffle.ShuffleWriteProcessor","Method Name":"write","File Name":"ShuffleWriteProcessor.scala","Line Number":59},{"Declaring Class":"org.apache.spark.scheduler.ShuffleMapTask","Method Name":"runTask","File Name":"ShuffleMapTask.scala","Line Number":99},{"Declaring Class":"org.apache.spark.scheduler.ShuffleMapTask","Method Name":"runTask","File Name":"ShuffleMapTask.scala","Line Number":52},{"Declaring Class":"org.apache.spark.scheduler.Task","Method Name":"run","File Name":"Task.scala","Line Number":138},{"Declaring Class":"org.apache.spark.executor.Executor$TaskRunner","Method Name":"$anonfun$run$3","File Name":"Executor.scala","Line Number":548},{"Declaring Class":"org.apache.spark.util.Utils$","Method Name":"tryWithSafeFinally","File Name":"Utils.scala","Line Number":1516},{"Declaring Class":"org.apache.spark.executor.Executor$TaskRunner","Method Name":"run","File Name":"Executor.scala","Line Number":551},{"Declaring Class":"java.util.concurrent.ThreadPoolExecutor","Method Name":"runWorker","File Name":"ThreadPoolExecutor.java","Line Number":1149},{"Declaring Class":"java.util.concurrent.ThreadPoolExecutor$Worker","Method Name":"run","File Name":"ThreadPoolExecutor.java","Line Number":624},{"Declaring Class":"java.lang.Thread","Method Name":"run","File Name":"Thread.java","Line Number":750},{"Declaring Class":" oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out","Method Name":"CausedBy","File Name":"CausedBy","Line Number":-1},{"Declaring Class":"oracle.net.nt.TimeoutSocketChannel","Method Name":"handleInterrupt","File Name":"TimeoutSocketChannel.java","Line Number":543},{"Declaring Class":"oracle.net.nt.TimeoutSocketChannel","Method Name":"read","File Name":"TimeoutSocketChannel.java","Line Number":419},{"Declaring Class":"oracle.net.ns.NSProtocolNIO","Method Name":"doSocketRead","File Name":"NSProtocolNIO.java","Line Number":1118},{"Declaring Class":"oracle.net.ns.NIOPacket","Method Name":"readHeader","File Name":"NIOPacket.java","Line Number":266},{"Declaring Class":"oracle.net.ns.NIOPacket","Method Name":"readPacketFromSocketChannel","File Name":"NIOPacket.java","Line Number":198},{"Declaring Class":"oracle.net.ns.NIOPacket","Method Name":"readFromSocketChannel","File Name":"NIOPacket.java","Line Number":140},{"Declaring Class":"oracle.net.ns.NIOPacket","Method Name":"readFromSocketChannel","File Name":"NIOPacket.java","Line Number":113},{"Declaring Class":"oracle.net.ns.NIONSDataChannel","Method Name":"readDataFromSocketChannel","File Name":"NIONSDataChannel.java","Line Number":97},{"Declaring Class":"oracle.jdbc.driver.T4CMAREngineNIO","Method Name":"prepareForUnmarshall","File Name":"T4CMAREngineNIO.java","Line Number":833},{"Declaring Class":"oracle.jdbc.driver.T4CMAREngineNIO","Method Name":"unmarshalUB1","File Name":"T4CMAREngineNIO.java","Line Number":486},{"Declaring Class":"oracle.jdbc.driver.T4CTTIfun","Method Name":"receive","File Name":"T4CTTIfun.java","Line Number":621},{"Declaring Class":"oracle.jdbc.driver.T4CTTIfun","Method Name":"doRPC","File Name":"T4CTTIfun.java","Line Number":298},{"Declaring Class":"oracle.jdbc.driver.T4C8Oall","Method Name":"doOALL","File Name":"T4C8Oall.java","Line Number":497},{"Declaring Class":"oracle.jdbc.driver.T4CPreparedStatement","Method Name":"doOall8","File Name":"T4CPreparedStatement.java","Line Number":151},{"Declaring Class":"oracle.jdbc.driver.T4CPreparedStatement","Method Name":"executeForDescribe","File Name":"T4CPreparedStatement.java","Line Number":936}],"Stage ID":407,"Stage Attempt ID":0,"Number of Tasks":4}
+	CqABCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjYaGAIGsB/HdwAAAAAvVI5jAAax0XswAAACciABKJbbk82mNDDV25PNpjQ4CUDD5gJI9ilQoCQgAhAHGAE=
+2026-12-12 09:45:46.145	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 09:45:46,137 ERROR [Thread-53] datasources.FileFormatWriter (Logging.scala:logError(98)): Aborting job 9b1c3ec8-fdda-4067-aa0e-dbef0954bd2a.
+org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 407.0 failed 4 times, most recent failure: Lost task 0.3 in stage 407.0 (TID 2616) (10.156.220.146 executor 2): java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949)
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171)
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100)
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425)
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854)
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097)
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52)
+	at org.apache.spark.scheduler.Task.run(Task.scala:138)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543)
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419)
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118)
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266)
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113)
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97)
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833)
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486)
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621)
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298)
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497)
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151)
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936)
+	... 29 more
+
+Driver stacktrace:
+	at org.apache.spark.scheduler.DAGScheduler.failJobAndIndependentStages(DAGScheduler.scala:2863) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:2799) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:2798) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at scala.collection.mutable.ResizableArray.foreach(ResizableArray.scala:62) ~[scala-library-2.12.15.jar:?]
+	at scala.collection.mutable.ResizableArray.foreach$(ResizableArray.scala:55) ~[scala-library-2.12.15.jar:?]
+	at scala.collection.mutable.ArrayBuffer.foreach(ArrayBuffer.scala:49) ~[scala-library-2.12.15.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:2798) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1239) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1239) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at scala.Option.foreach(Option.scala:407) ~[scala-library-2.12.15.jar:?]
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1239) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3051) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2993) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:2982) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:49) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.adaptive.AdaptiveExecutor.checkNoFailures(AdaptiveExecutor.scala:154) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.adaptive.AdaptiveExecutor.doRun(AdaptiveExecutor.scala:88) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.adaptive.AdaptiveExecutor.tryRunningAndGetFuture(AdaptiveExecutor.scala:66) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.adaptive.AdaptiveExecutor.execute(AdaptiveExecutor.scala:57) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.$anonfun$getFinalPhysicalPlan$1(AdaptiveSparkPlanExec.scala:237) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.getFinalPhysicalPlan(AdaptiveSparkPlanExec.scala:236) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.withFinalPlanUpdate(AdaptiveSparkPlanExec.scala:505) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.adaptive.AdaptiveSparkPlanExec.doExecute(AdaptiveSparkPlanExec.scala:491) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SparkPlan.$anonfun$execute$1(SparkPlan.scala:213) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SparkPlan.$anonfun$executeQuery$1(SparkPlan.scala:251) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SparkPlan.executeQuery(SparkPlan.scala:248) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SparkPlan.execute(SparkPlan.scala:209) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.FileFormatWriter$.write(FileFormatWriter.scala:213) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.InsertIntoHadoopFsRelationCommand.run(InsertIntoHadoopFsRelationCommand.scala:193) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.command.DataWritingCommandExec.sideEffectResult$lzycompute(commands.scala:113) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.command.DataWritingCommandExec.sideEffectResult(commands.scala:111) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.command.DataWritingCommandExec.executeCollect(commands.scala:125) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.$anonfun$applyOrElse$1(QueryExecution.scala:103) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.QueryPlanningTracker$.withTracker(QueryPlanningTracker.scala:107) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SQLExecution$.withTracker(SQLExecution.scala:224) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SQLExecution$.executeQuery$1(SQLExecution.scala:114) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$7(SQLExecution.scala:139) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.QueryPlanningTracker$.withTracker(QueryPlanningTracker.scala:107) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SQLExecution$.withTracker(SQLExecution.scala:224) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$6(SQLExecution.scala:139) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:245) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$1(SQLExecution.scala:138) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:68) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:100) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:96) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$transformDownWithPruning$1(TreeNode.scala:615) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.trees.CurrentOrigin$.withOrigin(TreeNode.scala:177) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:615) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:30) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:267) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:263) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:30) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:30) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:591) ~[spark-catalyst_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:96) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.QueryExecution.commandExecuted$lzycompute(QueryExecution.scala:83) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:81) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.QueryExecution.assertCommandExecuted(QueryExecution.scala:124) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.DataFrameWriter.runCommand(DataFrameWriter.scala:860) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.DataFrameWriter.saveToV1Source(DataFrameWriter.scala:390) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.DataFrameWriter.saveInternal(DataFrameWriter.scala:363) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.DataFrameWriter.save(DataFrameWriter.scala:239) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at sun.reflect.GeneratedMethodAccessor321.invoke(Unknown Source) ~[?:?]
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:1.8.0_472]
+	at java.lang.reflect.Method.invoke(Method.java:498) ~[?:1.8.0_472]
+	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244) ~[py4j-0.10.9.5.jar:?]
+	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:357) ~[py4j-0.10.9.5.jar:?]
+	at py4j.Gateway.invoke(Gateway.java:282) ~[py4j-0.10.9.5.jar:?]
+	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132) ~[py4j-0.10.9.5.jar:?]
+	at py4j.commands.CallCommand.execute(CallCommand.java:79) ~[py4j-0.10.9.5.jar:?]
+	at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182) ~[py4j-0.10.9.5.jar:?]
+	at py4j.ClientServerConnection.run(ClientServerConnection.java:106) ~[py4j-0.10.9.5.jar:?]
+	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+Caused by: java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:138) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	... 1 more
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:138) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	... 1 more
+	CqABCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjYaGAIGsB/HdwAAAAAvVI5jAAax0XswAAACciABKJbbk82mNDDV25PNpjQ4CUDD5gJI9ilQoCQgAhAFGAE=
+2026-12-12 09:45:46.136	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 09:45:46,135 INFO [dag-scheduler-event-loop] scheduler.TaskSchedulerImpl (Logging.scala:logInfo(61)): Killing all running tasks in stage 407: Stage cancelled
+2026-12-12 09:45:46,135 INFO [dag-scheduler-event-loop] scheduler.DAGScheduler (Logging.scala:logInfo(61)): ShuffleMapStage 407 (save at <unknown>:0) failed in 14404.085 s due to Job aborted due to stage failure: Task 0 in stage 407.0 failed 4 times, most recent failure: Lost task 0.3 in stage 407.0 (TID 2616) (10.156.220.146 executor 2): java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949)
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171)
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100)
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425)
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854)
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097)
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52)
+	at org.apache.spark.scheduler.Task.run(Task.scala:138)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543)
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419)
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118)
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266)
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113)
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97)
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833)
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486)
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621)
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298)
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497)
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151)
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936)
+	... 29 more
+
+Driver stacktrace:
+	CqABCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjYaGAIGsB/HdwAAAAAvVI5jAAax0XswAAACciABKJbbk82mNDDV25PNpjQ4CUDD5gJI9ilQoCQgAhAEGAE=
+2026-12-12 09:45:46.135	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 09:45:46,134 ERROR [task-result-getter-3] scheduler.TaskSetManager (Logging.scala:logError(77)): Task 0 in stage 407.0 failed 4 times; aborting job
+	CqABCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjYaGAIGsB/HdwAAAAAvVI5jAAax0XswAAACciABKJbbk82mNDDV25PNpjQ4CUDD5gJI9ilQoCQgAhABGAE=
+2026-12-12 09:45:46.135	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 09:45:46,135 INFO [dag-scheduler-event-loop] scheduler.TaskSchedulerImpl (Logging.scala:logInfo(61)): Cancelling stage 407
+	CqABCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjYaGAIGsB/HdwAAAAAvVI5jAAax0XswAAACciABKJbbk82mNDDV25PNpjQ4CUDD5gJI9ilQoCQgAhADGAE=
+2026-12-12 09:45:46.134	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 09:45:46,078 WARN [task-result-getter-3] scheduler.TaskSetManager (Logging.scala:logWarning(73)): Lost task 0.3 in stage 407.0 (TID 2616) (10.156.220.146 executor 2): java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949)
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171)
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100)
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425)
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854)
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097)
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52)
+	at org.apache.spark.scheduler.Task.run(Task.scala:138)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543)
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419)
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118)
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266)
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113)
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97)
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833)
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486)
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621)
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298)
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497)
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151)
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936)
+	... 29 more
+
+	CqABCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjYaGAIGsB/HdwAAAAAvVI5jAAax0XswAAACciABKJbbk82mNDDV25PNpjQ4CUDD5gJI9ilQoCQgAhAAGAE=
+2026-12-12 09:45:46.061	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 09:45:46,060 ERROR [Executor task launch worker for task 0.3 in stage 407.0 (TID 2616)] executor.Executor (Logging.scala:logError(98)): Exception in task 0.3 in stage 407.0 (TID 2616)
+java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:138) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	... 29 more
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHR9AfAAax0XkAAAADUiABKKr5kc2mNDDN2pPNpjQ4CUCxUUiCGlCrFCACEAgYAQ==
+2026-12-12 09:45:46.057	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 09:45:46,055 INFO [Executor task launch worker for task 0.3 in stage 407.0 (TID 2616)] jdbc.JDBCRDD (Logging.scala:logInfo(61)): closed connection
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHR9AfAAax0XkAAAADUiABKKr5kc2mNDDN2pPNpjQ4CUCxUUiCGlCrFCACEAcYAQ==
+2026-12-12 09:45:46.056	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 09:45:45,984 WARN [Executor task launch worker for task 0.3 in stage 407.0 (TID 2616)] jdbc.JDBCRDD (Logging.scala:logWarning(94)): Exception closing statement
+java.sql.SQLRecoverableException: Closed Connection
+	at oracle.jdbc.driver.PhysicalConnection.requireOpenConnection(PhysicalConnection.java:11385) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.PhysicalConnection.needLine(PhysicalConnection.java:4056) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.closeOrCache(OracleStatement.java:1828) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.close(OracleStatement.java:1811) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatementWrapper.close(OracleStatementWrapper.java:146) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.close(OraclePreparedStatementWrapper.java:110) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.close$1(JDBCRDD.scala:246) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.$anonfun$compute$6(JDBCRDD.scala:269) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.$anonfun$compute$6$adapted(JDBCRDD.scala:269) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContext$$anon$1.onTaskCompletion(TaskContext.scala:131) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1$adapted(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.invokeListeners(TaskContextImpl.scala:198) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.invokeTaskCompletionListeners(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.markTaskCompleted(TaskContextImpl.scala:136) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:148) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHR9AfAAax0XkAAAADUiABKKr5kc2mNDDN2pPNpjQ4CUCxUUiCGlCrFCACEAYYAQ==
+2026-12-12 09:00:02.917	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-ba590097880b2078a2bb9bd9e63aedf86a1ba1fa	2026-12-12 09:00:02,861 INFO [Executor task launch worker for task 0.0 in stage 355.0 (TID 2434)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1506 spilling sort data of 11.8 GiB to disk (9  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHOWQcAAax0MwgAAADUiABKOWj7MumNDDlo+zLpjQ4AUCIAkinDFDRBiACEAAYAQ==
+2026-12-12 08:45:45.120	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 08:45:45,119 INFO [Executor task launch worker for task 0.3 in stage 407.0 (TID 2616)] executor.Executor (Logging.scala:logInfo(61)): Running task 0.3 in stage 407.0 (TID 2616)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB/HdwAAAAAvPh+cAAax0JUAAAACciABKJ/2t8umNDCg9rfLpjQ4AkCHA0iSDVC8ByACEAEYAQ==
+2026-12-12 08:45:45.059	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 08:45:45,058 INFO [dispatcher-CoarseGrainedScheduler] scheduler.TaskSetManager (Logging.scala:logInfo(61)): Starting task 0.3 in stage 407.0 (TID 2616) (10.156.220.146, executor 2, partition 0, PROCESS_LOCAL, 4353 bytes) taskResourceAssignments Map()
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsJwj3QAAAACWfSneAAax0JoAAAAD0iABKKT1t8umNDDj9bfLpjQ4BUDrY0jiGVCLFCACEAQYAQ==
+2026-12-12 08:45:45.058	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 08:45:45,000 WARN [task-result-getter-0] scheduler.TaskSetManager (Logging.scala:logWarning(73)): Lost task 0.2 in stage 407.0 (TID 2615) (10.156.221.64 executor 7): java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949)
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171)
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100)
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425)
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854)
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097)
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52)
+	at org.apache.spark.scheduler.Task.run(Task.scala:138)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543)
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419)
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118)
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266)
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113)
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97)
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833)
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486)
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621)
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298)
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497)
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151)
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936)
+	... 29 more
+
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsJwj3QAAAACWfSneAAax0JoAAAAD0iABKKT1t8umNDDj9bfLpjQ4BUDrY0jiGVCLFCACEAMYAQ==
+2026-12-12 08:45:44.997	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-bcd4020a2fdd4e99f606589e2e28aebb5131c4e2	2026-12-12 08:45:44,996 INFO [Executor task launch worker for task 0.2 in stage 407.0 (TID 2615)] jdbc.JDBCRDD (Logging.scala:logInfo(61)): closed connection
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsJwj3QAAAACWfSneAAax0JoAAAAD0iABKKT1t8umNDDj9bfLpjQ4BUDrY0jiGVCLFCACEAEYAQ==
+2026-12-12 08:45:44.997	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-bcd4020a2fdd4e99f606589e2e28aebb5131c4e2	2026-12-12 08:45:44,996 ERROR [Executor task launch worker for task 0.2 in stage 407.0 (TID 2615)] executor.Executor (Logging.scala:logError(98)): Exception in task 0.2 in stage 407.0 (TID 2615)
+java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:138) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	... 29 more
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsJwj3QAAAACWfSneAAax0JoAAAAD0iABKKT1t8umNDDj9bfLpjQ4BUDrY0jiGVCLFCACEAIYAQ==
+2026-12-12 08:45:44.996	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-bcd4020a2fdd4e99f606589e2e28aebb5131c4e2	2026-12-12 08:45:44,937 WARN [Executor task launch worker for task 0.2 in stage 407.0 (TID 2615)] jdbc.JDBCRDD (Logging.scala:logWarning(94)): Exception closing statement
+java.sql.SQLRecoverableException: Closed Connection
+	at oracle.jdbc.driver.PhysicalConnection.requireOpenConnection(PhysicalConnection.java:11385) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.PhysicalConnection.needLine(PhysicalConnection.java:4056) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.closeOrCache(OracleStatement.java:1828) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.close(OracleStatement.java:1811) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatementWrapper.close(OracleStatementWrapper.java:146) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.close(OraclePreparedStatementWrapper.java:110) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.close$1(JDBCRDD.scala:246) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.$anonfun$compute$6(JDBCRDD.scala:269) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.$anonfun$compute$6$adapted(JDBCRDD.scala:269) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContext$$anon$1.onTaskCompletion(TaskContext.scala:131) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1$adapted(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.invokeListeners(TaskContextImpl.scala:198) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.invokeTaskCompletionListeners(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.markTaskCompleted(TaskContextImpl.scala:136) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:148) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsJwj3QAAAACWfSneAAax0JoAAAAD0iABKKT1t8umNDDj9bfLpjQ4BUDrY0jiGVCLFCACEAAYAQ==
+2026-12-12 08:17:45.979	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 08:17:45,921 INFO [Executor task launch worker for task 0.0 in stage 354.0 (TID 2433)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1507 spilling sort data of 11.8 GiB to disk (9  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB+zdQAAAAApy8fCAAax0DHwAAADUiABKPu30cqmNDD7t9HKpjQ4AUCIAkinDFDRBiACEAAYAQ==
+2026-12-12 07:45:44.174	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-bcd4020a2fdd4e99f606589e2e28aebb5131c4e2	2026-12-12 07:45:44,174 INFO [Executor task launch worker for task 0.2 in stage 407.0 (TID 2615)] memory.MemoryStore (Logging.scala:logInfo(61)): Block broadcast_320 stored as values in memory (estimated size 22.8 KiB, free 11.8 GiB)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHIlMfAAaxz7XwAAADUiABKOiR3MmmNDDMmN7JpjQ4DkDIGkj1ElCeDSACEAYYAQ==
+2026-12-12 07:45:44.173	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-bcd4020a2fdd4e99f606589e2e28aebb5131c4e2	2026-12-12 07:45:44,173 INFO [Executor task launch worker for task 0.2 in stage 407.0 (TID 2615)] broadcast.TorrentBroadcast (Logging.scala:logInfo(61)): Reading broadcast variable 320 took 3 ms
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHIlMfAAaxz7XwAAADUiABKOiR3MmmNDDMmN7JpjQ4DkDIGkj1ElCeDSACEAUYAQ==
+2026-12-12 07:45:44.172	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-bcd4020a2fdd4e99f606589e2e28aebb5131c4e2	2026-12-12 07:45:44,172 INFO [Executor task launch worker for task 0.2 in stage 407.0 (TID 2615)] memory.MemoryStore (Logging.scala:logInfo(61)): Block broadcast_320_piece0 stored as bytes in memory (estimated size 10.5 KiB, free 11.8 GiB)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHIlMfAAaxz7XwAAADUiABKOiR3MmmNDDMmN7JpjQ4DkDIGkj1ElCeDSACEAQYAQ==
+2026-12-12 07:45:44.170	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-bcd4020a2fdd4e99f606589e2e28aebb5131c4e2	2026-12-12 07:45:44,170 INFO [Executor task launch worker for task 0.2 in stage 407.0 (TID 2615)] broadcast.TorrentBroadcast (Logging.scala:logInfo(61)): Started reading broadcast variable 320 with 1 pieces (estimated total size 4.0 MiB)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHIlMfAAaxz7XwAAADUiABKOiR3MmmNDDMmN7JpjQ4DkDIGkj1ElCeDSACEAMYAQ==
+2026-12-12 07:45:44.169	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-bcd4020a2fdd4e99f606589e2e28aebb5131c4e2	2026-12-12 07:45:44,169 INFO [Executor task launch worker for task 0.2 in stage 407.0 (TID 2615)] spark.MapOutputTrackerWorker (Logging.scala:logInfo(61)): Updating epoch to 118 and clearing cache
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHIlMfAAaxz7XwAAADUiABKOiR3MmmNDDMmN7JpjQ4DkDIGkj1ElCeDSACEAIYAQ==
+2026-12-12 07:45:44.169	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-bcd4020a2fdd4e99f606589e2e28aebb5131c4e2	2026-12-12 07:45:44,168 INFO [Executor task launch worker for task 0.2 in stage 407.0 (TID 2615)] executor.Executor (Logging.scala:logInfo(61)): Running task 0.2 in stage 407.0 (TID 2615)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHIlMfAAaxz7XwAAADUiABKOiR3MmmNDDMmN7JpjQ4DkDIGkj1ElCeDSACEAEYAQ==
+2026-12-12 07:45:44.111	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 07:45:44,111 INFO [dispatcher-CoarseGrainedScheduler] scheduler.TaskSetManager (Logging.scala:logInfo(61)): Starting task 0.2 in stage 407.0 (TID 2615) (10.156.221.64, executor 7, partition 0, PROCESS_LOCAL, 4353 bytes) taskResourceAssignments Map()
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB+zdQAAAAApvwLSAAaxz7NQAAADUiABKLq/2smmNDDtkdzJpjQ4DUCwc0jrHVCUGCACEAsYAQ==
+2026-12-12 07:45:44.110	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 07:45:44,052 WARN [task-result-getter-1] scheduler.TaskSetManager (Logging.scala:logWarning(73)): Lost task 0.1 in stage 407.0 (TID 2614) (10.156.221.209 executor 8): java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949)
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171)
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100)
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425)
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854)
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097)
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52)
+	at org.apache.spark.scheduler.Task.run(Task.scala:138)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543)
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419)
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118)
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266)
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113)
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97)
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833)
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486)
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621)
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298)
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497)
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151)
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936)
+	... 29 more
+
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB+zdQAAAAApvwLSAAaxz7NQAAADUiABKLq/2smmNDDtkdzJpjQ4DUCwc0jrHVCUGCACEAoYAQ==
+2026-12-12 07:45:44.050	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-328a224a58ae85c2a87f50051587c13180d3be97	2026-12-12 07:45:44,049 INFO [Executor task launch worker for task 0.1 in stage 407.0 (TID 2614)] jdbc.JDBCRDD (Logging.scala:logInfo(61)): closed connection
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB+zdQAAAAApvwLSAAaxz7NQAAADUiABKLq/2smmNDDtkdzJpjQ4DUCwc0jrHVCUGCACEAgYAQ==
+2026-12-12 07:45:44.050	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-328a224a58ae85c2a87f50051587c13180d3be97	2026-12-12 07:45:44,049 ERROR [Executor task launch worker for task 0.1 in stage 407.0 (TID 2614)] executor.Executor (Logging.scala:logError(98)): Exception in task 0.1 in stage 407.0 (TID 2614)
+java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:138) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	... 29 more
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB+zdQAAAAApvwLSAAaxz7NQAAADUiABKLq/2smmNDDtkdzJpjQ4DUCwc0jrHVCUGCACEAkYAQ==
+2026-12-12 07:45:44.049	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-328a224a58ae85c2a87f50051587c13180d3be97	2026-12-12 07:45:43,990 WARN [Executor task launch worker for task 0.1 in stage 407.0 (TID 2614)] jdbc.JDBCRDD (Logging.scala:logWarning(94)): Exception closing statement
+java.sql.SQLRecoverableException: Closed Connection
+	at oracle.jdbc.driver.PhysicalConnection.requireOpenConnection(PhysicalConnection.java:11385) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.PhysicalConnection.needLine(PhysicalConnection.java:4056) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.closeOrCache(OracleStatement.java:1828) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.close(OracleStatement.java:1811) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatementWrapper.close(OracleStatementWrapper.java:146) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.close(OraclePreparedStatementWrapper.java:110) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.close$1(JDBCRDD.scala:246) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.$anonfun$compute$6(JDBCRDD.scala:269) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.$anonfun$compute$6$adapted(JDBCRDD.scala:269) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContext$$anon$1.onTaskCompletion(TaskContext.scala:131) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1$adapted(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.invokeListeners(TaskContextImpl.scala:198) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.invokeTaskCompletionListeners(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.markTaskCompleted(TaskContextImpl.scala:136) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:148) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB+zdQAAAAApvwLSAAaxz7NQAAADUiABKLq/2smmNDDtkdzJpjQ4DUCwc0jrHVCUGCACEAcYAQ==
+2026-12-12 06:45:43.151	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-328a224a58ae85c2a87f50051587c13180d3be97	2026-12-12 06:45:43,151 INFO [Executor task launch worker for task 0.1 in stage 407.0 (TID 2614)] memory.MemoryStore (Logging.scala:logInfo(61)): Block broadcast_320 stored as values in memory (estimated size 22.8 KiB, free 11.8 GiB)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyc/vhAAaxztTQAAAA4iABKOKrgMimNDDvrIDIpjQ4CkDsUEjYGVCBFCACEAkYAQ==
+2026-12-12 06:45:43.150	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-328a224a58ae85c2a87f50051587c13180d3be97	2026-12-12 06:45:43,150 INFO [Executor task launch worker for task 0.1 in stage 407.0 (TID 2614)] broadcast.TorrentBroadcast (Logging.scala:logInfo(61)): Reading broadcast variable 320 took 3 ms
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyc/vhAAaxztTQAAAA4iABKOKrgMimNDDvrIDIpjQ4CkDsUEjYGVCBFCACEAgYAQ==
+2026-12-12 06:45:43.149	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-328a224a58ae85c2a87f50051587c13180d3be97	2026-12-12 06:45:43,149 INFO [Executor task launch worker for task 0.1 in stage 407.0 (TID 2614)] memory.MemoryStore (Logging.scala:logInfo(61)): Block broadcast_320_piece0 stored as bytes in memory (estimated size 10.5 KiB, free 11.8 GiB)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyc/vhAAaxztTQAAAA4iABKOKrgMimNDDvrIDIpjQ4CkDsUEjYGVCBFCACEAcYAQ==
+2026-12-12 06:45:43.147	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-328a224a58ae85c2a87f50051587c13180d3be97	2026-12-12 06:45:43,146 INFO [Executor task launch worker for task 0.1 in stage 407.0 (TID 2614)] broadcast.TorrentBroadcast (Logging.scala:logInfo(61)): Started reading broadcast variable 320 with 1 pieces (estimated total size 4.0 MiB)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyc/vhAAaxztTQAAAA4iABKOKrgMimNDDvrIDIpjQ4CkDsUEjYGVCBFCACEAYYAQ==
+2026-12-12 06:45:43.146	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-328a224a58ae85c2a87f50051587c13180d3be97	2026-12-12 06:45:43,146 INFO [Executor task launch worker for task 0.1 in stage 407.0 (TID 2614)] spark.MapOutputTrackerWorker (Logging.scala:logInfo(61)): Updating epoch to 118 and clearing cache
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyc/vhAAaxztTQAAAA4iABKOKrgMimNDDvrIDIpjQ4CkDsUEjYGVCBFCACEAUYAQ==
+2026-12-12 06:45:43.146	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-328a224a58ae85c2a87f50051587c13180d3be97	2026-12-12 06:45:43,145 INFO [Executor task launch worker for task 0.1 in stage 407.0 (TID 2614)] executor.Executor (Logging.scala:logInfo(61)): Running task 0.1 in stage 407.0 (TID 2614)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyc/vhAAaxztTQAAAA4iABKOKrgMimNDDvrIDIpjQ4CkDsUEjYGVCBFCACEAQYAQ==
+2026-12-12 06:45:43.143	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 06:45:43,087 ERROR [spark-listener-group-shared] glueexceptionanalysis.GlueExceptionAnalysisListener (Logging.scala:logError(9)): [Glue Exception Analysis] {"Event":"GlueExceptionAnalysisTaskFailed","Timestamp":1797057943087,"Failure Reason":"IO Error: Socket read timed out","Stack Trace":[{"Declaring Class":"oracle.jdbc.driver.T4CPreparedStatement","Method Name":"executeForDescribe","File Name":"T4CPreparedStatement.java","Line Number":949},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"prepareDefineBufferAndExecute","File Name":"OracleStatement.java","Line Number":1171},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"executeMaybeDescribe","File Name":"OracleStatement.java","Line Number":1100},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"executeSQLSelect","File Name":"OracleStatement.java","Line Number":1425},{"Declaring Class":"oracle.jdbc.driver.OracleStatement","Method Name":"doExecuteWithTimeout","File Name":"OracleStatement.java","Line Number":1308},{"Declaring Class":"oracle.jdbc.driver.OraclePreparedStatement","Method Name":"executeInternal","File Name":"OraclePreparedStatement.java","Line Number":3745},{"Declaring Class":"oracle.jdbc.driver.OraclePreparedStatement","Method Name":"executeQuery","File Name":"OraclePreparedStatement.java","Line Number":3854},{"Declaring Class":"oracle.jdbc.driver.OraclePreparedStatementWrapper","Method Name":"executeQuery","File Name":"OraclePreparedStatementWrapper.java","Line Number":1097},{"Declaring Class":"org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD","Method Name":"compute","File Name":"JDBCRDD.scala","Line Number":314},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.rdd.MapPartitionsRDD","Method Name":"compute","File Name":"MapPartitionsRDD.scala","Line Number":52},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.rdd.MapPartitionsRDD","Method Name":"compute","File Name":"MapPartitionsRDD.scala","Line Number":52},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.rdd.MapPartitionsRDD","Method Name":"compute","File Name":"MapPartitionsRDD.scala","Line Number":52},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"computeOrReadCheckpoint","File Name":"RDD.scala","Line Number":365},{"Declaring Class":"org.apache.spark.rdd.RDD","Method Name":"iterator","File Name":"RDD.scala","Line Number":329},{"Declaring Class":"org.apache.spark.shuffle.ShuffleWriteProcessor","Method Name":"write","File Name":"ShuffleWriteProcessor.scala","Line Number":59},{"Declaring Class":"org.apache.spark.scheduler.ShuffleMapTask","Method Name":"runTask","File Name":"ShuffleMapTask.scala","Line Number":99},{"Declaring Class":"org.apache.spark.scheduler.ShuffleMapTask","Method Name":"runTask","File Name":"ShuffleMapTask.scala","Line Number":52},{"Declaring Class":"org.apache.spark.scheduler.Task","Method Name":"run","File Name":"Task.scala","Line Number":138},{"Declaring Class":"org.apache.spark.executor.Executor$TaskRunner","Method Name":"$anonfun$run$3","File Name":"Executor.scala","Line Number":548},{"Declaring Class":"org.apache.spark.util.Utils$","Method Name":"tryWithSafeFinally","File Name":"Utils.scala","Line Number":1516},{"Declaring Class":"org.apache.spark.executor.Executor$TaskRunner","Method Name":"run","File Name":"Executor.scala","Line Number":551},{"Declaring Class":"java.util.concurrent.ThreadPoolExecutor","Method Name":"runWorker","File Name":"ThreadPoolExecutor.java","Line Number":1149},{"Declaring Class":"java.util.concurrent.ThreadPoolExecutor$Worker","Method Name":"run","File Name":"ThreadPoolExecutor.java","Line Number":624},{"Declaring Class":"java.lang.Thread","Method Name":"run","File Name":"Thread.java","Line Number":750}],"Task Launch Time":1797054342053,"Stage ID":407,"Stage Attempt ID":0,"Task Type":"ShuffleMapTask","Executor ID":"3","Task ID":2610}
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGr3eLpQAAAADh+W4JAAaxztMwAAAHUiABKK+sgMimNDDurIDIpjQ4BEDPRUiuGVDYEyACEAIYAQ==
+2026-12-12 06:45:43.088	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 06:45:43,087 INFO [dispatcher-CoarseGrainedScheduler] scheduler.TaskSetManager (Logging.scala:logInfo(61)): Starting task 0.1 in stage 407.0 (TID 2614) (10.156.221.209, executor 8, partition 0, PROCESS_LOCAL, 4353 bytes) taskResourceAssignments Map()
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGr3eLpQAAAADh+W4JAAaxztMwAAAHUiABKK+sgMimNDDurIDIpjQ4BEDPRUiuGVDYEyACEAEYAQ==
+2026-12-12 06:45:43.087	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 06:45:43,029 WARN [task-result-getter-2] scheduler.TaskSetManager (Logging.scala:logWarning(73)): Lost task 0.0 in stage 407.0 (TID 2610) (10.156.220.199 executor 3): java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949)
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171)
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100)
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425)
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745)
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854)
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097)
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329)
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52)
+	at org.apache.spark.scheduler.Task.run(Task.scala:138)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543)
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419)
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118)
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266)
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140)
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113)
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97)
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833)
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486)
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621)
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298)
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497)
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151)
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936)
+	... 29 more
+
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGr3eLpQAAAADh+W4JAAaxztMwAAAHUiABKK+sgMimNDDurIDIpjQ4BEDPRUiuGVDYEyACEAAYAQ==
+2026-12-12 06:45:43.013	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-0eb17ca0c10571d1611124a2255158482df38175	2026-12-12 06:45:43,012 ERROR [Executor task launch worker for task 0.0 in stage 407.0 (TID 2610)] executor.Executor (Logging.scala:logError(98)): Exception in task 0.0 in stage 407.0 (TID 2610)
+java.sql.SQLRecoverableException: IO Error: Socket read timed out
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:949) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.prepareDefineBufferAndExecute(OracleStatement.java:1171) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeMaybeDescribe(OracleStatement.java:1100) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.executeSQLSelect(OracleStatement.java:1425) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.doExecuteWithTimeout(OracleStatement.java:1308) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeInternal(OraclePreparedStatement.java:3745) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatement.executeQuery(OraclePreparedStatement.java:3854) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1097) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.compute(JDBCRDD.scala:314) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:365) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:329) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:59) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:99) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:52) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:138) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+Caused by: oracle.net.nt.TimeoutInterruptHandler$IOReadTimeoutException: Socket read timed out
+	at oracle.net.nt.TimeoutSocketChannel.handleInterrupt(TimeoutSocketChannel.java:543) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:419) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NSProtocolNIO.doSocketRead(NSProtocolNIO.java:1118) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readHeader(NIOPacket.java:266) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readPacketFromSocketChannel(NIOPacket.java:198) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:140) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIOPacket.readFromSocketChannel(NIOPacket.java:113) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.net.ns.NIONSDataChannel.readDataFromSocketChannel(NIONSDataChannel.java:97) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.prepareForUnmarshall(T4CMAREngineNIO.java:833) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CMAREngineNIO.unmarshalUB1(T4CMAREngineNIO.java:486) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.receive(T4CTTIfun.java:621) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CTTIfun.doRPC(T4CTTIfun.java:298) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4C8Oall.doOALL(T4C8Oall.java:497) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.doOall8(T4CPreparedStatement.java:151) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForDescribe(T4CPreparedStatement.java:936) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	... 29 more
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyc/vhAAaxztTQAAAA4iABKOKrgMimNDDvrIDIpjQ4CkDsUEjYGVCBFCACEAIYAQ==
+2026-12-12 06:45:43.011	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-0eb17ca0c10571d1611124a2255158482df38175	2026-12-12 06:45:43,009 INFO [Executor task launch worker for task 0.0 in stage 407.0 (TID 2610)] jdbc.JDBCRDD (Logging.scala:logInfo(61)): closed connection
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyc/vhAAaxztTQAAAA4iABKOKrgMimNDDvrIDIpjQ4CkDsUEjYGVCBFCACEAEYAQ==
+2026-12-12 06:45:43.010	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-0eb17ca0c10571d1611124a2255158482df38175	2026-12-12 06:45:42,935 WARN [Executor task launch worker for task 0.0 in stage 407.0 (TID 2610)] jdbc.JDBCRDD (Logging.scala:logWarning(94)): Exception closing statement
+java.sql.SQLRecoverableException: Closed Connection
+	at oracle.jdbc.driver.PhysicalConnection.requireOpenConnection(PhysicalConnection.java:11385) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.PhysicalConnection.needLine(PhysicalConnection.java:4056) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.closeOrCache(OracleStatement.java:1828) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatement.close(OracleStatement.java:1811) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OracleStatementWrapper.close(OracleStatementWrapper.java:146) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at oracle.jdbc.driver.OraclePreparedStatementWrapper.close(OraclePreparedStatementWrapper.java:110) ~[ojdbc8-21.7.0.0.jar:21.6.0.0.0]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.close$1(JDBCRDD.scala:246) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.$anonfun$compute$6(JDBCRDD.scala:269) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.sql.execution.datasources.jdbc.JDBCRDD.$anonfun$compute$6$adapted(JDBCRDD.scala:269) ~[spark-sql_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContext$$anon$1.onTaskCompletion(TaskContext.scala:131) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1$adapted(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.invokeListeners(TaskContextImpl.scala:198) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.invokeTaskCompletionListeners(TaskContextImpl.scala:143) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.TaskContextImpl.markTaskCompleted(TaskContextImpl.scala:136) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.scheduler.Task.run(Task.scala:148) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$3(Executor.scala:548) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:1516) ~[spark-core_2.12-3.3.0-amzn-1.jar:3.3.0-amzn-1]
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:551) ~[spark-core_2.12-3.3.0-amzn-1.jar:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyc/vhAAaxztTQAAAA4iABKOKrgMimNDDvrIDIpjQ4CkDsUEjYGVCBFCACEAAYAQ==
+2026-12-12 06:16:32.065	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-ba590097880b2078a2bb9bd9e63aedf86a1ba1fa	2026-12-12 06:16:32,011 INFO [Executor task launch worker for task 0.0 in stage 355.0 (TID 2434)] sort.UnsafeExternalSorter (UnsafeExternalSorter.java:spill(253)): Thread 1506 spilling sort data of 11.8 GiB to disk (8  times so far)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsJwj3QAAAACWO6fDAAaxzmmQAAAD0iABKMG8lcemNDDBvJXHpjQ4AUCIAkimDFDQBiACEAAYAQ==
+2026-12-12 06:00:13.250	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 06:00:13,192 INFO [task-result-getter-3] scheduler.TaskSetManager (Logging.scala:logInfo(61)): Finished task 3.0 in stage 407.0 (TID 2613) in 871138 ms on 10.156.220.102 (executor 6) (3/4)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGrOZVawAAAADNzbycAAaxzi0AAAAFsiABKJqS2MamNDDC3dnGpjQ4BkD0DEi4D1DiCSACEAUYAQ==
+2026-12-12 06:00:13.191	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-cbc1010190d7120627569425bc844d9d68b37e21	2026-12-12 06:00:13,191 INFO [Executor task launch worker for task 3.0 in stage 407.0 (TID 2613)] executor.Executor (Logging.scala:logInfo(61)): Finished task 3.0 in stage 407.0 (TID 2613). 1796 bytes result sent to driver
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsYFjRQAAAAAHATBgAAaxzi6wAAADUiABKIfd2camNDCH3dnGpjQ4AUD+AUiNDFC3BiACEAAYAQ==
+2026-12-12 06:00:12.028	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-cbc1010190d7120627569425bc844d9d68b37e21	2026-12-12 06:00:11,972 INFO [Executor task launch worker for task 3.0 in stage 407.0 (TID 2613)] jdbc.JDBCRDD (Logging.scala:logInfo(61)): closed connection
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB+zdQAAAAApkZ5+AAaxzidQAAADUiABKPzT2camNDD809nGpjQ4AUC9AUj9C1CnBiACEAAYAQ==
+2026-12-12 05:50:51.470	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 05:50:51,411 INFO [task-result-getter-0] scheduler.TaskSetManager (Logging.scala:logInfo(61)): Finished task 1.0 in stage 407.0 (TID 2611) in 309358 ms on 10.156.220.146 (executor 2) (2/4)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGrTdpjgAAAAFTC4jtAAaxzgagAAAD4iABKM64t8amNDDOuLfGpjQ4AUDnAUiADFCqBiACEAAYAQ==
+2026-12-12 05:50:51.410	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 05:50:51,409 INFO [Executor task launch worker for task 1.0 in stage 407.0 (TID 2611)] executor.Executor (Logging.scala:logInfo(61)): Finished task 1.0 in stage 407.0 (TID 2611). 1796 bytes result sent to driver
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsB/HdwAAAAAu/esBAAaxzgjgAAACciABKI6ttcamNDCSuLfGpjQ4CEDUD0jBEFDqCiACEAcYAQ==
+2026-12-12 05:50:50.127	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-d5f0d18d95a99061ba50b75eeed956125e7eb214	2026-12-12 05:50:50,070 INFO [Executor task launch worker for task 1.0 in stage 407.0 (TID 2611)] jdbc.JDBCRDD (Logging.scala:logInfo(61)): closed connection
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyXwQeAAaxzggQAAAA4iABKNqHt8amNDCN8LrGpjQ4B0DIDkj0EFCcCyACEAEYAQ==
+2026-12-12 05:50:45.270	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27	2026-12-12 05:50:45,211 INFO [task-result-getter-1] scheduler.TaskSetManager (Logging.scala:logInfo(61)): Finished task 2.0 in stage 407.0 (TID 2612) in 303157 ms on 10.156.220.69 (executor 1) (1/4)
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGrOZVawAAAADNylTmAAaxzgiQAAAFsiABKJaIt8amNDCfm7fGpjQ4BkDzDEiwD1DaCSACEAAYAQ==
+2026-12-12 05:50:45.210	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-4253e4a3c9d1ac74969e65796665b2dd0a648ca1	2026-12-12 05:50:45,210 INFO [Executor task launch worker for task 2.0 in stage 407.0 (TID 2612)] executor.Executor (Logging.scala:logInfo(61)): Finished task 2.0 in stage 407.0 (TID 2612). 1752 bytes result sent to driver
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsKXOngAAAAAyXwQeAAaxzggQAAAA4iABKNqHt8amNDCN8LrGpjQ4B0DIDkj0EFCcCyACEAAYAQ==
+2026-12-12 05:50:43.911	jr_86740d50973644e02fea215c903e1c63bd94861a21c26bb6dfd1b9846aa35c27_g-4253e4a3c9d1ac74969e65796665b2dd0a648ca1	2026-12-12 05:50:43,856 INFO [Executor task launch worker for task 2.0 in stage 407.0 (TID 2612)] jdbc.JDBCRDD (Logging.scala:logInfo(61)): closed connection
+	Cp8BCmQKITUzMzI2NzAzNTg0OTovYXdzLWdsdWUvam9icy9lcnJvchAAGiQ5MjVlYzZkMC0wMzY1LTQ2ZjctOTRiNi02MmNlMWFhMWJjYmEiDgjQvaO2pjQQt/KK46Y0QLaUl7KXMkgAEjUaGAIGsJwj3QAAAACWMHEUAAaxzgmgAAAD0iABKMf9tsamNDDH/bbGpjQ4AUC9AUiADFCqBiACEAAYAQ==
+
