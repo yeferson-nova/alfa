@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-09
+actualizado: 2026-12-11
 ---
 # Preguntas abiertas
 
@@ -15,6 +15,13 @@ actualizado: 2026-12-09
 - ¿Trabajamos como proveedor externo? Si es así, aplica el reporte SonarQube inicial y final ([[est-codigo-seguro]] 5.2).
 - ¿Cuál es el ticket Jira del proyecto? Es obligatorio en ramas y commits ([[est-versionamiento-codigo]]).
 - ~~¿El CSV de certificación tiene datos personales?~~ **Resuelta (2026-11-10, usuario): no.** Los de DEV y QA son datos de ejemplo. Matiz: el CSV de Primas trae `NID_NUMERO_IDENTIFICACION_TERCERO` y `NOM_TERCERO`; en la muestra son NIT de empresas, pero en prod podría haber personas naturales. Revisarlo antes de producción.
+
+## Validación técnica de Emisiones (para Manuel o Julio, 2026-12-11; bloquea el paso 4, ver [[data-datalake-niif-pcr-emisiones-glue-job]])
+- Hoy el job `niif-{env}-val-tecnica-emisiones` solo reporta `SIN_FILAS`: las reglas TIPO, NULO, LONGITUD y PRECISION_ESCALA se calculan y se pierden (referencia `:871`, `:896`, `:1004`). ¿Es intencional o es un error? ¿Negocio espera ver esos hallazgos?
+- Si se activan, `estado_validacion` saldría FAILED más seguido y la remediación copiaría más hallazgos al histórico como `PENDIENTE_ANALITICA`. ¿Quién revisa ese histórico? ¿Algún proceso o persona actúa sobre `requiere_revision_analitica`?
+- Silver Satélites copia `estado_validacion` a la columna `calidad_fuentes` (`silver_satelites.py:610`). ¿La certificación, el SCD, los reportes o FIS filtran o deciden algo con `calidad_fuentes = FAILED`?
+- Con `DECIMAL(p,s)` sobre texto, la validación cuenta dígitos totales y no limita la parte entera (`1234.5` pasa con `DECIMAL(5,2)`). ¿Se corrige?
+- Hoy, si la lectura de Bronce falla, el paquete la reporta como `SIN_FILAS` (igual que el original). ¿Debe detener el job?
 
 ## PCR Emisiones 202606 ([[inprod-pcr-emisiones-202606]], 2026-11-23)
 - (Negocio/arquitectura, 2026-12-01) El script original arma el contexto con dos universos (`MES` y `VIGENTE`: operaciones anteriores con unidad de riesgo vigente y pago no mensual); el job solo extrae `MES`. ¿Se quitó `VIGENTE` a propósito? Ver [[oracle-acsele-pcr]].

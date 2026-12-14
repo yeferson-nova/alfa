@@ -54,6 +54,7 @@ Versión de QA: la **no modular**. Salidas y scripts en `Tareas\Modularizacion\P
   - Ramas en `preparacion_emisiones/<caso>/periodo_negocio={P}/`. Satélites queda **fija** en `ejecucion_preparacion=420fa49764b24aa0bf3b8343071cbc92/`, porque ese Silver no escribe por periodo (`silver_satelites.py:707`).
 - DevOps agregó el permiso `EscribirReutilizablesEmisiones` en la IaC y lo aplicó en QA.
 - `jr_7d8575b5`: SUCCEEDED en 129 s. READY y 4 tablas: `em_3`, `em_opr` y `em_pub_acu` con 72 archivos cada una; `em_st_cob` con 1, sin revisar. Cedidas sigue por su flujo normal.
+- Cedidas (`PRIMAS-CEDIDAS-202606-20261211220804`) vuelve a ejecutar el job en su paso `00_REUTILIZABLES_EMISIONES` con **su propio** `--LOTE_CARGUE_ID` (`20261211220804`). El marcador `{LOTE_CARGUE_ID}` de las rutas buscó ese lote: `Path does not exist`, a los 46 s. Arreglo en QA: las 14 rutas con el lote de Emisiones fijo (`20261210150552`); respaldo en `~/reutilizables-con-marcador.json`. El READY queda con el lote de Cedidas (`:121`). *Fondo, pendiente:* el lote de lectura debe salir de lo publicado por Emisiones, no del argumento.
 
 ## El IVA sigue en Git `quality` (verificado 2026-12-11 con `git grep` en el equipo corporativo)
 - `cfg-datalake-niif-config-s3` `quality` `c4dfa26`: 5 archivos (`config_extraccion_*`, `config_val_tec_*` de generales y satelites, `config_scd_generales.json`).
