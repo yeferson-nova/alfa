@@ -3,7 +3,7 @@ set -euo pipefail
 export AWS_PAGER=""
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
 
-ACCION="${1:?uso: prueba-keepidle-dev.sh abrir <4.0|5.0> | esperar | resultado | borrar}"
+ACCION="${1:?uso: prueba-keepidle-dev.sh abrir <4.0|5.0> | reabrir | esperar | resultado | borrar}"
 JOB=niif-dev-extraccion-estandar-emisiones
 IDS="$HOME/prueba_keepidle.ids"
 DIR="$HOME/prueba_keepidle"
@@ -50,15 +50,25 @@ def conectar(extra):
     return jvm.java.sql.DriverManager.getConnection(url, p)
 def consulta(cn, sql):
     r = cn.createStatement().executeQuery(sql); r.next(); return r.getString(1)
-def sockets_oracle():
+def ip_de(hexa):
+    if len(hexa) == 8:
+        return socket.inet_ntoa(struct.pack("<I", int(hexa, 16)))
+    return socket.inet_ntoa(struct.pack("<I", int(hexa[24:32], 16)))
+def todos_los_sockets():
     out = {}
-    for linea in open("/proc/net/tcp").readlines()[1:]:
-        campos = linea.split(); loc, rem, timer = campos[1], campos[2], campos[5]
-        ip = lambda h: socket.inet_ntoa(struct.pack("<I", int(h.split(":")[0], 16)))
-        if ip(rem) == ip_oracle and int(rem.split(":")[1], 16) == puerto:
+    for archivo in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try: lineas = open(archivo).readlines()[1:]
+        except IOError: continue
+        for linea in lineas:
+            campos = linea.split(); loc, rem, estado, timer = campos[1], campos[2], campos[3], campos[5]
+            if estado != "01":
+                continue
             tipo, cuando = timer.split(":")
-            out[int(loc.split(":")[1], 16)] = (tipo, int(cuando, 16) / 100.0)
+            clave = (int(loc.split(":")[1], 16), ip_de(rem.split(":")[0]), int(rem.split(":")[1], 16))
+            out[clave] = (tipo, int(cuando, 16) / 100.0)
     return out
+def sockets_oracle():
+    return {clave[0]: valor for clave, valor in todos_los_sockets().items()}
 TEMPORIZADOR = {"00": "ninguno", "01": "retransmision", "02": "KEEPALIVE", "03": "time_wait", "04": "sonda_ventana"}
 print("Glue/Spark:", sc.version, "| Java:", jvm.java.lang.System.getProperty("java.version"))
 print("Java permite keepalive por conexion (jdk.net.ExtendedSocketOptions.TCP_KEEPIDLE):",
@@ -66,12 +76,15 @@ print("Java permite keepalive por conexion (jdk.net.ExtendedSocketOptions.TCP_KE
 print("Driver Oracle, nombre de la propiedad TCP_KEEPIDLE:", campo("oracle.jdbc.OracleConnection", "CONNECTION_PROPERTY_TCP_KEEPIDLE"))
 print("Driver Oracle, nombre de la propiedad TCP_KEEPINTERVAL:", campo("oracle.jdbc.OracleConnection", "CONNECTION_PROPERTY_TCP_KEEPINTERVAL"))
 print("Driver Oracle, nombre de la propiedad TCP_KEEPCOUNT:", campo("oracle.jdbc.OracleConnection", "CONNECTION_PROPERTY_TCP_KEEPCOUNT"))
+print("Host de la conexion resuelve a:", ip_oracle, "puerto", puerto)
 conexiones, puertos = {}, {}
 for nombre, extra in PROPS.items():
-    antes = set(sockets_oracle())
+    antes = set(todos_los_sockets())
     try:
         cn = conectar(extra); consulta(cn, "SELECT 1 FROM dual"); conexiones[nombre] = cn
-        nuevos = sorted(set(sockets_oracle()) - antes); puertos[nombre] = nuevos[0] if nuevos else None
+        nuevos = sorted(set(todos_los_sockets()) - antes)
+        print("%-15s sockets nuevos (puerto local, destino, puerto destino): %s" % (nombre, nuevos))
+        puertos[nombre] = nuevos[-1][0] if nuevos else None
     except Exception as e:
         print(nombre, "NO CONECTO:", limpiar(e)[:200])
 if conexiones:
@@ -84,6 +97,7 @@ for nombre in PROPS:
     p = puertos.get(nombre)
     tipo, seg = tabla.get(p, ("??", 0))
     print("%-15s puerto %-6s temporizador=%-10s vence en %.0f s" % (nombre, p, TEMPORIZADOR.get(tipo, tipo), seg))
+print("fin de la apertura")
 EOF
   cat > "$DIR/esperar.py" <<'EOF'
 res = {}
@@ -117,6 +131,13 @@ case "$ACCION" in
     until [ "$(aws glue get-session --id "$SID" --query 'Session.Status' --output text)" = "READY" ]; do sleep 10; echo -n "."; done
     echo " sesion lista"
     echo "SID=$SID" > "$IDS"
+    ST=$(aws glue run-statement --session-id "$SID" --code "file://$DIR/abrir.py" --query Id --output text)
+    estado_sentencia "$ST"
+    ;;
+  reabrir)
+    source "$IDS"
+    CONN=$(aws glue get-job --job-name "$JOB" --query 'Job.Connections.Connections[0]' --output text)
+    escribir_codigo "$CONN"
     ST=$(aws glue run-statement --session-id "$SID" --code "file://$DIR/abrir.py" --query Id --output text)
     estado_sentencia "$ST"
     ;;
