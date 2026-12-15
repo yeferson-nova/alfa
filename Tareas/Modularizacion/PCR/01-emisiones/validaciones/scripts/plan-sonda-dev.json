@@ -12,5 +12,5 @@
     "sondas_sin_respuesta_oracle": 5
   },
   "lectura_paralela": "lectura-paralela-final.json",
-  "paquete_prueba": false
+  "paquete_prueba": true
 }
