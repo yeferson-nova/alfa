@@ -1,0 +1,16 @@
+{
+  "concurrencia": {
+    "casos_en_paralelo": true,
+    "nucleo_en_paralelo": true,
+    "modos_paralelos": ["PARALELO", "PARALLEL", "CASCADA_POR_FASE"],
+    "max_concurrencia_jdbc": 3,
+    "max_sesiones_oracle": 9,
+    "minutos_sin_datos_oracle": 0,
+    "intentos_conexion_oracle": 3,
+    "segundos_inactividad_sonda_oracle": 300,
+    "segundos_entre_sondas_oracle": 60,
+    "sondas_sin_respuesta_oracle": 5
+  },
+  "lectura_paralela": "lectura-paralela-final.json",
+  "paquete_prueba": false
+}
