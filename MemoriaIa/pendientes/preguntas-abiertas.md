@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-11
+actualizado: 2026-12-14
 ---
 # Preguntas abiertas
 
@@ -15,6 +15,13 @@ actualizado: 2026-12-11
 - ¿Trabajamos como proveedor externo? Si es así, aplica el reporte SonarQube inicial y final ([[est-codigo-seguro]] 5.2).
 - ¿Cuál es el ticket Jira del proyecto? Es obligatorio en ramas y commits ([[est-versionamiento-codigo]]).
 - ~~¿El CSV de certificación tiene datos personales?~~ **Resuelta (2026-11-10, usuario): no.** Los de DEV y QA son datos de ejemplo. Matiz: el CSV de Primas trae `NID_NUMERO_IDENTIFICACION_TERCERO` y `NOM_TERCERO`; en la muestra son NIT de empresas, pero en prod podría haber personas naturales. Revisarlo antes de producción.
+
+## Script de la DBA que mata sesiones de más de 2 horas (para Víctor o la DBA, 2026-12-14, ver [[reunion-arquitectura-oracle-20261214]])
+- ¿Las 2 h se cuentan desde que se abre la conexión, desde que empieza la consulta o desde que la sesión queda inactiva? ¿Es fijo o depende de la carga de la base?
+- ¿Cómo la mata: `KILL SESSION`, `KILL SESSION IMMEDIATE` o el proceso del sistema operativo? ¿Qué error recibe el cliente (`ORA-00028`, `ORA-03113`)?
+- ¿Aplica igual en DEV, en soporte y en el Data Guard de producción? ¿Se puede exceptuar al usuario de servicio en la franja de extracción?
+- ¿Deja registro de las sesiones que mata, para cruzarlo con nuestras ejecuciones (por ejemplo, la pegada del 11 dic)?
+- ¿Cuántas conexiones puede abrir y cerrar el job en una ejecución si lee por partes?
 
 ## Validación técnica de Emisiones (para Manuel o Julio, 2026-12-11; bloquea el paso 4, ver [[data-datalake-niif-pcr-emisiones-glue-job]])
 - Hoy el job `niif-{env}-val-tecnica-emisiones` solo reporta `SIN_FILAS`: las reglas TIPO, NULO, LONGITUD y PRECISION_ESCALA se calculan y se pierden (referencia `:871`, `:896`, `:1004`). ¿Es intencional o es un error? ¿Negocio espera ver esos hallazgos?

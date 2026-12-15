@@ -1,7 +1,7 @@
 ---
 tipo: referencia
 estado: vigente
-actualizado: 2026-12-01
+actualizado: 2026-12-14
 ---
 # Oracle Acsel-e para las mallas PCR
 
@@ -14,6 +14,10 @@ actualizado: 2026-12-01
 - **El job quita todas las indicaciones `/*+ ... */`** antes de enviar la SQL (`strip_oracle_hints` en `read_plan.py`; el job original igual, línea 550 de la referencia). Oracle nunca recibe `parallel(n)`; `oracle_parallel` no tiene efecto. Si Oracle usa paralelo, sale del grado de la tabla (`DBA_TABLES.DEGREE`) o de la base (*por confirmar*).
 - **La base cambia sola entre corridas:** tablas vivas (ej. `STPS_RELATIONAGREEMENTPOLICY` +6 filas entre el 26 y el 27 nov) y recargas (*hipótesis*: DEV 4.006.114 operaciones el 19-21 nov contra 3.928.778 el 22). Una diferencia de 0,01 % o menos entre corridas es tabla viva, no error.
 - **Velocidad variable:** la misma consulta tarda de 2 a 4 veces más según el día y la franja (`POLICYDCO`: 4,2 / 11,8 / 2,5 min el 24, 27 y 28 nov; `OAVDEUDORES`: 37,4 / 24,2 / 37,2 el 28, 29 y 30 nov). Las mejoras se miden contra tablas sin cambio de la **misma corrida**, nunca entre días.
+- **La DBA mata las sesiones de más de 2 horas** (Víctor, 2026-12-14; aplica a todas las Oracle de Alfa, también `ALFAPRD`). Un script clasifica las no prioritarias como "parasitarias" y las baja, más aún cuando arrancan los batch después de las 7 p. m. Glue no se entera y queda colgado. Regla: **ninguna lectura pasa de 1,5 h**; a esa hora se guarda lo recibido y se retoma ([[reunion-arquitectura-oracle-20261214]]). Criterio exacto y forma de matar: *por confirmar* ([[preguntas-abiertas]]).
+- **Fuente de PRD: el Data Guard de producción** (contingencia, réplica de Acsel-e), no Golden Gate (se apaga) ni la base principal. Soporte también se basa en Data Guard. Sus índices y particiones pueden diferir: todo lo medido en DEV se revalida con el DDL de PRD y de soporte ([[reunion-arquitectura-oracle-20261214]]).
+- **Particiones:** sabemos cuáles tablas están particionadas (tabla de tamaños), pero no la columna ni el tipo. `ALL_PART_TABLES` con dueño `ACSELE_ALFA` no devolvió filas (2026-12-14, `validaciones\salidas\sql.xlsx`): dueño distinto o sin permiso, *por confirmar*. Las consultas filtran el mes solo en `CONTEXTOPERATION`; las demás tablas particionadas se cruzan por llave, así que probablemente no descartan particiones (*hipótesis* hasta ver `Pstart`/`Pstop` en los planes).
+- **Hints:** Víctor propone indicar el índice con hints, pero el job los quita todos (punto de abajo). Usarlos exige cambiar `strip_oracle_hints`, con una lista de hints permitidos por configuración (*propuesta*).
 
 ## Qué hace lentas las consultas
 - **El contexto de negocio se recalcula en cada consulta.** 116 de las 129 consultas de Emisiones leen `CONTEXTOPERATION` y casi todas repiten el cruce `CONTEXTOPERATION` + `POLICYDCO` + `AGREGATEDPOLICY` + `PREPRODUCT` + `PREPOLICY` + `EVENTDCO` + `RISKUNITDCO`, filtrado por periodo (`TIME_STAMP` del mes), `STATUS = 2` y productos del caso. Resultado siempre igual: ~3,9 M operaciones del periodo. Por eso una tabla de 45 filas tarda 14 min.

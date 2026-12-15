@@ -1,0 +1,432 @@
+Yeferson Nova Almanza
+05:16 p.m.
+hola muchachos Buenos días Hola Yair un gusto eh Sí Yair nosotros como dice Víctor empezamos a hacer como optimizaciones frente a los Jobs actualmente Tenemos uno que es emisiones hicimos una prueba fue un sábado realmente donde hice una prueba con un máximo de nu nueve conexiones simultáneas y pasamos básicamente de 24 horas que se demora con una
+una conexión más o menos a con nueve conexiones a dos horas en promedio el resultado con nueve conexiones a la base de datos. Sin embargo, los resultados no son consistentes, es decir, en una prueba que se volvió a hacer el lunes con las mismas nueve conexiones, se obtuvo un resultado de 4 horas aún con el mismo
+Yair Andrey Panqueva Prieto
+05:17 p.m.
+No, lo que pasa es que lo que pasa es que, por ejemplo, en el caso que tú mencionas a él, si lo probaron un sábado, pues los sábados entendería que no hay otros procesos alternos que le están pegando la misma base de datos.
+Yeferson Nova Almanza
+05:17 p.m.
+Claro, sí.
+Sí, sí, sí, lo entiendo. El tema es que las conexiones sí reducen el tiempo, pero la consistencia entre los tiempos es muy variable. O sea, no se incrementa como como un 5 o 10% sino puede ser que hoy tengamos suerte y funcione rápido o no tengamos suerte y se nos disparen los tiempos aún con múltiples conexiones.
+¿Entonces las conexión?
+Yair Andrey Panqueva Prieto
+05:17 p.m.
+Pero es que es ahí donde toca, perdón, te interrumpo, pero es que ahí donde toca validar con el dueño de la base de datos y saber ellos qué momento son los de pico de esa base de datos, porque ustedes dicen, venga, eso yo lo voy a ejecutar en horario de oficina de 8 a 6, pues todo mundo le está pegando. Entonces, venga, usted en qué momento me recomienda de acuerdo a su.
+Yeferson Nova Almanza
+05:17 p.m.
+Mhm.
+Sí.
+Yair Andrey Panqueva Prieto
+05:18 p.m.
+No sé, reporte de uso de la base de datos. ¿En qué momento me recomienda que yo pueda ejecutar mi proceso de carga? No sé, él te dirá a la 1 de la mañana, déjenlo programado y a la 1 de la mañana, ejecutanlo, que solo va a estar ejecutándose ese proceso, pero eso no nos toca, es decidirlo en conjunto con ellos.
+Porque si ustedes lo ejecutan 8, 9 de la mañana, 5 de la mañana, 6 puede que se cruce contra otros procesos y igual los tiempos van a variar.
+Yeferson Nova Almanza
+05:18 p.m.
+No.
+Ese es entendible, Jair digamos que esa es una parte como de la solución. Sin embargo, como la sesión no solamente valga como encontrar el mejor momento, sino cómo usamos también la lo que mencionaba Víctor a mejoras en la base de datos para este proceso o porque hay que tener en cuenta es que estamos usando una base de datos transaccional para un proceso que no, no requiere una base de datos transaccional, es decir,
+Esta base de datos está hecha para hacer consultas de un registro puntual, no para hacer consultas de miles de registros en un rango ampliado de tiempo.
+Yair Andrey Panqueva Prieto
+05:19 p.m.
+Bueno, yo les pregunto algo, yo les pregunto algo, por ejemplo, esa validación de esos orígenes. ¿Ustedes saben esa base de datos se maneja a particiones físicas automáticas? ¿Cómo está el tema de cada una de las tablas y cómo está organizada en el en la base de datos? Ustedes tienen toda esa información.
+de cómo funciona porque puede que nosotros vayamos y la escalemos a ellos por ejemplo pasa que si uno va en escal ellos dice venga hagámosle mejoras venga Qué tipo de mejoras o dónde está quedando usted su carga ustedes ya saben qué particiones por qué campo tienen las particiones si por una fecha año mes año mes día por por el PK si es de manera automática
+Si es una partición física, ustedes saben por qué pegarle para que el cueri que nosotros le estemos pegando realmente sea automatizado y en base a ejecución de esas particiones.
+Yeferson Nova Almanza
+05:19 p.m.
+De nuestro lado.
+Yair Andrey Panqueva Prieto
+05:19 p.m.
+Entonces si nosotros no sabemos eso nos van a devolver el tema porque puede que yo le diga nosotros digamos sí hablemos con infraestructura hablemos con el deba y el deba digo venga es que necesito que hagan mejoras en la base mejoras de qué pero ustedes qué han validado ustedes conocen la
+la creación de esa tabla saben Cuáles son las particiones índices todo ese tema porque fijo no lo van a devolver porque yo siempre como que están a la defensiva un poco en cuanto a ese tipo de temas en cuanto a que si uno les va a pedir algo toca ir como con la justificación técnica de lo que está pidiendo Entonces por lo general
+En este caso, uno que se asegura primero que si es que nuestro query nosotros lo estamos mandando de manera directa y no estamos teniendo en cuenta dentro del query el manejo y uso de una partición física o automática, pues eso va a ser que incrementen los tiempos. Y eso y ahí se va a ver reflejado también el tema de las cargas y las cargas que ustedes están haciendo.
+Si en una de las tablas que ustedes vayan a cargar ya conocen las particiones y cambian, actualizan el cuello para que se vaya por la partición y la carga de información se entra por la partición, realmente se les va a automatizar bastante el proceso de ingesta. ¿Qué puede pasar? Que digan, no es que ya revisamos y no hay particiones. A listo.
+ahí sí es donde nos toca hablar con ellos y decirles venga es que esta tabla tiene que es cantidad de registros y no hay ninguna partición física ni automática nosotros necesitamos que se valida a nivel de base de datos qué mejora podemos hacer para que se manejen las particiones pongo el ejemplo Por qué Porque ya en otro caso en otro lado que me pasó a mí
+Era también un tema de una carga de mucha información en Oracle y resulta que los procesos inicialmente también se cortaban y tenían bastante tiempo de ejecución, porque nosotros en los que íbamos a salir en esta no nos íbamos para la partición y eso tiene una configuración.
+Puntual en el query que yo le estoy mandando y cuando ya nos fuimos por la partición, eso bajó bastante a los tiempos. Pero entonces en este caso puede ser algo similar, pero yo creo que mejor antes de ir con ellos y pedirles esa validación a nivel de base de datos es que nosotros, la fácil es pedir el DDL de esa base de datos como está.
+O tener una sesión con el DBA o quien sea el dueño de esas tablas o que nos pueda dar esa información y en base, por ejemplo, a CDL, no, pues ya podemos saber cuál es la partición y cómo está estructurado. Y en base a eso podemos hacer cambios en el desarrollo que ustedes tienen y hacer unas pruebas. No sé, opino yo.
+Pero se comparten los 2 mejor.
+Victor Daniel Cortes Restrepo
+05:24 p.m.
+Sí, porque no sé qué tan diferente pueda estar soporte.
+Pero pues sería, sería ir por esas 2 solicitudes.
+Andres Mauricio Castañeda Castañeda
+05:24 p.m.
+Yeah.
+O sea, si digamos recogiendo un poco lo que hemos hablado por un lado, entonces el tema de revisar los horarios de ejecución, por otro lado, el otro lado era revisar, digamos, cómo está la base de datos para o pues pedir los DLL para optimizar las consultas, hacerle el tuning a todos los a los queries que se están utilizando.
+Y pero en base en eso, pues la que más nos suena a nosotros y que pueda generar más resultado es el tema de aumentar las conexiones. ¿Eso con quién lo podríamos? O sea, es aunque entiendo que es un punto que pues digamos no es tan.
+Tan sencillo porque implica seguramente permitir ciertas cosas a la base de datos o bueno, más que permitirlos que no impactemos la transaccionalidad en base de datos. ¿Eso con quién consideran que podríamos revisar ese tema?
+Victor Daniel Cortes Restrepo
+05:25 p.m.
+Lo que David, lo que ya he recomendado era hacer un ejercicio como lo venimos haciendo de pronto con mirar cuál es el promedio, o sea, no hacerlo 2 días y no 2 días, sino 2 días equiparables. Sí, no sé, lunes, martes.
+Yair Andrey Panqueva Prieto
+05:25 p.m.
+Yo lo que considero el mejor es deber ser que buena Victoria y lo que dice Victoria es lo primero que yo haría es primero asegurémonos que los queries y como le estemos pegando la base de datos sea la manera correcta en cuanto al query y que si nos estemos yendo por particiones si existen y los queries si está incorrecto. Esta es la primera revisión que yo haría si ya nosotros estamos 100% seguros y para.
+Victor Daniel Cortes Restrepo
+05:25 p.m.
+Dale.
+Andres Mauricio Castañeda Castañeda
+05:26 p.m.
+Sí.
+Yair Andrey Panqueva Prieto
+05:26 p.m.
+Contrastar que estemos bien en lo que es pedir el DDLY saber que cada tabla, qué configuración tiene en cuanto a índices, particiones y que realmente nuestros queries estén yéndose por el camino que es en base a cada configuración de cada tabla. Cuando ya estemos seguros de eso, ahí sí es lo que dices Andrés, venga, validemos con infraestructura.
+Andres Mauricio Castañeda Castañeda
+05:26 p.m.
+Nadie no puede recibirlo.
+Ya estoy aquí ya.
+Bobby.
+Yair Andrey Panqueva Prieto
+05:26 p.m.
+Pero realmente eso es infraestructura y la persona los debe a los dueños de esas bases de datos donde se les diga, venga, nosotros actualmente tenemos una conexión, ya validamos nuestros países también se están yendo por las particiones, esto lo otro. Necesitamos que nos habiliten una serie de cantidades más de, digamos, de conexiones para los las ingestas que estamos realizando.
+Lo otro es que puede que también hay que confirmar, no sé, en desarrollo puede que se tenga una, pero en producción entendería que se pueden pues abrir más de acuerdo porque pues son máquinas más potentes y debería poderse abrir más conexiones con el usuario que ustedes estén utilizando para la carga, pero hay que validar eso con ellos, pero ya que nosotros de este lado estemos seguros antes de ir con ellos.
+Y pedirles y hacer esa solicitud. Lo que va a decir a ellos es sí, hay que escalar el tema, hay que validarlo y nosotros podamos nos toca pedir la autorización a Jorge a Jorge Mario y para pedir esa autorización ahorro en el mente de arquitectura tenemos que ir con esos esa solicitud y que estemos seguros de que con las evidencias. Si yo.
+
+Victor Daniel Cortes Restrepo
+05:27 p.m.
+Con las evidencias de la solicitud.
+Yair Andrey Panqueva Prieto
+05:27 p.m.
+Venga Jorge Mario nosotros ya validamos, hicimos esto, esto, esto ya la única opción que nos falta validar para bajar los tiempos es generar más conexiones, que nos abran más conexiones de esa base de datos con este usuario. ¿Por qué motivo? Porque actualmente para cargarnos entera de información se me está demorando 24 horas y.
+Solo con una conexión, si yo habilito 89 que ya hicimos un ejercicio, bajo de 24 a 2 horas. No sé ese tipo de cosas, pero toca ir con evidencias porque eso también requiere una aprobación y entendería que eso pasa por el comité de diseño técnico y una serie de cosas para que aprueben todo eso.
+Andres Mauricio Castañeda Castañeda
+05:28 p.m.
+¿Y es eso último que me que tocaste? Esa es la parte que desconozco sobre el tema de aumentar las conexiones hacia la base de datos. Entiendo entonces que bueno, después de lo que ya me dijiste, mirar la optimización de los colores y demás, y que realmente lo que vamos a ejecutar es porque pues es lo óptimo.
+¿En ese sentido, cuál sería el proceso para poder lograr esa ese aumento? O sea, que nos autoricen esa ese consumo de conexiones.
+Yair Andrey Panqueva Prieto
+05:28 p.m.
+Pues ya tengas todas las evidencias, nos toca que generen un correo. Ese correo iría dirigido a John, que es el gerente de infraestructura. Armando, creo que también es porque esto es algo similar a una relación que hicimos de Golden Gate. Víctor, tocaré validar con ellos escalarles el caso a John. No sé si te acuerdas el apellido de él, Víctor John.
+Victor Daniel Cortes Restrepo
+05:29 p.m.
+Uy, yo.
+Yair Andrey Panqueva Prieto
+05:29 p.m.
+Él es el gerente.
+Andres Mauricio Castañeda Castañeda
+05:29 p.m.
+A Wilson.
+Yair Andrey Panqueva Prieto
+05:29 p.m.
+Yo.
+Andres Mauricio Castañeda Castañeda
+05:29 p.m.
+John Wilson.
+Victor Daniel Cortes Restrepo
+05:29 p.m.
+John Wilson, Wilson.
+Yair Andrey Panqueva Prieto
+05:29 p.m.
+Sí, señor, sí, él eso, él Armando entendería que también ellos son los que.
+Victor Daniel Cortes Restrepo
+05:29 p.m.
+Armando Estrella.
+Yair Andrey Panqueva Prieto
+05:29 p.m.
+Exacto de ellos escalar el tema a ellos y también a arquitectura Jorge Mario eh pero si quieren antes de escalar el tema hasta allá pues lo podemos revisar al interno podemos Nosotros con Víctor con esas evidencias que ustedes saquen lo escalamos primero a Jorge Mario antes de ir con infraestructura lo validamos con Jorge Mario nos envían ese correo a nosotros si quieren hagamos esto para manejar un orden
+Andres Mauricio Castañeda Castañeda
+05:29 p.m.
+Sí.
+Yair Andrey Panqueva Prieto
+05:30 p.m.
+Y ya cuando estemos seguros con él y él nos diga sí, no, ya nos toca irnos con infra, ya ahí sí decimos para escalar del tema infraestructura.
+Andres Mauricio Castañeda Castañeda
+05:30 p.m.
+Vale, yo ahí tengo bueno un comentario y ahí sobre todo para Víctor, es nosotros los que estamos trabajando, sobre todo de PCR es lo que se está trabajando ya optimizado por y revisado por el equipo de analítica, no, o sea, esto no es algo que nos hayamos inventado de cero, sino que entiendo que inclusive esto ya tiene su recorrido en cuyo caso.
+Pues no sé si valga la pena recorrer nuevamente ese camino en cuanto hacia ahí es un óptimo adicional que ya tenemos, ¿no?
+Victor Daniel Cortes Restrepo
+05:30 p.m.
+Vale la pena porque cuando nosotros lo desarmamos, la fuente que iba a ser en producción era Golden Gate.
+Entonces todo se armó sobre la base o la capa de consulta rápida de un Gate para que ustedes vean los tiempos. Lo que en ustedes se demoran preparando, creo que es 1:30 en Golden Gate se hacían en 2 minutos.
+Andres Mauricio Castañeda Castañeda
+05:30 p.m.
+Sí.
+Victor Daniel Cortes Restrepo
+05:31 p.m.
+Sí.
+Andres Mauricio Castañeda Castañeda
+05:31 p.m.
+Okay.
+Victor Daniel Cortes Restrepo
+05:31 p.m.
+¿Entonces, qué es lo que sucede? que?
+Que esa fuente por una estrategia que aquí con Yair y con infraestructura se lideró. Golden Gate se apaga, cierto, y tiene que ir a Datagard, pero entonces ahí es donde está el inconveniente, porque es que Datagard debe tener otras configuraciones que son orientadas a eventos. que eso nos.
+Andres Mauricio Castañeda Castañeda
+05:31 p.m.
+Sí, fino.
+Victor Daniel Cortes Restrepo
+05:31 p.m.
+Puede alterar primero la configuración de índices.
+Y también nos debe alterar toda la parte de particiones, sí.
+Entonces.
+Andres Mauricio Castañeda Castañeda
+05:31 p.m.
+Pero cuando hablas de dataguardia de dataguar, la idea no es utilizar esa fuente, sino la transaccional, ¿no?
+Victor Daniel Cortes Restrepo
+05:31 p.m.
+Eso es contingencia, es una base de datos contingencia que es réplica de Axel y Opera Proxa.
+Ella por eso se llama contingencia, porque ella es la que se sube cuando ocurre algo con la principal.
+Entonces ella se supone, se supone que debe trabajar igual a como trabaja producción, y se supone que el ambiente de soporte está basado en una de contingencia, o sea, en Datagard. Así deberían manejarlo en infraestructura. Y ya ahí vos me corregís que ese es más tu ambiente.
+Andres Mauricio Castañeda Castañeda
+05:32 p.m.
+Sí.
+Sí.
+Victor Daniel Cortes Restrepo
+05:32 p.m.
+¿Entonces, qué es lo que nos está diciendo Yair? Toca ir y revisar y solicitarle los DDLs a estos manes a ver si las diferencias son tan grandes en partición y en índices.
+Sí, porque si es así, pues obviamente hay que optimizar los recursos que está solicitando, por ejemplo, a nivel de consulta, la el la inyección que estamos enviando para que vaya, por ejemplo, las particiones dadas para que utilice el índice que es. Sí, porque uno también le tiene que decir cuál es el índice o si no, él coge el que cree que sea más óptimo.
+Andres Mauricio Castañeda Castañeda
+05:33 p.m.
+sí, ese es el tun.
+Victor Daniel Cortes Restrepo
+05:33 p.m.
+Lo manejan de otra manera, pero con Oracle son con esos tags. Sí, entonces sí es necesario, pero porque pues cuando se concebió el proyecto, pues se tenía contemplara que Golden Gate iba a ser la base fuente, no iba a ser un datagard, sí en producción.
+Pero en poquitos meses cambió todo.
+Sí vale la pena, si tú me lo preguntas, sí vale la pena.
+Andres Mauricio Castañeda Castañeda
+05:33 p.m.
+Vale, y.
+Victor Daniel Cortes Restrepo
+05:33 p.m.
+Porque es la única manera, porque ya los muchachos pienso yo que con lo que hemos revisado ya hicieron lo humanamente posible desde la desde la solución en AWS y ahorita nos toca es buscar el balance de infraestructura, no con las infraestructuras.
+Andres Mauricio Castañeda Castañeda
+05:33 p.m.
+Sí.
+¿Vicky, con quién nos podemos apoyar para hacer todo ese ejercicio? Porque pues es un ejercicio que no es menor, ¿no?
+Victor Daniel Cortes Restrepo
+05:34 p.m.
+Lo de los DLS y eso toca pasarle esa infraestructura para que ellos lo remitan a los DBA y los DBA los generen.
+Andres Mauricio Castañeda Castañeda
+05:34 p.m.
+Sí, eso me los puedo conseguir. Yo me refiero al ejercicio y revisar si los queries que tenemos están optimizados acorde a esos a esa estructura de los datos.
+Victor Daniel Cortes Restrepo
+05:34 p.m.
+Listo.
+Andres Mauricio Castañeda Castañeda
+05:34 p.m.
+No, yo tampoco.
+Yair Andrey Panqueva Prieto
+05:34 p.m.
+¿De qué, de qué, de qué?
+Pues sí, tocaría, pues tocaría cuando tuvieran los de Dns 5000 ones.
+Andres Mauricio Castañeda Castañeda
+05:34 p.m.
+Perfecto, listo.
+Victor Daniel Cortes Restrepo
+05:34 p.m.
+Le pedimos el favor a Yahir, a ver si podemos encontrar rápidamente esos puntos donde podemos mejorar para pasárselos nuevamente a mano y allá, pues.
+Andres Mauricio Castañeda Castañeda
+05:34 p.m.
+Okay.
+Listo, vale.
+Vale entonces bueno resumiendo tareas y no sé si hay algo más que queramos hablar pero pues básicamente son interferentes el tema de mirar la parte de optimizar los queries la mirarla el mejor momento para enviar las extracciones y lo de revisarlas el volumen de las conexiones a la base de datos
+Y trabajaríamos en esa secuencia para que en el tercer punto que es el de la las conexiones, pues ya con lo documentado en los primeros 2 pasos, pues nos puedan con el ingeniero Wilson Armando y Jorge Mario pudiéramos pues mirar la opción de aumentar esas conexiones. A eso muy.
+A groso modo a nivel de resumen de acuerdo o hay algo más que se me esté pasando.
+Yair Andrey Panqueva Prieto
+05:35 p.m.
+No, series.
+Victor Daniel Cortes Restrepo
+05:35 p.m.
+¿Sería eso?
+Andres Mauricio Castañeda Castañeda
+05:35 p.m.
+Al equipo Manuel Jefferson.
+Yeferson Nova Almanza
+05:35 p.m.
+De nuestro lado, okay.
+Victor Daniel Cortes Restrepo
+05:36 p.m.
+Vale, Yair, gracias, Andrés Manu.
+Manuel Francisco Machado
+05:36 p.m.
+Yes, hello.
+Yeferson Nova Almanza
+05:36 p.m.
+I want to just.
+Manuel Francisco Machado
+05:36 p.m.
+Up to.
+Victor Daniel Cortes Restrepo
+05:36 p.m.
+Jefferson, pregunto rápido.
+Andres Mauricio Castañeda Castañeda
+05:36 p.m.
+Dime, Víctor.
+Victor Daniel Cortes Restrepo
+05:36 p.m.
+Su Mercedes sí están manejando las retomas con el timeout de la base de datos.
+Es que yo no lo he revisado para ser honesto.
+Andres Mauricio Castañeda Castañeda
+05:36 p.m.
+poder relanzar si la base de datos genera un dama pues de hecho ahí teníamos un problema y era porque la base de datos pues bueno digamos que nos no el proceso no percibía si el proceso había fallado o no que ese ya ahí Jefferson estuvo revisando ese tema sí Jefferson
+Victor Daniel Cortes Restrepo
+05:36 p.m.
+Pero no lo va a percibir. Eso yo ya se lo había dicho a mano porque en el en la base de datos tienen un script. Eso es en todas las bases Oracle de Alfa. Tienen un script que él va y escanea. ¿Qué conexiones llevan más de 2 horas?
+Establecidas o vigentes en la base de datos y ellos tienen una alérgica X allá que lo que hace es analizar las conexiones.
+Manuel Francisco Machado
+05:37 p.m.
+Okay.
+Victor Daniel Cortes Restrepo
+05:37 p.m.
+Y las categoriza como si fueran algunas como parasitarias. Sí, hay veces que puede quedar una conexión en ese y la bajan de una. O sea, no es que yo la voy a poder mantener viva ni nada.
+Manuel Francisco Machado
+05:37 p.m.
+Okay.
+Victor Daniel Cortes Restrepo
+05:37 p.m.
+Sí, él debe empezar a que a guardar.
+el recogimiento que tenga para cancelar la conexión y volverla a relanzar como si fuera una continuidad sí
+Manuel Francisco Machado
+05:38 p.m.
+O K, sí, señor.
+
+Victor Daniel Cortes Restrepo
+05:38 p.m.
+Porque si no, él te la va a bajar de una y tú no te vas a dar cuenta porque el integrador no captura cuando eso es cuando es la baja. no la Yo no sé porque nunca lo he entendido. La verdad no he mirado el kernel de Groove, pero me ha pasado en varias compañías que él se queda ahí como pensando, como si la colección estuviera viva.
+Andres Mauricio Castañeda Castañeda
+05:38 p.m.
+Sí.
+Victor Daniel Cortes Restrepo
+05:38 p.m.
+Y el man ni la suelta ni hace nada.
+Yep.
+Yeferson Nova Almanza
+05:38 p.m.
+They should.
+De hecho, Víctor no, no, no tenía conocimiento de de que había un script de parte de Oracle que tumbara la sesión, que sea un sesión Kill. Si tuvimos un incidente en donde el FIWARE era el que nos hacía el sesión Kill, había un sesión TTL de 60 minutos y era el que nos tumbaba la sesión cuando no había un paquete, una transacción, un paquete.
+y justo acabamos de hacer un cambio para des WS estar lanzándole como una semillita cada 5 o 10 minutos para que haya intercambio de paquetes y el fiw no nos tumbe la sesión Porque si se nos quedaba el glue ahí esperando cosas que no le iban a llegar nunca eh pero si hay un sesión Kill por parte de la base de datos no lo conocía y también ahonda más el panorama de lo que nos puede pasar
+Hoy.
+T.
+Victor Daniel Cortes Restrepo
+05:39 p.m.
+Pues porque pues usted me está gastando una banda que seguramente yo voy a necesitar, cierto, y yo ya no la quiero ahí, pero el de la base de datos es mucho más radical. ¿Por qué? Porque haz de cuenta que.
+yo no sé cómo manejan ese Script porque nunca lo he visto pero lo que nos explicaba en su momento el de base de datos es hagan de cuenta que él empieza a revisar cuando empieza a utilizarse tanto porcentaje ellos lo configuran de la base de datos se envían como esa revisión y esa revisión Mira las conexiones que están abiertas y esas conexiones abiertas
+No son de las prioritarias, para él se vuelve parasitaria y después va y revisa si esa conexión realmente está haciendo como algo. Sí, está escuchando, está inyectando, está haciendo algo. Si no está haciendo nada, las mata de una. Si se demora en el momento en el que él está probando, también la va a matar. Y si definitivamente está haciendo algo, pero no es prioritaria, ya los recursos llegaron a tanto, también las quita.
+flujos de evento normales y hay unas hay unos hay unos ejercicios en batch que son muy grandes. Entonces cuando empiezan esos ejercicios que empiezan después de las 7:00 de la noche, entonces se le empieza a matar eso y a ustedes en Glue.
+Andres Mauricio Castañeda Castañeda
+05:41 p.m.
+A.
+Victor Daniel Cortes Restrepo
+05:41 p.m.
+El glue no los no les va a decir nada, se les va a quedar ahí.
+Andres Mauricio Castañeda Castañeda
+05:41 p.m.
+Okay, what?
+Victor Daniel Cortes Restrepo
+05:41 p.m.
+Como Columbo, solo ahí colgado.
+Andres Mauricio Castañeda Castañeda
+05:41 p.m.
+¿Vi vi una pregunta rápida, perdón, saltándome el tema ahorita lo que nos estaban, nos estaban pidiendo de los DLL, para qué base lo pido para producción y para cuál más?
+Victor Daniel Cortes Restrepo
+05:41 p.m.
+Para producción y para soporte.
+Andres Mauricio Castañeda Castañeda
+05:41 p.m.
+Okey, listo.
+Victor Daniel Cortes Restrepo
+05:41 p.m.
+Pero para producción es para el datagar de producción, no, o sea, no para la base Axelis, sino para el datagar que al fin y al cabo va a ser nuestra base fuente.
+Andres Mauricio Castañeda Castañeda
+05:41 p.m.
+O K.
+Bueno, listo.
+Yeferson Nova Almanza
+05:41 p.m.
+El tiempo, el tiempo de ese de ese sesión kill es de 2 horas, o sea, está confirmado o puede variar.
+Victor Daniel Cortes Restrepo
+05:41 p.m.
+Sí, no de 2 horas. Por eso yo le recomendaba en las explicaciones que yo dejé en videos, le recomendaba el equipo de desarrollo que al a la hora y media es mejor que empiecen a hacer a guardar las dependencias para que él haga la retoma para que mate la conexión, lo cancele y vuelva y la retoma.
+Yeferson Nova Almanza
+05:42 p.m.
+Bueno, ese Andrés toca meterlo dentro del balock esa parte no está únicamente estamos controlando actualmente el el sesión ttl por parte de red y que el job que el glue yo pues se se se finalice si la base de datos le dejó de responder o o se finalice la conexión que no se quede ahí abierto gastando.
+de pus sin si ya no va a recibir nada, porque si no se está pasando, pero no teníamos, no tenía como información de que un sesión que.
+Eso es toca meterlo ahí al backlook.
+Victor Daniel Cortes Restrepo
+05:42 p.m.
+Sí, ese a las 2:00 y el retermina a 2 horas, pum. Entonces yo por eso les digo, cuando lleve 1:30 empiecen a guardar.
+Andres Mauricio Castañeda Castañeda
+05:42 p.m.
+Vale.
+Victor Daniel Cortes Restrepo
+05:42 p.m.
+Pa que el proceso termine bien, sin afanes y lo que lo retome.
+Elis.
+Andres Mauricio Castañeda Castañeda
+05:43 p.m.
+Okey, listo.
+Yeferson Nova Almanza
+05:43 p.m.
+El problema es que hay consultas que no sé, o sea, porque cuando yo estaba validando con Patricia, creo que era lo del sesión TTL Evic. Había una unas consultas cuando lanzamos la consulta y se nos cerraba la sesión y validamos en la base de datos. Oracle seguía haciendo lectura de disco, entonces.
+Victor Daniel Cortes Restrepo
+05:43 p.m.
+Sí.
+Yeferson Nova Almanza
+05:43 p.m.
+No hay que guardar todavía nada porque Oracle no nos ha enviado nada. O sea, Oracle todavía no ha terminado de hacer lectura ISCO. Entonces sí me queda ahí como.
+Victor Daniel Cortes Restrepo
+05:43 p.m.
+Revisa, Revisa una instrucción que es por las por las tramas, o sea, por la por la respuesta que tú le solicitas ahora y con el de cuántas filas, de cuántas hileras. Revísate eso.
+Debe haber una instrucción que te permita administrar la solicitud de ida y de vuelta sí a las bases.
+¿Sí me hago entender, o sea, cada cuánto te debe responder?
+Yeferson Nova Almanza
+05:44 p.m.
+Sí, como que nos vaya respondiendo parcial, sí te refieres.
+Sí.
+Sí, cada cada cada 1000000 de registros que nos dé la respuesta, pin, pin, pin, sí.
+Yeferson Nova Almanza
+05:44 p.m.
+Two.
+Victor Daniel Cortes Restrepo
+05:44 p.m.
+Esa instrucción tenla ahí contenida, porque claro, porque esa instrucción yo no, yo ya no me acuerdo en Payton cómo era que se llamaban esta mente, pero esa instrucción lo que hace es que tú tengas el control de que te va a llegar la el como el bloque de información que tú estás requiriendo, cierto.
+Yeferson Nova Almanza
+05:44 p.m.
+Do you want faith Said?
+Click.
+Victor Daniel Cortes Restrepo
+05:44 p.m.
+No.
+Yeferson Nova Almanza
+05:44 p.m.
+Sí.
+Quiero ser como.
+Victor Daniel Cortes Restrepo
+05:44 p.m.
+Él lo puede manejar de 2 maneras, lo puede manejar como si fuera un bus que te va respondiendo uno a uno o lo puedes manejar como si fuera un ya no me acuerdo cómo es que cómo es que le llaman a esos eventos, como un lote que él va y retoma, no sé, 500000 y viene y los envía.
+Yeferson Nova Almanza
+05:44 p.m.
+Sí.
+Victor Daniel Cortes Restrepo
+05:45 p.m.
+Sí.
+Yeferson Nova Almanza
+05:45 p.m.
+Pues dentro dentro de los cambios que están en este yo manejé un FEPS ahí, pero pero yo no estoy tan seguro que eso funciona las 2 horas, pero bueno, sí entiendo cuál es la idea y tendrán que mirar algún.
+Victor Daniel Cortes Restrepo
+05:45 p.m.
+Sí, porque si ya si tú vas a llegar, si tú lo que tienes que mirar es que, o sea, todo tiene que tener como una compaginación, cierto, porque tú tienes el fet size, pero entonces lo que tienes que decirle, oiga, voy a si faltan 3, haz de cuenta que los fet size me se me están, los estoy recibiendo cada 20 minutos.
+Faltan 3 minutos para que se me cumpla la los 90 minutos de del cierre de conexión. Vale la pena esperar, no vale la pena esperar. Entonces no me envíe otro. Sí me hago entender, los compaginas.
+Victor Daniel Cortes Restrepo
+05:45 p.m.
+No me envíe otro porque yo lo que voy a hacer es que estos estas dependencias que yo ya revisé, pues las dejo ya consolidadas y las otras dependencias que necesito retomar, pues ahorita en el ejercicio que viene voy las publico, las persisto como pendientes y la retomo a continuación. Realmente eso es una sinergia entre ellos.
+Yeferson Nova Almanza
+05:46 p.m.
+Dale, compita, lo reviso.
+Victor Daniel Cortes Restrepo
+05:46 p.m.
+Eso es menos complicado, su merced. Pregúntele a Cloud que él le responde. Eso no es complicado, lo que pasa es que ya estoy fuera de ejercicio.
+Yeferson Nova Almanza
+05:46 p.m.
+Pero igual compa Andrés toca.
+Andres Mauricio Castañeda Castañeda
+05:46 p.m.
+Sí, acá yo tengo nota.
+Yeferson Nova Almanza
+05:46 p.m.
+Yes.
+No es igual.
+Andres Mauricio Castañeda Castañeda
+05:46 p.m.
+Hay que practicar para que no pierda el ejercicio.
+Victor Daniel Cortes Restrepo
+05:46 p.m.
+No, parece yo ya.

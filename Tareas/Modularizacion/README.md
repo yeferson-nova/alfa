@@ -28,7 +28,7 @@ Cada componente que se modulariza sale con cuatro cosas, sin dejar ninguna para 
 
 ## 2. Reglas de trabajo
 - **Nada de comentarios ni de parámetros o variables quemadas en el código.** Es regla, no recomendación, y se comprueba antes de cada commit. El detalle está en la sección 5.
-- **Medir antes de cambiar.** Toda optimización se justifica con una medición en DEV, antes y después, con corridas que ya existen siempre que se pueda.
+- **Medir antes de cambiar.** Toda optimización se justifica con una medición en DEV, antes y después, con ejecuciones que ya existen siempre que se pueda.
 - **Los resultados no cambian.** Cada cambio pasa una comparación de equivalencia: conteo, suma de control de montos y diferencia exacta igual a 0.
 - **No suponer.** Lo que no está comprobado en código, en DEV, en un documento o en las reuniones se marca como *hipótesis* o *propuesta*.
 - **Oracle no se toca.** Se optimiza lo que pasa después: el pool de peticiones, la concurrencia y los recursos del job. Las recomendaciones de índices solo se entregan a Víctor.
@@ -40,10 +40,10 @@ Cada componente que se modulariza sale con cuatro cosas, sin dejar ninguna para 
 ## 3. Forma de trabajar: fases, ramas y pruebas
 Así se trabajó la extracción de Emisiones, y así se trabaja cada componente nuevo.
 
-**La restricción que manda:** un job de estos tarda horas; Emisiones tardaba 5:21 h al empezar. Por eso se pueden hacer pocas corridas en DEV, y cada una se aprovecha:
+**La restricción que manda:** un job de estos tarda horas; Emisiones tardaba 5:21 h al empezar. Por eso se pueden hacer pocas ejecuciones en DEV, y cada una se aprovecha:
 - **Sin AWS:** todo lo que se puede probar en local se prueba en local.
-- **Sin lanzar el job:** las mediciones se sacan de corridas que ya existen.
-- **Antes y durante:** cada corrida que se lanza se valida antes y se sigue mientras corre.
+- **Sin lanzar el job:** las mediciones se sacan de ejecuciones que ya existen.
+- **Antes y durante:** cada ejecución que se lanza se valida antes y se sigue mientras corre.
 
 ### 3.1 Fases, en este orden
 ```mermaid
@@ -56,14 +56,14 @@ flowchart LR
 
 | Fase | Rama | Qué se hace | Cómo se prueba | Se aprueba si |
 |---|---|---|---|---|
-| **0. Línea base** | Ninguna: no se toca código | Se mide el job tal como está: tiempo total, por caso y por tabla; uso del clúster; carga sobre Oracle; tamaños e índices de las tablas fuente | Scripts de solo lectura sobre las corridas que ya existen, sin lanzar el job | La medición queda en `tiempos\registro-tiempos.csv` con la versión original. Sin línea base no se empieza |
+| **0. Línea base** | Ninguna: no se toca código | Se mide el job tal como está: tiempo total, por caso y por tabla; uso del clúster; carga sobre Oracle; tamaños e índices de las tablas fuente | Scripts de solo lectura sobre las ejecuciones que ya existen, sin lanzar el job | La medición queda en `tiempos\registro-tiempos.csv` con la versión original. Sin línea base no se empieza |
 | **1. Modular** | `feature/<componente>-modular` | Mismo comportamiento con código hexagonal | En local: pruebas de caracterización contra una copia del job original (SQL a Oracle, rutas, `parametros_extraccion.json` y eventos) y la prueba de arquitectura | Todas las pruebas en verde y SQL idéntico al original |
 | **2. Deuda técnica** | `feature/<componente>-deuda-tecnica`, sale de la 1 | Las brechas del job, junto con su configuración | Una prueba por cada brecha corregida | Cada brecha tiene su prueba y su cambio de configuración |
-| **3. Observabilidad** | `feature/<componente>-observabilidad`, sale de la 2 | `ejecucion_id`, contrato de log, trazas por paso, errores clasificados y métricas | En local, pruebas del contrato. En DEV, el seguimiento lee los eventos de la corrida | Los eventos clave aparecen y cada línea lleva `ejecucion_id` |
-| **4. Tiempos** | `feature/<componente>-tiempos`, sale de la 3 | Concurrencia, lectura partida y ajustes por tabla, todo por configuración | Corridas con un plan, comparadas tabla por tabla con una corrida de referencia | Baja el tiempo y las filas por tabla son iguales |
+| **3. Observabilidad** | `feature/<componente>-observabilidad`, sale de la 2 | `ejecucion_id`, contrato de log, trazas por paso, errores clasificados y métricas | En local, pruebas del contrato. En DEV, el seguimiento lee los eventos de la ejecución | Los eventos clave aparecen y cada línea lleva `ejecucion_id` |
+| **4. Tiempos** | `feature/<componente>-tiempos`, sale de la 3 | Concurrencia, lectura partida y ajustes por tabla, todo por configuración | Ejecuciones con un plan, comparadas tabla por tabla con una ejecución de referencia | Baja el tiempo y las filas por tabla son iguales |
 
-- **Las fases 1 a 3 no cambian cifras.** Por eso se validan juntas en **una sola corrida de equivalencia** en DEV, con la configuración tal como la deja la configuradora. En Emisiones fue la corrida del 26 nov, con salida en `PCR\01-emisiones\validaciones\salidas\PruebasPCREmisiones\validacion-fases-1-3-20261127.txt`.
-- **La fase 4 es la única que necesita varias corridas.** Cada una prueba un plan.
+- **Las fases 1 a 3 no cambian cifras.** Por eso se validan juntas en **una sola ejecución de equivalencia** en DEV, con la configuración tal como la deja la configuradora. En Emisiones fue la ejecución del 26 nov, con salida en `PCR\01-emisiones\validaciones\salidas\PruebasPCREmisiones\validacion-fases-1-3-20261127.txt`.
+- **La fase 4 es la única que necesita varias ejecuciones.** Cada una prueba un plan.
 
 ### 3.2 Ramas y commits
 - **Una rama por fase.** Cada rama sale de la anterior: `modular` → `deuda-tecnica` → `observabilidad` → `tiempos`. Así cada fase se revisa sola y se puede integrar por partes. En PCR el nombre es `feature/pcr-<malla>-<fase>`.
@@ -80,7 +80,7 @@ Para un componente nuevo, se copian a la carpeta `validaciones\scripts\` del com
 
 | Script | Para qué | ¿Lanza el job? | Fase |
 |---|---|---|---|
-| `medir-tiempos-dev.sh` | Tiempo de las últimas corridas: por job, por caso y por tabla. Lee Glue, Step Functions, `parametros_extraccion.json` y los checkpoints de Bronce | No | 0 y 4 |
+| `medir-tiempos-dev.sh` | Tiempo de las últimas ejecuciones: por job, por caso y por tabla. Lee Glue, Step Functions, `parametros_extraccion.json` y los checkpoints de Bronce | No | 0 y 4 |
 | `medir-uso-glue-dev.sh` | Cuánto del clúster se usa: CPU, memoria y etapas con una sola tarea | No | 0 |
 | `carga-oracle-dev.sh` | Carga sobre Oracle: otros jobs corriendo en la misma franja | No | 0 y 4 |
 | `consultas-oracle-acsele.sql` | Tamaños, llaves e índices de las tablas fuente. El resumen común está en la memoria del proyecto | No (Oracle) | 0 |
@@ -91,7 +91,7 @@ Para un componente nuevo, se copian a la carpeta `validaciones\scripts\` del com
 
 Las salidas van a `validaciones\salidas\`, con el nombre del script y la fecha. No deben llevar datos personales, IDs de cuenta, IP ni claves.
 
-### 3.4 Una corrida en DEV, paso a paso
+### 3.4 Una ejecución en DEV, paso a paso
 1. **En local:**
    - las pruebas del repo, en verde;
    - `python validar-probar-despliegue.py --src <src del job> --configs <carpeta con los JSON>`, sin errores.
@@ -105,7 +105,7 @@ Las salidas van a `validaciones\salidas\`, con el nombre del script y la fecha. 
    - vuelve a verificar;
    - valida el plan y la configuración de prueba con el mismo código del job;
    - respalda la configuración y el runtime anteriores;
-   - escribe la configuración solo para esta corrida, sin tocar `cnf-mallas`;
+   - escribe la configuración solo para esta ejecución, sin tocar `cnf-mallas`;
    - lanza el job.
 
    Si algo falla, no escribe ni lanza nada.
@@ -115,7 +115,7 @@ Las salidas van a `validaciones\salidas\`, con el nombre del script y la fecha. 
    - los errores clasificados.
 
    Si aparece un `ERROR_CLASIFICADO` o una tabla tarda mucho más que en la línea base, se decide en ese momento y no al final.
-5. **Al terminar:** `bash probar-despliegue-dev.sh seguir <JobRunId> <JobRunId de referencia>`. Compara la corrida:
+5. **Al terminar:** `bash probar-despliegue-dev.sh seguir <JobRunId> <JobRunId de referencia>`. Compara la ejecución:
    - **con la anterior:** mismas tablas y mismas filas por caso. Una diferencia menor de 0,01 % sale como aviso de "tabla viva": son datos nuevos en Oracle;
    - **con la de referencia:** minutos por paso y por tabla.
 6. **Registro:** se guarda la salida en `validaciones\salidas\` y se consolida el tiempo con `consolidar-tiempos.py`.
@@ -127,16 +127,16 @@ Las salidas van a `validaciones\salidas\`, con el nombre del script y la fecha. 
 | `linea-base` | La configuración tal cual |
 | `concurrencia` | Paralelo |
 | `sombra` | Filtro en Spark comparado con la SQL |
-| `diagnostico` | Sombra, paralelo y medición de lectura juntos: varias preguntas en una sola corrida; su tiempo total no sirve de medida |
+| `diagnostico` | Sombra, paralelo y medición de lectura juntos: varias preguntas en una sola ejecución; su tiempo total no sirve de medida |
 | `lectura-paralela` | Tablas partidas, con medición de lectura |
-| `tiempo` | Corrida limpia para medir el tiempo |
+| `tiempo` | Ejecución limpia para medir el tiempo |
 | Un JSON propio | Lo que se quiera combinar. Con `configuracion_base` corre sin la configuradora: toma una configuración respaldada y le pone lote e ID nuevos |
 
-### 3.5 Cómo aprovechar las pocas corridas
-- **Medir con lo que ya corrió:** `medir-tiempos-dev.sh` lee corridas existentes, así que la línea base no gasta ninguna.
-- **Juntar preguntas en una corrida:** las fases 1 a 3 en una sola corrida de equivalencia, y el plan `diagnostico` para varias preguntas de la fase 4.
-- **Comparar en la misma corrida cuando se pueda.** Oracle varía de 2 a 4 veces entre días, así que dos corridas de días distintos no se comparan sin cuidado.
-- **Cambiar una sola cosa por corrida de tiempo.** Si cambian dos, no se sabe cuál ayudó.
+### 3.5 Cómo aprovechar las pocas ejecuciones
+- **Medir con lo que ya corrió:** `medir-tiempos-dev.sh` lee ejecuciones existentes, así que la línea base no gasta ninguna.
+- **Juntar preguntas en una ejecución:** las fases 1 a 3 en una sola ejecución de equivalencia, y el plan `diagnostico` para varias preguntas de la fase 4.
+- **Comparar en la misma ejecución cuando se pueda.** Oracle varía de 2 a 4 veces entre días, así que dos ejecuciones de días distintos no se comparan sin cuidado.
+- **Cambiar una sola cosa por ejecución de tiempo.** Si cambian dos, no se sabe cuál ayudó.
 - **No lanzar con dudas:** si `verificar` o la validación local dan FAIL, se corrige primero.
 
 ---
@@ -189,7 +189,7 @@ La regla de capas se prueba sola: `tests/test_architecture.py` revisa los `impor
 - **Sin referencias a ambientes ni códigos de brecha** en el código, en los commits ni en los pull requests.
 
 ### 5.2 Nada de parámetros ni variables quemadas
-Todo valor que pueda cambiar por ambiente, malla, caso, corrida o tabla viene de la **configuración**, es decir, del JSON por ambiente en `cfg-datalake-niif-config-s3` y del registro en `cnf-mallas`, o de los **argumentos** del job o de la lambda. Nunca está escrito en el código.
+Todo valor que pueda cambiar por ambiente, malla, caso, ejecución o tabla viene de la **configuración**, es decir, del JSON por ambiente en `cfg-datalake-niif-config-s3` y del registro en `cnf-mallas`, o de los **argumentos** del job o de la lambda. Nunca está escrito en el código.
 
 | Va en la configuración o en los argumentos | Ejemplos de lo que **no** puede estar en el código |
 |---|---|
@@ -224,14 +224,14 @@ Todo valor que pueda cambiar por ambiente, malla, caso, corrida o tabla viene de
 ---
 
 ## 6. El identificador de ejecución (`ejecucion_id`)
-Un solo ID por corrida, de punta a punta: desde la Step Function hasta la certificación y el cierre. Ningún componente lo regenera si lo recibió.
+Un solo ID por ejecución, de punta a punta: desde la Step Function hasta la certificación y el cierre. Ningún componente lo regenera si lo recibió.
 
 ### 6.1 Estructura
 El ID es el nombre de la ejecución de la Step Function. Lo pone la lambda configuradora cuando la arranca:
 
 ```text
 EMISIONES-202610-20261130T134253Z
-│         │      └─ AAAAMMDDTHHMMSSZ: fecha y hora UTC en que arrancó la corrida
+│         │      └─ AAAAMMDDTHHMMSSZ: fecha y hora UTC en que arrancó la ejecución
 │         └─ periodo de negocio
 └─ código de la malla, en mayúscula
 ```
@@ -263,7 +263,7 @@ flowchart TD
 ```
 
 - Si el ID también viene dentro del dato (por ejemplo, en el `parametros_extraccion.json` del paso anterior), el evento `EJECUCION_ID_RESUELTO` deja ambos, para poder cruzarlos.
-- **Generar un ID es un respaldo, no el camino normal.** Si un componente genera su ID, la corrida se puede seguir dentro de él, pero se corta el hilo con el paso anterior. Por eso el evento guarda los IDs recibidos.
+- **Generar un ID es un respaldo, no el camino normal.** Si un componente genera su ID, la ejecución se puede seguir dentro de él, pero se corta el hilo con el paso anterior. Por eso el evento guarda los IDs recibidos.
 
 **Ejemplo, PCR Emisiones:** el job acepta `--EJECUCION_ID` como opcional. Hoy la Step Function no lo envía, así que el job genera el suyo (`GENERADO_EN_EXTRACCION`). En el evento `EJECUCION_ID_RESUELTO` guarda también el `id_ejecucion` que publicó la configuradora en el JSON del caso.
 
@@ -279,7 +279,7 @@ El ID **viaja dentro de lo que el componente entrega**. Así el siguiente lo enc
 |---|---|
 | Datos en S3 (Bronce, Silver, Gold) | Columna `id_ejecucion` en cada fila, junto a `periodo_negocio` y `lote_cargue_id` |
 | Archivo de control para el paso siguiente (por ejemplo, `parametros_extraccion.json`) | Campo `id_ejecucion` |
-| Registro en DynamoDB (certificación, trazabilidad, enlaces cortos) | Atributo del ID junto al `certCode`. Si la certificación junta varias corridas, va la lista `ejecucionesOrigen` |
+| Registro en DynamoDB (certificación, trazabilidad, enlaces cortos) | Atributo del ID junto al `certCode`. Si la certificación junta varias ejecuciones, va la lista `ejecucionesOrigen` |
 | Archivo para transporte (zona de transporte, SFTP) | Metadatos del objeto S3: `ejecucion-id` y `cert-code` |
 | Llamado a otra lambda o a otro job | En el payload (`ejecucionId`) o en el argumento (`--EJECUCION_ID`) |
 | Correo | En el enlace corto, nunca en el texto visible |
@@ -391,7 +391,7 @@ extraccion_emisiones (componente)
                                  └ publicar_runtime
 ```
 
-### 7.4 Cómo seguir una corrida
+### 7.4 Cómo seguir una ejecución
 Los logs de Glue quedan en el grupo `/aws-glue/jobs/output`; los de una lambda, en su propio grupo. La misma consulta sirve para todos los componentes:
 
 ```text
@@ -413,7 +413,7 @@ Para ver los pasos más lentos se filtra `evento = "PASO_FIN"` y se ordena por `
 
    Todos los topes se cambian en el JSON, sin desplegar.
 3. **Lectura partida solo donde ayuda.** Las tablas grandes se leen en varias partes. No todas mejoran: se prueba tabla por tabla y se deja solo donde baja el tiempo.
-4. **Comparar dentro de la misma corrida.** Oracle varía de 2 a 4 veces entre días. Una mejora solo vale si se compara en condiciones iguales, y siempre con las cifras iguales.
+4. **Comparar dentro de la misma ejecución.** Oracle varía de 2 a 4 veces entre días. Una mejora solo vale si se compara en condiciones iguales, y siempre con las cifras iguales.
 5. **Lo que depende de otros se pide, no se rodea.** Índices al DBA; permisos, argumentos y workers a DevOps.
 
 | Componente | Antes | Después | Cómputo (DPU-hora) | Meta |
@@ -427,13 +427,13 @@ El job de extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`)
 
 **Reglas para llevarlos a otro job:**
 1. **Apagados por defecto, encendidos por configuración.** Sin el parámetro, el job se comporta como el original. Eso no significa que se usen apagados:
-   - **primero, todo apagado,** para probar que el código modular da lo mismo que el original. En Emisiones fue la corrida del 26 nov;
-   - **después, encendidos en las corridas de prueba,** una cosa o un grupo a la vez. En Emisiones: paralelo y sombra el 27 nov, tablas partidas el 28 y el 29, y la corrida final de 2:09 h el 30 nov;
+   - **primero, todo apagado,** para probar que el código modular da lo mismo que el original. En Emisiones fue la ejecución del 26 nov;
+   - **después, encendidos en las ejecuciones de prueba,** una cosa o un grupo a la vez. En Emisiones: paralelo y sombra el 27 nov, tablas partidas el 28 y el 29, y la ejecución final de 2:09 h el 30 nov;
    - **al final, la configuración ganadora se carga en `cnf-mallas`.** Mientras no se cargue, la malla diaria sigue corriendo como el original. En Emisiones esa carga está pendiente.
 2. **Mismo nombre y mismo significado en todos los jobs.** Se copian los nombres de Emisiones; no se inventan sinónimos.
 3. **Tipos validados al cargar.** Un valor mal escrito (por ejemplo `"true"` como texto) detiene el job antes de tocar Oracle, en el paso `cargar_configuracion`.
-4. **El job publica lo que aplicó.** El evento `CONCURRENCIA_APLICADA` muestra los valores efectivos de cada corrida. Las claves que llegan y no tienen efecto salen en `ADVERTENCIA_CLAVES_SIN_EFECTO`.
-5. **Van en `cnf-mallas` y en la configuradora, en el mismo cambio.** La configuradora rearma el JSON en cada corrida y descarta lo que no conoce. Una clave que solo se pone en el JSON de S3 se pierde en la siguiente corrida.
+4. **El job publica lo que aplicó.** El evento `CONCURRENCIA_APLICADA` muestra los valores efectivos de cada ejecución. Las claves que llegan y no tienen efecto salen en `ADVERTENCIA_CLAVES_SIN_EFECTO`.
+5. **Van en `cnf-mallas` y en la configuradora, en el mismo cambio.** La configuradora rearma el JSON en cada ejecución y descarta lo que no conoce. Una clave que solo se pone en el JSON de S3 se pierde en la siguiente ejecución.
 6. **Hoy no hay librería común.** El código vive en el paquete `emissions_extraction` y cada job lleva su copia. Las piezas que hay que copiar:
    - `domain/concurrency_policy.py`, `read_plan.py`, `table_tuning.py` y `spark_filter.py`;
    - `application/parallel_runs.py` y `spark_contexts.py`;
@@ -444,8 +444,8 @@ El job de extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`)
 ### 8.3 El catálogo
 | Grupo | Parámetro | Dónde va | Por defecto | Qué cambia |
 |---|---|---|---|---|
-| Conexión | `fuente.connection_name`, `schema` | Configuración | — (obligatorio) | Glue Connection a Oracle y esquema. Las credenciales salen del secreto de la conexión (`SECRET_ID`), nunca del JSON. Una sola conexión de servicio para toda la corrida |
-| Sesiones | `max_sesiones_oracle` | `control_extraccion` | Sin tope | Tope de sesiones abiertas a la vez en toda la corrida. Una tabla partida en 4 ocupa 4. **Es la clave para no saturar Oracle:** en Emisiones es 9 |
+| Conexión | `fuente.connection_name`, `schema` | Configuración | — (obligatorio) | Glue Connection a Oracle y esquema. Las credenciales salen del secreto de la conexión (`SECRET_ID`), nunca del JSON. Una sola conexión de servicio para toda la ejecución |
+| Sesiones | `max_sesiones_oracle` | `control_extraccion` | Sin tope | Tope de sesiones abiertas a la vez en toda la ejecución. Una tabla partida en 4 ocupa 4. **Es la clave para no saturar Oracle:** en Emisiones es 9 |
 | Paralelo | `casos_en_paralelo`, `nucleo_en_paralelo` | `control_extraccion` | `false` | Grupos independientes de tablas a la vez (en Emisiones: los casos y el núcleo común) |
 | Paralelo | `modos_paralelos`, `max_concurrencia_jdbc` | `control_extraccion` | `["PARALELO", "PARALLEL"]`, `3` | Qué modos de fase corren en paralelo y cuántas tablas a la vez dentro de una fase. Las fases siempre van en orden |
 | Paralelo | `modo_fase` | Tabla | Hereda del segmento o de la fase | `CASCADA` (de a una) o `PARALELO` |
@@ -458,7 +458,10 @@ El job de extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`)
 | Diagnóstico | `medir_lectura` | `control_extraccion` | `false` | Separa el tiempo de lectura del de escritura. Solo para diagnóstico: gasta más memoria |
 | Diagnóstico | `contar_registros` | `control_extraccion` | `true` | Cuenta las filas escritas de cada tabla |
 | Filtro | `filtro_spark` (`modo`, `consulta_lectura`, `cruces`, `distinct`, `max_filas`) y `contextos_spark` | Tabla y caso | `SOMBRA` | Lee con una SQL más liviana y termina de filtrar en Spark. Primero en `SOMBRA` (compara fila a fila) y solo después `ACTIVO` |
-| Tolerancia | `disponibilidad` (`obligatoria`, `errores_permitidos`) | Tabla | Obligatoria | Una tabla que puede faltar sin tumbar la corrida |
+| Tolerancia | `disponibilidad` (`obligatoria`, `errores_permitidos`) | Tabla | Obligatoria | Una tabla que puede faltar sin tumbar la ejecución |
+| Conexión viva | `segundos_inactividad_sonda_oracle`, `segundos_entre_sondas_oracle`, `sondas_sin_respuesta_oracle` | `control_extraccion` | `300`, `60`, `5` | Sonda TCP del driver para que el firewall no cierre la conexión mientras Oracle trabaja. Ver 8.7 |
+| Conexión viva | `minutos_sin_datos_oracle` | `control_extraccion` | `0` (sin límite) | Minutos sin recibir datos antes de cortar la lectura. Con la sonda activa se deja en `0`. Ver 8.7 |
+| Conexión viva | `intentos_conexion_oracle` | `control_extraccion` | `3` | Intentos de una tabla cuando se pierde la conexión |
 
 Configuración que dio las 2:09 h en Emisiones (periodo 202606):
 
@@ -486,7 +489,7 @@ Cedidas ya tiene parámetros propios, con otros nombres y sin tope de sesiones. 
 |---|---|---|
 | `estrategia_llaves.num_partitions` = 20 | Cada lectura completa abre 20 sesiones, sin tope global | `max_particiones_jdbc` y `max_sesiones_oracle` = 9, como Emisiones |
 | `ventanas` (20 ventanas `MOD(ABS(COR_ID))`, `max_concurrentes` = 2) | Cada ventana recorre `REINSURANCEOPERATION` entera: 417 M filas, 20 veces | `lectura_paralela` por rangos de `COR_ID`: una sola lectura repartida en partes, dentro del tope de sesiones |
-| Una fase por corrida de Glue, en serie | 15 arranques de clúster y 15 lecturas de las tablas `em_*` | Una corrida con fases y `modo_fase`. Las fases `04`, `05`, `06` y `07` no dependen entre sí y pueden ir en paralelo con `max_concurrencia_jdbc`. `05`, `06` y `07` tampoco esperan la cadena `03`: `05` y `07` no dependen de otra fase y `06A` solo de `02`. La cadena `02` → `03A` → `03B` → `03C` → `04C` sí va en orden y suma 1.252 de 1.696 min, así que el paralelo solo no alcanza la meta |
+| Una fase por ejecución de Glue, en serie | 15 arranques de clúster y 15 lecturas de las tablas `em_*` | Una ejecución con fases y `modo_fase`. Las fases `04`, `05`, `06` y `07` no dependen entre sí y pueden ir en paralelo con `max_concurrencia_jdbc`. `05`, `06` y `07` tampoco esperan la cadena `03`: `05` y `07` no dependen de otra fase y `06A` solo de `02`. La cadena `02` → `03A` → `03B` → `03C` → `04C` sí va en orden y suma 1.252 de 1.696 min, así que el paralelo solo no alcanza la meta |
 | `estrategia_llaves.limite_in` = 5.000, `tamano_grupo` = 900 | Con más llaves se lee la tabla completa y se filtra en Spark (el 97 % del tiempo) | **Sin equivalente en Emisiones.** Va como estrategia de lectura propia de la malla: filtrar en Oracle, por rangos de llave con semijoin exacto. Nombres nuevos solo si no hay uno en el catálogo |
 | `conexion.fetchsize` | Igual | `fuente.fetchsize` y `fetchsize` por tabla |
 | Archivo de control por fase | Sirve para saber qué fase terminó | `permitir_reanudacion` con checkpoint por tabla y lote |
@@ -503,7 +506,8 @@ Cedidas ya tiene parámetros propios, con otros nombres y sin tope de sesiones. 
 |---|---|---|---|---|
 | Paralelo, tope de sesiones y lectura partida (las 2:09 h) | Sí | Sí, con la configuración inyectada por el script de prueba | **No** | Cargar la configuración ganadora en `cnf-mallas` y en la configuradora |
 | Contexto en Spark + `filtro_spark` | Sí | Solo en `SOMBRA`: 31 tablas con las mismas filas | **No** | Ver abajo |
-| Reintento ante conexión perdida (`minutos_sin_datos_oracle`, `intentos_conexion_oracle`) | Sí | En pruebas del repo | **No** (usa los valores por defecto) | Llevar las claves a `cnf-mallas`, con el valor que deje la prueba de `SQLNET.EXPIRE_TIME` |
+| Reintento ante conexión perdida (`minutos_sin_datos_oracle`, `intentos_conexion_oracle`) | Sí | En pruebas del repo | **No** (usa los valores por defecto) | Llevar las claves a `cnf-mallas` junto con las de la sonda (8.7) |
+| Sonda para que el firewall no cierre la conexión (8.7) | Sí (2026-12-14) | La sonda sí, en una sesión de Glue 4.0 (70 min). El job completo, no | **No** | Ejecutar la extracción completa en DEV y llevar las claves a `cnf-mallas` y a la configuradora |
 
 **El filtro en Spark todavía no ahorra tiempo:**
 - **Nunca se ha ejecutado en modo `ACTIVO`.** En `SOMBRA` el job manda igual la SQL pesada a Oracle y solo compara: sirve para probar que las cifras no cambian, no para bajar el tiempo.
@@ -518,6 +522,62 @@ Cedidas ya tiene parámetros propios, con otros nombres y sin tope de sesiones. 
 5. Medir de nuevo y registrar en `tiempos\registro-tiempos.csv`.
 
 En Cedidas, Reaseguros y Primas PCR se aplica lo mismo a sus propias mejoras: nada cuenta como hecho hasta que esté activo en su malla.
+
+### 8.7 Conexión a Oracle que no se cierra: la sonda
+**Aplica a todo job de Glue que lea Oracle Acsel-e**, en especial a los que tienen consultas que tardan más de una hora en devolver la primera fila (Emisiones, Cedidas, Reaseguros, Primas PCR).
+
+**El problema.** El firewall entre AWS y Acsel-e borra una conexión TCP cuando pasa 3600 s sin tráfico, y no avisa a ninguno de los dos lados. Mientras Oracle arma una consulta pesada no viaja ningún paquete, así que a los 60 minutos el firewall borra la conexión:
+- el job queda esperando una respuesta que nunca llega;
+- Oracle deja la sesión huérfana.
+
+El equipo de firewall confirmó ese límite y no lo va a subir.
+
+**La solución: el job manda una sonda.** El driver de Oracle envía un paquete TCP vacío cada cierto tiempo de silencio. El firewall ve tráfico y mantiene la conexión. La sesión sigue abierta mientras Oracle la mantenga, sin importar cuánto tarde la consulta. Si la conexión se cae de verdad (red, reinicio de Oracle, sesión cerrada por la DBA), la sonda no recibe respuesta y el job falla con un error de conexión que entra al reintento.
+
+```
+ Job (Glue)              Firewall (borra a los 3600 s sin tráfico)        Oracle
+    │── consulta ───────────────────────────────────────────────────────────▶│
+    │                                                                        │ arma la consulta
+    │── sonda (a los 300 s de silencio) ─────────────────────────────────────▶│
+    │◀────────────────────────────────────────────────────────── respuesta ──│
+    │── sonda (otros 300 s) ─────────────────────────────────────────────────▶│
+    │   (se repite: el firewall siempre ve tráfico)                          │
+    │◀──────────────────────────────────────────────────────── primera fila ─│
+```
+
+**Propiedades JDBC que manda el job** (`domain/oracle_resilience.py`, función `connection_properties`):
+
+| Propiedad del driver | Clave en `control_extraccion` | Por defecto | Qué hace |
+|---|---|---|---|
+| `oracle.net.keepAlive` | — | `true` | Enciende la sonda TCP |
+| `oracle.net.TCP_KEEPIDLE` | `segundos_inactividad_sonda_oracle` | `300` | Segundos de silencio antes de la primera sonda. Debe quedar muy por debajo de 3600 |
+| `oracle.net.TCP_KEEPINTERVAL` | `segundos_entre_sondas_oracle` | `60` | Segundos entre sondas cuando una no recibe respuesta |
+| `oracle.net.TCP_KEEPCOUNT` | `sondas_sin_respuesta_oracle` | `5` | Sondas sin respuesta antes de dar la conexión por muerta |
+| `oracle.jdbc.ReadTimeout` | `minutos_sin_datos_oracle` | `0`: no se envía | Tiempo máximo sin datos. Con `0` el job espera lo que tarde Oracle. Un valor mayor corta también las consultas lentas que están sanas |
+
+Con los valores por defecto, una conexión muerta se detecta en unos 10 minutos (300 s + 5 × 60 s). El error (`Connection reset`, `IO Error` o `Socket read timed out`) entra al reintento por tabla (`intentos_conexion_oracle`).
+
+**Por qué no basta `keepAlive=true` solo.** Sin `TCP_KEEPIDLE`, el driver usa el valor del sistema operativo de Glue: la primera sonda sale a las 2 horas, una hora después de que el firewall borró la conexión.
+
+**Prueba en DEV (2026-12-14):** sesión interactiva de Glue 4.0 (Java 8, driver Oracle 21.6), con la conexión del job de Emisiones. Se abrieron tres conexiones y se dejaron quietas 70 minutos:
+
+| Conexión | Sonda | Resultado a los 70 min |
+|---|---|---|
+| Sin `keepAlive` | Ninguna | Cortada (`Socket read timed out`) |
+| Solo `keepAlive=true` | A las 2 h | Cortada (`Socket read timed out`) |
+| `keepAlive` + `TCP_KEEPIDLE` 300 | Cada 5 min | **Viva** |
+
+- No hace falta subir la versión de Glue: Glue 4.0 ya soporta la sonda.
+- Script de la prueba: `PCR\01-emisiones\validaciones\scripts\prueba-keepidle-dev.sh`. Sirve para cualquier conexión de Glue: se cambia el nombre de la conexión.
+
+**Cómo llevarlo a otro job:**
+1. Copiar `domain/oracle_resilience.py` y sus constantes de `domain/contract.py` (las claves y los valores por defecto de esta sección), con sus pruebas (`tests/application/test_resiliencia_oracle.py`).
+2. Pasar las propiedades a todas las lecturas JDBC del job. En Emisiones, `apply_to_jdbc` las suma una sola vez a las opciones que salen de la Glue Connection (`application/run_extraction.py`). De ahí las toman la lectura de cada tabla y la de los contextos de Spark.
+3. Quitar cualquier `ReadTimeout` o `oracle.net.keepAlive` quemado en el job o en sus opciones de lectura.
+4. Llevar las claves a `cnf-mallas` y a la configuradora, en el mismo cambio (regla 5 de 8.2).
+5. Verificar en DEV:
+   - en el evento `CONEXION_ORACLE_CONFIGURADA`, que `propiedades_jdbc` traiga las tres propiedades `TCP_*`;
+   - que la tabla más lenta termine aunque pase de 60 minutos sin devolver filas.
 
 ---
 
