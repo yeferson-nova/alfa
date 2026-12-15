@@ -101,7 +101,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 
 **pendientes:** [[pendientes]] · [[preguntas-abiertas]] · [[cambios-cnf-mallas]]
 
-**reuniones:** [[reunion-diseno-pcr]] · [[reunion-extraccion-victor]] · [[reunion-modularizacion-optimizacion-20261201]] · [[reunion-gestor-archivos-parametros-20261209]] · [[reunion-arquitectura-oracle-20261214]]
+**reuniones:** [[reunion-diseno-pcr]] · [[reunion-extraccion-victor]] · [[reunion-modularizacion-optimizacion-20261201]] · [[reunion-gestor-archivos-parametros-20261209]] · [[reunion-arquitectura-oracle-20261214]] · [[reunion-traspaso-emisiones-manuel-20261215]]
 
 **estandares:** [[est-etl]] · [[est-datastage]] · [[est-versionamiento-codigo]] · [[est-codigo-seguro]] · [[est-databrew]] · [[est-nuevos-cargues]] · [[est-gobierno-devops-niif]] · [[est-desarrollo-hexagonal]] · [[est-pull-requests]]
 

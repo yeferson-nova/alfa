@@ -1,7 +1,7 @@
 ---
 tipo: referencia
 estado: vigente
-actualizado: 2026-12-14
+actualizado: 2026-12-15
 ---
 # Oracle Acsel-e para las mallas PCR
 
@@ -17,6 +17,8 @@ actualizado: 2026-12-14
 - **La DBA mata las sesiones de más de 2 horas** (Víctor, 2026-12-14; aplica a todas las Oracle de Alfa, también `ALFAPRD`). Un script clasifica las no prioritarias como "parasitarias" y las baja, más aún cuando arrancan los batch después de las 7 p. m. Glue no se entera y queda colgado. Regla: **ninguna lectura pasa de 1,5 h**; a esa hora se guarda lo recibido y se retoma ([[reunion-arquitectura-oracle-20261214]]). Criterio exacto y forma de matar: *por confirmar* ([[preguntas-abiertas]]).
 - **Fuente de PRD: el Data Guard de producción** (contingencia, réplica de Acsel-e), no Golden Gate (se apaga) ni la base principal. Soporte también se basa en Data Guard. Sus índices y particiones pueden diferir: todo lo medido en DEV se revalida con el DDL de PRD y de soporte ([[reunion-arquitectura-oracle-20261214]]).
 - **Particiones:** sabemos cuáles tablas están particionadas (tabla de tamaños), pero no la columna ni el tipo. `ALL_PART_TABLES` con dueño `ACSELE_ALFA` no devolvió filas (2026-12-14, `validaciones\salidas\sql.xlsx`): dueño distinto o sin permiso, *por confirmar*. Las consultas filtran el mes solo en `CONTEXTOPERATION`; las demás tablas particionadas se cruzan por llave, así que probablemente no descartan particiones (*hipótesis* hasta ver `Pstart`/`Pstop` en los planes).
+- **DDL de soporte recibido (2026-12-15):** `Docs\05-arquitectura\ddl-db\DDL_ACSELE_ALFA.sql` (2,8 MB). **Es del esquema `ACSELE_ALFA_BI`, no de `ACSELE_ALFA`:** 15 tablas BI, 81 vistas, 1 vista materializada, 7 paquetes, 15 funciones y 1.359 sinónimos hacia `ACSELE_ALFA` (por ejemplo `CONTEXTOPERATION`). **No trae particiones ni índices de las tablas fuente**: para eso falta el DDL de `ACSELE_ALFA` (tablas e índices), además del de PRD. Útil: `FN_VALORES_TRIBUTARIOS(p_simbolo, p_operacion, p_idpoliza)` (`:35876`) calcula el IVA de comisión como `SUM(UAADETAIL.VALUE)` de `OPENITEM` ⋈ `OPENITEMREFERENCE` (`POLICYID`) ⋈ `UAADETAIL` ⋈ `PROPERTY` con `SIMBOLO = 'IvaComision'`, por operación y póliza; la usan `V_PRODUCCION_SATELITE` y `V_PRODUC_CONTROLSATELITES` (`IVA_COMIS_AGE`). Existe el sinónimo `TOAD_PLAN_TABLE` hacia `ACSELE_ALFA`: `EXPLAIN PLAN` podría usarlo (*sin validar*).
+- **Zona horaria:** `TIME_STAMP` es `DATE` y las SQL filtran con fechas en texto: Oracle no convierte zona. Regla para todos los jobs en `Tareas\Modularizacion\PCR\01-emisiones\README.md` §Filtro de fechas ([[reunion-traspaso-emisiones-manuel-20261215]]).
 - **Hints:** Víctor propone indicar el índice con hints, pero el job los quita todos (punto de abajo). Usarlos exige cambiar `strip_oracle_hints`, con una lista de hints permitidos por configuración (*propuesta*).
 
 ## Qué hace lentas las consultas

@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-14
+actualizado: 2026-12-15
 ---
 # Preguntas abiertas
 
@@ -149,6 +149,7 @@ Al resolver una, moverla a la nota correspondiente y borrarla de aquí.
 - ~~**Formato del ID de ejecución (2026-11-25):** cuando el paso 1 lo genera porque la Step Function no lo envió, ¿GUID puro o formato legible?~~ **Resuelta (usuario, 2026-11-25): aprobado `<MALLA>-<periodo>-<AAAAMMDDThhmmssZ>-<uuid4 de 12>`.** *Propuesta:* `<MALLA>-<periodo>-<AAAAMMDDThhmmssZ>-<uuid4 corto>` (único, ordenable, filtrable y válido como nombre de ejecución de Step Functions: máx. 80 caracteres, solo letras, números, `-` y `_`) ([[modularizacion-extraccion]]).
 
 ## `cnf-mallas`: repo y forma de cambio (para DevOps, preguntar el 2026-11-27)
+- **Actualización 2026-12-15:** Carol va a dar el repo de `cnf-mallas` para versionar los parámetros. Pendiente de recibirlo.
 - ¿Los ítems de `niif-<amb>-cnf-mallas` están en algún repo? En los 35 clonados no hay nada que los cargue: la IaC (`stacks/database`) solo crea la tabla y `cfg-datalake-niif-config-s3` no tiene ítems de DynamoDB. Nombre probable si existe: `cfg-datalake-niif-config-dynamodb`, `cfg-datalake-niif-cnf-mallas` o `db-datalake-niif-*`.
 - Si no hay repo: ¿cómo se cargaron los 67 ítems de DEV y cómo se pasan los cambios a QA y PRD (consola, script, pipeline)? ¿Tienen PITR en QA y PRD como en DEV?
 - Según la respuesta se arma la entrega ([[cambios-cnf-mallas]] §Cómo se entrega). Si no hay repo ni pipeline, *propuesta* de brecha nueva: configuración que define las SQL de las cifras sin versionar.

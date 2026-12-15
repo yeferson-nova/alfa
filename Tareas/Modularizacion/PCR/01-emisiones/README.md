@@ -33,6 +33,18 @@ Detalle en `validaciones\salidas\medir-tiempos-dev-20261125-2037.txt`.
 
 *Hipótesis por medir:* casi todo el clúster está sin uso mientras una sola sesión lee de Oracle. Se mide con `medir-uso-glue-dev.sh`.
 
+## Filtro de fechas y zona horaria (aplica a todos los jobs que leen Acsel-e)
+- **`CONTEXTOPERATION.TIME_STAMP` es de tipo `DATE`: guarda fecha y hora, sin zona horaria.** Tiene índice propio (`IX_CONTEXTOPERATION_1`, `IX_TIMESTAMP_STATUS` y `IX_ITEM_STS_TIMESTAMP`). Fuente: consulta 1, `consulta1-llaves-indices.xlsx`.
+- Las SQL filtran el mes con fechas escritas como texto, por ejemplo `CTX.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00', 'YYYY-MM-DD HH24:MI:SS')` y `< TO_DATE('2026-07-01 00:00:00', …)`. El job arma esa ventana con fechas sin zona (`emissions_common/domain/period.py`).
+- **Con un `DATE` y una fecha en texto, Oracle compara la hora tal cual está guardada: no convierte a UTC ni a la hora de Colombia.** El filtro en Oracle no corre el mes 5 horas.
+- **Por validar** (posible registro faltante en Primas Cedidas, comentario de Manuel del 2026-12-15): si aparece un desfase, buscarlo después de Oracle:
+  - al leer el `DATE` en Spark (se vuelve `timestamp` con la zona de la sesión de Spark);
+  - en los filtros por fecha del Silver o de Cedidas;
+  - en columnas `TIMESTAMP WITH TIME ZONE` de otras tablas.
+- **Regla para todo job nuevo o modificado:**
+  - la ventana del periodo se filtra en Oracle, con fechas en texto y sin funciones de zona (`SYS_EXTRACT_UTC`, `FROM_TZ`);
+  - si un paso posterior filtra por fecha en Spark, fija `spark.sql.session.timeZone` y lo deja escrito.
+
 ## Validado con Víctor y por validar
 - **Validado:** una sola conexión de servicio y el pool de peticiones lo manejamos nosotros (20 nov, L182-208). Pausa de 1 a 7 minutos por malla, configurada en DynamoDB (L293, L303). Reanudar desde un checkpoint (L563-569) y la decisión "¿Existe ese lote?" (25 nov, L79-83). La reanudación debe ser explícita y con aviso (ARQ-63).
 - **Concurrencia (decisión del 2026-11-25):** se deja la que hay hoy y se vuelve parametrizable. No se le pregunta a Víctor: si a futuro cambia el número de sesiones, se ajusta en la configuración.

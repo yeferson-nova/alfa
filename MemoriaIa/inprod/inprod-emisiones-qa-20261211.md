@@ -1,7 +1,7 @@
 ---
 tipo: inprod
 estado: vigente
-actualizado: 2026-12-11
+actualizado: 2026-12-15
 ---
 # Incidente: Emisiones no termina en QA y Cedidas sin reutilizables (10 y 11 dic 2026)
 
@@ -56,11 +56,18 @@ Versión de QA: la **no modular**. Salidas y scripts en `Tareas\Modularizacion\P
 - `jr_7d8575b5`: SUCCEEDED en 129 s. READY y 4 tablas: `em_3`, `em_opr` y `em_pub_acu` con 72 archivos cada una; `em_st_cob` con 1, sin revisar. Cedidas sigue por su flujo normal.
 - Cedidas (`PRIMAS-CEDIDAS-202606-20261211220804`) vuelve a ejecutar el job en su paso `00_REUTILIZABLES_EMISIONES` con **su propio** `--LOTE_CARGUE_ID` (`20261211220804`). El marcador `{LOTE_CARGUE_ID}` de las rutas buscó ese lote: `Path does not exist`, a los 46 s. Arreglo en QA: las 14 rutas con el lote de Emisiones fijo (`20261210150552`); respaldo en `~/reutilizables-con-marcador.json`. El READY queda con el lote de Cedidas (`:121`). *Fondo, pendiente:* el lote de lectura debe salir de lo publicado por Emisiones, no del argumento.
 
-## El IVA sigue en Git `quality` (verificado 2026-12-11 con `git grep` en el equipo corporativo)
+## El IVA en Git `quality` al 2026-12-11 (superado: ver "Estado en Git al 2026-12-15")
 - `cfg-datalake-niif-config-s3` `quality` `c4dfa26`: 5 archivos (`config_extraccion_*`, `config_val_tec_*` de generales y satelites, `config_scd_generales.json`).
 - `data-datalake-emisiones-vida-glue-job` `quality` `599083f` (PR #14): `silver_generales.py` y `silver_satelites.py`.
 - `data-datalake-niif-pcr-emisiones-glue-job` `quality` `9cb0fe5`: solo el `README.md`.
 - Riesgo: el próximo despliegue de `quality` a QA deshace la restauración manual. Falta comparar el hash de los scripts con `9de5bf98f3b2`/`7f7b4dfa1540`.
+
+## Estado en Git al 2026-12-15 (`main` = `quality` del 14 dic, `bc9a828`; `develop` del 11 dic, `da58754`)
+- **Silver ya sin el IVA en Git:** `silver_generales.py` `79ac6b6b07fc` y `silver_satelites.py` `fc3010a920be` en las dos ramas, iguales a los restaurados en QA (versión del 20 nov). `silver_generales.py` no tiene `iva_comision`.
+- **Configs con el IVA todavía** (`cfg-datalake-niif-config-s3`): `config_extraccion_generales/satelites` con el bloque `ajuste_rrc_iva_comision` (`RRC_IVA_COMISION_V1`) y las 6 tablas; `config_val_tec_*` y `config_scd_generales.json` también. *Riesgo, sin probar:* la SCD de Generales espera `IVA_COMISION_INTERMEDIARIO`, que el Silver de Git no produce.
+- **Pymes (55139):** en las listas de productos del núcleo y de los ciclos de Generales en las dos ramas (ARQ-67 corregido en la configuración de Git). `silver_generales.py` lo nombra 1 vez; los conceptos de PCE-1b no se revisaron.
+- **Nuestra extracción modular** (`feature/pcr-emisiones-optimizacion`) valida sin error las 3 configs de `main` (`normalize_config` + `validate_config`); la extracción del IVA es solo configuración. Los fixtures del repo (10 dic) tienen Pymes pero no las 6 tablas del IVA.
+- Compromisos de negocio (correo de Zulmira, 2026-11-25): Pymes en las pruebas de diciembre; ajuste de Protección Financiera (Manuel); validar la lógica del IVA de comisión de intermediario contra el RRC.
 
 ## Pendiente
 - Ver [[pendientes]] §Emisiones QA 11 dic.

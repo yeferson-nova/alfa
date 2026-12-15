@@ -1,7 +1,7 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-12-01
+actualizado: 2026-12-15
 ---
 # Productos genéricos en Emisiones (piloto Pymes)
 
@@ -52,6 +52,23 @@ Regla del usuario (2026-12-01): los IDs de producto varían; no son constantes (
 5. Probar los controles quitando un concepto del mapa.
 
 Si sale bien, se migran los demás productos y se eliminan las listas del código. Debe ir junto con su configuración (`cnf-mallas`, `cfg-datalake-niif-config-s3`, configuradora). Ver [[modularizacion-extraccion]] y [[preferencias-usuario]].
+
+## Tabla producto-concepto de Jorge Rodríguez (vista el 2026-12-15)
+- Excel `producto_concepto_ramo_v2 (003).xlsx` (captura del usuario; archivo no está en el workspace). Columnas: `PRODUCT_NAME`, `CONCEPT_NAME`, `TECNICO` y `NOMBRE TECNICO` (ramo técnico), `CONTABLE` y `NOMBRE CONTABLE` (ramo contable), `TIPO_CONCEPTO` (`IvaPrima`, `CostoRecaudo`…), `TIPO_MOVIMIENTO` (Débito/Crédito) y `ACCION` (`SUMA`/`RESTA`). Ejemplos: Pymes `IvaPrimaEEyE` → ramo 3, Débito, SUMA; `IvaPrimaEEyEDev` → Crédito, RESTA.
+- **Es la pieza 3 de esta propuesta (mapa de conceptos), hecha por el negocio**, y usa el nombre del producto, no el ID. Pymes no se ha entregado porque falta que Jorge agregue esta tabla (dato del usuario).
+- Por definir: dónde vive (tabla en Oracle `ACSELE_ALFA_BI` mantenida por Jorge, que la extracción leería como una tabla más, o JSON/DynamoDB en AWS) y quién la aprueba. Fila 16 (`IvaSustraccion`, Débito) marcada en amarillo en el Excel: sin explicación.
+
+## Silver genérico (propuesta, 2026-12-15)
+- **Decisión del usuario:** las SQL de `cnf-mallas` son configuración; editarlas a mano está bien (sin desplegar). Lo que hay que volver genérico es el **Silver**, que es código.
+- Hechos (`data-datalake-emisiones-vida-glue-job`, `src/jobs/silver_generales.py`, `3d5f623` del 20 nov):
+  - `PRODUCTS` (`:20`, 6 IDs) filtra en `:162` y `:167`: un producto agregado solo en las mallas llega a Bronce y el Silver lo descarta sin avisar.
+  - Listas de conceptos `cost` y `categories` (`:720-783`): un concepto que no está en ninguna no suma y no avisa.
+  - Signo por terminación `DEV`/`ANU`/`ANUDEV` (`:739`, `:788`): un concepto que resta sin esa terminación suma.
+- Propuesta:
+  1. JSON en `cfg-datalake-niif-config-s3` con `productos` y `conceptos` (`concepto`, `columna`, `accion` SUMA/RESTA), armado desde la tabla de Jorge; el Silver lo lee en lugar de las listas.
+  2. Alerta o detención (lo decide negocio) si en Bronce llega un producto o concepto fuera del JSON.
+  3. Prueba de igualdad: primero el JSON con las listas actuales y mismas cifras; después Pymes.
+- Por validar: si las SQL de `cnf-mallas` usan `${PRODUCTOS}` (la configuradora lo reemplaza, `conf_emisiones.py:256-261` en `origin/main` `a1238a4`; las configs vistas en Git tienen listas escritas), si el Silver de Git es el desplegado, y qué trae la rama de Manuel en este archivo.
 
 ## Decisiones de negocio pendientes
 - Quién mantiene el catálogo: el área, o se arma desde ACSELE con aprobación del área.
