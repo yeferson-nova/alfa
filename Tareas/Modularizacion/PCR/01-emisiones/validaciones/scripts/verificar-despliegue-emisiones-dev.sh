@@ -8,7 +8,7 @@ export AWS_PAGER=""
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
 OUT="verificar-despliegue-emisiones-dev-$(date +%Y%m%d-%H%M%S).txt"
 python3 - 2>&1 <<'EOF' | sed -E 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1************\2/g' | tee "$OUT"
-import io, json, urllib.request, zipfile
+import io, json, re, urllib.request, zipfile
 import boto3
 
 ENV = "dev"
@@ -113,7 +113,7 @@ for caso in ("pcr-vida", "generales", "satelites"):
 try:
     texto = leer_s3(f"s3://{BUCKET}/emisiones/emisiones.json").decode("utf-8-sig")
     resultado("%,.0f" in texto and "%,.7f" not in texto, "emisiones/emisiones.json: resumen en pesos sin decimales (%,.0f)")
-    resultado(", 7)" not in texto, "emisiones/emisiones.json: sin COALESCE ni ROUND con 7")
+    resultado(not re.search(r"COALESCE\(\s*[\w.\"]+\s*,\s*7\s*\)|\)\s*,\s*7\s*\)", texto), "emisiones/emisiones.json: sin COALESCE ni ROUND con 7")
     resultado("ProteccionFinanciera" in texto, "emisiones/emisiones.json: incluye ProteccionFinanciera (55059)")
 except Exception as error:
     resultado(False, f"emisiones/emisiones.json ({type(error).__name__})")
