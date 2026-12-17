@@ -42,7 +42,7 @@ actualizado: 2026-12-09
 |---|---|---|
 | `meta\` | Protocolo de trabajo: traspaso, rutas, preferencias, el repo del código, plantillas | contexto, referencia, preferencia |
 | `contexto\` | Arquitectura, marco normativo, familia de mallas, entorno local, inventarios | contexto, referencia |
-| `repos\` | Una ficha por repo de Alfa (35): qué hace, rol en el flujo, recursos, estado, brechas | repo |
+| `repos\` | Una ficha por repo de Alfa (38): qué hace, rol en el flujo, recursos, estado, brechas | repo |
 | `features\` | Una nota por cambio nuestro: diseño, estado, decisiones | feature |
 | `inprod\` | Incidentes en producción: síntoma, causa, evidencia, arreglo | inprod |
 | `auditorias\` | Brechas y auditorías con ID único | auditoria |
@@ -76,7 +76,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[marco-normativo]]: Ley 1581, Decreto 1377 y circulares de la SFC
 - [[entorno-local-localstack]]: pruebas locales con LocalStack
 
-**repos:** [[00-mapa-repos]] (tabla de los 37 repos, con enlace a cada ficha)
+**repos:** [[00-mapa-repos]] (tabla de los 38 repos, con enlace a cada ficha)
 
 **features:**
 - [[tareas-aws]]: las tres tareas asignadas (T1 notificaciones, T2 configuración, T3 validaciones)

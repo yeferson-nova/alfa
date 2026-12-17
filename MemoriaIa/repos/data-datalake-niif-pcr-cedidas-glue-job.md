@@ -23,7 +23,7 @@ malla: pcr-cedidas
 - Conexión Glue a Oracle, S3 `niif-{env}-assets` (config y `glue-resources/pcr-cedidas`) y buckets Bronce; sin IaC ([[iac-analytics-datalake-niif-operations-manager]]).
 
 ## Código
-- En `quality`: `src/jobs/extraccion_estandar_cedida.py` (312 líneas) y `validacion_tecnica_cedidas.py` (1.088), sin pruebas ni hexagonal. Modular en curso (§Estado).
+- En `quality`: `src/jobs/extraccion_estandar_cedida.py` (312 líneas) y `validacion_tecnica_cedidas.py` (1.088), sin pruebas ni hexagonal. Modular en curso (§Estado). `validacion_tecnica_cedidas.py` no lo usa nadie (validado 2026-12-16: ningún job de la IaC ni de las Step Functions; Cedidas valida con `val-tecnica-emisiones`; en DEV solo hay un job hecho a mano con su propia copia y 0 ejecuciones). Decisión del usuario (2026-12-16): **no se elimina** todavía; se deja mientras se valida para quién es.
 
 ## Estado
 - En Alfa (traído el 2026-11-30): `origin/quality`, commit `9adb82c`. Otras ramas y despliegue: por confirmar. Huellas sha256 (12) de `quality`: extracción `2904f364d82a`, validación `81e0f64a4e39`.
@@ -41,6 +41,6 @@ Verificadas en código el 2026-11-30; reciben ID cuando DEV las confirme.
 - **`em_*` y `READY`:** el productor llegó en `develop` (`reutilizables_emisiones.py`), dentro de este repo; su config (`RUTA_CONFIG`) no está versionada.
 - Sin IaC (job ni Step Function), sin JSON en `cfg-datalake-niif-config-s3` ni módulo en la configuradora.
 - Calidad: siempre `SUCCESS`, `print` sin `niif17-log/1`, `ID_EJECUCION` sin validar, valores fijos, sin pruebas (`tox.ini` con cobertura 0), README de otro componente, `glueJobsNiffPipeline` por confirmar. Validación = copia de la de Emisiones, sin el bloque que suma `fallos_tabla` a `resultados_fallos`: sus reglas no tienen efecto en tablas con datos (familia de ARQ-73).
-- **Fuera de este repo (2026-12-02, `02-primas-cedidas\README.md` §Flujo y `01-emisiones\backlog-loop\`):** Cedidas no está en `case_registry.py` de la configuradora ni en las listas fijas de carpetas de certification, copy y mov; `remediacion_estandar.py` lee la raíz de la tabla y falla con dos lotes (probado en Spark local); el Silver de Cedidas no tiene repo.
+- **Fuera de este repo (2026-12-02, `02-primas-cedidas\README.md` §Flujo y `01-emisiones\backlog-loop\`):** Cedidas no está en `case_registry.py` de la configuradora ni en las listas fijas de carpetas de certification, copy y mov; `remediacion_estandar.py` lee la raíz de la tabla y falla con dos lotes (probado en Spark local); el Silver de Cedidas está en [[data-datalake-niif-cedidas-glue-job]] (traído el 2026-12-16).
 - Preguntas en [[preguntas-abiertas]] §PCR Primas Cedidas.
 - Relacionado: [[optimizacion-pcr-cedidas]] (contexto del paso de tiempo), [[oracle-acsele-pcr]], [[modularizacion-extraccion]], [[repo-alfa-repos]]

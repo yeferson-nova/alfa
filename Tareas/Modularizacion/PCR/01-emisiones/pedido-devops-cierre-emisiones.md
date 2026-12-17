@@ -108,7 +108,7 @@ Las 6 tablas son `OPENITEM`, `OPENITEMREFERENCE`, `UAADETAIL`, `PROPERTY`, `STCA
 
 12 repos de Glue en `quality` usan ahora `glueJobsNiffPipeline`. No tenemos el código de esa librería, por eso preguntamos.
 
-**A. ¿`glueJobsNiffPipeline` genera un zip con los paquetes de `src/`?** Nuestros repos tienen paquetes Python dentro de `src/` (`emissions_common`, `emissions_silver`, `emissions_extraction`, `emissions_validation`), además de los scripts de entrada en `src/jobs/`. Necesitamos saber si el pipeline los publica en un zip, con qué nombre y en qué ruta de `niif-${env}-assets`. Eso define el valor de `--extra-py-files` del punto 2. Si no lo hace, ¿cómo prefieren publicarlo?
+**A. ¿`glueJobsNiffPipeline` genera un zip con los paquetes de `src/`?** Nuestros repos tienen paquetes Python dentro de `src/` (`niif_glue_common`, `emissions_silver`, `emissions_extraction`, `emissions_validation`), además de los scripts de entrada en `src/jobs/`. Necesitamos saber si el pipeline los publica en un zip, con qué nombre y en qué ruta de `niif-${env}-assets`. Eso define el valor de `--extra-py-files` del punto 2. Si no lo hace, ¿cómo prefieren publicarlo?
 
 **B. ¿El pipeline ejecuta `tox` o `pytest`?** Las pruebas del Silver necesitan Java y PySpark 3.5 y tardan unos 12 minutos. Si el pipeline las ejecuta, el agente de Jenkins necesita Java, o hay que acordar qué subconjunto se ejecuta ahí.
 
