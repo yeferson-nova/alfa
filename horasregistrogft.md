@@ -1,6 +1,6 @@
 # Registro de horas
 
-Campos del formulario "Time Entry". Un apartado por día, del más reciente al más antiguo. El 23 y 24 de noviembre salen de la memoria; del 25 al 30 son una **estimación** según las prioridades del plan de trabajo (ajustar con lo que realmente pase).
+Campos del formulario "Time Entry". Un apartado por día, del más reciente al más antiguo. Periodo del 1 al 16 de diciembre de 2026, solo días hábiles (lunes a viernes). El martes 08/12/2026 es festivo en Colombia (Inmaculada Concepción): sin registro.
 
 ## Datos que no cambian
 | Campo | Valor |
@@ -10,112 +10,192 @@ Campos del formulario "Time Entry". Un apartado por día, del más reciente al m
 | Entry Hours | 8 por día (supuesto de jornada completa; **ajustar** si fueron otras horas) |
 
 ## Resumen
-| Fecha | Día | Horas | Tipo | Tema |
-|---|---|---|---|---|
-| [30/11/2026](#dia-2026-11-30) | Lunes | 8 | Estimado | Preparación del cambio de PCR Emisiones para la primera semana de diciembre y optimizaciones de cedidas-riesgo |
-| [27/11/2026](#dia-2026-11-27) | Viernes | 8 | Estimado | Optimizaciones de PCR Emisiones y avance de cedidas-riesgo |
-| [26/11/2026](#dia-2026-11-26) | Jueves | 8 | Estimado | PaP de PCR Emisiones y atención de lo que salga |
-| [25/11/2026](#dia-2026-11-25) | Miércoles | 8 | Estimado | Certificación de cifras de PCR Emisiones y soporte a defectos |
-| [24/11/2026](#dia-2026-11-24) | Martes | 8 | Real | PCR Emisiones: validación de cifras, evidencias y correcciones antes de certificar |
-| [23/11/2026](#dia-2026-11-23) | Lunes | 8 | Real | PCR Emisiones: diagnóstico de cifras de PRD frente a QA, pruebas en AWS y avance de la extracción |
+| Fecha | Día | Horas | Tema |
+|---|---|---|---|
+| [16/12/2026](#dia-2026-12-16) | Miércoles | 8 | Módulos de los jobs de Emisiones, pruebas y DDL de PRD |
+| [15/12/2026](#dia-2026-12-15) | Martes | 8 | Sonda de diagnóstico de Emisiones y DDL |
+| [14/12/2026](#dia-2026-12-14) | Lunes | 8 | Pruebas de Emisiones y prueba de keepidle en DEV |
+| [11/12/2026](#dia-2026-12-11) | Viernes | 8 | Remediación con manifiesto y salidas del fix en QA |
+| [10/12/2026](#dia-2026-12-10) | Jueves | 8 | Fix de Emisiones y pruebas de PCR Vida |
+| [09/12/2026](#dia-2026-12-09) | Miércoles | 8 | Gestor de parámetros actuariales y pruebas de PCR Vida |
+| [07/12/2026](#dia-2026-12-07) | Lunes | 8 | Validación de Emisiones entre DEV y QA |
+| [04/12/2026](#dia-2026-12-04) | Viernes | 8 | Bug de Primas Rentas y Emisiones en QA |
+| [03/12/2026](#dia-2026-12-03) | Jueves | 8 | Fix de Primas ARL, Emisiones en QA y log de Reserva Matemática |
+| [02/12/2026](#dia-2026-12-02) | Miércoles | 8 | Backlog de Emisiones y plan de Primas Cedidas |
+| [01/12/2026](#dia-2026-12-01) | Martes | 8 | Módulos y Step Function de Emisiones; Primas Cedidas |
 
 ---
 
-<a id="dia-2026-11-30"></a>
-## 30/11/2026 (lunes) — estimado
+<a id="dia-2026-12-16"></a>
+## 16/12/2026 (miércoles)
 
 | Campo | Valor |
 |---|---|
-| Start Date | 30/11/2026 |
-| End Date | 30/11/2026 |
-| Time Type | Día hábil, tiempo regular (lunes, no es festivo en Colombia) |
-| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
-
-### Notes (texto para pegar en el campo)
-
-PCR Emisiones: dejé lista la entrega de las optimizaciones para el cambio de la primera semana de diciembre, con pruebas y guía para DevOps. Continué las optimizaciones de cedidas-riesgo.
-
----
-
-<a id="dia-2026-11-27"></a>
-## 27/11/2026 (viernes) — estimado
-
-| Campo | Valor |
-|---|---|
-| Start Date | 27/11/2026 |
-| End Date | 27/11/2026 |
-| Time Type | Día hábil, tiempo regular (viernes, no es festivo en Colombia) |
-| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
-
-### Notes (texto para pegar en el campo)
-
-Trabajé en las optimizaciones de PCR Emisiones que van en el cambio de diciembre y avancé las de cedidas-riesgo. Di soporte a fallos de otros casos de uso para estabilizarlos.
-
----
-
-<a id="dia-2026-11-26"></a>
-## 26/11/2026 (jueves) — estimado
-
-| Campo | Valor |
-|---|---|
-| Start Date | 26/11/2026 |
-| End Date | 26/11/2026 |
-| Time Type | Día hábil, tiempo regular (jueves, no es festivo en Colombia) |
-| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
-
-### Notes (texto para pegar en el campo)
-
-Acompañé el paso a producción (PaP) de PCR Emisiones y revisé las cifras después del despliegue. Atendí los defectos que aparecieron y empecé a ordenar las optimizaciones del siguiente cambio.
-
----
-
-<a id="dia-2026-11-25"></a>
-## 25/11/2026 (miércoles) — estimado
-
-| Campo | Valor |
-|---|---|
-| Start Date | 25/11/2026 |
-| End Date | 25/11/2026 |
+| Start Date | 16/12/2026 |
+| End Date | 16/12/2026 |
 | Time Type | Día hábil, tiempo regular (miércoles, no es festivo en Colombia) |
 | Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
 
 ### Notes (texto para pegar en el campo)
 
-Certificación de cifras de PCR Emisiones con negocio: apoyé la revisión de los valores y corregí los defectos que aparecieron. Dejé lista la información para el paso a producción del día siguiente.
+Avancé los módulos de los jobs de PCR Emisiones y volví a probar el flujo completo. Actualicé los DDL de las tablas de PRD en la documentación de arquitectura y dejé al día la memoria.
 
 ---
 
-<a id="dia-2026-11-24"></a>
-## 24/11/2026 (martes)
+<a id="dia-2026-12-15"></a>
+## 15/12/2026 (martes)
 
 | Campo | Valor |
 |---|---|
-| Start Date | 24/11/2026 |
-| End Date | 24/11/2026 |
+| Start Date | 15/12/2026 |
+| End Date | 15/12/2026 |
 | Time Type | Día hábil, tiempo regular (martes, no es festivo en Colombia) |
 | Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
 
 ### Notes (texto para pegar en el campo)
 
-PCR Emisiones: validé las cifras con consultas a Oracle y a AWS, armé las evidencias y encontré que el núcleo compartido de la extracción dejaba fuera Pymes. Preparé el correo de entrega de evidencias.
+Armé la sonda de diagnóstico de PCR Emisiones y su módulo, y la probé. Preparé el paquete de validaciones, actualicé los DDL de las tablas y dejé al día la memoria con lo aprendido.
 
 ---
 
-<a id="dia-2026-11-23"></a>
-## 23/11/2026 (lunes)
+<a id="dia-2026-12-14"></a>
+## 14/12/2026 (lunes)
 
 | Campo | Valor |
 |---|---|
-| Start Date | 23/11/2026 |
-| End Date | 23/11/2026 |
+| Start Date | 14/12/2026 |
+| End Date | 14/12/2026 |
 | Time Type | Día hábil, tiempo regular (lunes, no es festivo en Colombia) |
 | Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
 
 ### Notes (texto para pegar en el campo)
 
-PCR Emisiones: investigué por qué PRD trae cifras distintas a QA. Armé scripts de diagnóstico, los corrí en DEV y QA, comparé contra los Excel de negocio y documenté las fallas. También avancé el análisis de la extracción.
+Pruebas de PCR Emisiones en DEV, con ajuste de los scripts y salidas guardadas. Escribí y ejecuté una prueba de conexión inactiva (keepidle) para revisar cortes en la lectura de Oracle.
 
-### Detalle de lo trabajado
-- Diagnóstico por ambiente y comparador por capas; resultados de DEV y QA frente a Oracle.
-- Cuadre de montos contra el Excel de negocio y fallas halladas en Generales.
-- Brechas ARQ-61 a ARQ-66 de la extracción.
+---
+
+<a id="dia-2026-12-11"></a>
+## 11/12/2026 (viernes)
+
+| Campo | Valor |
+|---|---|
+| Start Date | 11/12/2026 |
+| End Date | 11/12/2026 |
+| Time Type | Día hábil, tiempo regular (viernes, no es festivo en Colombia) |
+| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
+
+### Notes (texto para pegar en el campo)
+
+Remediación de PCR Emisiones con manifiesto de archivos. Ejecuté y revisé varias salidas del fix en QA y avancé la modularización del job de Emisiones.
+
+---
+
+<a id="dia-2026-12-10"></a>
+## 10/12/2026 (jueves)
+
+| Campo | Valor |
+|---|---|
+| Start Date | 10/12/2026 |
+| End Date | 10/12/2026 |
+| Time Type | Día hábil, tiempo regular (jueves, no es festivo en Colombia) |
+| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
+
+### Notes (texto para pegar en el campo)
+
+Corregí defectos de PCR Emisiones y volví a ejecutar las pruebas. Probé PCR Vida en varias ejecuciones y revisé las versiones desplegadas en QA para compararlas.
+
+---
+
+<a id="dia-2026-12-09"></a>
+## 09/12/2026 (miércoles)
+
+| Campo | Valor |
+|---|---|
+| Start Date | 09/12/2026 |
+| End Date | 09/12/2026 |
+| Time Type | Día hábil, tiempo regular (miércoles, no es festivo en Colombia) |
+| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
+
+### Notes (texto para pegar en el campo)
+
+Reunión del gestor de parámetros actuariales: crucé lo hablado con la presentación y el código. Probé SQL de PCR Vida, los reintentos de Emisiones y la limpieza de mallas.
+
+---
+
+<a id="dia-2026-12-07"></a>
+## 07/12/2026 (lunes)
+
+| Campo | Valor |
+|---|---|
+| Start Date | 07/12/2026 |
+| End Date | 07/12/2026 |
+| Time Type | Día hábil, tiempo regular (lunes, no es festivo en Colombia) |
+| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
+
+### Notes (texto para pegar en el campo)
+
+Validé la ejecución de PCR Emisiones en DEV contra QA, comparando los resultados por capas, y ajusté el script de validación. Actualicé los pendientes con lo encontrado.
+
+---
+
+<a id="dia-2026-12-04"></a>
+## 04/12/2026 (viernes)
+
+| Campo | Valor |
+|---|---|
+| Start Date | 04/12/2026 |
+| End Date | 04/12/2026 |
+| Time Type | Día hábil, tiempo regular (viernes, no es festivo en Colombia) |
+| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
+
+### Notes (texto para pegar en el campo)
+
+Analicé el bug de Primas Rentas con la salida de su ejecución y documenté el fix encontrado. También revisé la ejecución de PCR Emisiones en QA.
+
+---
+
+<a id="dia-2026-12-03"></a>
+## 03/12/2026 (jueves)
+
+| Campo | Valor |
+|---|---|
+| Start Date | 03/12/2026 |
+| End Date | 03/12/2026 |
+| Time Type | Día hábil, tiempo regular (jueves, no es festivo en Colombia) |
+| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
+
+### Notes (texto para pegar en el campo)
+
+Nuevo fix de Primas ARL (SCD por periodo) con pruebas y esperados, e incidente documentado. Ejecuté PCR Emisiones en QA y revisé sus salidas y el log de Reserva Matemática.
+
+---
+
+<a id="dia-2026-12-02"></a>
+## 02/12/2026 (miércoles)
+
+| Campo | Valor |
+|---|---|
+| Start Date | 02/12/2026 |
+| End Date | 02/12/2026 |
+| Time Type | Día hábil, tiempo regular (miércoles, no es festivo en Colombia) |
+| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
+
+### Notes (texto para pegar en el campo)
+
+Armé el backlog de mejoras del bucle de PCR Emisiones y un script de validación. Avancé el plan de Primas Cedidas y actualicé la memoria y las fichas de los repos.
+
+---
+
+<a id="dia-2026-12-01"></a>
+## 01/12/2026 (martes)
+
+| Campo | Valor |
+|---|---|
+| Start Date | 01/12/2026 |
+| End Date | 01/12/2026 |
+| Time Type | Día hábil, tiempo regular (martes, no es festivo en Colombia) |
+| Entry Hours | 8 (supuesto de jornada completa; **ajustar** si fueron otras horas) |
+
+### Notes (texto para pegar en el campo)
+
+PCR Emisiones: módulos del job, validación de resultados y entregable de la Step Function. Preparé el plan de Primas Cedidas y avancé el de Primas PCR.

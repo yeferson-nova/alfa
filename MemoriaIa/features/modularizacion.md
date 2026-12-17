@@ -24,7 +24,7 @@ Humano: `Tareas\Modularizacion\README.md`.
 ## Qué es la tarea
 - Cada componente sale con cuatro cosas (la cuarta, menos tiempo de ejecución, 2026-11-30): código modular con red de caracterización, brechas cerradas junto con su configuración (JSON, `cnf-mallas` y configurador, regla 12 de [[preferencias-usuario]]) y observabilidad (contrato de log v1 y `ejecucion_id`, fases 2a y 2c de [[roadmap-observabilidad]]).
 - Reglas: medir antes de cambiar; los resultados no cambian (prueba de equivalencia); nada supuesto.
-- Repo base: [[data-datalake-niif-rmd-ext-estandar-glue-job]], rama `feature/modular-rmd-ext-estandar` (solo la red de caracterización y las carpetas; le faltan los 6 commits de `bugfix/scd-freno-periodo`, hay que rebasarla).
+- Repo base: [[data-datalake-niif-rmd-ext-estandar-glue-job]], rama `feature/modular-rmd-ext-estandar` (solo la red de caracterización y las carpetas; le faltan los 6 commits de `bugfix/scd-freno-periodo`, hay que rebasarla) (2026-12-16: el trabajo pasó a `feature/pcr-cedidas-modular`, commits `144171f` y `7ec7432`, red de caracterización en verde con los scripts actuales, 80 pruebas).
 
 ## Componentes
 | Componente | Nota | Estado |

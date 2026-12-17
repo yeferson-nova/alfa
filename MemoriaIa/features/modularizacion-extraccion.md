@@ -46,7 +46,7 @@ Humano: `Tareas\Modularizacion\Extraccion\README.md` y `diseno-lectura-por-rango
 - Proceso estándar: la consulta sigue siendo `SELECT * FROM schema.tabla WHERE …` (`extraccion_estandar_optimized.py:286`): ninguna historia proyecta columnas (*propuesta* de historia nueva, pendiente de aprobación).
 
 ## Qué falta para empezar (validado contra el código, 2026-11-20)
-- **Proceso de extracción estándar:** solo la orden del usuario. La rama `feature/modular-rmd-ext-estandar` (un commit, `5676ef5`) no contiene el `main` `3d5f623`: rebasarla. Su red de caracterización (`test_flujo_arl.py`, `test_scd*.py`) cubre el flujo ARL de punta a punta.
+- **Proceso de extracción estándar:** solo la orden del usuario. La rama `feature/modular-rmd-ext-estandar` (un commit, `5676ef5`) no contiene el `main` `3d5f623`: rebasarla (2026-12-16: el trabajo pasó a `feature/pcr-cedidas-modular`, commits `144171f` y `7ec7432`, red de caracterización en verde con los scripts actuales, 80 pruebas). Su red de caracterización (`test_flujo_arl.py`, `test_scd*.py`) cubre el flujo ARL de punta a punta.
 - **Proceso de extracción de Emisiones:** no tiene red de caracterización ni línea base en DEV (la tanda 1 solo midió ARL y Rentas). Construirlas antes de tocarlo. Orden: primero el estándar.
 - **Configuración en el mismo cambio:** los 6 JSON de ALFAPRD y los de Emisiones (`emisiones.json`, `pcr_vida`, `generales`, `satelites`), `conf_*.py` y `conf_emisiones.py`.
 - **`--EJECUCION_ID`:** no bloquea el código, pero sí el despliegue: sin valor por defecto el job lo exige, así que el cambio de IaC de DevOps sale junto con el despliegue.

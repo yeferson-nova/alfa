@@ -340,8 +340,9 @@ Contrato `niif17-log/1`:
   | `cert_code` | Solo desde la certificación |
 
 - **Mensaje corto y fijo por evento** (por ejemplo, "Termina un paso de la extraccion"). Los datos van en campos, no dentro del mensaje.
-- **Nivel:** `INFO` para lo normal, `WARN` para los `ADVERTENCIA_*` y `ERROR` para `ERROR_CLASIFICADO`.
-- **Errores:** `ERROR_CLASIFICADO` sale una sola vez por error y lleva:
+- **Nivel:** `INFO` para lo normal, `WARN` para los `ADVERTENCIA_*` y `ERROR` para `ERROR_CLASIFICADO`. El nivel sale del prefijo del nombre del evento.
+- **Todo `WARN` trae `motivo` y `efecto`.** El componente sigue, pero algo no fue normal, y quien lee el log debe saber por qué pasó y qué hizo el componente. Ejemplo: `ADVERTENCIA_TABLA_SIN_COLUMNA_LOTE_OMITIDA` con `motivo` "La tabla de Bronce no tiene la columna LOTE_CARGUE_ID" y `efecto` "La tabla no se valida y no deja hallazgos". Si el motivo depende del error (por ejemplo, Bronce ilegible), el evento agrega `causa` (`PERMISOS`, `RUTA_SIN_DATOS`, `ARCHIVOS_ILEGIBLES`) y `accion`.
+- **Errores:** `ERROR_CLASIFICADO` sale una sola vez por error y siempre trae `error_codigo`, `error_accion` y `error_detalle`. En total lleva:
   - código, dominio, severidad, si es recuperable, acción y a quién le toca;
   - una sola línea del error, de máximo 300 caracteres (si hay un código `ORA-`, la línea que lo contiene);
   - nunca la traza completa de Java ni de Python.
@@ -592,6 +593,7 @@ Con los valores por defecto, una conexión muerta se detecta en unos 10 minutos 
 - [ ] El ID sale en todas las líneas de log y dentro de todo lo que entrega (columna, archivo de control, registro o metadatos).
 - [ ] Logs con el contrato `niif17-log/1`, cortos, sin datos personales ni trazas completas.
 - [ ] `COMPONENTE_*`, `PASO_*`, `ERROR_CLASIFICADO` y métricas en `NIIF17/<componente>`.
+- [ ] Todo `WARN` trae `motivo` y `efecto`, y todo `ERROR` trae `error_codigo`, `error_accion` y `error_detalle`. Lo exige la prueba de observabilidad del componente: el doble de eventos falla si alguno sale sin esos campos.
 - [ ] Parámetros de lectura con los nombres del catálogo (8.3), apagados por defecto.
 - [ ] Tiempo medido antes y después en DEV, con cifras iguales.
 - [ ] Configuración actualizada en el mismo cambio (JSON de `cfg-datalake-niif-config-s3`, `cnf-mallas` y configuradora).

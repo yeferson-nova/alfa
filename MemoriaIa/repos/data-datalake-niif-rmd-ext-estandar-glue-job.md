@@ -1,7 +1,7 @@
 ---
 tipo: repo
 estado: vigente
-actualizado: 2026-11-27
+actualizado: 2026-12-16
 repo: data-datalake-niif-rmd-ext-estandar-glue-job
 categoria: glue
 paso: "2 · Bronce (extracción) y remediación"
@@ -26,6 +26,7 @@ malla: transversal
 ## Código
 - `src/jobs/extraccion_estandar_optimized.py` (~1900 líneas): lectura JDBC con reanudación por checkpoint, reutilización de snapshots y exclusión de llaves (`combinar_lotes_respaldados`, `aplicar_exclusion_llaves_segmento`).
 - `src/jobs/remediacion_estandar.py` (~680 líneas). Scripts únicos; sin `tests/`; el README es heredado de Endosos (no fiable).
+- Nuestro (2026-12-16, `7825b57` en `feature/pcr-cedidas-modular`): la remediación pasa a `src/standard_remediation` con `niif_glue_common`, script delgado y `--EJECUCION_ID` opcional; equivalencia probada contra la copia del original. Igual el SCD (`ed0f169`, paquete `src/standard_scd`) y la validación técnica (`56a701b`, paquete `src/standard_validation`, job `niif-{env}-val-tecnica`, 6 Step Functions). No desplegar ninguno sin `--extra-py-files` en sus jobs. Detalle en [[pendientes]].
 - Nombre engañoso: "rmd" y "estandar" pero es la base de toda la familia. La variante PCR vive en `data-datalake-niif-pcr-emisiones-glue-job`.
 
 ## Estado
@@ -35,7 +36,7 @@ malla: transversal
 - Código nuevo nuestro: ninguno. El fix de exclusión de llaves planeado en [[familia-mallas-alfaprd]] parece ya estar en esta versión (`combinar_lotes_respaldados` debajo de `resolver_llaves_reales` y con parámetro de tabla); por confirmar contra el código desplegado.
 
 ## Brechas y relacionadas
-- **Modularización (2026-11-20):** [[modularizacion]] y [[modularizacion-extraccion]]. Rama `feature/modular-rmd-ext-estandar`: red de caracterización y carpetas vacías; sin los 6 commits de `bugfix/scd-freno-periodo`. Script de extracción desplegado en DEV = repo (sha `792c1d26`). Brechas de extracción ARQ-57, COS-11, ARQ-58 y ARQ-59 en [[auditoria-extraccion-2026-11]].
+- **Modularización (2026-11-20):** [[modularizacion]] y [[modularizacion-extraccion]]. Rama `feature/modular-rmd-ext-estandar`: red de caracterización y carpetas vacías; sin los 6 commits de `bugfix/scd-freno-periodo` (2026-12-16: el trabajo pasó a `feature/pcr-cedidas-modular`, commits `144171f` y `7ec7432`, red de caracterización en verde con los scripts actuales, 80 pruebas). Script de extracción desplegado en DEV = repo (sha `792c1d26`). Brechas de extracción ARQ-57, COS-11, ARQ-58 y ARQ-59 en [[auditoria-extraccion-2026-11]].
 - **ARQ-48** aloja la extracción y la remediación genéricas de todas las mallas, en [[auditoria-repos-2026-11]].
 - INC-1 del incidente PRD (extracción incremental excluyó llaves y dejó Silver parcial): [[inprod-primas-arl-202606]]. Vacío o parcial llega a certificar: ARQ-04; validación no bloquea y remediación no corrige: ARQ-03, en [[auditoria-pipeline-2026-11]].
 - Relacionado: [[familia-mallas-alfaprd]], [[arquitectura-niif17]], [[repo-alfa-repos]]
