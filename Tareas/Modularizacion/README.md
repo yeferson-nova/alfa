@@ -580,6 +580,32 @@ Con los valores por defecto, una conexión muerta se detecta en unos 10 minutos 
    - en el evento `CONEXION_ORACLE_CONFIGURADA`, que `propiedades_jdbc` traiga las tres propiedades `TCP_*`;
    - que la tabla más lenta termine aunque pase de 60 minutos sin devolver filas.
 
+**Reintento por tabla.** Si se pierde la conexión, se vuelve a extraer la tabla completa (lectura y escritura, con `modo` `overwrite`) hasta `intentos_conexion_oracle` veces (**3 por defecto**), con una pausa lineal de 30 s × intento. Solo se reintentan los errores de conexión perdida (`Socket read timed out`, `Closed Connection`, `IO Error`, `Connection reset`, `ORA-03113`, `ORA-03114`, `ORA-03135`, `ORA-12170`). Cualquier otro error (datos, permisos, S3, configuración) falla de inmediato, sin reintento.
+
+**Ningún fallo deja el job de Glue abierto:**
+- todo error se clasifica, se registra y se relanza; el job termina en `FAILED` sin `job.commit()`;
+- antes de salir, el job envía a CloudWatch los eventos pendientes (también cuando falla);
+- los clientes de AWS (S3, CloudWatch y CloudWatch Logs) tienen tiempo máximo (conexión 10 s, lectura 60 s) y 3 intentos (modo `standard`), así que una llamada a AWS no queda colgada.
+
+**Qué deja en el log de CloudWatch** (secuencia `eventos/<malla>/<job>/<JOB_RUN_ID>`):
+
+| Evento | Nivel | Campos clave |
+|---|---|---|
+| `CONEXION_ORACLE_CONFIGURADA` | INFO | Las 5 claves y `propiedades_jdbc`, sin usuario ni clave |
+| `ADVERTENCIA_REINTENTO_CONEXION_ORACLE` | WARN | `tabla_relativa`, `tabla_oracle`, `intento`, `intentos`, `segundos_pausa`, `motivo`, `efecto`, `error_detalle` |
+| `CONEXION_ORACLE_RECUPERADA` | INFO | En qué intento funcionó |
+| `ERROR_REINTENTOS_AGOTADOS_ORACLE` | ERROR | `error_codigo`, `error_accion`, `error_detalle` |
+| Métricas | — | `ReintentosOracle` y `ReintentosAgotadosOracle` en `NIIF17/Extraccion` |
+
+**Estado por job:**
+
+| Job | Sonda | Reintento | Clientes AWS acotados | Claves en cfg | Claves en `cnf-mallas` |
+|---|---|---|---|---|---|
+| Extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`) | Sí | Sí | No | No | No |
+| Extracción de Primas Cedidas (`data-datalake-niif-pcr-cedidas-glue-job`, `src/ceded_extraction`) | Sí (2026-12-17) | Sí (2026-12-17) | Sí | Sí (`control_extraccion` en `config_extraccion_primas_cedidas.json`) | No (va con la fila `EXTRACCION`) |
+
+En Cedidas, la configuradora publica la fila `config` de `cnf-mallas` completa, así que no necesita cambios: basta con cargar el JSON de cfg en la fila `EXTRACCION`.
+
 ---
 
 ## 9. Lista de verificación de cada componente
@@ -595,6 +621,9 @@ Con los valores por defecto, una conexión muerta se detecta en unos 10 minutos 
 - [ ] `COMPONENTE_*`, `PASO_*`, `ERROR_CLASIFICADO` y métricas en `NIIF17/<componente>`.
 - [ ] Todo `WARN` trae `motivo` y `efecto`, y todo `ERROR` trae `error_codigo`, `error_accion` y `error_detalle`. Lo exige la prueba de observabilidad del componente: el doble de eventos falla si alguno sale sin esos campos.
 - [ ] Parámetros de lectura con los nombres del catálogo (8.3), apagados por defecto.
+- [ ] Si lee Oracle: sonda TCP en todas las lecturas JDBC y reintento por tabla solo ante conexión perdida (3 intentos por defecto), con las claves en `control_extraccion` (8.7).
+- [ ] Ningún fallo deja el job abierto: el error se relanza sin `job.commit()`, los eventos se envían a CloudWatch antes de salir y los clientes de AWS tienen tiempo máximo e intentos acotados (8.7).
+- [ ] Cada paso, reintento y fallo queda en el log de CloudWatch del componente, con una prueba que lo comprueba.
 - [ ] Tiempo medido antes y después en DEV, con cifras iguales.
 - [ ] Configuración actualizada en el mismo cambio (JSON de `cfg-datalake-niif-config-s3`, `cnf-mallas` y configuradora).
 - [ ] Lo que le toca a DevOps, anotado: `--EJECUCION_ID` en la Step Function, permiso de métricas y X-Ray o logs de la Step Function.

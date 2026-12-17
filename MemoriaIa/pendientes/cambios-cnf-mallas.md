@@ -37,7 +37,7 @@ actualizado: 2026-12-17
 | # | Dónde | Cambio | Origen | Estado |
 |---|---|---|---|---|
 | C1 | Fila `PREPARACION_REUTILIZABLES` | Crear la fila con la config 2.0 (falta en DEV; sin ella la configuradora falla con `No existe CNF`) | Auditoría 2026-12-17 | pendiente |
-| C2 | Filas `EXTRACCION` y `SILVER` | Cargar la extracción 4.0 (`fuente`) y el Silver 3.0 (`reglas_negocio`); DEV tiene 3.0 y 2.0 | Pasos 7 y §8.5 | pendiente |
+| C2 | Filas `EXTRACCION` y `SILVER` | Cargar la extracción 4.0 (`fuente`, y desde `2e92ef1` el bloque `control_extraccion` con la sonda y 3 intentos) y el Silver 3.0 (`reglas_negocio`); DEV tiene 3.0 y 2.0 | Pasos 7 y §8.5 | pendiente |
 | C3 | Fila `REMEDIACION` | Borrarla: ningún job lee `config_remediacion_primas_cedidas.json` (decisión del usuario 2026-12-17). **Orden:** primero desplegar la configuradora `12ee00a` (deja de exigirla); con la configuradora actual, borrarla rompe la malla. Borrar también `s3://niif-<amb>-assets/primas-cedidas/config_remediacion_primas_cedidas.json` | `12ee00a`, `18150b3` | pendiente |
 
 ## Cómo se entrega (*propuesta*, en espera de DevOps)

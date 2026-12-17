@@ -17,6 +17,7 @@ actualizado: 2026-12-17
 
 ## Código nuestro por desplegar (rama `feature/pcr-cedidas-modular`)
 - [ ] Configuradora `sc-datalake-niif-configuration-general` con `f2368cd` (usa el ID de la ejecución que manda la Step Function).
+- [ ] Configuradora con `cd7701d` (paquete modular para Emisiones y Cedidas; el zip lleva `src/niif_configuration` y `src/niif_glue_common`). Al rol de la Lambda: `cloudwatch:PutMetricData` con `cloudwatch:namespace` `NIIF17/Configuracion` (o `NIIF17/*`, como los roles de los jobs). Sin ese permiso la configuradora sigue y deja `ADVERTENCIA_METRICAS_NO_PUBLICADAS` en el log.
 - [ ] Jobs de Cedidas modulares: extracción, reutilizables (incluye la corrección de `duplicate column`, `211a7b9`) y Silver (`data-datalake-niif-cedidas-glue-job`).
 - [ ] Configuración de `cfg-datalake-niif-config-s3` (sin `pcr_vida/`, `e5730bc`).
 
