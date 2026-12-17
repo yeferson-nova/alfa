@@ -1,7 +1,7 @@
 ---
 tipo: referencia
 estado: vigente
-actualizado: 2026-12-15
+actualizado: 2026-12-17
 ---
 # Oracle Acsel-e para las mallas PCR
 
@@ -18,6 +18,11 @@ actualizado: 2026-12-15
 - **Fuente de PRD: el Data Guard de producción** (contingencia, réplica de Acsel-e), no Golden Gate (se apaga) ni la base principal. Soporte también se basa en Data Guard. Sus índices y particiones pueden diferir: todo lo medido en DEV se revalida con el DDL de PRD y de soporte ([[reunion-arquitectura-oracle-20261214]]).
 - **Particiones:** sabemos cuáles tablas están particionadas (tabla de tamaños), pero no la columna ni el tipo. `ALL_PART_TABLES` con dueño `ACSELE_ALFA` no devolvió filas (2026-12-14, `validaciones\salidas\sql.xlsx`): dueño distinto o sin permiso, *por confirmar*. Las consultas filtran el mes solo en `CONTEXTOPERATION`; las demás tablas particionadas se cruzan por llave, así que probablemente no descartan particiones (*hipótesis* hasta ver `Pstart`/`Pstop` en los planes).
 - **DDL de soporte recibido (2026-12-15):** `Docs\05-arquitectura\ddl-db\DDL_ACSELE_ALFA.sql` (2,8 MB). **Es del esquema `ACSELE_ALFA_BI`, no de `ACSELE_ALFA`:** 15 tablas BI, 81 vistas, 1 vista materializada, 7 paquetes, 15 funciones y 1.359 sinónimos hacia `ACSELE_ALFA` (por ejemplo `CONTEXTOPERATION`). **No trae particiones ni índices de las tablas fuente**: para eso falta el DDL de `ACSELE_ALFA` (tablas e índices), además del de PRD. Útil: `FN_VALORES_TRIBUTARIOS(p_simbolo, p_operacion, p_idpoliza)` (`:35876`) calcula el IVA de comisión como `SUM(UAADETAIL.VALUE)` de `OPENITEM` ⋈ `OPENITEMREFERENCE` (`POLICYID`) ⋈ `UAADETAIL` ⋈ `PROPERTY` con `SIMBOLO = 'IvaComision'`, por operación y póliza; la usan `V_PRODUCCION_SATELITE` y `V_PRODUC_CONTROLSATELITES` (`IVA_COMIS_AGE`). Existe el sinónimo `TOAD_PLAN_TABLE` hacia `ACSELE_ALFA`: `EXPLAIN PLAN` podría usarlo (*sin validar*).
+- **DDL de `ACSELE_ALFA` recibido (2026-12-17, análisis sin cambios):** `Docs\05-arquitectura\ddl-db\DDL_ACSELE_ALFA 1.sql` (base que leen DEV y QA: los nombres `SYS_C…` coinciden con lo medido en DEV) y `ddl-db\ddl-prd\DDL_ACSELE_ALFA.sql` (PRD), más `DDL_ACSELE_ALFA_BI.sql` de PRD. Viene **sin atributos físicos** (0 `TABLESPACE`): no sirve para saber `DEGREE`; consultarlo nosotros en `ALL_TABLES.DEGREE`.
+  - **Las 6 tablas particionadas que usamos son `HASH` de 128 particiones, iguales en las dos bases:** `CONTEXTOPERATION` (`ID`), `THIRDPARTYMOVEMENTPOLICY` (`PK`), `OPENITEM` (`OPENITEMID`), `OPENITEMREFERENCE` (`OPENITEMREFERENCEID`), `PRERISKUNITS` (`PK`), `STPS_RELATIONAGREEMENTPOLICY` (`RSA_POLICYID`). **Ninguna es por fecha:** el filtro del mes (`TIME_STAMP`) nunca descarta particiones; usa los índices `IX_CONTEXTOPERATION_1` / `IX_TIMESTAMP_STATUS`. La idea de "ir por partición del mes" (reunión del 2026-12-14) no aplica.
+  - **Índices iguales en las dos bases** para las 95 tablas que usan Emisiones y Cedidas. Solo cambia la forma (en PRD la `PRIMARY KEY` va dentro del `CREATE TABLE`) y PRD tiene de más `IDX_PRETHIRDPARTY_NOMBPREDETERMINADOINPUT` (no la usamos). Lo medido en DEV sirve para PRD en estructura (no en carga).
+  - `RISKUNITDCO.DCOID` **sí tiene índice** (`IX_RISKUNITDCO_DCOID`): sale de la solicitud al DBA. Los demás índices pedidos siguen faltando también en PRD.
+  - **Cedidas (18 tablas, ninguna particionada):** cada fase filtra por una columna con índice en posición 1 en las dos bases (`IX_RO_CXT01`, `ROGI_IX01`, `ROC_IX1`, `FK_ROD_ROC`, `IDX_ROPP_ID_NAME`, `IX_TPTR_TPT`, `IXD_PRETHIRDPARTY`, `FK_COD_COR`, `IX_COBERTURA_PK`, llaves de `PK`). Su tiempo no viene de índices faltantes; `REINSURANCEOPERATIONCOMPONENT.CONTRACTID` no lo necesita la extracción de Cedidas.
 - **Zona horaria:** `TIME_STAMP` es `DATE` y las SQL filtran con fechas en texto: Oracle no convierte zona. Regla para todos los jobs en `Tareas\Modularizacion\PCR\01-emisiones\README.md` §Filtro de fechas ([[reunion-traspaso-emisiones-manuel-20261215]]).
 - **Hints:** Víctor propone indicar el índice con hints, pero el job los quita todos (punto de abajo). Usarlos exige cambiar `strip_oracle_hints`, con una lista de hints permitidos por configuración (*propuesta*).
 
@@ -55,7 +60,7 @@ Los límites salen de los footers del Bronce (`analizar-rangos-llave.py`); no fi
 | `STPO_RUPARTICIPATION` | `ROL_ID`, `THIRDPARTYID` | ninguno | Generales |
 | `THIRDPARTYROLE` | `IDDCOROLE` | ninguno | Satélites |
 | `RISKUNITDCO` | `FINISHDATE` | solo pos. 2 | Vida |
-| `RISKUNITDCO` | `DCOID` | *por confirmar* (no se consultó) | Vida (cruce con `URVDEUDORES.PK`) |
+| `RISKUNITDCO` | `DCOID` | **sí tiene** `IX_RISKUNITDCO_DCOID` (DDL 2026-12-17): no pedir | Vida (cruce con `URVDEUDORES.PK`) |
 | `REINSURANCEOPERATIONCOMPONENT` | `CONTRACTID` | ninguno | Reaseguro (*por confirmar* qué malla) |
 | `RI_REINSURANCEGROUP` | `REKIND_ID` | ninguno | Reaseguro |
 | `TDCALIFICACIONRIESGO` | `CODIGOREASEGURADORINPUT` | ninguno | Reaseguro |
@@ -63,7 +68,7 @@ Los límites salen de los footers del Bronce (`analizar-rangos-llave.py`); no fi
 Otras observaciones: `PREPOLICY.PK` **no tiene índice único** (las consultas usan `DISTINCT` y ahí sí hace falta); `COBERTURA.PK` tampoco (`IX_COBERTURA_PK` no único). `URVDEUDORES.PK`, `OAVDEUDORES.PK` y todos los `PK` de las tablas `OA*`/`UR*`/`PO*` de producto sí son únicos. `PK_IOD` = (`AGREGATEDOBJECTID`, `OPERATIONPK`) único. Estadísticas de las tablas grandes al día (22-23 nov): no es problema de estadísticas.
 
 ## Pendiente con el DBA
-Las 7 solicitudes de `optimizaciones-oracle.md` §6: planes reales (SQL Monitor / `DBMS_XPLAN.DISPLAY_CURSOR`) de las tablas lentas; columna de partición de `CONTEXTOPERATION`, `THIRDPARTYMOVEMENTPOLICY`, `OPENITEMREFERENCE`, `STPS_RELATIONAGREEMENTPOLICY` (y `OPENITEM`, `PRERISKUNITS`, también particionadas); índice en `RISKUNITDCO.DCOID`; `DBA_TABLES.DEGREE`; carga de DEV y límites del gestor de recursos; tabla del contexto tipo `em_1`; conteo del superconjunto de `OAVDEUDORES`. Seguimiento en [[pendientes]] y [[preguntas-abiertas]].
+Las 7 solicitudes de `optimizaciones-oracle.md` §6 (corregido el 2026-12-17: sin particiones ni `DCOID`, que ya respondió el DDL; se agregó el corte de 2 h). Antes eran: planes reales (SQL Monitor / `DBMS_XPLAN.DISPLAY_CURSOR`) de las tablas lentas; columna de partición de `CONTEXTOPERATION`, `THIRDPARTYMOVEMENTPOLICY`, `OPENITEMREFERENCE`, `STPS_RELATIONAGREEMENTPOLICY` (y `OPENITEM`, `PRERISKUNITS`, también particionadas); índice en `RISKUNITDCO.DCOID`; `DBA_TABLES.DEGREE`; carga de DEV y límites del gestor de recursos; tabla del contexto tipo `em_1`; conteo del superconjunto de `OAVDEUDORES`. Seguimiento en [[pendientes]] y [[preguntas-abiertas]].
 
 ## Cuánto del tiempo es Oracle (medido 2026-11-28, `jr_1c20f583…`)
 - `medir_lectura` (`extract_table.py` de la rama `feature/pcr-emisiones-tiempos`) separa **lectura** (persistir y contar: consulta en Oracle + traer los datos a Glue) de **escritura** (S3). Solo se ejecutó con ella el 27 y el 28 nov; la salida guardada es la del 28 (referencia en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\ejecuion-salida.txt`, sección 2d).
@@ -88,11 +93,11 @@ Las 7 solicitudes de `optimizaciones-oracle.md` §6: planes reales (SQL Monitor 
 
 ## Solicitud al DBA, versión para enviar (2026-12-01)
 1. **Contexto del periodo una vez:** tabla o vista materializada como `em_1`, refrescada por un proceso con permisos antes de cada extracción; genérica (periodo y estado). A definir dueño y refresco.
-2. **Índices:** `STPO_POLICYPARTICIPATION` (`ROL_ID`, `THIRDPARTYID`), `STPO_INSOBJPARTICIPATION.THIRDPARTYID`, `STPO_RUPARTICIPATION` (`ROL_ID`, `THIRDPARTYID`), `THIRDPARTYROLE.IDDCOROLE`, `RISKUNITDCO` (`FINISHDATE`; `DCOID` por confirmar) y los 3 de reaseguro. **Sin** `STAG_AGREEMENTVERSION` ni `PREPRODUCT` (tablas pequeñas). Validar con planes reales.
-3. **Particiones:** columna de `CONTEXTOPERATION`, `THIRDPARTYMOVEMENTPOLICY`, `OPENITEMREFERENCE`, `OPENITEM`, `PRERISKUNITS`, `STPS_RELATIONAGREEMENTPOLICY`, y si el filtro del mes las descarta.
-4. **Paralelo y carga:** `DBA_TABLES.DEGREE` de las pesadas; otros procesos y límites en la misma franja.
+2. **Índices:** `STPO_POLICYPARTICIPATION` (`ROL_ID`, `THIRDPARTYID`), `STPO_INSOBJPARTICIPATION.THIRDPARTYID`, `STPO_RUPARTICIPATION` (`ROL_ID`, `THIRDPARTYID`), `THIRDPARTYROLE.IDDCOROLE`, `RISKUNITDCO.FINISHDATE` y los 3 de reaseguro. **Sin** `STAG_AGREEMENTVERSION` ni `PREPRODUCT` (tablas pequeñas). Validar con planes reales.
+3. ~~Particiones~~: respondido con el DDL (HASH de 128, ninguna por fecha). No se pide.
+4. **Paralelo y carga:** si conviene paralelo de tabla o de sesión (el `DEGREE` lo consultamos nosotros en `ALL_TABLES`); otros procesos y límites en la misma franja.
 5. **Planes reales** de `OAVDEUDORES`, `INSURANCEOBJECTDCO`, `URVDEUDORES`, `STPO_POLICYPARTICIPATIONDCO`, `THIRDPARTYMOVEMENTPOLICY`, `PREAGREEMENT` (202606).
-- Pendiente: `optimizaciones-oracle.md` §4 (humano) todavía lista `STAG_AGREEMENTVERSION` y `PREPRODUCT`; corregir si el usuario lo pide.
+- `optimizaciones-oracle.md` §4 corregido el 2026-12-17: sin `STAG_AGREEMENTVERSION`, `PREPRODUCT` ni `RISKUNITDCO.DCOID`.
 
 ## `em_1` del script original (`M1_EMISIONES.sql:70-112`)
 - Primera tabla de trabajo, en `acsele_alfa_bi`, con índice en `ctx_id`; columnas `ctx_id`, `ctx_time_stamp`, `ctx_status`, `ctx_universo`. Fechas desde `acsele_alfa_bi.cfg_pcr_periodo`. Las demás se cruzan con ella en cadena (`em_2` = `POLICYDCO` × `em_1`, `em_3`, `em_vd_*`, `em_gn_*`, `em_st_*`).

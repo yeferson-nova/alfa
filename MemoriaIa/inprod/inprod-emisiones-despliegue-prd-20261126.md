@@ -1,7 +1,7 @@
 ---
 tipo: inprod
 estado: vigente
-actualizado: 2026-11-27
+actualizado: 2026-12-17
 ---
 # Incidente: Emisiones no arrancó en PRD tras el despliegue del 26 nov 2026
 
@@ -68,3 +68,10 @@ Tarea humana y evidencia: `Tareas\Fixs\emisionesprod27\` (`README.md`, `scripts\
 - Buscar primero lo que solo existe en PRD: el nombre del ambiente (`prd` y no `prod`) y los recursos que faltan.
 - Los mapas de la IaC que apuntan a recursos por nombre necesitan un control que verifique que el recurso existe.
 - La rama local `main` del repo de IaC estaba en el 26 oct: antes de buscar en VS Code, hacer `git pull` o usar `git grep` sobre `origin/*`.
+
+## Inventario de PRD del 2026-12-16 (revisado el 2026-12-17)
+Archivo: `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\inventario_emisiones_prd_mR7EdA (1) 1.txt` (solo lectura, 22:40 UTC, sin advertencias ni errores).
+- Step Function `niif-prd-emisiones`: huella igual a la IaC de `quality` `faa015d` (2026-12-16); sin ejecuciones recientes; logs OFF. Silver Generales con `--RUTA_CONFIG_SCD`, sin `--RUTA_CONFIG_SILVER`; la configuradora recibe solo `codigoMalla`.
+- Scripts en un solo archivo, iguales por SHA-256 a `quality`: extracción `c94c381` (2026-12-10), validación `fbfeded`, remediación `864f311`, SCD `144171f`, Silver Generales y Satélites `935f83b`, Silver Vida `3d5f623`, certificación `c2246bc`. Ningún job tiene `--extra-py-files`: el código modular no está en PRD.
+- `niif-prd-configuration-general` actualizada el 2026-12-15 (versión sin validar; no se sabe si ya acepta `prd` ni si lee `idEjecucion`).
+- Con la Step Function de `feature/stepfunctions-emisiones-cedidas` (`723c46e` + `853ba96`) cada tarea lleva lo que exigen los scripts de PRD y los modulares (`revisar_args.py`). Sin validar: el destino del scheduler en PRD (IaC corregida en `faa015d`) y la versión de la configuradora.

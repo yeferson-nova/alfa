@@ -23,6 +23,7 @@ actualizado: 2026-12-09
 | Brechas de seguridad, costos o arquitectura (IDs `SEG`, `COS`, `ARQ`, `CUM`) | `auditorias\`: [[brechas-seguridad]], [[auditoria-pipeline-2026-11]], [[notificaciones-vs-arquitectura]], [[auditoria-repos-2026-11]] |
 | Qué falta por hacer, o dudas sin resolver | [[pendientes]], [[preguntas-abiertas]] |
 | Qué hay que cambiar en `cnf-mallas` o en la configuradora | [[cambios-cnf-mallas]] |
+| Qué hay que pedirle a DevOps (un solo pedido) | [[pedido-devops-emisiones-cedidas]] |
 | Cómo se programa una malla (PRG → schedule → configuradora → Step Function) o por qué no arrancó | [[programacion-mallas]] |
 | Observabilidad: logs, ID de punta a punta, duraciones, tableros y alertas | [[roadmap-observabilidad]] |
 | Optimizar el proceso PCR (Emisiones, Primas Cedidas, Reaseguros, Primas PCR) | [[proceso-pcr]], luego [[modularizacion-extraccion]] |
@@ -99,9 +100,9 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 
 **auditorias:** [[brechas-seguridad]] · [[auditoria-pipeline-2026-11]] · [[notificaciones-vs-arquitectura]] · [[riesgos-glue-notificacion]] · [[auditoria-repos-2026-11]] · [[auditoria-observabilidad-2026-11]] · [[auditoria-extraccion-2026-11]]
 
-**pendientes:** [[pendientes]] · [[preguntas-abiertas]] · [[cambios-cnf-mallas]]
+**pendientes:** [[pendientes]] · [[preguntas-abiertas]] · [[cambios-cnf-mallas]] · [[pedido-devops-emisiones-cedidas]]
 
-**reuniones:** [[reunion-diseno-pcr]] · [[reunion-extraccion-victor]] · [[reunion-modularizacion-optimizacion-20261201]] · [[reunion-gestor-archivos-parametros-20261209]] · [[reunion-arquitectura-oracle-20261214]] · [[reunion-traspaso-emisiones-manuel-20261215]]
+**reuniones:** [[reunion-diseno-pcr]] · [[reunion-extraccion-victor]] · [[reunion-modularizacion-optimizacion-20261201]] · [[reunion-gestor-archivos-parametros-20261209]] · [[reunion-arquitectura-oracle-20261214]] · [[reunion-traspaso-emisiones-manuel-20261215]] · [[reunion-productos-emisiones-20261221]]
 
 **estandares:** [[est-etl]] · [[est-datastage]] · [[est-versionamiento-codigo]] · [[est-codigo-seguro]] · [[est-databrew]] · [[est-nuevos-cargues]] · [[est-gobierno-devops-niif]] · [[est-desarrollo-hexagonal]] · [[est-pull-requests]]
 

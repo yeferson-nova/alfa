@@ -70,6 +70,13 @@ Si sale bien, se migran los demás productos y se eliminan las listas del códig
   3. Prueba de igualdad: primero el JSON con las listas actuales y mismas cifras; después Pymes.
 - Por validar: si las SQL de `cnf-mallas` usan `${PRODUCTOS}` (la configuradora lo reemplaza, `conf_emisiones.py:256-261` en `origin/main` `a1238a4`; las configs vistas en Git tienen listas escritas), si el Silver de Git es el desplegado, y qué trae la rama de Manuel en este archivo.
 
+## Bloqueo de productos no habilitados (pedido de Víctor, 2026-12-17)
+- Hoy no hay bloqueo: `conf_emisiones.py` (`normalize_list`, `:125`) acepta cualquier producto de `PROGRAMACION#EMISIONES.filtros.<caso>.productos` y lo pone en `${PRODUCTOS}` (`:276-285`).
+- El Silver modular filtra con su propia lista (`config_silver_generales.json` → `generales.py:55,59`, join interno): un producto que no está ahí se pierde sin aviso.
+- Listas distintas hoy: la programación de DEV de Generales trae `54999` y no `55139`; `config_silver_generales.json` (`feature/config-emisiones-iva`) y el `silver_generales.py` de `main` traen `55139` y no `54999`. Por confirmar con negocio.
+- Propuesta: lista de productos habilitados por caso en `cnf-mallas` (o tomada de la config del Silver); la configuradora rechaza el producto que no esté, y el Silver avisa si en Bronce llega un producto fuera de su lista.
+- **Diseño del usuario en la reunión con Andrés y Manuel (2026-12-17), sin aprobar:** (1) la configuradora **rechaza** la ejecución con un producto no habilitado; (2) validación técnica y Silver **no detienen**: WARN en CloudWatch (`motivo`/`efecto`) y omiten lo que no tiene reglas. Objeción de Andrés: Pymes trae tablas propias y eso es lógica (código del Silver, `generales.py`, `required(frames, ...)`), no solo configuración. Hecho: la remediación copia a Silver todas las tablas de `datasets_extraidos` (`remediate.py:63`), validadas o no.
+
 ## Decisiones de negocio pendientes
 - Quién mantiene el catálogo: el área, o se arma desde ACSELE con aprobación del área.
 - Quién aprueba el mapa de conceptos.

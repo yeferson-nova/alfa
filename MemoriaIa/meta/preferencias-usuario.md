@@ -1,7 +1,7 @@
 ---
 tipo: preferencia
 estado: vigente
-actualizado: 2026-12-02
+actualizado: 2026-12-17
 ---
 # Preferencias del usuario
 
@@ -48,7 +48,7 @@ actualizado: 2026-12-02
 - **Commits:** título **corto y claro en español**; cuerpo de **máximo 2 líneas**, solo lo que se hizo (sin nombrar fases ni detalles del plan); **siempre sin coautor** (reiterado 2026-11-25). **Commits y PR sin temas nuestros (2026-11-26):** ni códigos de brecha (`ARQ-xx`, `SEG-xx`, `COS-xx`, `CUM-xx`), ni ambientes (QA, DEV) como referencia de comportamiento, ni conceptos internos (fases, plan, caracterización contra la copia, deuda); se describe solo el cambio. **Tampoco (2026-11-30):** archivos de infraestructura de pruebas o de pipeline (Dockerfile, tox, Sonar, conftest) ni nomenclaturas o conteos internos ("17 fuentes", "configuración real"): el mensaje dice qué hace el cambio en palabras de negocio o de código. El commit y el push los pide el usuario, normalmente al terminar una tarea ("al terminar haz commit push").
 - **Orden explícita:** "aprobado, ejecuta los cambios" cuenta como orden para escribir código. Aprobar una recomendación (por ejemplo, O-2) no da permiso para crear recursos en AWS: lo de Terraform se pide a DevOps.
 - **Terminología (2026-11-20):** no decir "extractor". Decir "proceso de extracción estándar" (6 mallas ALFAPRD) y "proceso de extracción de Emisiones" (Acsel-e), en entregables y en la memoria. Los nombres técnicos (`extraccion-estandar-emisiones`, políticas `...-extractor-...`) se escriben tal cual.
-- **IaC y DevOps (2026-11-20):** nuestra tarea no es de DevOps. Los repos `iac-*` son de solo lectura para nosotros: los leemos para entender contratos y permisos, y lo que falte se le pregunta o se le pide a DevOps. No suponer de dónde sale un recurso que no está en nuestros repos: puede venir de un repo de DevOps que no tenemos.
+- **IaC y DevOps (2026-11-20):** nuestra tarea no es de DevOps. Los repos `iac-*` son de solo lectura para nosotros: los leemos para entender contratos y permisos, y lo que falte se le pregunta o se le pide a DevOps. No suponer de dónde sale un recurso que no está en nuestros repos: puede venir de un repo de DevOps que no tenemos. **Excepción (2026-12-17):** las definiciones de las Step Functions (`iac-analytics-datalake-niif-operations-manager/stacks/app-integration/step_functions/`) sí las podemos tocar nosotros, en una rama propia. El resto de la IaC (jobs, roles, tablas) sigue siendo de solo lectura y se le pide a DevOps. **Pedidos a DevOps (2026-12-17):** no se envían sueltos; se acumulan en [[pedido-devops-emisiones-cedidas]] y salen en un solo pedido cuando el usuario lo ordene.
 - **Sesiones remotas:** todo lo necesario debe quedar en el repo (`MemoriaIa\`, `CLAUDE.md` y la skill), porque la memoria local de Claude no viaja. Al cerrar un bloque de trabajo, actualizar [[traspaso-sesion]].
 - **Siglas (2026-11-12):** siempre que se escriba SCD, poner entre paréntesis lo que significa: *(Slowly Changing Dimension, dimensión de cambio lento: guarda el historial de cada registro sin sobrescribirlo)*. Aplica también a otras siglas técnicas poco conocidas si el usuario lo pide.
 - **Entregables (2026-11-13):** **nunca publicar como URL** (artifact ni enlace externo); todo entregable es un `.md` local en el repo. Los fixes van en `Tareas\Fixs\<nombre-del-fix>\`, una carpeta por fix, con el informe técnico, las auditorías, las pruebas y demás elementos (ejemplo: `Tareas\Fixs\primasARL\`).

@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-09
+actualizado: 2026-12-17
 ---
 # Cambios acumulados de `cnf-mallas` y la configuradora
 
@@ -32,6 +32,13 @@ actualizado: 2026-12-09
 | 7d | Tablas (`lectura_paralela`) | **Valores finales medidos (2026-11-30, `lectura-paralela-final.json`):** 4 particiones en `prepolicy` (PK), `insuranceobjectdco` y `thirdpartymovementpolicy` (OPERATIONPK), `urvdeudores` (PK) y Generales `stpo_policyparticipationdco` (DCOID); sin partir `eventdco`, `oavdeudores`, y PCR Vida `stpo_policyparticipationdco` y `prethirdparty` (hoy 0..70.000 M). Límites estáticos: revisarlos cada periodo o pasar a límites calculados. Historial: *Propuesta (2026-11-27):* rangos reales en 7 tablas de volumen (núcleo `prepolicy` PK, `eventdco` OPERATIONPK; PCR Vida `insuranceobjectdco` y `thirdpartymovementpolicy` OPERATIONPK, `urvdeudores` y `oavdeudores` PK; Generales `stpo_policyparticipationdco` DCOID), 4 particiones, límites del análisis en [[modularizacion-extraccion]]. Corregir el 0..70.000 millones de PCR Vida `stpo_policyparticipationdco` (100 % en una partición) | Fase 4 (sin código nuevo) | propuesta; antes medir con `medir_lectura` |
 | 8 | Configuradora | ID con formato `V2` retrocompatible (`ejecucionId` y `formatoIdEjecucion` opcionales en el evento; por defecto el formato actual) | Fase 1 | pendiente; diseño en [[modularizacion-extraccion]] |
 | 9 | Configuradora | No mezclar estado de la corrida (filtros efectivos, `idEjecucion`, `loteCargueId`) con la configuración en el ítem `EXTRACCION` | Hallazgo 25 nov | *propuesta* |
+
+## Primas Cedidas (`MALLA#PRIMAS_CEDIDAS`, 2026-12-17)
+| # | Dónde | Cambio | Origen | Estado |
+|---|---|---|---|---|
+| C1 | Fila `PREPARACION_REUTILIZABLES` | Crear la fila con la config 2.0 (falta en DEV; sin ella la configuradora falla con `No existe CNF`) | Auditoría 2026-12-17 | pendiente |
+| C2 | Filas `EXTRACCION` y `SILVER` | Cargar la extracción 4.0 (`fuente`) y el Silver 3.0 (`reglas_negocio`); DEV tiene 3.0 y 2.0 | Pasos 7 y §8.5 | pendiente |
+| C3 | Fila `REMEDIACION` | Borrarla: ningún job lee `config_remediacion_primas_cedidas.json` (decisión del usuario 2026-12-17). **Orden:** primero desplegar la configuradora `12ee00a` (deja de exigirla); con la configuradora actual, borrarla rompe la malla. Borrar también `s3://niif-<amb>-assets/primas-cedidas/config_remediacion_primas_cedidas.json` | `12ee00a`, `18150b3` | pendiente |
 
 ## Cómo se entrega (*propuesta*, en espera de DevOps)
 - **Bloqueo:** no sabemos si los ítems tienen repo ni cómo se cambian en QA y PRD. Pregunta en [[preguntas-abiertas]] (§`cnf-mallas`). No armar nada hasta la respuesta (usuario, 2026-11-26).

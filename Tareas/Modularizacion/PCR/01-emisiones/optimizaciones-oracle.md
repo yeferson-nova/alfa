@@ -2,15 +2,17 @@
 
 > Qué conviene optimizar en Oracle (Acsele, esquema `ACSELE_ALFA`) para bajar el tiempo de la extracción de Emisiones (PCR Vida, Generales y Satélites). Cada punto trae su evidencia. Lo que no se pudo comprobar desde AWS está marcado como **por confirmar** y va en la lista de solicitudes al DBA del final.
 
-Fecha: 30 nov 2026. Periodo analizado: 202606. Ambiente: DEV.
+Fecha: 30 nov 2026. Periodo analizado: 202606. Ambiente: DEV. Actualizado el 17 dic 2026 con el DDL de `ACSELE_ALFA` de soporte y de producción (secciones 2, 4, 5 y 6).
+
+**Regla nueva de la base (reunión de arquitectura del 14 dic 2026):** un script de la DBA mata las sesiones de Oracle de más de 2 horas, y Glue no se entera del corte. Ninguna consulta de la extracción puede pasar de 1,5 horas. El diseño para cumplirlo está en `diseno-entregas-parciales.md`.
 
 ## Por qué el foco es Oracle
 
-- El job de extracción (`niif-<amb>-extraccion-estandar-emisiones`) lanza 129 consultas por corrida, una por tabla.
-- En la corrida del 28 nov, con medición de lectura y escritura, las 102 tablas medidas sumaron **459 min esperando a Oracle y 7,7 min escribiendo en S3**. Casi todo el tiempo es Oracle resolviendo las consultas.
+- El job de extracción (`niif-<amb>-extraccion-estandar-emisiones`) lanza 129 consultas por ejecución, una por tabla.
+- En la ejecución del 28 nov, con medición de lectura y escritura, las 102 tablas medidas sumaron **459 min esperando a Oracle y 7,7 min escribiendo en S3**. Casi todo el tiempo es Oracle resolviendo las consultas.
 - El clúster de Glue pasa la mayor parte del tiempo esperando. Ya se paralelizó todo lo posible del lado de AWS: casos en paralelo, tablas en paralelo y lectura partida por rangos.
 
-### Comparativo de tiempos de las corridas
+### Comparativo de tiempos de las ejecuciones
 
 Todas en DEV, periodo 202606, mismo clúster (G.2X x 10). Las horas van en formato h:mm.
 
@@ -39,13 +41,13 @@ En qué minuto (y hora) terminó cada caso, contado desde el arranque del job. H
 
 Lo que muestra el comparativo:
 - **El mejor tiempo es 1:56**, el 28 nov: 64 % menos que la línea base y 64 % menos de DPU-h.
-- **La corrida final (30 nov) tardó 2:09**, 60 % menos que la línea base y 60 % menos de DPU-h, con las mismas tablas y filas en los 3 casos. Usa la configuración que queda: 5 tablas partidas en 4.
+- **La ejecución final (30 nov) tardó 2:09**, 60 % menos que la línea base y 60 % menos de DPU-h, con las mismas tablas y filas en los 3 casos. Usa la configuración que queda: 5 tablas partidas en 4.
 - **Desde el 27 nov el total lo marca PCR Vida.** Generales y Satélites terminan antes y desde el 29 nov quedan por debajo de la meta (1:02 y 1:19 el 30 nov).
 - **Para llegar a 1:30 hay que bajar el tiempo de las consultas de PCR Vida en Oracle** (puntos 1 a 3).
 
-(1) En PCR Vida, `STPS_RELATIONAGREEMENTPOLICY` trajo 6 filas más, porque la tabla crece sola en Oracle entre corridas; el resto, igual.
+(1) En PCR Vida, `STPS_RELATIONAGREEMENTPOLICY` trajo 6 filas más, porque la tabla crece sola en Oracle entre ejecuciones; el resto, igual.
 
-Con el mismo código, la línea base del 19 al 24 nov varió entre 282 y 321 min. La velocidad de Oracle en DEV cambia entre días (punto 5). En las corridas del 27 al 30 nov, la comparación tabla por tabla contra la corrida anterior dio las mismas tablas y filas.
+Con el mismo código, la línea base del 19 al 24 nov varió entre 282 y 321 min. La velocidad de Oracle en DEV cambia entre días (punto 5). En las ejecuciones del 27 al 30 nov, la comparación tabla por tabla contra la ejecución anterior dio las mismas tablas y filas.
 
 **Condiciones del lado del job** (comprobadas en su código):
 - **Solo lectura:** el usuario de servicio solo puede leer; el job no crea tablas ni índices.
@@ -54,7 +56,7 @@ Con el mismo código, la línea base del 19 al 24 nov varió entre 282 y 321 min
 
 ## 1. Las tablas que marcan el tiempo
 
-Minutos que tardó cada tabla en las corridas del 24, 28, 29 y 30 nov (de 2026-11). Filas en Oracle según las estadísticas del 22 y 23 nov.
+Minutos que tardó cada tabla en las ejecuciones del 24, 28, 29 y 30 nov (de 2026-11). Filas en Oracle según las estadísticas del 22 y 23 nov.
 
 | Tabla | Caso | Filas en Oracle | Filas que se extraen | 24 / 28 / 29 / 30 nov (min) | Qué la hace lenta |
 |---|---|---|---|---|---|
@@ -79,7 +81,7 @@ Minutos que tardó cada tabla en las corridas del 24, 28, 29 y 30 nov (de 2026-1
 
 **Opciones del lado de Oracle (a decidir con el DBA):**
 1. **Una tabla o vista materializada del contexto del periodo** (como `em_1`), refrescada antes de cada extracción por un proceso con permisos. Las SQL de las tablas se cruzarían con ella en vez de recalcular el contexto.
-2. **Aprovechar la partición de `CONTEXTOPERATION`.** La tabla está particionada, pero no sabemos por qué columna (**por confirmar**). Si es por `TIME_STAMP`, el filtro del mes debería descartar las demás particiones. Si es por otra columna, cada consulta recorre más datos de los necesarios.
+2. ~~Aprovechar la partición de `CONTEXTOPERATION`.~~ **Descartada con el DDL.** La tabla está particionada por `HASH ("ID")` en 128 particiones, igual en soporte y en producción. Una partición por hash reparte las filas sin orden de fecha, así que el filtro del mes (`TIME_STAMP`) no descarta ninguna partición. El índice que sirve al filtro del mes es `IX_TIMESTAMP_STATUS` (`TIME_STAMP`, `STATUS`), que también es global y particionado por hash: Oracle lo busca en sus 128 partes.
 
 Del lado de AWS ya existe una alternativa que no depende de Oracle: leer el contexto una vez por caso y filtrar en Spark. Está probada en modo comparación en 31 tablas, todas con las mismas filas. Las opciones de Oracle siguen sirviendo para las tablas grandes de PCR Vida, que hoy no entran en esa alternativa.
 
@@ -90,7 +92,7 @@ Detalle y demostración en `analisis-sql-pivote.md`, sección "Tablas con SQL pr
 ### 3.1 `OAVDEUDORES` repite la consulta de `INSURANCEOBJECTDCO`
 
 - Su `EXISTS` es carácter por carácter la consulta completa de `INSURANCEOBJECTDCO` (el mismo contexto y el mismo `GROUP BY MIN`), más `I.DCOID = T.PK`.
-- El resultado son las filas de `OAVDEUDORES` cuyo `PK` está en los `DCOID` que ya trajo `INSURANCEOBJECTDCO` en la fase anterior. Oracle hace dos veces el mismo trabajo en cada corrida.
+- El resultado son las filas de `OAVDEUDORES` cuyo `PK` está en los `DCOID` que ya trajo `INSURANCEOBJECTDCO` en la fase anterior. Oracle hace dos veces el mismo trabajo en cada ejecución.
 - **Propuesta:** leer `OAVDEUDORES` con una consulta más liviana y cruzarla en Spark con los `DCOID` ya extraídos. Ya está lista para probarla en modo comparación.
 
 ### 3.2 `INSURANCEOBJECTDCO` lee su tabla dos veces
@@ -106,20 +108,21 @@ Detalle y demostración en `analisis-sql-pivote.md`, sección "Tablas con SQL pr
 
 ## 4. Índices
 
-Columnas de cruce de las consultas de Emisiones **sin índice**, o que solo aparecen en un índice desde la segunda posición en adelante. Fuente: `validaciones/salidas/consulta1-llaves-indices.xlsx`. La última columna se sacó buscando el nombre de la tabla y de la columna en las consultas de cada caso.
+Columnas de cruce de las consultas de Emisiones **sin índice**, o que solo aparecen en un índice desde la segunda posición en adelante. Fuente: `validaciones/salidas/consulta1-llaves-indices.xlsx`, revisada el 17 dic con el DDL de producción: **los índices de las 95 tablas que usa la extracción son los mismos en soporte y en producción** (producción tiene uno de más, `IDX_PRETHIRDPARTY_NOMBPREDETERMINADOINPUT`, que no cambia esta lista). La última columna se sacó buscando el nombre de la tabla y de la columna en las consultas de cada caso.
 
 | Tabla | Columna | Índice hoy | Casos que la usan |
 |---|---|---|---|
 | `STPO_POLICYPARTICIPATION` | `ROL_ID` | ninguno | PCR Vida, Generales, Satélites |
 | `STPO_POLICYPARTICIPATION` | `THIRDPARTYID` | ninguno | PCR Vida, Generales, Satélites |
 | `STPO_INSOBJPARTICIPATION` | `THIRDPARTYID` | solo en 2.ª y 3.ª posición | PCR Vida, Generales, Satélites |
-| `STAG_AGREEMENTVERSION` | `DCOID` | solo en 2.ª y 4.ª posición | PCR Vida, Generales, Satélites |
-| `PREPRODUCT` | `COMPANIAVALUE` | solo en 2.ª posición (después de `STATIC`) | PCR Vida, Satélites |
-| `PREPRODUCT` | `COMPANIAINPUT` | ninguno | Generales |
 | `STPO_RUPARTICIPATION` | `ROL_ID`, `THIRDPARTYID` | ninguno | Generales |
 | `THIRDPARTYROLE` | `IDDCOROLE` | ninguno | Satélites |
 | `RISKUNITDCO` | `FINISHDATE` | solo en 2.ª posición | PCR Vida |
-| `RISKUNITDCO` | `DCOID` | **por confirmar** (no se incluyó en la consulta de índices) | PCR Vida: con ella se cruza `URVDEUDORES.PK` |
+
+Revisadas y que **no se piden**:
+- `RISKUNITDCO.DCOID` **sí tiene índice** (`IX_RISKUNITDCO_DCOID`, en soporte y en producción). Sale de la lista.
+- `STAG_AGREEMENTVERSION.DCOID` (solo en 2.ª y 4.ª posición): la tabla tiene 1.173 filas y Oracle la lee completa en milisegundos.
+- `PREPRODUCT.COMPANIAVALUE` y `COMPANIAINPUT`: la tabla tiene 21 filas.
 
 Más observaciones de los índices:
 - `PREPOLICY.PK` no tiene índice único (`IX_PREPOL_PK` e `IDX_PK_FECHA` no son únicos). Las consultas de `PREPOLICY` usan `DISTINCT`, y ahí sí puede hacer falta.
@@ -129,23 +132,27 @@ Si un índice nuevo conviene o no lo decide el DBA con los planes de ejecución.
 
 ## 5. Paralelismo y carga de la base
 
-- **Grado de paralelo:** el job no envía indicaciones de paralelo. Si Oracle usa paralelo, viene del grado de cada tabla (`DBA_TABLES.DEGREE`) o de la configuración de la base (**por confirmar**).
+- **Grado de paralelo:** el job no envía indicaciones de paralelo. Si Oracle usa paralelo, viene del grado de cada tabla o de la configuración de la base (**por confirmar**). El DDL que se recibió no trae atributos físicos (ni tablespace ni grado), así que el grado se consulta con el usuario de servicio en `ALL_TABLES.DEGREE`, sin pedirlo a la DBA.
+- **Particiones:** las 6 tablas particionadas que lee la extracción (`CONTEXTOPERATION`, `THIRDPARTYMOVEMENTPOLICY`, `OPENITEM`, `OPENITEMREFERENCE`, `PRERISKUNITS` y `STPS_RELATIONAGREEMENTPOLICY`) son por `HASH` de su llave, en 128 particiones, iguales en soporte y en producción. Ninguna es por fecha: el periodo no descarta particiones, y partir la lectura por partición de Oracle no sirve (los nombres los genera Oracle y no tienen relación con el mes).
 - **Lectura partida:** partir en 4 tablas como `THIRDPARTYMOVEMENTPOLICY`, `INSURANCEOBJECTDCO`, `URVDEUDORES` o `PREPOLICY` bajó su tiempo. En `OAVDEUDORES` no hay conclusión: partida tardó 37,4 min (28 nov) y sin partir 24,2 (29 nov) y 37,2 (30 nov). La diferencia es la variación de Oracle, no la partición; la mejora para esta tabla es la del punto 3.1.
-- **Variación de 2 a 4 veces** entre corridas de la misma consulta (punto 1). Hay que saber si en DEV hay otros procesos pesados, límites del gestor de recursos o un tope de sesiones para el usuario de servicio.
+- **Variación de 2 a 4 veces** entre ejecuciones de la misma consulta (punto 1). Hay que saber si en DEV hay otros procesos pesados, límites del gestor de recursos o un tope de sesiones para el usuario de servicio.
 
 ## 6. Solicitudes al DBA
 
 1. **Planes reales** (SQL Monitor o `DBMS_XPLAN.DISPLAY_CURSOR`) de `OAVDEUDORES`, `INSURANCEOBJECTDCO`, `URVDEUDORES`, `STPO_POLICYPARTICIPATIONDCO`, `THIRDPARTYMOVEMENTPOLICY` y `PREAGREEMENT` (Satélites), periodo 202606. Las de PCR Vida, sin partir y con el rango de una partición. Las consultas se entregan con los valores del periodo.
-2. **Partición de `CONTEXTOPERATION`, `THIRDPARTYMOVEMENTPOLICY`, `OPENITEMREFERENCE` y `STPS_RELATIONAGREEMENTPOLICY`:** ¿por qué columna están particionadas y si el filtro de cada consulta descarta particiones?
-3. **Índices:** ¿existe índice en `RISKUNITDCO.DCOID`? Evaluar los candidatos del punto 4 con los planes del punto 1.
-4. **Grado de paralelo** de las tablas del punto 1 (`DBA_TABLES.DEGREE`) y si conviene paralelo a nivel de tabla o de sesión para el usuario de servicio.
-5. **Carga de la base de DEV:** otros procesos en la misma franja, límites del gestor de recursos o de sesiones. Explica la variación de 2 a 4 veces.
-6. **Contexto del periodo en una tabla:** ¿es viable una tabla o vista materializada del contexto (como `em_1` del script original), refrescada por un proceso con permisos antes de la extracción? ¿Quién sería su dueño?
-7. **Superconjunto de `OAVDEUDORES`:** conteo y tiempo de la consulta liviana propuesta en el punto 3.1, para el periodo 202606.
+2. **Índices:** evaluar los candidatos del punto 4 con los planes del punto 1.
+3. **Paralelo:** si conviene paralelo a nivel de tabla o de sesión para el usuario de servicio. El grado actual de cada tabla lo consultamos nosotros (punto 5).
+4. **Carga de la base de DEV:** otros procesos en la misma franja, límites del gestor de recursos o de sesiones. Explica la variación de 2 a 4 veces.
+5. **Contexto del periodo en una tabla:** ¿es viable una tabla o vista materializada del contexto (como `em_1` del script original), refrescada por un proceso con permisos antes de la extracción? ¿Quién sería su dueño?
+6. **Superconjunto de `OAVDEUDORES`:** conteo y tiempo de la consulta liviana propuesta en el punto 3.1, para el periodo 202606.
+7. **Corte de sesiones a las 2 horas:** desde cuándo se cuentan las 2 horas, qué error recibe el cliente y si aplica igual en DEV, en soporte y en el Data Guard de producción. Las preguntas completas están en `diseno-entregas-parciales.md`, sección 6.
+
+Ya respondido con el DDL (no se pide): la columna y el tipo de partición de las tablas particionadas (punto 5) y el índice de `RISKUNITDCO.DCOID` (punto 4).
 
 ## Fuentes
 
 - Consultas que envía el job: configuración de extracción de cada caso (`config_extraccion_<caso>.json`, campo `consulta_sql`), armadas con el código del job (`src/emissions_extraction/domain/sql_compiler.py` y `read_plan.py` del repo `data-datalake-niif-pcr-emisiones-glue-job`).
 - Índices, tamaños y estadísticas: `validaciones/salidas/consulta1-llaves-indices.xlsx` y `consulta2-tamanos.xlsx`.
-- Tiempos y filas: salidas de las corridas en `validaciones/salidas/` y registro en `tiempos/`.
+- Particiones e índices de soporte y de producción: DDL de `ACSELE_ALFA` en `Docs\05-arquitectura\ddl-db\` (`DDL_ACSELE_ALFA 1.sql`, soporte) y `Docs\05-arquitectura\ddl-db\ddl-prd\DDL_ACSELE_ALFA.sql` (producción).
+- Tiempos y filas: salidas de las ejecuciones en `validaciones/salidas/` y registro en `tiempos/`.
 - Análisis detallado de las consultas: `analisis-sql-pivote.md`.

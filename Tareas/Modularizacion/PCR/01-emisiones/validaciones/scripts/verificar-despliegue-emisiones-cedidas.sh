@@ -1,0 +1,786 @@
+#!/usr/bin/env bash
+# Verifica el flujo completo Emisiones -> Primas Cedidas y los jobs estandar (remediacion, SCD, validacion) en DEV o QA.
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa>                    -> verificar: despliegue, antes de ejecutar (solo lectura)
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> flujo              -> flujo: despues de ejecutar Emisiones y Cedidas (solo lectura)
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> todo [60]          -> los tres
+# Se ejecuta en CloudShell de la cuenta del ambiente. En QA lo ejecuta DevOps.
+# verificar: IaC desplegada (jobs, paquetes, argumentos, Step Functions, lambdas, crawlers, permisos), configuracion
+#   en S3 y en cnf-mallas, configuradora, y que las rutas y el contrato entre componentes encajen.
+# flujo: ultimas ejecuciones de las Step Functions y de los jobs, contrato de Emisiones que lee Cedidas,
+#   READY de reutilizables, Bronce, remediacion, Silver y Gold con datos del periodo.
+# No escribe nada en S3, DynamoDB ni Oracle. No imprime cuentas, URL firmadas, claves ni correos.
+# Salida: verificar-despliegue-<ambiente>-<modo>-<fecha>.txt -> guardarla en ../salidas/
+set -uo pipefail
+export AWS_PAGER=""
+export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
+
+AMBIENTE="${1:-}"
+MODO="${2:-verificar}"
+TOPE="${3:-60}"
+case "$AMBIENTE" in
+  dev|qa) ;;
+  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | flujo | querytimeout [tope] | todo [tope]]"; exit 1 ;;
+esac
+case "$MODO" in
+  verificar|flujo|querytimeout|todo) ;;
+  *) echo "modo desconocido: $MODO (verificar | flujo | querytimeout [tope] | todo [tope])"; exit 1 ;;
+esac
+[[ "$TOPE" =~ ^[0-9]+$ ]] && [ "$TOPE" -ge 30 ] || { echo "El tope debe ser un entero de 30 segundos o mas"; exit 1; }
+if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
+  echo "No existe niif-$AMBIENTE-extraccion-estandar-emisiones en esta cuenta: este CloudShell no es del ambiente $AMBIENTE"
+  exit 1
+fi
+OUT="$PWD/verificar-despliegue-${AMBIENTE}-${MODO}-$(date +%Y%m%d-%H%M%S).txt"
+DIR=$(mktemp -d)
+SID=""
+
+limpiar() {
+  if [ -n "$SID" ]; then
+    aws glue stop-session --id "$SID" >/dev/null 2>&1 || true
+    aws glue delete-session --id "$SID" >/dev/null 2>&1 && echo "Sesion $SID borrada" || true
+  fi
+  rm -rf "$DIR"
+}
+trap limpiar EXIT
+exec > >(sed -E 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1************\2/g' | tee "$OUT") 2>&1
+
+verificar_py() {
+python3 - "$1" "$AMBIENTE" <<'EOF'
+import io, json, re, sys, urllib.request, zipfile
+import boto3
+
+MODO = sys.argv[1]
+ENV = sys.argv[2]
+ASSETS = f"niif-{ENV}-assets"
+MARCA_COMUN = "_niif_error_clasificado"
+JOBS = [
+    ("EMISIONES", f"niif-{ENV}-extraccion-estandar-emisiones", "emissions_extraction", ["EJECUCION_ID_RESUELTO", "KEY_PROBE_IDLE_SECONDS", "NIIF17/Extraccion"]),
+    ("EMISIONES y CEDIDAS", f"niif-{ENV}-val-tecnica-emisiones", "emissions_validation", ["EJECUCION_ID_RESUELTO", "NIIF17/ValidacionTecnica"]),
+    ("EMISIONES", f"niif-{ENV}-silver-vida", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"]),
+    ("EMISIONES", f"niif-{ENV}-silver-generales", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"]),
+    ("EMISIONES", f"niif-{ENV}-silver-satelites", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"]),
+    ("CEDIDAS", f"niif-{ENV}-preparacion-reutilizables-emisiones", "reusables_preparation", ["estado_preparacion_silver", "ruta_silver_preparada", "NIIF17/Reutilizables"]),
+    ("CEDIDAS", f"niif-{ENV}-extraccion-estandar-primas-cedidas", "ceded_extraction", ['SUPPORTED_CONTRACT_VERSION = "4.0"', "max_sesiones_oracle"]),
+    ("CEDIDAS", f"niif-{ENV}-silver-primas-cedidas", "ceded_silver", ["NIIF17/SilverPrimasCedidas"]),
+    ("ESTANDAR", f"niif-{ENV}-remediacion-estandar", "standard_remediation", ["NIIF17/RemediacionEstandar", "REASON_FINDINGS"]),
+    ("ESTANDAR", f"niif-{ENV}-scd", "standard_scd", ["NIIF17/GoldScd", "ADVERTENCIA_ENTRADA_SILVER_VACIA"]),
+    ("ESTANDAR", f"niif-{ENV}-val-tecnica", "standard_validation", ["NIIF17/ValidacionTecnica", "ARCHIVOS_ILEGIBLES"]),
+]
+JOBS_ESTANDAR = [j[1] for j in JOBS if j[0] == "ESTANDAR"]
+MAQUINAS = {
+    "EMISIONES": f"niif-{ENV}-emisiones",
+    "CEDIDAS": f"niif-{ENV}-primas-cedidas",
+    "CEDIDAS_EXTRACCION": f"niif-{ENV}-extraccion-primas-cedidas",
+}
+CASOS_EMISIONES = {"pcr_vida": "pcr-vida", "generales": "generales", "satelites": "satelites"}
+SILVER_ESPERADO = {
+    "PreparacionSilver_PCR_VIDA": f"s3://{ASSETS}/pcr-vida/config_silver_pcr_vida.json",
+    "PreparacionSilver_GENERALES": f"s3://{ASSETS}/generales/config_silver_generales.json",
+    "PreparacionSilver_SATELITES": f"s3://{ASSETS}/satelites/config_silver_satelites.json",
+}
+TABLAS_IVA = {"OPENITEM", "OPENITEMREFERENCE", "UAADETAIL", "PROPERTY", "STCA_DOCTYPE", "STST_SYSTEMPROPERTY"}
+CEDIDAS_PK = "MALLA#PRIMAS_CEDIDAS"
+CEDIDAS_SKS = ("EXTRACCION", "PREPARACION_REUTILIZABLES", "SILVER", "VALIDACION", "REMEDIACION", "SCD")
+CEDIDAS_VERSIONES = {"EXTRACCION": "4.0", "PREPARACION_REUTILIZABLES": "2.0", "SILVER": "3.0"}
+CEDIDAS_PARAMETROS = f"s3://{ASSETS}/primas-cedidas/parametros_extraccion.json"
+ESTADO_SILVER_EMISIONES = "SUCCESS"
+CAMPOS_CONTRATO = ("periodo_negocio", "lote_cargue_id", "id_ejecucion", "estado_preparacion_silver", "datasets_extraidos")
+
+fallas, avisos = [], []
+s3 = boto3.client("s3")
+glue = boto3.client("glue")
+iam = boto3.client("iam")
+sfn = boto3.client("stepfunctions")
+lam = boto3.client("lambda")
+ddb = boto3.resource("dynamodb")
+cuenta = boto3.client("sts").get_caller_identity()["Account"]
+
+
+def resultado(ok, texto):
+    print(("  OK     " if ok else "  FALTA  ") + texto)
+    if not ok:
+        fallas.append(texto)
+    return ok
+
+
+def aviso(texto):
+    print("  AVISO  " + texto)
+    avisos.append(texto)
+
+
+def con_ambiente(texto):
+    return str(texto).replace("${env}", ENV).replace("{env}", ENV)
+
+
+def partes(uri):
+    bucket, _, key = uri[5:].partition("/")
+    return bucket, key
+
+
+def leer_s3(uri):
+    bucket, key = partes(uri)
+    return s3.get_object(Bucket=bucket, Key=key)["Body"].read()
+
+
+def json_s3(uri):
+    return json.loads(leer_s3(uri).decode("utf-8-sig"))
+
+
+def existe(uri):
+    bucket, key = partes(uri)
+    try:
+        s3.head_object(Bucket=bucket, Key=key)
+        return True
+    except Exception:
+        return False
+
+
+def tiene_datos(uri):
+    bucket, key = partes(uri)
+    try:
+        return s3.list_objects_v2(Bucket=bucket, Prefix=key.rstrip("/") + "/", MaxKeys=1).get("KeyCount", 0) > 0
+    except Exception:
+        return False
+
+
+def ultimo_objeto(uri):
+    bucket, key = partes(uri)
+    ultimo = None
+    for pagina in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=key.rstrip("/") + "/", PaginationConfig={"MaxItems": 5000}):
+        for objeto in pagina.get("Contents", []):
+            if ultimo is None or objeto["LastModified"] > ultimo:
+                ultimo = objeto["LastModified"]
+    return ultimo
+
+
+def rutas_s3(objeto, encontradas=None):
+    encontradas = [] if encontradas is None else encontradas
+    if isinstance(objeto, dict):
+        for valor in objeto.values():
+            rutas_s3(valor, encontradas)
+    elif isinstance(objeto, list):
+        for valor in objeto:
+            rutas_s3(valor, encontradas)
+    elif isinstance(objeto, str) and objeto.startswith("s3://"):
+        encontradas.append(objeto)
+    return encontradas
+
+
+def textos_zip(contenido):
+    with zipfile.ZipFile(io.BytesIO(contenido)) as z:
+        nombres = z.namelist()
+        codigo = "\n".join(z.read(n).decode("utf-8", "ignore") for n in nombres if n.endswith(".py"))
+    return nombres, codigo
+
+
+def config_de_fila(fila):
+    config = fila.get("config")
+    if isinstance(config, str):
+        config = json.loads(config)
+    return json.loads(json.dumps(config, default=str)) if config is not None else None
+
+
+def maquina(nombre):
+    try:
+        return sfn.describe_state_machine(stateMachineArn=f"arn:aws:states:us-east-1:{cuenta}:stateMachine:{nombre}")
+    except Exception as error:
+        resultado(False, f"Step Function {nombre}: no se pudo leer ({type(error).__name__})")
+        return None
+
+
+def estados_de(definicion):
+    estados = {}
+
+    def recorrer(nodo):
+        for nombre, estado in nodo.get("States", {}).items():
+            estados[nombre] = estado
+            for rama in estado.get("Branches", []):
+                recorrer(rama)
+            if "Iterator" in estado:
+                recorrer(estado["Iterator"])
+            if "ItemProcessor" in estado:
+                recorrer(estado["ItemProcessor"])
+
+    recorrer(definicion)
+    return estados
+
+
+def fases_iva(objeto, encontradas):
+    if isinstance(objeto, dict):
+        nombre = str(objeto.get("tabla") or objeto.get("nombre") or objeto.get("table") or "").upper().split(".")[-1]
+        if nombre in TABLAS_IVA and "fase" in objeto:
+            encontradas.setdefault(nombre, set()).add(int(objeto["fase"]))
+        for valor in objeto.values():
+            fases_iva(valor, encontradas)
+    elif isinstance(objeto, list):
+        for valor in objeto:
+            fases_iva(valor, encontradas)
+    return encontradas
+
+
+def revisar_fases(origen, objeto):
+    fases = fases_iva(objeto, {})
+    faltan = sorted(TABLAS_IVA - set(fases))
+    otras = {t: sorted(f) for t, f in fases.items() if f != {8}}
+    resultado(not faltan and not otras, f"{origen}: 6 tablas del IVA en fase 8" + (f" | faltan {faltan}" if faltan else "") + (f" | otra fase {otras}" if otras else ""))
+
+
+def config_cedidas(sk):
+    fila = ddb.Table(f"niif-{ENV}-cnf-mallas").get_item(Key={"PK": CEDIDAS_PK, "SK": sk}, ConsistentRead=True).get("Item")
+    if not fila:
+        return None, None
+    uri = con_ambiente(fila.get("archivoActivoUri", ""))
+    try:
+        return fila, json_s3(uri) if uri.startswith("s3://") else None
+    except Exception:
+        return fila, None
+
+
+def verificar():
+    print("== 1. IaC: jobs de Glue, paquetes y argumentos")
+    roles = set()
+    for flujo, job, paquete, marcas in JOBS:
+        try:
+            datos = glue.get_job(JobName=job)["Job"]
+        except Exception as error:
+            resultado(False, f"[{flujo}] {job}: no existe o no se pudo leer ({type(error).__name__})")
+            continue
+        roles.add(datos["Role"].split("/")[-1])
+        argumentos = datos.get("DefaultArguments", {})
+        script = datos["Command"]["ScriptLocation"]
+        extra = argumentos.get("--extra-py-files", "")
+        print(f"  [{flujo}] {job}\n    Glue {datos.get('GlueVersion')} | {datos.get('WorkerType')} x {datos.get('NumberOfWorkers')} | "
+              f"tiempo maximo {datos.get('Timeout')} min | reintentos {datos.get('MaxRetries')} | modificado {datos.get('LastModifiedOn')}\n"
+              f"    script: {script}\n    --extra-py-files: {extra or '(no tiene)'}\n    conexiones: {datos.get('Connections', {}).get('Connections', [])}")
+        try:
+            resultado(paquete in leer_s3(script).decode("utf-8", "ignore"), f"{job}: el script publicado importa {paquete}")
+        except Exception as error:
+            resultado(False, f"{job}: no se pudo leer el script ({type(error).__name__})")
+        if not resultado(bool(extra), f"{job}: tiene --extra-py-files (sin el, ModuleNotFoundError)"):
+            continue
+        for uri in [u.strip() for u in extra.split(",") if u.strip()]:
+            try:
+                cabecera = s3.head_object(Bucket=partes(uri)[0], Key=partes(uri)[1])
+                nombres, codigo = textos_zip(leer_s3(uri))
+            except Exception as error:
+                resultado(False, f"{job}: no se pudo leer {uri} ({type(error).__name__})")
+                continue
+            print(f"    paquete {uri} | subido {cabecera['LastModified']} | {sorted({n.split('/')[0] for n in nombres if '/' in n})}")
+            resultado(f"{paquete}/" in "\n".join(nombres), f"{job}: el paquete trae {paquete}")
+            resultado(MARCA_COMUN in codigo, f"{job}: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido")
+            for marca in marcas:
+                resultado(marca in codigo, f"{job}: el paquete trae '{marca}'")
+
+    print("\n== 2. IaC: Step Functions (tareas, jobs, lambdas, crawlers y argumentos fijos)")
+    definiciones = {}
+    for flujo, nombre in MAQUINAS.items():
+        datos = maquina(nombre)
+        if not datos:
+            continue
+        estados = estados_de(json.loads(datos["definition"]))
+        definiciones[flujo] = (datos, estados)
+        print(f"  {nombre} | modificada {datos.get('creationDate')} | {len(estados)} estados")
+        for estado_nombre, estado in estados.items():
+            recurso = str(estado.get("Resource", ""))
+            parametros = estado.get("Parameters", {}) or {}
+            if "glue:startJobRun" in recurso:
+                job = parametros.get("JobName", "")
+                try:
+                    glue.get_job(JobName=job)
+                    resultado(True, f"{nombre}/{estado_nombre}: job {job} existe")
+                except Exception:
+                    resultado(False, f"{nombre}/{estado_nombre}: job {job} no existe")
+                for clave, valor in (parametros.get("Arguments", {}) or {}).items():
+                    if clave.endswith(".$") or not str(valor).startswith("s3://"):
+                        continue
+                    if str(valor).endswith(".json"):
+                        resultado(existe(valor), f"{nombre}/{estado_nombre}: {clave} = {valor} existe")
+                    elif not tiene_datos(valor):
+                        aviso(f"{nombre}/{estado_nombre}: {clave} = {valor} sin datos todavia (se llena al ejecutar)")
+            elif "lambda:invoke" in recurso:
+                funcion = str(parametros.get("FunctionName", "")).split(":function:")[-1].split(":")[0]
+                try:
+                    lam.get_function_configuration(FunctionName=funcion)
+                    resultado(True, f"{nombre}/{estado_nombre}: lambda {funcion} existe")
+                except Exception:
+                    resultado(False, f"{nombre}/{estado_nombre}: lambda {funcion} no existe")
+            elif "startCrawler" in recurso:
+                crawler = parametros.get("Name", "")
+                try:
+                    objetivos = glue.get_crawler(Name=crawler)["Crawler"]["Targets"].get("S3Targets", [])
+                    resultado(True, f"{nombre}/{estado_nombre}: crawler {crawler} existe | rutas {[t.get('Path') for t in objetivos]}")
+                except Exception:
+                    resultado(False, f"{nombre}/{estado_nombre}: crawler {crawler} no existe")
+            elif "states:startExecution" in recurso:
+                hija = str(parametros.get("StateMachineArn", "")).split(":stateMachine:")[-1]
+                resultado(con_ambiente(hija) in MAQUINAS.values() or bool(maquina(con_ambiente(hija))), f"{nombre}/{estado_nombre}: Step Function {hija} existe")
+        nivel = datos.get("loggingConfiguration", {}).get("level", "OFF")
+        if nivel == "OFF":
+            aviso(f"{nombre}: logs de la Step Function apagados (pedido a DevOps, no bloquea)")
+
+    if "EMISIONES" in definiciones:
+        _, estados = definiciones["EMISIONES"]
+        payload = estados.get("ConfigurarEmisiones", {}).get("Parameters", {}).get("Payload", {})
+        resultado(payload.get("idEjecucion.$") == "$$.Execution.Name", "ConfigurarEmisiones: Payload con idEjecucion.$ = $$.Execution.Name (pedido a DevOps)")
+        for tarea, ruta in SILVER_ESPERADO.items():
+            argumentos = estados.get(tarea, {}).get("Parameters", {}).get("Arguments", {})
+            resultado(argumentos.get("--RUTA_CONFIG_SILVER") == ruta, f"{tarea}: --RUTA_CONFIG_SILVER = {argumentos.get('--RUTA_CONFIG_SILVER')} (pedido a DevOps)")
+        sin_id = [n for n, e in estados.items() if "glue:startJobRun" in str(e.get("Resource")) and e.get("Parameters", {}).get("Arguments", {}).get("--EJECUCION_ID.$") != "$$.Execution.Name"]
+        resultado(not sin_id, f"{MAQUINAS['EMISIONES']}: todas las tareas de Glue con --EJECUCION_ID" + (f" | faltan {sin_id}" if sin_id else ""))
+    if "CEDIDAS" in definiciones:
+        _, estados = definiciones["CEDIDAS"]
+        payload = estados.get("ConfigurarPrimasCedidas", {}).get("Parameters", {}).get("Payload", {})
+        resultado(payload.get("ejecucionId.$") == "$$.Execution.Name", "ConfigurarPrimasCedidas: Payload con ejecucionId.$ = $$.Execution.Name (pedido a DevOps)")
+        sin_id = [n for n, e in estados.items() if "glue:startJobRun" in str(e.get("Resource")) and "--EJECUCION_ID.$" not in (e.get("Parameters", {}).get("Arguments", {}) or {})]
+        if sin_id:
+            aviso(f"{MAQUINAS['CEDIDAS']}: tareas de Glue sin --EJECUCION_ID {sin_id} (los jobs lo aceptan opcional; no bloquea)")
+
+    print(f"\n  Mallas de {ENV.upper()} que usan los jobs estandar (un cambio en ellos las afecta a todas):")
+    usos = {job: [] for job in JOBS_ESTANDAR}
+    for pagina in sfn.get_paginator("list_state_machines").paginate():
+        for item in pagina["stateMachines"]:
+            if not item["name"].startswith(f"niif-{ENV}-"):
+                continue
+            try:
+                texto = sfn.describe_state_machine(stateMachineArn=item["stateMachineArn"])["definition"]
+            except Exception:
+                continue
+            for job in JOBS_ESTANDAR:
+                if f'"{job}"' in texto:
+                    usos[job].append(item["name"])
+    for job, mallas in usos.items():
+        print(f"    {job}: {len(mallas)} -> {sorted(mallas)}")
+
+    print("\n== 3. Configuracion de Emisiones (S3 y cnf-mallas)")
+    for caso in CASOS_EMISIONES.values():
+        uri = f"s3://{ASSETS}/{caso}/config_silver_{caso.replace('-', '_')}.json"
+        try:
+            config = json_s3(uri)
+            resultado(True, f"{uri} existe")
+            if caso != "pcr-vida":
+                resultado("iva_comision_intermediario" in config, f"{uri}: trae iva_comision_intermediario")
+        except Exception as error:
+            resultado(False, f"{uri} ({type(error).__name__})")
+    try:
+        texto = leer_s3(f"s3://{ASSETS}/emisiones/emisiones.json").decode("utf-8-sig")
+        resultado("%,.0f" in texto and "%,.7f" not in texto, "emisiones/emisiones.json: resumen en pesos sin decimales (%,.0f)")
+        resultado(not re.search(r"COALESCE\(\s*[\w.\"]+\s*,\s*7\s*\)|\)\s*,\s*7\s*\)", texto), "emisiones/emisiones.json: sin COALESCE ni ROUND con 7")
+        resultado("ProteccionFinanciera" in texto, "emisiones/emisiones.json: incluye ProteccionFinanciera (55059)")
+    except Exception as error:
+        resultado(False, f"emisiones/emisiones.json ({type(error).__name__})")
+    for caso in ("generales", "satelites"):
+        uri = f"s3://{ASSETS}/{caso}/config_extraccion_{caso}.json"
+        try:
+            revisar_fases(uri, json_s3(uri))
+        except Exception as error:
+            resultado(False, f"{uri} ({type(error).__name__})")
+    cnf = ddb.Table(f"niif-{ENV}-cnf-mallas")
+    for malla in ("GENERALES", "SATELITES"):
+        item = cnf.get_item(Key={"PK": f"MALLA#{malla}", "SK": "CICLO#001"}, ConsistentRead=True).get("Item")
+        if resultado(bool(item), f"cnf-mallas MALLA#{malla}/CICLO#001 existe"):
+            revisar_fases(f"cnf-mallas MALLA#{malla}/CICLO#001", json.loads(json.dumps(item, default=str)))
+
+    print("\n== 4. Configuracion de Primas Cedidas (cnf-mallas -> configuradora -> S3)")
+    general = cnf.get_item(Key={"PK": CEDIDAS_PK, "SK": "GENERAL"}, ConsistentRead=True).get("Item") or {}
+    resultado(bool(general.get("activo")), f"cnf-mallas {CEDIDAS_PK}/GENERAL activa")
+    configs = {}
+    for sk in CEDIDAS_SKS:
+        fila, publicada = config_cedidas(sk)
+        if not resultado(bool(fila), f"cnf-mallas {CEDIDAS_PK}/{sk} existe"):
+            continue
+        resultado(bool(fila.get("activo")), f"cnf-mallas {CEDIDAS_PK}/{sk} activa")
+        en_cnf = config_de_fila(fila) or {}
+        uri = con_ambiente(fila.get("archivoActivoUri", ""))
+        version_cnf, version_s3 = en_cnf.get("version_contrato"), (publicada or {}).get("version_contrato")
+        print(f"    {sk}: {uri} | version en cnf-mallas {version_cnf} | version publicada {version_s3}")
+        resultado(publicada is not None, f"{sk}: el archivo publicado existe y es JSON valido")
+        esperada = CEDIDAS_VERSIONES.get(sk)
+        if esperada:
+            resultado(version_cnf == esperada, f"{sk}: cnf-mallas tiene la version {esperada} (la configuradora publica lo de cnf-mallas)")
+            resultado(version_s3 == esperada, f"{sk}: S3 tiene la version {esperada}")
+        if publicada is not None and en_cnf:
+            resultado(sorted(en_cnf) == sorted(publicada), f"{sk}: las claves publicadas en S3 son las de cnf-mallas")
+        configs[sk] = publicada or {}
+    extraccion = configs.get("EXTRACCION", {})
+    resultado("fuente" in extraccion and "conexion" not in extraccion, "EXTRACCION: usa 'fuente' (contrato 4.0), no 'conexion'")
+    print(f"    EXTRACCION: max_sesiones_oracle = {extraccion.get('control_extraccion', {}).get('max_sesiones_oracle', '(sin la clave: el job usa 9)')}")
+
+    print("\n== 5. Configuradora")
+    try:
+        funcion = lam.get_function(FunctionName=f"niif-{ENV}-configuration-general")
+        print(f"  modificada: {funcion['Configuration']['LastModified']}")
+        with urllib.request.urlopen(funcion["Code"]["Location"]) as respuesta:
+            _, codigo = textos_zip(respuesta.read())
+        resultado("def received_execution_id" in codigo, "configuradora Emisiones: usa el idEjecucion que llega en el evento")
+        resultado("ejecucionId no se puede combinar con ejecutar=true" in codigo, "configuradora Cedidas: usa el ejecucionId que llega en el evento")
+        resultado("'prod'" not in codigo and '"prod"' not in codigo, "configuradora: ambientes sin 'prod' (se usa 'prd')")
+    except Exception as error:
+        resultado(False, f"configuradora ({type(error).__name__})")
+
+    print("\n== 6. Contrato y rutas entre componentes (configuracion publicada)")
+    reutilizables = configs.get("PREPARACION_REUTILIZABLES", {})
+    silver = configs.get("SILVER", {})
+    contrato = reutilizables.get("contrato_emisiones", {})
+    resultado(contrato.get("estado_silver_requerido") == ESTADO_SILVER_EMISIONES,
+              f"reutilizables espera estado_silver_requerido={contrato.get('estado_silver_requerido')}; el Silver de Emisiones escribe {ESTADO_SILVER_EMISIONES}")
+    for caso, carpeta in CASOS_EMISIONES.items():
+        uri = con_ambiente(contrato.get("parametros_por_caso", {}).get(caso, ""))
+        esperado = f"s3://{ASSETS}/{carpeta}/parametros_extraccion.json"
+        resultado(uri == esperado, f"reutilizables lee el contrato de {caso} en {uri or '(no definido)'} (Emisiones lo escribe en {esperado})")
+        resultado(existe(esperado), f"{esperado} existe (lo deja la ultima ejecucion de Emisiones)")
+    salida_reutilizables = con_ambiente(reutilizables.get("salida", {}).get("ruta_base", "")).rstrip("/")
+    for nombre, config in (("extraccion de Cedidas", extraccion), ("Silver de Cedidas", silver)):
+        dependencia = con_ambiente(config.get("dependencia_emisiones", {}).get("ruta_base", ""))
+        resultado(bool(salida_reutilizables) and dependencia.startswith(salida_reutilizables + "/"),
+                  f"{nombre} lee reutilizables en {dependencia or '(no definido)'} (reutilizables escribe en {salida_reutilizables})")
+    bronce_extraccion = con_ambiente(extraccion.get("salida", {}).get("ruta_base", "")).rstrip("/")
+    bronce_silver = con_ambiente(silver.get("bronze", {}).get("ruta_base", "")).rstrip("/")
+    resultado(bool(bronce_extraccion) and bronce_extraccion == bronce_silver,
+              f"Bronce: la extraccion escribe en {bronce_extraccion} y el Silver de Cedidas lee de {bronce_silver}")
+    if "CEDIDAS" in definiciones:
+        _, estados = definiciones["CEDIDAS"]
+        validacion = estados.get("ValidacionTecnica", {}).get("Parameters", {}).get("Arguments", {}).get("--RUTA_CONFIG_VALIDACION", "")
+        remediacion = estados.get("Remediacion", {}).get("Parameters", {}).get("Arguments", {})
+        scd = estados.get("GoldSCD", {}).get("Parameters", {}).get("Arguments", {}).get("--RUTA_CONFIG_SCD", "")
+        origen = con_ambiente(remediacion.get("--RUTA_ORIGEN_REMEDIACION", "")).rstrip("/")
+        try:
+            config_validacion = json_s3(con_ambiente(validacion))
+            rutas = [con_ambiente(r).rstrip("/") for r in rutas_s3(config_validacion)]
+            print(f"    validacion tecnica ({validacion}): rutas {sorted(set(rutas))}")
+            resultado(any(r.startswith(origen) or origen.startswith(r) for r in rutas) or origen in con_ambiente(json.dumps(config_validacion)),
+                      f"la remediacion lee {origen}, que es la salida de la validacion tecnica")
+            if bronce_extraccion in con_ambiente(json.dumps(config_validacion)):
+                resultado(True, f"la validacion tecnica lee el Bronce de la extraccion de Cedidas ({bronce_extraccion})")
+            else:
+                aviso(f"la config de validacion tecnica no nombra {bronce_extraccion}; revisar de donde lee el Bronce")
+        except Exception as error:
+            resultado(False, f"config de validacion tecnica {validacion} ({type(error).__name__})")
+        salida_silver = con_ambiente(silver.get("salida_final", {}).get("ruta", "")).split("/periodo_negocio=")[0].rstrip("/")
+        try:
+            config_scd = json_s3(con_ambiente(scd))
+            rutas = sorted(set(con_ambiente(r) for r in rutas_s3(config_scd)))
+            print(f"    SCD ({scd}): rutas {rutas}")
+            if salida_silver and salida_silver in con_ambiente(json.dumps(config_scd)):
+                resultado(True, f"el SCD lee la salida del Silver de Cedidas ({salida_silver})")
+            else:
+                aviso(f"el SCD no nombra {salida_silver} en su config; revisar de donde lee el Silver (puede venir de parametros_extraccion)")
+        except Exception as error:
+            resultado(False, f"config del SCD {scd} ({type(error).__name__})")
+
+    print("\n== 7. Permiso de metricas NIIF17/* en los roles de los jobs")
+    for rol in sorted(roles):
+        documentos = []
+        try:
+            for politica in iam.list_attached_role_policies(RoleName=rol)["AttachedPolicies"]:
+                version = iam.get_policy(PolicyArn=politica["PolicyArn"])["Policy"]["DefaultVersionId"]
+                documentos.append(iam.get_policy_version(PolicyArn=politica["PolicyArn"], VersionId=version)["PolicyVersion"]["Document"])
+            for nombre in iam.list_role_policies(RoleName=rol)["PolicyNames"]:
+                documentos.append(iam.get_role_policy(RoleName=rol, PolicyName=nombre)["PolicyDocument"])
+        except Exception as error:
+            resultado(False, f"rol {rol}: no se pudo leer ({type(error).__name__})")
+            continue
+        condiciones = []
+        for documento in documentos:
+            sentencias = documento.get("Statement", [])
+            for sentencia in sentencias if isinstance(sentencias, list) else [sentencias]:
+                acciones = sentencia.get("Action", [])
+                acciones = acciones if isinstance(acciones, list) else [acciones]
+                if any(a in ("cloudwatch:PutMetricData", "cloudwatch:*", "*") for a in acciones):
+                    condiciones.append(json.dumps(sentencia.get("Condition", {})))
+        ok = any("NIIF17/*" in c and "StringLike" in c for c in condiciones) or any(c == "{}" for c in condiciones)
+        if not ok:
+            aviso(f"rol {rol}: PutMetricData no admite NIIF17/* | {condiciones} (las metricas no se publican; el job no falla)")
+        else:
+            resultado(True, f"rol {rol}: PutMetricData admite NIIF17/*")
+
+    print("\n== 8. Programaciones")
+    prg = ddb.Table(f"niif-{ENV}-prg-programaciones")
+    for malla in ("EMISIONES", "PRIMAS_CEDIDAS"):
+        item = prg.get_item(Key={"PK": f"PROGRAMACION#{malla}", "SK": "METADATA"}, ConsistentRead=True).get("Item") or {}
+        if not item:
+            aviso(f"PROGRAMACION#{malla} no existe (se lanza a mano)")
+            continue
+        for campo in ("activo", "periodoNegocio", "modoEjecucion", "casosActivos", "scheduleEstado", "scheduleExpression"):
+            print(f"  {malla}.{campo}: {json.dumps(item.get(campo), default=str)}")
+        resultado("idEjecucion" not in item and "loteCargueId" not in item, f"PROGRAMACION#{malla}: sin idEjecucion ni loteCargueId fijos")
+    filtros = (prg.get_item(Key={"PK": "PROGRAMACION#EMISIONES", "SK": "METADATA"}).get("Item") or {}).get("filtros") or {}
+    productos_generales = [str(p) for p in ((filtros.get("generales") or {}).get("productos") or [])]
+    resultado(not productos_generales or "55059" in productos_generales, "Generales incluye Proteccion Financiera (55059) o no filtra productos")
+
+
+def ultima_ejecucion(nombre):
+    arn = f"arn:aws:states:us-east-1:{cuenta}:stateMachine:{nombre}"
+    try:
+        ejecuciones = sfn.list_executions(stateMachineArn=arn, maxResults=1)["executions"]
+    except Exception as error:
+        resultado(False, f"{nombre}: no se pudieron listar las ejecuciones ({type(error).__name__})")
+        return None
+    if not ejecuciones:
+        resultado(False, f"{nombre}: sin ejecuciones")
+        return None
+    ejecucion = ejecuciones[0]
+    print(f"  {nombre}: {ejecucion['name']} | {ejecucion['status']} | inicio {ejecucion['startDate']} | fin {ejecucion.get('stopDate')}")
+    if ejecucion["status"] != "SUCCEEDED":
+        eventos = sfn.get_execution_history(executionArn=ejecucion["executionArn"], reverseOrder=True, maxResults=50)["events"]
+        for evento in eventos:
+            for clave in ("taskFailedEventDetails", "executionFailedEventDetails", "lambdaFunctionFailedEventDetails"):
+                if clave in evento:
+                    detalle = evento[clave]
+                    print(f"    fallo: {detalle.get('error')} | {str(detalle.get('cause'))[:400]}")
+                    break
+    resultado(ejecucion["status"] == "SUCCEEDED", f"{nombre}: la ultima ejecucion termino bien")
+    return ejecucion
+
+
+def flujo():
+    print("== 1. Ultimas ejecuciones de las Step Functions")
+    ejecuciones = {flujo: ultima_ejecucion(nombre) for flujo, nombre in MAQUINAS.items()}
+
+    print("\n== 2. Ultima ejecucion de cada job")
+    for flujo_job, job, _, _ in JOBS:
+        try:
+            ejecuciones_job = glue.get_job_runs(JobName=job, MaxResults=1)["JobRuns"]
+        except Exception as error:
+            resultado(False, f"{job}: no se pudo leer ({type(error).__name__})")
+            continue
+        if not ejecuciones_job:
+            aviso(f"[{flujo_job}] {job}: sin ejecuciones")
+            continue
+        ultima = ejecuciones_job[0]
+        print(f"  [{flujo_job}] {job}: {ultima['JobRunState']} | inicio {ultima.get('StartedOn')} | {ultima.get('ExecutionTime')} s | "
+              f"--EJECUCION_ID {ultima.get('Arguments', {}).get('--EJECUCION_ID', '(no llega)')}")
+        if ultima["JobRunState"] != "SUCCEEDED":
+            print(f"    error: {str(ultima.get('ErrorMessage'))[:400]}")
+        resultado(ultima["JobRunState"] == "SUCCEEDED", f"{job}: ultima ejecucion SUCCEEDED")
+
+    print("\n== 3. Contrato de Emisiones que lee Cedidas (parametros_extraccion.json de cada caso)")
+    _, reutilizables = config_cedidas("PREPARACION_REUTILIZABLES")
+    reutilizables = reutilizables or {}
+    entradas = reutilizables.get("entradas", {})
+    contratos = {}
+    for caso, carpeta in CASOS_EMISIONES.items():
+        uri = f"s3://{ASSETS}/{carpeta}/parametros_extraccion.json"
+        try:
+            contrato = json_s3(uri)
+        except Exception as error:
+            resultado(False, f"{uri} ({type(error).__name__})")
+            continue
+        contratos[caso] = contrato
+        faltan = [c for c in CAMPOS_CONTRATO if contrato.get(c) in (None, "")]
+        print(f"  {caso}: periodo {contrato.get('periodo_negocio')} | lote {contrato.get('lote_cargue_id')} | id {contrato.get('id_ejecucion')} | "
+              f"estado_preparacion_silver {contrato.get('estado_preparacion_silver')} | {len(contrato.get('datasets_extraidos') or [])} datasets")
+        resultado(not faltan, f"{caso}: el contrato trae {', '.join(CAMPOS_CONTRATO)}" + (f" | faltan {faltan}" if faltan else ""))
+        resultado(contrato.get("estado_preparacion_silver") == ESTADO_SILVER_EMISIONES, f"{caso}: estado_preparacion_silver = {ESTADO_SILVER_EMISIONES}")
+        ruta_silver = contrato.get("ruta_silver_preparada")
+        resultado(bool(ruta_silver) and tiene_datos(ruta_silver), f"{caso}: ruta_silver_preparada con datos ({ruta_silver})")
+        datasets = {d.get("tabla_relativa"): d for d in contrato.get("datasets_extraidos") or []}
+        sin_ruta = [t for t, d in datasets.items() if not d.get("ruta_dataset_destino")]
+        resultado(not sin_ruta, f"{caso}: todos los datasets traen ruta_dataset_destino" + (f" | sin ruta {sin_ruta[:10]}" if sin_ruta else ""))
+        for nombre, entrada in entradas.items():
+            if entrada.get("tipo_lectura") != "tabla_emisiones" or entrada.get("caso") != caso:
+                continue
+            dataset = datasets.get(entrada.get("tabla_relativa"))
+            ruta = (dataset or {}).get("ruta_dataset_destino")
+            resultado(bool(ruta) and tiene_datos(ruta), f"{caso}: reutilizables lee {entrada.get('tabla_relativa')} en {ruta or '(no esta en el contrato)'}")
+    periodos = {(c.get("periodo_negocio"), c.get("lote_cargue_id"), c.get("id_ejecucion")) for c in contratos.values()}
+    resultado(len(periodos) == 1, f"los 3 casos tienen el mismo periodo, lote e id de ejecucion: {sorted(map(str, periodos))}")
+    periodo = next(iter(periodos))[0] if periodos else None
+    if ejecuciones.get("EMISIONES") and contratos:
+        resultado(any(c.get("id_ejecucion") == ejecuciones["EMISIONES"]["name"] for c in contratos.values()),
+                  f"el id_ejecucion del contrato es el nombre de la ultima ejecucion de {MAQUINAS['EMISIONES']}")
+
+    print("\n== 4. Reutilizables (salida que lee Cedidas)")
+    ready = con_ambiente(reutilizables.get("salida", {}).get("ruta_ready", "")).replace("{PERIODO_NEGOCIO}", str(periodo))
+    try:
+        marca = json_s3(ready)
+        print(f"  {ready}: {json.dumps(marca, default=str)[:300]}")
+        resultado(marca.get("estado") == "READY", "READY.json con estado READY")
+        resultado(str(marca.get("periodo_negocio")) == str(periodo), "READY.json del mismo periodo de Emisiones")
+    except Exception as error:
+        resultado(False, f"{ready} ({type(error).__name__})")
+
+    print("\n== 5. Primas Cedidas: parametros, Bronce y remediacion")
+    try:
+        parametros = json_s3(CEDIDAS_PARAMETROS)
+    except Exception as error:
+        resultado(False, f"{CEDIDAS_PARAMETROS} ({type(error).__name__})")
+        parametros = {}
+    p_cedidas, lote_cedidas, id_cedidas = parametros.get("periodo_negocio"), parametros.get("lote_cargue_id"), parametros.get("id_ejecucion")
+    print(f"  periodo {p_cedidas} | lote {lote_cedidas} | id {id_cedidas} | estado_remediacion {parametros.get('estado_remediacion')}")
+    if periodo:
+        resultado(str(p_cedidas) == str(periodo), "Cedidas usa el mismo periodo que Emisiones")
+    if ejecuciones.get("CEDIDAS"):
+        if id_cedidas == ejecuciones["CEDIDAS"]["name"]:
+            resultado(True, "el id_ejecucion de Cedidas es el nombre de la ejecucion de la Step Function")
+        else:
+            aviso("el id_ejecucion de Cedidas no es el de la Step Function (falta ejecucionId en ConfigurarPrimasCedidas)")
+    datasets = parametros.get("datasets_extraidos") or []
+    sin_datos = [d.get("tabla_relativa") or d.get("dataset") for d in datasets if not d.get("ruta_dataset_destino") or not tiene_datos(d["ruta_dataset_destino"])]
+    resultado(bool(datasets) and not sin_datos, f"Bronce de Cedidas: {len(datasets)} datasets con datos" + (f" | sin datos {sin_datos[:10]}" if sin_datos else ""))
+    for d in datasets[:3]:
+        print(f"    ejemplo: {d.get('tabla_relativa') or d.get('dataset')} -> {d.get('ruta_dataset_destino')}")
+
+    print("\n== 6. Silver de Primas Cedidas")
+    _, silver = config_cedidas("SILVER")
+    silver = silver or {}
+    salida = con_ambiente(silver.get("salida_final", {}).get("ruta", "")).replace("{PERIODO_NEGOCIO}", str(p_cedidas)).replace("{LOTE_CARGUE_ID}", str(lote_cedidas))
+    resultado(bool(salida) and tiene_datos(salida), f"Silver con datos en {salida}")
+    control = con_ambiente(silver.get("salida_final", {}).get("control", "")).replace("{ID_EJECUCION}", str(id_cedidas))
+    try:
+        print(f"  {control}: {json.dumps(json_s3(control), default=str)[:400]}")
+    except Exception as error:
+        aviso(f"{control} no se pudo leer ({type(error).__name__})")
+
+    print("\n== 7. Gold (SCD)")
+    definicion = maquina(MAQUINAS["CEDIDAS"])
+    if definicion:
+        estados = estados_de(json.loads(definicion["definition"]))
+        uri = con_ambiente(estados.get("GoldSCD", {}).get("Parameters", {}).get("Arguments", {}).get("--RUTA_CONFIG_SCD", ""))
+        try:
+            rutas = sorted({con_ambiente(r).split("{")[0] for r in rutas_s3(json_s3(uri)) if "gold" in r.lower()})
+            if not rutas:
+                aviso(f"{uri}: no nombra rutas de Gold")
+            for ruta in rutas:
+                ultimo = ultimo_objeto(ruta)
+                print(f"  {ruta}: ultimo archivo {ultimo}")
+                resultado(ultimo is not None, f"Gold con datos en {ruta}")
+                if ultimo and ejecuciones.get("CEDIDAS"):
+                    resultado(ultimo >= ejecuciones["CEDIDAS"]["startDate"], f"Gold escrito por la ultima ejecucion de Cedidas ({ruta})")
+        except Exception as error:
+            resultado(False, f"config del SCD {uri} ({type(error).__name__})")
+
+
+if MODO == "despliegue":
+    verificar()
+else:
+    flujo()
+print("\n== Resumen")
+print(f"  {len(fallas)} puntos por revisar | {len(avisos)} avisos" if fallas or avisos else "  todo OK")
+for falla in fallas:
+    print(f"  FALTA  {falla}")
+for texto in avisos:
+    print(f"  AVISO  {texto}")
+EOF
+}
+
+querytimeout() {
+  local JOB="niif-$AMBIENTE-extraccion-estandar-emisiones" ESPERA_MAXIMA_MIN=60
+  local ROLE CONN GV ST LIMITE
+  ROLE=$(aws glue get-job --job-name "$JOB" --query 'Job.Role' --output text)
+  CONN=$(aws glue get-job --job-name "$JOB" --query 'Job.Connections.Connections[0]' --output text)
+  GV=$(aws glue get-job --job-name "$JOB" --query 'Job.GlueVersion' --output text)
+  cat > "$DIR/prueba.py" <<PY
+import re, time
+from pyspark.context import SparkContext
+from pyspark.sql import SparkSession
+from awsglue.context import GlueContext
+sc = SparkContext.getOrCreate(); gc = GlueContext(sc); jvm = sc._jvm
+spark = SparkSession.builder.getOrCreate()
+c = gc.extract_jdbc_conf("$CONN"); url = c.get("fullUrl") or c["url"]
+jvm.java.lang.Class.forName("oracle.jdbc.OracleDriver")
+TOPE = $TOPE
+SONDA = {"oracle.net.keepAlive": "true", "oracle.net.TCP_KEEPIDLE": "300",
+         "oracle.net.TCP_KEEPINTERVAL": "60", "oracle.net.TCP_KEEPCOUNT": "5"}
+SQL_SIN_FILAS = ("SELECT COUNT(*) FROM (SELECT LEVEL n FROM DUAL CONNECT BY LEVEL <= 200000) a "
+                 "CROSS JOIN (SELECT LEVEL n FROM DUAL CONNECT BY LEVEL <= 100000) b")
+SQL_CON_FILAS = "SELECT LEVEL n, RPAD('x', 100, 'x') relleno FROM DUAL CONNECT BY LEVEL <= 1000000"
+
+def limpiar(texto):
+    return str(texto).replace(c["password"], "***").replace(url, "<url>")[:300]
+
+def codigos(error):
+    return ",".join(sorted(set(re.findall(r"ORA-\d{5}", str(error))))) or type(error).__name__
+
+def conectar():
+    p = jvm.java.util.Properties(); p.setProperty("user", c["user"]); p.setProperty("password", c["password"])
+    for k, v in SONDA.items(): p.setProperty(k, v)
+    return jvm.java.sql.DriverManager.getConnection(url, p)
+
+def veredicto(error, total):
+    if error is not None and "ORA-01013" in codigos(error):
+        return "CORTA_A_TIEMPO" if total <= TOPE + 30 else "CORTA_TARDE"
+    if error is not None:
+        return "ERROR_DISTINTO"
+    return "INVALIDA_TERMINO_ANTES_DEL_TOPE" if total < TOPE else "NO_CORTA"
+
+def caso_jdbc(nombre, sql, filas_por_viaje):
+    cn = conectar()
+    st = cn.createStatement(); st.setQueryTimeout(TOPE); st.setFetchSize(filas_por_viaje)
+    t0 = time.time(); primera = None; filas = 0; error = None
+    try:
+        rs = st.executeQuery(sql)
+        while rs.next():
+            filas += 1
+            if primera is None: primera = time.time() - t0
+    except Exception as e:
+        error = e
+    total = time.time() - t0
+    try:
+        r = cn.createStatement().executeQuery("SELECT 1 FROM DUAL"); r.next(); viva = "si"
+    except Exception as e:
+        viva = "no (" + codigos(e) + ")"
+    finally:
+        try: cn.close()
+        except Exception: pass
+    print("PRUEBA|%s|%s|tope=%ss|total=%.1fs|primera_fila=%s|filas=%d|error=%s|conexion_sigue_viva=%s" % (
+        nombre, veredicto(error, total), TOPE, total,
+        "%.1fs" % primera if primera is not None else "ninguna", filas,
+        codigos(error) if error is not None else "ninguno", viva), flush=True)
+    if error is not None: print("DETALLE|%s|%s" % (nombre, limpiar(error)), flush=True)
+
+def caso_spark(nombre, sql):
+    opciones = {"url": url, "user": c["user"], "password": c["password"], "driver": "oracle.jdbc.OracleDriver",
+                "dbtable": "(" + sql + ") t", "fetchsize": "1000", "queryTimeout": str(TOPE)}
+    opciones.update(SONDA)
+    t0 = time.time(); error = None
+    try:
+        spark.read.format("jdbc").options(**opciones).load().collect()
+    except Exception as e:
+        error = e
+    total = time.time() - t0
+    intentos = re.search(r"failed (\d+) times", str(error)) if error is not None else None
+    estado = veredicto(error, total) if intentos is None else ("CORTA_A_TIEMPO" if "ORA-01013" in codigos(error) else "ERROR_DISTINTO")
+    print("PRUEBA|%s|%s|tope=%ss|total=%.1fs|intentos_de_spark=%s|spark.task.maxFailures=%s|error=%s" % (
+        nombre, estado, TOPE, total, intentos.group(1) if intentos else "1",
+        spark.conf.get("spark.task.maxFailures", "por defecto"),
+        codigos(error) if error is not None else "ninguno"), flush=True)
+    if error is not None: print("DETALLE|%s|%s" % (nombre, limpiar(error)), flush=True)
+
+cn = conectar()
+print("Glue/Spark:", sc.version, "| Java:", jvm.java.lang.System.getProperty("java.version"),
+      "| Driver Oracle:", cn.getMetaData().getDriverVersion(), flush=True)
+cn.close()
+caso_jdbc("A_ANTES_DE_LA_PRIMERA_FILA", SQL_SIN_FILAS, 1000)
+caso_jdbc("B_MIENTRAS_TRAE_FILAS", SQL_CON_FILAS, 1)
+caso_spark("C_SPARK_ANTES_DE_LA_PRIMERA_FILA", SQL_SIN_FILAS)
+print("PRUEBA|FIN", flush=True)
+PY
+  echo "== Prueba del tope por consulta (queryTimeout). Job de referencia: $JOB | Glue $GV | tope: $TOPE segundos"
+  SID="prueba-querytimeout-$(date +%s)"
+  aws glue create-session --id "$SID" --role "$ROLE" --glue-version "$GV" --worker-type G.1X --number-of-workers 2 \
+    --idle-timeout 30 --command Name=glueetl,PythonVersion=3 --connections Connections="$CONN" \
+    --query 'Session.Status' --output text || { echo "  FALTA  no se pudo crear la sesion de Glue"; SID=""; return; }
+  until [ "$(aws glue get-session --id "$SID" --query 'Session.Status' --output text)" = "READY" ]; do sleep 10; done
+  echo "Sesion lista: $SID"
+  ST=$(aws glue run-statement --session-id "$SID" --code "file://$DIR/prueba.py" --query Id --output text)
+  LIMITE=$(( $(date +%s) + ESPERA_MAXIMA_MIN * 60 ))
+  until [[ "$(aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.State' --output text)" =~ AVAILABLE|ERROR|CANCELLED ]]; do
+    if [ "$(date +%s)" -gt "$LIMITE" ]; then
+      echo "PRUEBA|SIN_RESPUESTA|pasaron $ESPERA_MAXIMA_MIN minutos; se cancela la sentencia (el tope no corto)"
+      aws glue cancel-statement --session-id "$SID" --id "$ST" >/dev/null 2>&1 || true
+      break
+    fi
+    sleep 15
+  done
+  aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.Output.[Data.TextPlain,ErrorValue]' --output text
+}
+
+echo "Verificacion ambiente $AMBIENTE, modo $MODO. Hora UTC: $(date -u '+%Y-%m-%d %H:%M:%S')"
+case "$MODO" in
+  verificar) verificar_py despliegue ;;
+  flujo) verificar_py flujo ;;
+  querytimeout) querytimeout ;;
+  todo) verificar_py despliegue; echo; verificar_py flujo; echo; querytimeout ;;
+esac
+echo "Salida guardada en $OUT"
