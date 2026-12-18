@@ -426,11 +426,33 @@ Detalle de la medición: `PCR\01-emisiones\optimizaciones-oracle.md`.
 ### 8.2 Parámetros de lectura reutilizables
 El job de extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`) cambia su forma de leer Oracle solo con configuración, sin desplegar. **Los mismos parámetros sirven para cualquier job que lea Oracle.** Son la otra cara de la regla de la sección 5.2: lo que antes estaba quemado pasa a ser un parámetro.
 
+**Regla global: `max_sesiones_oracle` decide el paralelo.** Aplica a todo job de los flujos de Emisiones y Cedidas, y a sus sub-jobs, que se conecte a una base de datos. No se configura el paralelo job por job ni caso por caso:
+- **Con 1:** el job usa una sola conexión y lee todo en serie.
+- **Con más de 1:** el job usa lo que dan Spark y Python para ir más rápido (casos, núcleo común y tablas de una fase a la vez, y lecturas partidas), sin pasar nunca del tope. Una tabla partida en 4 ocupa 4 sesiones.
+- **Sin la clave:** el tope es 9.
+- **La sesión del vigilante de actividad va aparte** (ver 8.7): no se descuenta del tope y se activa, si el usuario de Oracle tiene permiso, aunque el tope sea 1.
+
+| `max_sesiones_oracle` | Emisiones | Cedidas |
+|---|---|---|
+| 1 | Casos, núcleo y tablas de a uno; cada lectura con 1 partición | Tablas de a una; cada lectura con 1 partición |
+| 9 (por defecto) | Casos y núcleo en paralelo; hasta `max_concurrencia_jdbc` tablas por fase; las lecturas se reparten las 9 sesiones | Catálogos a la vez (3 tablas, 3 sesiones cada una); las lecturas partidas, hasta 9 particiones |
+
+```
+ max_sesiones_oracle
+        │
+        ├─ 1 ───▶ una conexión: casos, núcleo y tablas en serie, 1 partición por lectura
+        │
+        └─ N > 1 ▶ casos ║ núcleo ║ tablas de la fase ║ particiones
+                    (todo comparte un pool de N sesiones; nadie lo pasa)
+
+ Vigilante de actividad: +1 sesión corta por revisión, fuera de N (solo si hay permiso)
+```
+
 **Reglas para llevarlos a otro job:**
-1. **Apagados por defecto, encendidos por configuración.** Sin el parámetro, el job se comporta como el original. Eso no significa que se usen apagados:
-   - **primero, todo apagado,** para probar que el código modular da lo mismo que el original. En Emisiones fue la ejecución del 26 nov;
+1. **El paralelo sale del tope; lo demás se enciende por configuración.** Sesiones y paralelo siguen la regla global de arriba. La lectura partida (`lectura_paralela`), el filtro en Spark y los ajustes por tabla siguen apagados por defecto y se encienden después de medir:
+   - **primero, igual al original,** para probar que el código modular da lo mismo. En Emisiones fue la ejecución del 26 nov;
    - **después, encendidos en las ejecuciones de prueba,** una cosa o un grupo a la vez. En Emisiones: paralelo y sombra el 27 nov, tablas partidas el 28 y el 29, y la ejecución final de 2:09 h el 30 nov;
-   - **al final, la configuración ganadora se carga en `cnf-mallas`.** Mientras no se cargue, la malla diaria sigue corriendo como el original. En Emisiones esa carga está pendiente.
+   - **al final, la configuración ganadora se carga en `cnf-mallas`.**
 2. **Mismo nombre y mismo significado en todos los jobs.** Se copian los nombres de Emisiones; no se inventan sinónimos.
 3. **Tipos validados al cargar.** Un valor mal escrito (por ejemplo `"true"` como texto) detiene el job antes de tocar Oracle, en el paso `cargar_configuracion`.
 4. **El job publica lo que aplicó.** El evento `CONCURRENCIA_APLICADA` muestra los valores efectivos de cada ejecución. Las claves que llegan y no tienen efecto salen en `ADVERTENCIA_CLAVES_SIN_EFECTO`.
@@ -446,9 +468,9 @@ El job de extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`)
 | Grupo | Parámetro | Dónde va | Por defecto | Qué cambia |
 |---|---|---|---|---|
 | Conexión | `fuente.connection_name`, `schema` | Configuración | — (obligatorio) | Glue Connection a Oracle y esquema. Las credenciales salen del secreto de la conexión (`SECRET_ID`), nunca del JSON. Una sola conexión de servicio para toda la ejecución |
-| Sesiones | `max_sesiones_oracle` | `control_extraccion` | Sin tope | Tope de sesiones abiertas a la vez en toda la ejecución. Una tabla partida en 4 ocupa 4. **Es la clave para no saturar Oracle:** en Emisiones es 9 |
-| Paralelo | `casos_en_paralelo`, `nucleo_en_paralelo` | `control_extraccion` | `false` | Grupos independientes de tablas a la vez (en Emisiones: los casos y el núcleo común) |
-| Paralelo | `modos_paralelos`, `max_concurrencia_jdbc` | `control_extraccion` | `["PARALELO", "PARALLEL"]`, `3` | Qué modos de fase corren en paralelo y cuántas tablas a la vez dentro de una fase. Las fases siempre van en orden |
+| Sesiones | `max_sesiones_oracle` | `control_extraccion` | `9` | **La perilla global** (ver 8.2): tope de sesiones de lectura abiertas a la vez en toda la ejecución, mínimo 1. Con 1 todo va en serie; con más, todo lo que puede ir en paralelo va en paralelo dentro del tope. Una tabla partida en 4 ocupa 4. La sesión del vigilante no cuenta |
+| Paralelo | `casos_en_paralelo`, `nucleo_en_paralelo` | `control_extraccion` | `true` (con tope 1, siempre `false`) | No hace falta ponerlas: el tope ya decide. Solo sirven para apagar el paralelo de un grupo en un diagnóstico |
+| Paralelo | `modos_paralelos`, `max_concurrencia_jdbc` | `control_extraccion` | `["PARALELO", "PARALLEL", "CASCADA_POR_FASE"]`, `3` | Qué modos de fase corren en paralelo y cuántas tablas a la vez dentro de una fase, siempre sin pasar de las sesiones libres. Las fases van en orden |
 | Paralelo | `modo_fase` | Tabla | Hereda del segmento o de la fase | `CASCADA` (de a una) o `PARALELO` |
 | Ritmo | `pausa_entre_fases_segundos` | `control_extraccion` | `0` | Espera entre fases, para dar aire a Oracle |
 | Lectura partida | `lectura_paralela` (`columna_particion`, `limite_inferior`, `limite_superior`, `numero_particiones`) | Tabla | Apagada | Lee una tabla en varias sesiones, por rangos de una columna numérica. Con `hashexpression` o `hashfield` reparte por hash con Glue |
@@ -580,7 +602,7 @@ Con los valores por defecto, una conexión muerta se detecta en unos 10 minutos 
    - en el evento `CONEXION_ORACLE_CONFIGURADA`, que `propiedades_jdbc` traiga las tres propiedades `TCP_*`;
    - que la tabla más lenta termine aunque pase de 60 minutos sin devolver filas.
 
-**Reintento por tabla.** Si se pierde la conexión, se vuelve a extraer la tabla completa (lectura y escritura, con `modo` `overwrite`) hasta `intentos_conexion_oracle` veces (**3 por defecto**), con una pausa lineal de 30 s × intento. Solo se reintentan los errores de conexión perdida (`Socket read timed out`, `Closed Connection`, `IO Error`, `Connection reset`, `ORA-03113`, `ORA-03114`, `ORA-03135`, `ORA-12170`). Cualquier otro error (datos, permisos, S3, configuración) falla de inmediato, sin reintento.
+**Reintento por tabla.** Si se pierde la conexión, se vuelve a extraer la tabla completa (lectura y escritura, con `modo` `overwrite`) hasta `intentos_conexion_oracle` veces (**3 por defecto**), con una pausa lineal de 30 s × intento. Solo se reintentan los errores de conexión perdida (`Socket read timed out`, `Closed Connection`, `IO Error`, `Connection reset`, `ORA-03113`, `ORA-03114`, `ORA-03135`, `ORA-12170`, `ORA-00028` y la cancelación del vigilante, `cancelled job group`). Cualquier otro error (datos, permisos, S3, configuración) falla de inmediato, sin reintento.
 
 **Ningún fallo deja el job de Glue abierto:**
 - todo error se clasifica, se registra y se relanza; el job termina en `FAILED` sin `job.commit()`;
@@ -597,14 +619,81 @@ Con los valores por defecto, una conexión muerta se detecta en unos 10 minutos 
 | `ERROR_REINTENTOS_AGOTADOS_ORACLE` | ERROR | `error_codigo`, `error_accion`, `error_detalle` |
 | Métricas | — | `ReintentosOracle` y `ReintentosAgotadosOracle` en `NIIF17/Extraccion` |
 
+#### Vigilante de actividad: en vez de un tiempo fijo
+
+La sonda mantiene viva la conexión, pero no dice si Oracle está trabajando. Un tiempo máximo fijo tampoco sirve: una tabla sana puede tardar horas y una colgada se queda hasta el timeout del job. El vigilante decide con lo que pasa en Spark y en Oracle, tabla por tabla.
+
+**Cómo funciona:**
+1. Cada tabla lleva una marca propia. En Oracle, la sesión de lectura se ve en `V$SESSION.PROGRAM` como `NIIF` + 12 caracteres hexadecimales (sale de `ejecucion_id` y de la tabla). En Spark, la lectura corre en un grupo de trabajos con la misma marca.
+2. Un hilo en el driver revisa cada `segundos_entre_revisiones`. En cada revisión mira si Spark terminó tareas y abre una conexión corta a Oracle (programa `NIIF-VIGILANTE`, consulta con tope de 20 s), consulta `V$SESSION`, `V$SQL.ROWS_PROCESSED` y `V$SESSION_LONGOPS.SOFAR` y la cierra.
+3. Con eso clasifica la tabla:
+
+| Estado | Cuándo | Qué hace |
+|---|---|---|
+| Trabajando | Spark terminó tareas, subieron las filas o la lectura en Oracle, o la sesión está `ACTIVE` esperando algo distinto de `Idle` | Nada: cuenta de cero |
+| Quieta | La sesión existe pero nada avanza | Tras `revisiones_sin_avance` revisiones seguidas, cancela la tabla |
+| Sin sesión | La sesión se vio, desapareció (la cerró la DBA o se cayó) y Spark no avanza | Tras `revisiones_sin_avance` revisiones seguidas, cancela la tabla |
+| Sesión no ubicada | Nunca se vio la sesión | Avisa una vez; no cancela |
+| Sin vigilancia de Oracle | La consulta a Oracle está apagada | Solo informa; nunca cancela |
+
+4. Cancelar es detener el grupo de trabajos de Spark de esa tabla. El error (`cancelled job group`) entra al reintento por tabla, así que la tabla se vuelve a extraer completa. Si se agotan los intentos, el job falla con `ERROR_REINTENTOS_AGOTADOS_ORACLE`.
+
+```
+ Revisión (cada 60 s)
+    │
+    ├─ ¿Spark terminó tareas o Oracle avanzó? ── sí ──▶ Trabajando (contador a 0)
+    │                    no
+    ├─ ¿La sesión está? ── sí ──▶ Quieta ─────┐
+    │                    no                     ├─ 5 revisiones seguidas ──▶ cancela la tabla ──▶ reintento
+    └─ ¿Ya se había visto? ── sí ──▶ Sin sesión ┘
+                         no ──▶ Sesión no ubicada (avisa, no cancela)
+```
+
+**Sesiones de Oracle.** `max_sesiones_oracle` es solo para las lecturas del job. La conexión del vigilante va aparte: dura menos de un segundo, usa 1 sesión propia y no se descuenta del tope. Si el usuario de Oracle tiene permiso, el vigilante se activa aunque el tope sea 1. Ejemplo: con `max_sesiones_oracle` 9, las tablas usan hasta 9 sesiones y el vigilante 1 más, por momentos.
+
+**Se apaga solo** (evento `ADVERTENCIA_VIGILANCIA_ORACLE_DESACTIVADA`, con `motivo` y `efecto`) y queda solo la parte de Spark, que nunca cancela, en estos casos:
+- `vigilar_sesion_oracle` en `false`;
+- el usuario de Oracle no tiene permiso sobre las vistas (`ORA-00942`, `ORA-01031`, `ORA-04043`);
+- la consulta falla 3 veces seguidas.
+
+**Permiso que hace falta en Oracle:** `SELECT` sobre `V_$SESSION`, `V_$SQL` y `V_$SESSION_LONGOPS` para el usuario de la conexión del job (`GV_$` si la base es RAC, sin validar). Sin el permiso, el job no falla: el vigilante se apaga solo.
+
+**Claves** (bloque `vigilante_actividad` dentro de `control_extraccion`):
+
+| Clave | Por defecto | Qué hace |
+|---|---|---|
+| `habilitado` | `true` | Enciende el vigilante |
+| `segundos_entre_revisiones` | `60` | Cada cuánto revisa |
+| `revisiones_sin_avance` | `5` | Revisiones seguidas sin avance antes de cancelar la tabla |
+| `minutos_aviso_sesion_larga` | `80` | Minutos de una sesión antes de avisar que se acerca al límite de la DBA (aviso único, no cancela) |
+| `revisiones_entre_reportes` | `5` | Cada cuántas revisiones deja el reporte `ACTIVIDAD_TABLA` |
+| `vigilar_sesion_oracle` | `true` | Consulta Oracle; en `false` solo mira Spark |
+| `vistas_globales_oracle` | `false` | Usa `GV$` en vez de `V$` (base RAC) |
+
+Si el job lee varios casos a la vez (Emisiones), se combinan: se apaga si un caso lo apaga, y se toma la revisión más frecuente, el aviso más temprano y la mayor cantidad de `revisiones_sin_avance` (la más paciente).
+
+**Qué deja en el log de CloudWatch:**
+
+| Evento | Nivel | Campos clave |
+|---|---|---|
+| `VIGILANCIA_ACTIVIDAD_INICIADA` | INFO | `segundos_entre_revisiones`, `vigilancia_oracle` y `sesiones_vigilancia` (1 si consulta Oracle, 0 si no) |
+| `ACTIVIDAD_TABLA` | INFO | `estado`, `sesion_oracle`, `filas_oracle`, `avance_lectura_oracle`, `tareas_activas`, `tareas_terminadas` |
+| `ADVERTENCIA_SESION_CERCA_DEL_LIMITE_DBA` | WARN | `minutos`, `minutos_aviso`, `motivo`, `efecto` |
+| `ADVERTENCIA_SESION_ORACLE_NO_UBICADA` | WARN | `sesion_oracle`, `motivo`, `efecto` |
+| `ADVERTENCIA_TABLA_CANCELADA_POR_VIGILANTE` | WARN | `estado` que la causó, `motivo`, `efecto` |
+| `ADVERTENCIA_VIGILANCIA_ORACLE_DESACTIVADA` | WARN | `motivo`, `efecto` |
+
 **Estado por job:**
 
-| Job | Sonda | Reintento | Clientes AWS acotados | Claves en cfg | Claves en `cnf-mallas` |
-|---|---|---|---|---|---|
-| Extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`) | Sí | Sí | No | No | No |
-| Extracción de Primas Cedidas (`data-datalake-niif-pcr-cedidas-glue-job`, `src/ceded_extraction`) | Sí (2026-12-17) | Sí (2026-12-17) | Sí | Sí (`control_extraccion` en `config_extraccion_primas_cedidas.json`) | No (va con la fila `EXTRACCION`) |
+| Job | Sonda | Reintento | Vigilante | Clientes AWS acotados | Claves en cfg | Claves en `cnf-mallas` |
+|---|---|---|---|---|---|---|
+| Extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`) | Sí | Sí | Sí (2026-12-17) | Sí (2026-12-17) | Sí (`control_extraccion` en los 3 `config_extraccion_<caso>.json`) | No (van en `controlExtraccion` de la fila de extracción de cada caso) |
+| Extracción de Primas Cedidas (`data-datalake-niif-pcr-cedidas-glue-job`, `src/ceded_extraction`) | Sí (2026-12-17) | Sí (2026-12-17) | Sí (2026-12-17) | Sí | Sí (`control_extraccion` en `config_extraccion_primas_cedidas.json`) | No (va con la fila `EXTRACCION`) |
 
-En Cedidas, la configuradora publica la fila `config` de `cnf-mallas` completa, así que no necesita cambios: basta con cargar el JSON de cfg en la fila `EXTRACCION`.
+Mientras las claves no estén en `cnf-mallas`, los dos jobs usan los valores por defecto de esta sección: la sonda y el vigilante quedan encendidos igual.
+
+- En Cedidas, la configuradora publica la fila `config` de `cnf-mallas` completa, así que no necesita cambios: basta con cargar el JSON de cfg en la fila `EXTRACCION`.
+- En Emisiones, la configuradora copia `controlExtraccion` completo de la fila de extracción de cada caso a `control_extraccion`. Tampoco necesita cambios: las claves se agregan en esa fila.
 
 ---
 
@@ -620,7 +709,7 @@ En Cedidas, la configuradora publica la fila `config` de `cnf-mallas` completa, 
 - [ ] Logs con el contrato `niif17-log/1`, cortos, sin datos personales ni trazas completas.
 - [ ] `COMPONENTE_*`, `PASO_*`, `ERROR_CLASIFICADO` y métricas en `NIIF17/<componente>`.
 - [ ] Todo `WARN` trae `motivo` y `efecto`, y todo `ERROR` trae `error_codigo`, `error_accion` y `error_detalle`. Lo exige la prueba de observabilidad del componente: el doble de eventos falla si alguno sale sin esos campos.
-- [ ] Parámetros de lectura con los nombres del catálogo (8.3), apagados por defecto.
+- [ ] Parámetros de lectura con los nombres del catálogo (8.3): `max_sesiones_oracle` decide el paralelo (regla global de 8.2, 9 por defecto, opera con 1); lectura partida y filtro en Spark apagados por defecto.
 - [ ] Si lee Oracle: sonda TCP en todas las lecturas JDBC y reintento por tabla solo ante conexión perdida (3 intentos por defecto), con las claves en `control_extraccion` (8.7).
 - [ ] Ningún fallo deja el job abierto: el error se relanza sin `job.commit()`, los eventos se envían a CloudWatch antes de salir y los clientes de AWS tienen tiempo máximo e intentos acotados (8.7).
 - [ ] Cada paso, reintento y fallo queda en el log de CloudWatch del componente, con una prueba que lo comprueba.

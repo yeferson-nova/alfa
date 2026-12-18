@@ -1,7 +1,7 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-12-09
+actualizado: 2026-12-18
 ---
 # Proceso PCR: optimización, modularización y observabilidad
 
@@ -52,3 +52,10 @@ actualizado: 2026-12-09
 - Malla 1: corrida final en DEV de 128,8 min (2:09), cifras iguales ([[tiempos-pcr-emisiones]]).
 - **Malla 2 (Primas Cedidas), desde 2026-11-30:** la versión base de Manuel está en `quality` (`9adb82c`). Análisis del código y plan en `Tareas\Modularizacion\PCR\02-primas-cedidas\`; ficha [[data-datalake-niif-pcr-cedidas-glue-job]]. Línea base medida (28,3 h). Entrega 2026-12-05. Sus parámetros propios (`ventanas`, `estrategia_llaves`) pasan al catálogo común; la lectura por llaves sin tabla completa es la única pieza nueva. **Objetivo (usuario, 2026-11-30): el mismo de Emisiones**, el estándar de `Tareas\Modularizacion\README.md` (4 objetivos, secciones 1-5 y lista de la sección 6), meta 1,5 h; el plan lo sigue punto por punto.
 - Mallas 3 y 4: pendientes (Manuel).
+
+## Flujo de punta a punta contra la arquitectura (auditoría 2026-12-18, sin ejecutar nada)
+Comparado el diagrama aprobado (`Página-1` a `Página-3`, archivo sin cambios desde 2026-11-05) con las 3 Step Functions de `feature/stepfunctions-emisiones-cedidas` y el código de los repos.
+- **Configuradora → Gold:** el medallón coincide (rastreadores, validación, remediación, Silver, SCD a Oro). Tres diferencias nuevas para llevar al arquitecto (sin ID todavía; asignar `ARQ-xx` al registrarlas en `Docs\06-brechas\`): (1) la lambda configuradora `niif-<env>-configuration-general` no está dibujada (lee `cnf-mallas`, publica en la Zona Recursos y arranca la Step Function, `emissions_configurator.py:46`); (2) no hay Zona Aterrizaje ni job de consolidación de Bronce: la extracción escribe directo en Bronce; (3) la dependencia Cedidas → Bronce de Satélites de Emisiones (`PrepararReutilizablesEmisiones`) no está dibujada.
+- **Sin validar:** quién invoca la configuradora al inicio (EventBridge o manual) y cómo se dispara Cedidas después de Emisiones (no está encadenada en la Step Function de Emisiones).
+- **ModeloTrazabilidad:** es de la arquitectura aprobada (`Página-1`, ícono DynamoDB, sin flechas, ARQ-31); no existe en código. Hoy los datos están en CloudWatch (logs `niif17-log/1` y métricas `NIIF17/*`); la tabla daría la vista por ejecución y paso. Preguntar a Víctor qué guarda y quién lo lee. X-Ray: opcional, no aporta hasta Gold (Glue no es compatible y la Step Function ya muestra los tiempos).
+- **Después de Gold:** ver [[notificaciones-vs-arquitectura]] §Decisiones 2026-12-18.

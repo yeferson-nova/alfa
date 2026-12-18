@@ -1,7 +1,7 @@
 ---
 tipo: auditoria
 estado: vigente
-actualizado: 2026-11-10
+actualizado: 2026-12-18
 ---
 # Notificación y certificación vs. arquitectura y calidad
 
@@ -60,3 +60,10 @@ Humano: `Docs\06-brechas\auditoria-orquestadora-trigger-copy-move.md`. Confirmad
 - Diseño propuesto: un mapping, acción solo si cambia el estado, candado transaccional por `certCode`, `--EJECUCION_ID` desde el registro, configuración desde el `globalConfigKey` del registro (bloque `orchestrator`), carpeta desde `certification.report_folders`. Decisiones abiertas O-1 a O-4, D2 y D7.
 - **Decisiones O-1 a O-4 aprobadas (2026-11-11)** y etapa 2 hecha: `alfa-repos\lambdas\sc-datalake-niif-notification-certification-orchestrator\` (404 pruebas). Cierra en código ARQ-24, ARQ-25, ARQ-26, ARQ-40 a ARQ-43 y SEG-12; ARQ-23 queda parcial (D2). Requiere índice `status-pendingDate-index` (DevOps).
 
+## Decisiones y hallazgos del 2026-12-18 (flujo PCR, auditoría contra los dos diagramas)
+- **Hoy (código):** Step Function → `ResolverNotificacion` (evaluador) → `CertificarX` (job `niif-<env>-certification`: Athena sobre Oro, CSV en Zona Certificación, registro `PENDING` con `configBucket`/`configKey`, `niif_certification.py:629`) → stream → lambda disparadora (`notification_certification.py:78` de `sc-datalake-niif-notification-certification`) → job de notificación → SES (`notification_certification.py:102,130`). El "Job Notificación" del diagrama quedó partido en dos jobs. La malla termina sin saber si salió el correo.
+- **Decisión del usuario: opción B (reemplaza la recomendación de ARQ-22 de corregir el diagrama).** El envío pasa a la Lambda Notificación, como dibuja la `Página-2`. Orquestación recomendada (propuesta, sin aprobar por Víctor): la Step Function llama a la lambda después del job de certificación (`.sync`), con `ejecucionId`, `certCode` y rutas de S3 (nunca datos: tope de 256 KB); estados `DATOS_LISTOS` → `NOTIFICADO`. Descartado: que el job llame a la lambda (acopla, cobra Glue mientras envía, oculta fallos). Alternativa: por el stream del Modelo Notificaciones (más fiel a la flecha, pero la malla termina antes del correo).
+- **La propuesta (`-propuesta.drawio`, `Página-2`) choca con la opción B:** su nota dice "el envío lo hace el job (ARQ-22)" y que envía "a los aprobadores" (mezcla destinatarios con aprobadores). Ajustar al retomar: Malla → Lambda Notificación (envío), separar las dos listas y dibujar de dónde salen.
+- **Destinatarios y aprobadores, hoy:** salen del JSON del caso en S3 (`cfg-datalake-niif-config-s3`: `email.destinations` y `email.envConfig.<env>.destinations`; `consoleEnvConfig.<env>.approvers.users` y `required`), leídos en `notification_certification.py:693` y `certification.py:157-177`. Ningún código lee `envConfig` ni `consoleEnvConfig` (sin validar quién los resuelve; comparar el JSON publicado en `niif-dev-assets` con el del repo). Ninguno de los dos diagramas dice de dónde salen.
+- **Víctor (Teams, 2026-12-18):** en el diseño original la lista de usuarios de cada correo por caso de uso estaba en una tabla DynamoDB y la lambda la consultaba; el JSON en S3 lo puso el proveedor anterior; la fuente es la **matriz de roles** (no está en `Docs\`). Validado: `datalake-<env>-use-case-emails` (`useCaseId` + `emailType`) y `datalake-<env>-use-case-approvers` (`useCaseId`) en `iac-analytics-datalake-niif/stacks/database/parameters.tf:15-21` y `:42-46`; existen en DEV (inventario 2026-11-10); las lambdas de DEV y PRD tienen `EMAIL_DYNAMODB_TABLE` y `APPROVERS_TABLE`, pero **ningún código las consulta**. En la IaC base, `used_tables` de PRD está vacío: sin validar si existen en PRD.
+- **Patrón propuesto (sin aprobar):** destinatarios y aprobadores leídos en cada envío y en cada voto desde DynamoDB, sin despliegue; aprobadores, a futuro, desde grupos del Active Directory vía Cognito (sin validar que el token traiga grupos). Ningún correo en logs (solo la cantidad); lista vacía = error claro; cada cambio auditado.
