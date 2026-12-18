@@ -412,7 +412,7 @@ def verificar():
         print(f"  modificada: {funcion['Configuration']['LastModified']}")
         with urllib.request.urlopen(funcion["Code"]["Location"]) as respuesta:
             _, codigo = textos_zip(respuesta.read())
-        resultado("def received_execution_id" in codigo, "configuradora Emisiones: usa el idEjecucion que llega en el evento")
+        resultado("idEjecucion invalido en el evento" in codigo, "configuradora Emisiones: usa el idEjecucion que llega en el evento")
         resultado("ejecucionId no se puede combinar con ejecutar=true" in codigo, "configuradora Cedidas: usa el ejecucionId que llega en el evento")
         resultado("'prod'" not in codigo and '"prod"' not in codigo, "configuradora: ambientes sin 'prod' (se usa 'prd')")
     except Exception as error:

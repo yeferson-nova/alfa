@@ -5,9 +5,11 @@ actualizado: 2026-12-18
 ---
 # Cambios acumulados de `cnf-mallas` y la configuradora
 
-> Lista única de lo que hay que cambiar en DynamoDB `cnf-mallas`, en la lambda configuradora y en los JSON de `cfg-datalake-niif-config-s3` por los cambios de código. Se acumula aquí y se aplica cuando se toque ese repo. Nada de esto está aplicado.
+> Lista única de lo que hay que cambiar en DynamoDB `cnf-mallas`, en la lambda configuradora y en los JSON de `cfg-datalake-niif-config-s3` por los cambios de código. Se acumula aquí y se aplica cuando se toque ese repo. Lo aplicado en DEV está en la primera sección; QA y PRD, nada.
 
-## Paquete para DEV listo, sin aplicar (2026-12-18)
+## Paquete aplicado en DEV (2026-12-18 21:02 UTC)
+**Aplicado por el usuario: 10 de 10 filas en `OK` y la simulación posterior da 0 diferencias.** Respaldo en CloudShell: `~/respaldo-cnf-mallas-dev-20261218T210229411911Z` (se revierte con `python3 cargar-cnf-mallas.py revertir <carpeta>`). Falta probarlo con la malla y llevarlo a QA y PRD.
+
 Decisión del usuario: los JSON los generamos y cargamos nosotros, sin depender de Manuel. Carpeta `Tareas\Modularizacion\PCR\cnf-mallas-dev\` (`cargar-cnf-mallas.py` con `simular`, `aplicar` y `revertir`; `filas\` con 10 JSON; `cnf-mallas-dev.zip`).
 - **Emisiones (7 filas):** `CICLO#001` de los 3 casos con los SQL de Git y marcadores (sin `universos`), `EXTRACCION` (`controlExtraccion` con 9 sesiones, sonda y vigilante) y `SCD` de Generales (agrega `IVA_COMISION_INTERMEDIARIO`).
 - **Cedidas (3 filas):** cubre C1 y C2 de abajo.
@@ -45,8 +47,8 @@ Decisión del usuario: los JSON los generamos y cargamos nosotros, sin depender 
 ## Primas Cedidas (`MALLA#PRIMAS_CEDIDAS`, 2026-12-17)
 | # | Dónde | Cambio | Origen | Estado |
 |---|---|---|---|---|
-| C1 | Fila `PREPARACION_REUTILIZABLES` | Crear la fila con la config 2.0 (falta en DEV; sin ella la configuradora falla con `No existe CNF`) | Auditoría 2026-12-17 | pendiente |
-| C2 | Filas `EXTRACCION` y `SILVER` | Cargar la extracción 4.0 (`fuente`, y desde `2e92ef1` el bloque `control_extraccion` con la sonda y 3 intentos) y el Silver 3.0 (`reglas_negocio`); DEV tiene 3.0 y 2.0 | Pasos 7 y §8.5 | pendiente |
+| C1 | Fila `PREPARACION_REUTILIZABLES` | Crear la fila con la config 2.0 (falta en DEV; sin ella la configuradora falla con `No existe CNF`) | Auditoría 2026-12-17 | **aplicado en DEV 2026-12-18**; falta QA/PRD |
+| C2 | Filas `EXTRACCION` y `SILVER` | Cargar la extracción 4.0 (`fuente`, y desde `2e92ef1` el bloque `control_extraccion` con la sonda y 3 intentos) y el Silver 3.0 (`reglas_negocio`); DEV tiene 3.0 y 2.0 | Pasos 7 y §8.5 | **aplicado en DEV 2026-12-18**; falta QA/PRD |
 | C3 | Fila `REMEDIACION` | Borrarla: ningún job lee `config_remediacion_primas_cedidas.json` (decisión del usuario 2026-12-17). **Orden:** primero desplegar la configuradora `12ee00a` (deja de exigirla); con la configuradora actual, borrarla rompe la malla. Borrar también `s3://niif-<amb>-assets/primas-cedidas/config_remediacion_primas_cedidas.json` | `12ee00a`, `18150b3` | pendiente |
 
 ## Cómo se entrega (*propuesta*, en espera de DevOps)

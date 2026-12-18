@@ -11,20 +11,16 @@ actualizado: 2026-12-18
 - Cada hallazgo que requiera a DevOps se agrega aquí, no se envía aparte. Lo de `cnf-mallas` y la configuradora va en [[cambios-cnf-mallas]].
 - En el pedido se nombran solo los repos corporativos, sus rutas y sus ramas o commits (nunca el proceso personal, ver [[repo-alfa-repos]]).
 
-## Estado en DEV (2026-12-18 20:32 UTC, segundo despliegue de Caro)
-Fuente: salida de `verificar-despliegue-emisiones-cedidas.sh dev verificar` (20 puntos por revisar, 4 avisos).
+## Estado en DEV (2026-12-18 21:19 UTC): despliegue completo, 0 puntos por revisar
+Fuente: salida de `verificar-despliegue-emisiones-cedidas.sh dev verificar` (0 puntos, 4 avisos que no bloquean). `cargar-cnf-mallas.py simular todo` a las 21:14 UTC: 0 de 10 filas cambiarían ([[cambios-cnf-mallas]]).
 
-**No ejecutar todavía**
-
-| Flujo | Qué lo bloquea | Quién |
-|---|---|---|
-| Emisiones | **Confirmado:** falta `glue-resources/emisiones-vida/modulos.zip`. El despliegue de las 19:23:40 UTC publicó los 3 scripts y no el zip (los otros 4 repos sí lo tienen). Los 3 Silver fallarían con `ModuleNotFoundError`. Causa sin validar: falta el log de Jenkins de `data-datalake-emisiones-vida-glue-job` | Caro |
-| Emisiones | `cnf-mallas` `CICLO#001` con otros SQL (ver [[pendientes]], "BLOQUEA ejecutar Emisiones") y configuradora anterior (PR #38) | Nosotros |
-| Cedidas | PR #10 sin desplegar: el `pcr-cedidas/modulos.zip` es el de las 16:05 UTC, sin `reusables_preparation` ni contrato 4.0, pero S3 ya tiene `EXTRACCION` 4.0. `cnf-mallas` sin `PREPARACION_REUTILIZABLES`, con `EXTRACCION` 3.0 y `SILVER` 2.0: la configuradora devolvería S3 a esas versiones | Nosotros |
+- **PR #38 (configuradora):** fusionado; lambda modificada el 2026-12-17 21:18 UTC. El punto que salía a las 21:03 y 21:14 era un error del script: buscaba `received_execution_id`, que no existe en la versión modular. Ahora busca `idEjecucion invalido en el evento`.
+- **PR #10 (`pcr-cedidas`):** su código ya está en DEV (faltaba a las 21:14). En GitHub el #10 se vio cerrado sin fusionar; **sin validar** por qué vía entró y si `develop` lo tiene.
+- **Sigue:** comprobar el programador de DEV (dos lambdas leen el stream, ARQ-69 en [[programacion-mallas]]), programar Emisiones y, cuando termine bien, Cedidas.
 
 **Quedó bien**
 - **Jobs estándar resueltos (confirmado con `revisar-estandar.py`):** `niif-dev-scd` ya tiene `--extra-py-files` y los roles de `scd`, `val-tecnica` y `remediacion-estandar` pueden leer `estandar/modulos.zip` (19:09 UTC). Aún sin ejecutar con el código nuevo.
-- El pipeline sí genera los zip: `pcr-emisiones/modulos.zip` es nuevo (19:22 UTC) y trae `niif_glue_common` (código del PR #54).
+- El pipeline genera los zip: `pcr-emisiones/modulos.zip` (19:22 UTC, PR #54) y `emisiones-vida/modulos.zip` (20:58 UTC, con `emissions_silver` y `niif_glue_common`; faltó en el despliegue de las 19:23 y Caro lo corrigió).
 - Configuración de Cedidas en S3: `EXTRACCION` 4.0 con `max_sesiones_oracle` 9 y `SILVER` 3.0 (contenido del PR #140).
 - Silver de Cedidas modular publicado (código del PR #6). Step Functions con `--EJECUCION_ID` (Cedidas, 15 de 15 fases). Permiso `NIIF17/*` en los 5 roles.
 
