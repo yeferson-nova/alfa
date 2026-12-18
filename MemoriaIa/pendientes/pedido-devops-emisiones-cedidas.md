@@ -1,15 +1,43 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-17
+actualizado: 2026-12-18
 ---
 # Pedido único a DevOps: Emisiones y Cedidas
 
-> Lista acumulada de lo que se le pedirá a DevOps (Caro) para el flujo completo de Emisiones y de Cedidas. Decisión del usuario (2026-12-17): **no se envía nada suelto**; todo va en **un solo pedido** cuando el usuario lo ordene. Nada de esto está enviado.
+> Lista acumulada de lo que se le pedirá a DevOps (Caro) para el flujo completo de Emisiones y de Cedidas. Decisión del usuario (2026-12-17): **no se envía nada suelto**; todo va en **un solo pedido** cuando el usuario lo ordene. Enviado el 2026-12-17 y el 2026-12-18; Caro respondió el 2026-12-18. **Lo vigente es la sección "Estado en DEV"**; las listas de abajo son el detalle de lo pedido.
 
 ## Regla
 - Cada hallazgo que requiera a DevOps se agrega aquí, no se envía aparte. Lo de `cnf-mallas` y la configuradora va en [[cambios-cnf-mallas]].
 - En el pedido se nombran solo los repos corporativos, sus rutas y sus ramas o commits (nunca el proceso personal, ver [[repo-alfa-repos]]).
+
+## Estado en DEV (2026-12-18 18:50 UTC, después del despliegue de Caro)
+Fuente: salida de `verificar-despliegue-emisiones-cedidas.sh dev verificar` (19 puntos por revisar, 4 avisos).
+
+**No ejecutar todavía**
+
+| Flujo | Qué lo bloquea | Quién |
+|---|---|---|
+| Las 12 mallas que usan los jobs estándar | **Permiso (confirmado en vivo):** las políticas de los roles `niif-dev-jobs-scd`, `niif-dev-jobs-val-tecnica` y `niif-dev-remediacion-estandar` no dan `s3:GetObject` sobre `estandar/modulos.zip` (`data.tf:1411`, `:1134`, `:2742`). Fallarían validación técnica, remediación y Gold | Caro |
+| Las mismas 12 mallas | `niif-dev-scd` no tiene `--extra-py-files` y su script publicado ya importa `standard_scd`. En la IaC, `job_scd` (`glue_jobs/parameters.tf:383-409`) no lo trae y `job_gold_scd` (`:873`) sí | Caro |
+| Emisiones | Lo anterior, más `cnf-mallas` `CICLO#001` con otros SQL (ver [[pendientes]], "BLOQUEA ejecutar Emisiones") | Caro y nosotros con Manuel |
+| Cedidas | `niif-dev-scd`; PR #10 sin desplegar (extracción y reutilizables publicados son los anteriores); `cnf-mallas` sin la fila `PREPARACION_REUTILIZABLES`, con `EXTRACCION` 3.0 (va 4.0) y `SILVER` 2.0 (va 3.0). El Silver publicado ya es el modular | Nosotros |
+
+**Quedó bien**
+- `remediacion-estandar` y `val-tecnica` con `--extra-py-files` y el `estandar/modulos.zip` nuevo (17:09 UTC).
+- Los 3 jobs de Cedidas apuntan al `modulos.zip` de su propio repo y sus scripts existen.
+- Step Functions de Emisiones con `--EJECUCION_ID` en todas las tareas. La de Cedidas tiene el cambio aplicado: manda `ejecucionId` a la configuradora, que no estaba en la versión anterior.
+- Permiso `NIIF17/*` en los 5 roles de jobs.
+
+**Sin desplegar o sin validar**
+- Configuradora: es la anterior (2026-12-17 21:18 UTC), no usa el `idEjecucion` de Emisiones. Falta el PR #38.
+- Emisiones: los `modulos.zip` siguen siendo los subidos a mano el 2026-12-16 (`emissions_common`). Faltan #54 y #20.
+- Ninguno de los 3 jobs estándar se ha ejecutado desde el cambio: última ejecución `scd` y `remediacion-estandar` 2026-12-11, `val-tecnica` 2026-12-03. La falla se deduce de la configuración, aún no se ha visto. No se revisó la política del bucket.
+- `niif-dev-extraccion-primas-cedidas`: confirmado en vivo, 15 de 15 fases con `--EJECUCION_ID`.
+- Sin validar: si #35 y #6 se fusionaron; su código ya está publicado en DEV.
+- Caro no respondió en concreto si el pipeline genera los `modulos.zip` de Emisiones ni la falla de Jenkins del #35.
+
+**Cuidado al leer la salida del script:** la fecha "modificada" de las Step Functions es la de creación (`creationDate`, línea 283), no sirve para saber si se actualizaron.
 
 ## PR a `develop` abiertos para DEV (2026-12-17, base para un rollback)
 Abiertos por el usuario; sin fusionar al 2026-12-17. Rollback en DEV: botón "Revert" de cada PR fusionado (crea un PR de reversa a `develop`), en orden inverso al despliegue. Anotar el commit de `develop` antes de fusionar cada uno.
