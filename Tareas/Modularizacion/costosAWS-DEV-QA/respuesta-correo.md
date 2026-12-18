@@ -4,30 +4,39 @@
 
 Hola Andrés,
 
-Ya quedó en el backlog. Hice una primera revisión: **las extracciones de PCR sí aportan al aumento, pero en DEV explican cerca de una tercera parte. En QA todavía no lo puedo confirmar.**
+Revisé el consumo de los dos ambientes. **Sí: el consumo se disparó por PCR, y la causa principal son las extracciones.** En QA también subió el gasto de los jobs de Glue del dominio Clientes (`datalake-qa-clientes-*`), que por su nombre no son de NIIF.
 
-**DEV**
-- El aumento es casi todo de Glue: según la gráfica del correo, pasó de unos 100 USD en octubre a unos 1.200 USD al 24 de noviembre.
-- La extracción de PCR Emisiones se ejecutó 34 veces entre el 16 y el 24 de noviembre y costó unos 362 USD. De ese valor, unos 125 USD son de ejecuciones detenidas o fallidas.
-- Falta identificar qué procesos generaron el resto del gasto de Glue.
+**Costo real (USD, Cost Explorer)**
 
-**QA**
-- Glue ya venía subiendo desde septiembre (unos 500 USD ese mes y unos 820 USD al 24 de noviembre). No tengo el detalle por proceso de esos meses.
+| Mes | DEV total | DEV Glue | QA total | QA Glue |
+|---|---|---|---|---|
+| Septiembre | 620 | 96 | 1.275 | 522 |
+| Octubre | 644 | 117 | 1.627 | 586 |
+| Noviembre | 2.278 | 1.750 | 2.379 | 1.173 |
+| Diciembre (parcial, al 18) | 1.535 | 1.235 | 1.460 | 860 |
 
-**Después del correo de Carlos**
-- Primas Cedidas, en DEV: las pruebas del 26 al 28 de noviembre costaron unos 284 USD. Una extracción completa tarda 28 horas y cuesta unos 247 USD.
-- Emisiones, en DEV: las 10 ejecuciones iniciadas entre el 7 y el 11 de diciembre costaron unos 406 USD y ninguna terminó bien. Una sola duró casi 26 horas, hasta que se detuvo a mano, y costó unos 228 USD.
-- Emisiones, en QA: las ejecuciones del 9 y 10 de diciembre costaron unos 193 USD.
+**Extracciones de PCR (estimado)**
 
-**Por qué la demora cuesta**
-Glue cobra por el tiempo que el proceso está encendido, aunque esté esperando a Oracle. Estas extracciones usan 10 máquinas y pueden durar hasta 48 horas antes de que AWS las corte.
+| Ambiente | Noviembre | Diciembre (parcial) |
+|---|---|---|
+| DEV (Emisiones y Primas Cedidas) | 900 USD, la mitad de Glue | 1.030 USD, 83 % de Glue |
+| QA (Emisiones) | 560 USD, la mitad de Glue | 700 USD, 82 % de Glue |
+
+Antes de noviembre estas extracciones casi no tenían costo: solo unos 8 USD de pruebas de PCR Vida en DEV, en octubre.
+
+**Qué más subió en noviembre**
+- **DEV:** la preparación de datos de PCR Vida costó unos 390 USD, en pruebas que casi todas se detuvieron o fallaron. Este proceso no lee de Oracle. Quedan unos 320 USD sin identificar, que pueden ser de jobs de prueba ya eliminados.
+- **QA:** los jobs `datalake-qa-clientes-*` costaron unos 450 USD, frente a unos 290 en octubre. Los de mayor gasto fueron `datalake-qa-clientes-bronze-acsele` (131 USD) y `datalake-qa-clientes-gold` (72 USD). Además, S3 y la red (VPC) subieron unos 105 USD cada uno; no he revisado la causa.
+
+**Por qué cuestan tanto las extracciones**
+- Glue cobra por el tiempo que el proceso está encendido, aunque esté esperando a Oracle. En DEV usan 10 máquinas y pueden durar hasta 48 horas antes de que AWS las corte.
+- Más de la mitad de lo gastado en la extracción de Emisiones, sumando DEV y QA, es de ejecuciones detenidas o fallidas. La más costosa fue una de DEV del 11 de diciembre: duró casi 26 horas, hasta que se detuvo a mano, y costó unos 228 USD.
 
 **Qué propongo**
-1. Bajar ese límite de 48 horas y revisar si se necesitan las 10 máquinas (con DevOps).
-2. Terminar la optimización de las extracciones. En la prueba de DEV del 30 de noviembre, Emisiones bajó de 5 h 21 min a 2 h 9 min, y de unos 47 a 19 USD por ejecución. Cedidas está pendiente de medir con la versión nueva.
-3. Pedirle a Carlos el costo diario de Glue y S3 en DEV y QA, de septiembre a hoy, y a DevOps el historial de ejecuciones de Glue en QA. Con eso identifico qué procesos generan el resto.
+1. Con DevOps, bajar el límite de 48 horas y revisar si se necesitan las 10 máquinas.
+2. Terminar la optimización de las extracciones. En la prueba de DEV del 30 de noviembre, Emisiones bajó de 5 h 21 min a 2 h 9 min, y de unos 47 a 19 USD por ejecución. Falta medir Primas Cedidas con la versión nueva: la extracción completa que medimos en noviembre tardó 28 horas y costó unos 247 USD.
 
-Los costos por ejecución son estimados con el precio de lista de Glue (0,44 USD por DPU-hora); el valor exacto es el de la factura.
+El costo por proceso es estimado con el precio de lista de Glue (0,44 USD por DPU-hora).
 
 Quedo atento.
 
