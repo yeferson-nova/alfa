@@ -1,0 +1,38 @@
+{
+  "tabla": "niif-dev-cnf-mallas",
+  "PK": "MALLA#GENERALES",
+  "SK": "EXTRACCION",
+  "asignar": {
+    "controlExtraccion": {
+      "contar_registros": true,
+      "period_source": "PRG",
+      "permitir_reanudacion": true,
+      "persistir_dataframe": true,
+      "periodo_negocio": "202606",
+      "casos_en_paralelo": true,
+      "nucleo_en_paralelo": true,
+      "modos_paralelos": [
+        "PARALELO",
+        "PARALLEL",
+        "CASCADA_POR_FASE"
+      ],
+      "max_concurrencia_jdbc": 3,
+      "max_sesiones_oracle": 9,
+      "intentos_conexion_oracle": 3,
+      "minutos_sin_datos_oracle": 0,
+      "segundos_inactividad_sonda_oracle": 300,
+      "segundos_entre_sondas_oracle": 60,
+      "sondas_sin_respuesta_oracle": 5,
+      "vigilante_actividad": {
+        "habilitado": true,
+        "segundos_entre_revisiones": 60,
+        "revisiones_sin_avance": 5,
+        "minutos_aviso_sesion_larga": 80,
+        "revisiones_entre_reportes": 5,
+        "vigilar_sesion_oracle": true,
+        "vistas_globales_oracle": false
+      }
+    }
+  },
+  "quitar": []
+}

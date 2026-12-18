@@ -11,31 +11,24 @@ actualizado: 2026-12-18
 - Cada hallazgo que requiera a DevOps se agrega aquí, no se envía aparte. Lo de `cnf-mallas` y la configuradora va en [[cambios-cnf-mallas]].
 - En el pedido se nombran solo los repos corporativos, sus rutas y sus ramas o commits (nunca el proceso personal, ver [[repo-alfa-repos]]).
 
-## Estado en DEV (2026-12-18 18:50 UTC, después del despliegue de Caro)
-Fuente: salida de `verificar-despliegue-emisiones-cedidas.sh dev verificar` (19 puntos por revisar, 4 avisos).
+## Estado en DEV (2026-12-18 20:32 UTC, segundo despliegue de Caro)
+Fuente: salida de `verificar-despliegue-emisiones-cedidas.sh dev verificar` (20 puntos por revisar, 4 avisos).
 
 **No ejecutar todavía**
 
 | Flujo | Qué lo bloquea | Quién |
 |---|---|---|
-| Las 12 mallas que usan los jobs estándar | **Permiso (confirmado en vivo):** las políticas de los roles `niif-dev-jobs-scd`, `niif-dev-jobs-val-tecnica` y `niif-dev-remediacion-estandar` no dan `s3:GetObject` sobre `estandar/modulos.zip` (`data.tf:1411`, `:1134`, `:2742`). Fallarían validación técnica, remediación y Gold | Caro |
-| Las mismas 12 mallas | `niif-dev-scd` no tiene `--extra-py-files` y su script publicado ya importa `standard_scd`. En la IaC, `job_scd` (`glue_jobs/parameters.tf:383-409`) no lo trae y `job_gold_scd` (`:873`) sí | Caro |
-| Emisiones | Lo anterior, más `cnf-mallas` `CICLO#001` con otros SQL (ver [[pendientes]], "BLOQUEA ejecutar Emisiones") | Caro y nosotros con Manuel |
-| Cedidas | `niif-dev-scd`; PR #10 sin desplegar (extracción y reutilizables publicados son los anteriores); `cnf-mallas` sin la fila `PREPARACION_REUTILIZABLES`, con `EXTRACCION` 3.0 (va 4.0) y `SILVER` 2.0 (va 3.0). El Silver publicado ya es el modular | Nosotros |
+| Emisiones | **Confirmado:** falta `glue-resources/emisiones-vida/modulos.zip`. El despliegue de las 19:23:40 UTC publicó los 3 scripts y no el zip (los otros 4 repos sí lo tienen). Los 3 Silver fallarían con `ModuleNotFoundError`. Causa sin validar: falta el log de Jenkins de `data-datalake-emisiones-vida-glue-job` | Caro |
+| Emisiones | `cnf-mallas` `CICLO#001` con otros SQL (ver [[pendientes]], "BLOQUEA ejecutar Emisiones") y configuradora anterior (PR #38) | Nosotros |
+| Cedidas | PR #10 sin desplegar: el `pcr-cedidas/modulos.zip` es el de las 16:05 UTC, sin `reusables_preparation` ni contrato 4.0, pero S3 ya tiene `EXTRACCION` 4.0. `cnf-mallas` sin `PREPARACION_REUTILIZABLES`, con `EXTRACCION` 3.0 y `SILVER` 2.0: la configuradora devolvería S3 a esas versiones | Nosotros |
 
 **Quedó bien**
-- `remediacion-estandar` y `val-tecnica` con `--extra-py-files` y el `estandar/modulos.zip` nuevo (17:09 UTC).
-- Los 3 jobs de Cedidas apuntan al `modulos.zip` de su propio repo y sus scripts existen.
-- Step Functions de Emisiones con `--EJECUCION_ID` en todas las tareas. La de Cedidas tiene el cambio aplicado: manda `ejecucionId` a la configuradora, que no estaba en la versión anterior.
-- Permiso `NIIF17/*` en los 5 roles de jobs.
+- **Jobs estándar resueltos (confirmado con `revisar-estandar.py`):** `niif-dev-scd` ya tiene `--extra-py-files` y los roles de `scd`, `val-tecnica` y `remediacion-estandar` pueden leer `estandar/modulos.zip` (19:09 UTC). Aún sin ejecutar con el código nuevo.
+- El pipeline sí genera los zip: `pcr-emisiones/modulos.zip` es nuevo (19:22 UTC) y trae `niif_glue_common` (código del PR #54).
+- Configuración de Cedidas en S3: `EXTRACCION` 4.0 con `max_sesiones_oracle` 9 y `SILVER` 3.0 (contenido del PR #140).
+- Silver de Cedidas modular publicado (código del PR #6). Step Functions con `--EJECUCION_ID` (Cedidas, 15 de 15 fases). Permiso `NIIF17/*` en los 5 roles.
 
-**Sin desplegar o sin validar**
-- Configuradora: es la anterior (2026-12-17 21:18 UTC), no usa el `idEjecucion` de Emisiones. Falta el PR #38.
-- Emisiones: los `modulos.zip` siguen siendo los subidos a mano el 2026-12-16 (`emissions_common`). Faltan #54 y #20.
-- Ninguno de los 3 jobs estándar se ha ejecutado desde el cambio: última ejecución `scd` y `remediacion-estandar` 2026-12-11, `val-tecnica` 2026-12-03. La falla se deduce de la configuración, aún no se ha visto. No se revisó la política del bucket.
-- `niif-dev-extraccion-primas-cedidas`: confirmado en vivo, 15 de 15 fases con `--EJECUCION_ID`.
-- Sin validar: si #35 y #6 se fusionaron; su código ya está publicado en DEV.
-- Caro no respondió en concreto si el pipeline genera los `modulos.zip` de Emisiones ni la falla de Jenkins del #35.
+**Sin validar:** si #54, #140, #35, #6 y #20 figuran como fusionados en GitHub; se deduce del código publicado.
 
 **Cuidado al leer la salida del script:** la fecha "modificada" de las Step Functions es la de creación (`creationDate`, línea 283), no sirve para saber si se actualizaron.
 

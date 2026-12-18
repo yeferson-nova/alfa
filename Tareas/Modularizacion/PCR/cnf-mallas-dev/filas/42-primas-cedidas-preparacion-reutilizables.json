@@ -1,0 +1,161 @@
+{
+  "tabla": "niif-dev-cnf-mallas",
+  "PK": "MALLA#PRIMAS_CEDIDAS",
+  "SK": "PREPARACION_REUTILIZABLES",
+  "asignar": {
+    "tipoRegistro": "CNF_PREPARACION_REUTILIZABLES",
+    "activo": true,
+    "archivoActivoUri": "s3://niif-dev-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json",
+    "config": {
+      "version_contrato": "2.0",
+      "caso_productor": "emisiones",
+      "componente": "preparacion_reutilizables",
+      "contrato_emisiones": {
+        "estado_silver_requerido": "SUCCESS",
+        "parametros_por_caso": {
+          "pcr_vida": "s3://niif-dev-assets/pcr-vida/parametros_extraccion.json",
+          "generales": "s3://niif-dev-assets/generales/parametros_extraccion.json",
+          "satelites": "s3://niif-dev-assets/satelites/parametros_extraccion.json"
+        }
+      },
+      "entradas": {
+        "contextoperation": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "generales",
+          "tabla_relativa": "acsele_alfa/contextoperation"
+        },
+        "policydco": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "generales",
+          "tabla_relativa": "acsele_alfa/policydco"
+        },
+        "agregatedpolicy": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "generales",
+          "tabla_relativa": "acsele_alfa/agregatedpolicy"
+        },
+        "prepolicy": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "generales",
+          "tabla_relativa": "acsele_alfa/prepolicy"
+        },
+        "eventdco": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "generales",
+          "tabla_relativa": "acsele_alfa/eventdco"
+        },
+        "riskunitdco": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "generales",
+          "tabla_relativa": "acsele_alfa/riskunitdco"
+        },
+        "product": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "generales",
+          "tabla_relativa": "acsele_alfa/product"
+        },
+        "silver_pcr_vida": {
+          "tipo_lectura": "silver_emisiones",
+          "caso": "pcr_vida",
+          "origen": "VIDA"
+        },
+        "silver_generales": {
+          "tipo_lectura": "silver_emisiones",
+          "caso": "generales",
+          "origen": "GENERALES"
+        },
+        "silver_satelites": {
+          "tipo_lectura": "silver_emisiones",
+          "caso": "satelites",
+          "origen": "SATELITE"
+        },
+        "coveragedco": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "satelites",
+          "tabla_relativa": "coveragedco"
+        },
+        "cobertura": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "satelites",
+          "tabla_relativa": "cobertura"
+        },
+        "stri_reinsurancekind": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "satelites",
+          "tabla_relativa": "stri_reinsurancekind"
+        },
+        "stps_relationagreementpolicy": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "pcr_vida",
+          "tabla_relativa": "acsele_alfa/stps_relationagreementpolicy"
+        },
+        "stag_agreementversion": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "pcr_vida",
+          "tabla_relativa": "acsele_alfa/stag_agreementversion"
+        },
+        "preagreement": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "pcr_vida",
+          "tabla_relativa": "acsele_alfa/preagreement"
+        },
+        "stps_agreementstaticdat": {
+          "tipo_lectura": "tabla_emisiones",
+          "caso": "pcr_vida",
+          "tabla_relativa": "acsele_alfa/stps_agreementstaticdat"
+        }
+      },
+      "columnas_ramas": {
+        "operacion": [
+          "nro_operacion",
+          "plcdco_operationpk",
+          "operationpk",
+          "ri_operationpk"
+        ],
+        "ast_id": [
+          "idacuerdo",
+          "stpsgrmntsttcdt_ast_id",
+          "st_ast_id",
+          "ast_id"
+        ],
+        "ast_numeroacu": [
+          "stpsgrmntsttcdt_ast_numeroacu",
+          "st_ast_numeroacu",
+          "ast_numeroacu"
+        ],
+        "agrv_dcoid": [
+          "staggrmntvrsn_dcoid",
+          "agrv_dcoid"
+        ],
+        "agrv_fecini": [
+          "staggrmntvrsn_ast_fecini",
+          "agrv_fecini"
+        ],
+        "agrv_fecfin": [
+          "staggrmntvrsn_ast_fecfin",
+          "agrv_fecfin"
+        ]
+      },
+      "salida": {
+        "ruta_base": "s3://alfa-datalake-dev-silver/niif/emisiones/reutilizables",
+        "modo_escritura": "overwrite",
+        "formato": "parquet",
+        "compresion": "snappy",
+        "ruta_ready": "s3://alfa-datalake-dev-silver/niif/emisiones/reutilizables/periodo_negocio={PERIODO_NEGOCIO}/_CONTROL/READY.json"
+      },
+      "reglas": {
+        "status_contextoperation": 2,
+        "periodo_formato": "yyyyMM",
+        "tabla_vacia_detiene_flujo": false,
+        "validar_columnas_antes_de_procesar": true,
+        "universo_vigente": {
+          "habilitado": true,
+          "frecuencia_excluida": "Mensual",
+          "fin_vigencia_mayor_igual_fin_periodo": true,
+          "operacion_anterior_inicio_periodo": true
+        }
+      }
+    }
+  },
+  "quitar": []
+}

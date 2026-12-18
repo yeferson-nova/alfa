@@ -1,11 +1,20 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-17
+actualizado: 2026-12-18
 ---
 # Cambios acumulados de `cnf-mallas` y la configuradora
 
 > Lista única de lo que hay que cambiar en DynamoDB `cnf-mallas`, en la lambda configuradora y en los JSON de `cfg-datalake-niif-config-s3` por los cambios de código. Se acumula aquí y se aplica cuando se toque ese repo. Nada de esto está aplicado.
+
+## Paquete para DEV listo, sin aplicar (2026-12-18)
+Decisión del usuario: los JSON los generamos y cargamos nosotros, sin depender de Manuel. Carpeta `Tareas\Modularizacion\PCR\cnf-mallas-dev\` (`cargar-cnf-mallas.py` con `simular`, `aplicar` y `revertir`; `filas\` con 10 JSON; `cnf-mallas-dev.zip`).
+- **Emisiones (7 filas):** `CICLO#001` de los 3 casos con los SQL de Git y marcadores (sin `universos`), `EXTRACCION` (`controlExtraccion` con 9 sesiones, sonda y vigilante) y `SCD` de Generales (agrega `IVA_COMISION_INTERMEDIARIO`).
+- **Cedidas (3 filas):** cubre C1 y C2 de abajo.
+- **Comprobado en local:** la configuradora modular con estas filas produce los mismos JSON de Git en las 137 tablas (solo falta `ajuste_rrc_iva_comision`, informativo). Cargar, repetir y revertir probado con una copia de las filas de DEV del 17 de diciembre.
+- **`VALIDACION` no se toca:** la de DEV está mejor que la de Git. Git tiene `RUD_ISINHERITE{env}ENT` y similares (un reemplazo de `DEV` por `{env}` dañó nombres de columna), `UAADETAIL.PROPERTY` como `INTEGER` (es `VARCHAR2`) y le falta `oasalvafactura`. Pendiente corregirlo en `cfg-datalake-niif-config-s3`.
+- **Pymes (55139):** la programación vigente de Generales no lo trae; los JSON de Git sí. Con estas filas se extraen los 6 productos de la programación.
+- **Riesgo:** la limpieza del 2026-12-09 19:08 UTC ya no está (la fila viva es de las 14:26 UTC, con `universos`): algo volvió a cargar la versión anterior. Verificar `cnf-mallas` justo antes de ejecutar.
 
 ## Por qué van juntos
 - La fuente es DynamoDB (plantillas con `${FECHA_INICIO}`, `${PRODUCTOS}`…); los JSON de S3 son salida renderizada. Los ítems no están en ningún repo ([[modularizacion-extraccion]] §Configuración real).
