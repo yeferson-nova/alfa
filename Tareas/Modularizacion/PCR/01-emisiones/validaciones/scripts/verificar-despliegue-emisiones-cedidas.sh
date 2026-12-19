@@ -5,7 +5,7 @@
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> estado             -> estado: como van las ultimas ejecuciones de Emisiones y Cedidas (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
 #   bash verificar-despliegue-emisiones-cedidas.sh dev vigentes                -> tiempo de cada consulta de vigentes de Satelites con un solo lote
-#       (sesion de Glue, Oracle solo lectura; necesita cnf-mallas-dev/filas/32-satelites-extraccion.json en la carpeta actual)
+#       (sesion de Glue, Oracle solo lectura; necesita cnf-mallas-dev/filas en la carpeta actual)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> todo [60]          -> los tres
 #   bash verificar-despliegue-emisiones-cedidas.sh dev completar <paso>        -> termina la ultima ejecucion fallida de Emisiones sin repetir
 #       la extraccion. Pasos, en orden: estado (solo lectura), remediacion, silver, crawler, gold. Es el unico modo que LANZA jobs
@@ -76,7 +76,7 @@ SILVER_COMO_M1 = ["tipo_asegurado_principal", "conceptos_admitidos", "MISSING_IN
 VENTANA_SILVER_VIEJA = "def _within_window"
 HUELLA_VIEJA = "hashlib.sha1("
 JOBS = [
-    ("EMISIONES", f"niif-{ENV}-extraccion-estandar-emisiones", "emissions_extraction", ["EJECUCION_ID_RESUELTO", "KEY_PROBE_IDLE_SECONDS", "NIIF17/Extraccion", "UNIVERSO_VIGENTE_CARGADO", "VIGENTES_AGREGADAS", "def key_statements", "ADVERTENCIA_EXTRACCION_DETENIDA"]),
+    ("EMISIONES", f"niif-{ENV}-extraccion-estandar-emisiones", "emissions_extraction", ["EJECUCION_ID_RESUELTO", "KEY_PROBE_IDLE_SECONDS", "NIIF17/Extraccion", "UNIVERSO_VIGENTE_CARGADO", "VIGENTES_AGREGADAS", "def key_statements", "def key_sessions", "ADVERTENCIA_EXTRACCION_DETENIDA"]),
     ("EMISIONES y CEDIDAS", f"niif-{ENV}-val-tecnica-emisiones", "emissions_validation", ["EJECUCION_ID_RESUELTO", "NIIF17/ValidacionTecnica"]),
     ("EMISIONES", f"niif-{ENV}-silver-vida", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
     ("EMISIONES", f"niif-{ENV}-silver-generales", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
@@ -1157,16 +1157,26 @@ import json, sys
 control = json.load(open(sys.argv[1], encoding="utf-8"))["asignar"]["controlExtraccion"]
 print("CONEXION =", repr(sys.argv[2]))
 print("UNIVERSO =", repr(control["universo_vigente"]["consulta_sql"]))
-print("CONSULTAS =", repr(control["consultas_vigentes"]))
+consultas = control["consultas_vigentes"]
+print("CONSULTAS =", repr(consultas))
+a_la_vez = int(control["max_concurrencia_jdbc"])
+print("TABLAS_A_LA_VEZ, POR_TABLA =", (a_la_vez, max(1, int(control["max_sesiones_oracle"]) // a_la_vez)))
+ciclo = json.load(open(sys.argv[1].replace("32-satelites-extraccion", "31-satelites-ciclo"), encoding="utf-8"))["asignar"]["ciclos"]
+fases = {}
+for tabla in (x for c in ciclo for s in c["segmentos"] for x in s["tablas"]):
+    if tabla["tabla_relativa"] in consultas:
+        fases.setdefault(int(tabla["fase"]), []).append(tabla["tabla_relativa"])
+print("FASES =", repr(sorted(fases.items())))
 print(r"""
 import re, time
+from concurrent.futures import ThreadPoolExecutor
 from pyspark.context import SparkContext
 from pyspark.sql import SparkSession
 from awsglue.context import GlueContext
 sc = SparkContext.getOrCreate(); gc = GlueContext(sc); jvm = sc._jvm
 spark = SparkSession.builder.getOrCreate()
 c = gc.extract_jdbc_conf(CONEXION); url = c.get("fullUrl") or c["url"]
-ESQUEMA, LOTE, TOPE, TOTAL_LOTES, SESIONES, LIMITE = "ACSELE_ALFA.", 5000, 60, 38, 9, 2400
+ESQUEMA, LOTE, TOPE, LIMITE, MINIMO_POR_PRODUCTO = "ACSELE_ALFA.", 5000, 180, 2400, 30
 PRODUCTOS = "'Practiseguro','VidaAp','SalvaFactura','Exequias','PetLover','ProteccionVida','ProteccionSalud','ExequiasTradicional'"
 MARCA = re.compile(r"\{VIGENTES:(\w+):([\w.]+)\}")
 LLAVES = ("OPERATIONPK", "PRODUCTID", "POLICY_ID", "POLICY_DCOID", "IDDCOEVENT", "RISK_DCOID")
@@ -1180,100 +1190,79 @@ def leer(sql):
     return spark.read.format("jdbc").options(url=url, user=c["user"], password=c["password"], driver="oracle.jdbc.OracleDriver",
                                              dbtable="(" + sql + ") t", fetchsize="20000").load()
 
-def contar(titulo, universo):
-    resumen = {}
-    for f in universo.select("OPERATIONPK", "PRODUCTID", "DESCRIPTION").distinct().groupBy("PRODUCTID", "DESCRIPTION").count().collect():
-        resumen[(int(f["PRODUCTID"]), f["DESCRIPTION"])] = f["count"]
-    for (producto, nombre), cantidad in sorted(resumen.items(), key=str):
-        print("MEDICION|%s|%s|%r|%d operaciones" % (titulo, producto, nombre, cantidad), flush=True)
-    return sum(resumen.values())
-
 inicio = time.time()
 universo = leer(base).cache(); total = universo.count()
-print("MEDICION|universo nuevo|%.1f s|%d filas" % (time.time() - inicio, total), flush=True)
-nuevas = contar("universo nuevo", universo)
-inicio = time.time()
-anterior = leer(re.sub(r"DESCRIPTION, .*? FROM", "DESCRIPTION FROM", base, count=1).replace(
-    "JOIN " + ESQUEMA + "RISKUNITDCO RA ON RA.OPERATIONPK = CO.ID ", "")).cache()
-viejas = contar("universo anterior", anterior)
-print("MEDICION|universo anterior|%.1f s|%d operaciones|%s" % (
-    time.time() - inicio, viejas, "IGUAL al nuevo" if viejas == nuevas else "DISTINTO al nuevo"), flush=True)
-def preguntar(titulo, sql, columnas):
-    pr = jvm.java.util.Properties(); pr.setProperty("user", c["user"]); pr.setProperty("password", c["password"])
-    jvm.java.lang.Class.forName("oracle.jdbc.OracleDriver")
-    con = jvm.java.sql.DriverManager.getConnection(url, pr); t0 = time.time()
-    try:
-        con.setReadOnly(True); st = con.createStatement(); st.setQueryTimeout(TOPE); rs = st.executeQuery(sql); salida = []
-        while rs.next():
-            salida.append(" ".join(str(rs.getString(i + 1)) for i in range(columnas)))
-        print("DIAGNOSTICO|%s|%.1f s|%s" % (titulo, time.time() - t0, "; ".join(salida) or "sin filas"), flush=True)
-    except Exception as e:
-        print("DIAGNOSTICO|%s|%.1f s|%s" % (titulo, time.time() - t0, limpiar(e)), flush=True)
-    finally:
-        con.close()
-
-def diagnosticar():
-    tablas = ("CONTEXTOPERATION", "RISKUNITDCO", "STPS_RELATIONAGREEMENTPOLICY", "STAG_AGREEMENTVERSION", "PREAGREEMENT", "POLICYDCO", "AGREGATEDPOLICY", "PRODUCT")
-    preguntar("hora de Oracle", "SELECT TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS TZR') FROM DUAL", 1)
-    preguntar("creada y ultimo cambio", "SELECT OBJECT_NAME, OBJECT_TYPE, TO_CHAR(CREATED, 'YYYY-MM-DD_HH24:MI'), TO_CHAR(LAST_DDL_TIME, 'YYYY-MM-DD_HH24:MI') "
-              "FROM ALL_OBJECTS WHERE OWNER = 'ACSELE_ALFA' AND OBJECT_TYPE IN ('TABLE', 'VIEW') AND OBJECT_NAME IN (" + ",".join("'%s'" % x for x in tablas) + ")", 4)
-    for tabla in tablas:
-        preguntar("tiene filas " + tabla, "SELECT COUNT(*) FROM (SELECT 1 FROM " + ESQUEMA + tabla + " WHERE ROWNUM <= 1)", 1)
-    preguntar("operaciones por mes y estado", "SELECT TO_CHAR(TIME_STAMP, 'YYYY-MM') MES, STATUS, COUNT(*) FROM " + ESQUEMA + "CONTEXTOPERATION "
-              "WHERE TIME_STAMP >= DATE '2026-04-01' GROUP BY TO_CHAR(TIME_STAMP, 'YYYY-MM'), STATUS ORDER BY 1, 2", 3)
-    cruces = ["", "JOIN {E}CONTEXTOPERATION CO ON CO.ID = RU.OPERATIONPK AND CO.TIME_STAMP < DATE '2026-06-01' AND CO.STATUS IN (2) ",
-              "JOIN {E}STPS_RELATIONAGREEMENTPOLICY RAP ON RAP.RSA_POLICYID = RU.AGREGATEDPARENTID ",
-              "JOIN {E}STAG_AGREEMENTVERSION AV ON AV.AST_ID = RAP.RSA_AST_ID AND RU.INITIALDATE >= AV.AST_FECINI AND RU.INITIALDATE <= AV.AST_FECFIN ",
-              "JOIN {E}PREAGREEMENT PA ON PA.PK = AV.DCOID ", "AND PA.FRECUENCIAPAGOINPUT <> 'Mensual' ",
-              "JOIN {E}POLICYDCO PD ON PD.OPERATIONPK = CO.ID ", "JOIN {E}AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID "]
-    nombres_paso = ["unidades de riesgo vigentes", "+ operaciones antes de junio en estado 2", "+ poliza con acuerdo", "+ version del acuerdo", "+ condiciones del acuerdo",
-                    "+ pago no mensual", "+ version de la poliza", "+ poliza"]
-    armado = ""
-    for nombre, cruce in zip(nombres_paso, cruces):
-        armado += cruce.replace("{E}", ESQUEMA)
-        preguntar("queda al menos una: " + nombre, "SELECT COUNT(*) FROM (SELECT 1 FROM " + ESQUEMA + "RISKUNITDCO RU " + armado +
-                  "WHERE RU.FINISHDATE >= DATE '2026-07-01' - INTERVAL '1' SECOND AND ROWNUM <= 1)", 1)
-
-if not total:
-    diagnosticar()
+print("MEDICION|universo|%.1f s|%d filas" % (time.time() - inicio, total), flush=True)
 nombres = {x.strip("'") for x in PRODUCTOS.split(",")}
-del_caso = universo.filter(universo["DESCRIPTION"].isNotNull()).rdd.filter(lambda f: f["DESCRIPTION"].strip() in nombres)
-lote = set(del_caso.map(lambda f: int(f["OPERATIONPK"])).distinct().takeOrdered(LOTE))
-filas = del_caso.filter(lambda f: int(f["OPERATIONPK"]) in lote).collect()
-print("MEDICION|lote de Satelites|%d operaciones|%d filas" % (len(lote), len(filas)), flush=True)
-if not filas:
-    print("MEDICION|DETENIDA|no hay vigentes de Satelites; no se mide ninguna tabla", flush=True); CONSULTAS = {}
-valores = {k: sorted({int(f[k]) for f in filas if f[k] is not None}) for k in LLAVES}
+por_operacion, por_producto = {}, {}
+for f in universo.collect():
+    nombre = (f["DESCRIPTION"] or "").strip()
+    if nombre in nombres:
+        por_operacion.setdefault(int(f["OPERATIONPK"]), []).append(f); por_producto.setdefault(nombre, set()).add(int(f["OPERATIONPK"]))
+operaciones = len(por_operacion); total_lotes = -(-operaciones // LOTE)
 
-def lista(m):
+def armar_lote(numero):
+    elegidas = []
+    for nombre, ids in sorted(por_producto.items()):
+        ids = sorted(ids); cupo = min(len(ids), max(MINIMO_POR_PRODUCTO, LOTE * len(ids) // operaciones))
+        salto = len(ids) / float(cupo); corrimiento = int(salto * numero / float(POR_TABLA))
+        propias = sorted({ids[min(len(ids) - 1, int(i * salto) + corrimiento)] for i in range(cupo)}); elegidas += propias
+        print("MEDICION|lote %d|%s|%d de %d operaciones" % (numero + 1, nombre, len(propias), len(ids)), flush=True)
+    filas = [f for operacion in elegidas for f in por_operacion[operacion]]
+    return {k: sorted({int(f[k]) for f in filas if f[k] is not None}) for k in LLAVES}
+
+def lista(valores, m):
     datos = valores[m.group(1)]
     partes = [datos[i:i + 1000] for i in range(0, len(datos), 1000)]
     return "(" + " OR ".join("%s IN (%s)" % (m.group(2), ",".join(map(str, p))) for p in partes) + ")" if partes else "1 = 0"
 
-p = jvm.java.util.Properties(); p.setProperty("user", c["user"]); p.setProperty("password", c["password"])
-jvm.java.lang.Class.forName("oracle.jdbc.OracleDriver")
-cn = jvm.java.sql.DriverManager.getConnection(url, p); cn.setReadOnly(True)
-comienzo, suma, malas = time.time(), 0.0, []
-for tabla, sql in CONSULTAS.items():
-    if time.time() - comienzo > LIMITE:
-        malas.append(tabla); print("MEDICION|%s|sin medir, se acabo el tiempo" % tabla, flush=True); continue
-    lotes = TOTAL_LOTES if set(k for k, _ in MARCA.findall(sql)) - {"PRODUCTID"} else 1
-    st = cn.createStatement(); st.setQueryTimeout(TOPE); t0 = time.time(); error = None; cuantas = None
+def consultar(sql, valores):
+    cn = None; t0 = time.time()
     try:
-        rs = st.executeQuery("SELECT COUNT(*) FROM (" + MARCA.sub(lista, sql.replace("{SCHEMA}.", ESQUEMA)) + ")"); rs.next(); cuantas = rs.getLong(1)
+        p = jvm.java.util.Properties(); p.setProperty("user", c["user"]); p.setProperty("password", c["password"])
+        cn = jvm.java.sql.DriverManager.getConnection(url, p); cn.setReadOnly(True)
+        st = cn.createStatement(); st.setQueryTimeout(TOPE); t0 = time.time()
+        rs = st.executeQuery("SELECT COUNT(*) FROM (" + MARCA.sub(lambda m: lista(valores, m), sql.replace("{SCHEMA}.", ESQUEMA)) + ")"); rs.next()
+        return time.time() - t0, rs.getLong(1), None
     except Exception as e:
-        error = limpiar(e); malas.append(tabla)
+        return time.time() - t0, 0, limpiar(e)
     finally:
-        try: st.close()
+        try: cn.close()
         except Exception: pass
-    tardo = time.time() - t0; suma += tardo * lotes
-    print("MEDICION|%s|%.1f s|%s filas|%d lotes|%s" % (tabla, tardo, cuantas, lotes, error or "bien"), flush=True)
-cn.close()
-print("MEDICION|RESUMEN|%d tablas|%d con problema %s|consultas de vigentes de Satelites: %.0f min en serie, %.0f min con %d conexiones" % (
-    len(CONSULTAS), len(malas), malas, suma / 60, suma / 60 / SESIONES, SESIONES), flush=True)
+
+def medir(tabla):
+    sql = CONSULTAS[tabla]; llaves = {k for k, _ in MARCA.findall(sql)}
+    lotes = total_lotes if llaves - {"PRODUCTID"} else 1
+    if time.time() - comienzo > LIMITE:
+        print("MEDICION|%s|sin medir, se acabo el tiempo" % tabla, flush=True); return tabla, 0.0, True
+    usados = VALORES[:min(POR_TABLA, lotes)]
+    with ThreadPoolExecutor(len(usados)) as grupo:
+        salidas = list(grupo.map(lambda v: consultar(sql, v), usados))
+    tiempos = [s[0] for s in salidas]; errores = sorted({s[2] for s in salidas if s[2]})
+    minutos = sum(tiempos) / len(tiempos) * lotes / min(POR_TABLA, lotes) / 60
+    print("MEDICION|%s|%s s por lote|%s filas|%d lotes|%.1f min estimados|%s" % (
+        tabla, "/".join("%.1f" % t for t in tiempos), "/".join(str(s[1]) for s in salidas), lotes, minutos, "; ".join(errores) or "bien"), flush=True)
+    return tabla, minutos, bool(errores)
+
+if not operaciones:
+    print("MEDICION|DETENIDA|no hay vigentes de Satelites; no se mide ninguna tabla", flush=True); FASES = []
+jvm.java.lang.Class.forName("oracle.jdbc.OracleDriver")
+VALORES = [armar_lote(n) for n in range(POR_TABLA)] if operaciones else []
+comienzo, suma, medidas, malas = time.time(), 0.0, 0, []
+for fase, tablas in FASES:
+    with ThreadPoolExecutor(TABLAS_A_LA_VEZ) as grupo:
+        resultados = list(grupo.map(medir, tablas))
+    turnos = [0.0] * TABLAS_A_LA_VEZ
+    for tabla, minutos, mala in resultados:
+        turnos[turnos.index(min(turnos))] += minutos; medidas += 1
+        if mala: malas.append(tabla)
+    suma += max(turnos)
+    print("MEDICION|FASE %s|%d tablas|%.0f min estimados" % (fase, len(tablas), max(turnos)), flush=True)
+print("MEDICION|RESUMEN|%d tablas|%d con problema %s|vigentes de Satelites: %d h %02d min con %d tablas a la vez y %d conexiones por tabla, sin contar el traslado de los datos" % (
+    medidas, len(malas), malas, int(round(suma)) // 60, int(round(suma)) % 60, TABLAS_A_LA_VEZ, POR_TABLA), flush=True)
 """)
 EOF
-  echo "== Tiempo de las consultas de vigentes de Satelites con un lote (solo lectura)"
+  echo "== Tiempo de las consultas de vigentes de Satelites con lotes de todos los productos (solo lectura)"
   SID="medir-vigentes-$(date +%s)"
   aws glue create-session --id "$SID" --role "$ROLE" --glue-version "$GV" --worker-type G.1X --number-of-workers 2 \
     --idle-timeout 30 --command Name=glueetl,PythonVersion=3 --connections Connections="$RED" \
