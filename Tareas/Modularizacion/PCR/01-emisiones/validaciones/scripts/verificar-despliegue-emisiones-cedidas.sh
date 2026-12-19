@@ -4,12 +4,14 @@
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> flujo              -> flujo: despues de ejecutar Emisiones y Cedidas (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> todo [60]          -> los tres
+#   bash verificar-despliegue-emisiones-cedidas.sh dev completar <paso>        -> termina la ultima ejecucion fallida de Emisiones sin repetir
+#       la extraccion. Pasos, en orden: estado (solo lectura), remediacion, silver, crawler, gold. Es el unico modo que LANZA jobs
 # Se ejecuta en CloudShell de la cuenta del ambiente. En QA lo ejecuta DevOps.
 # verificar: IaC desplegada (jobs, paquetes, argumentos, Step Functions, lambdas, crawlers, permisos), configuracion
 #   en S3 y en cnf-mallas, configuradora, y que las rutas y el contrato entre componentes encajen.
 # flujo: ultimas ejecuciones de las Step Functions y de los jobs, contrato de Emisiones que lee Cedidas,
 #   READY de reutilizables, Bronce, remediacion, Silver y Gold con datos del periodo.
-# No escribe nada en S3, DynamoDB ni Oracle. No imprime cuentas, URL firmadas, claves ni correos.
+# Los demas modos no escriben nada en S3, DynamoDB ni Oracle. No imprime cuentas, URL firmadas, claves ni correos.
 # Salida: verificar-despliegue-<ambiente>-<modo>-<fecha>.txt -> guardarla en ../salidas/
 set -uo pipefail
 export AWS_PAGER=""
@@ -20,11 +22,19 @@ MODO="${2:-verificar}"
 TOPE="${3:-60}"
 case "$AMBIENTE" in
   dev|qa) ;;
-  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | flujo | querytimeout [tope] | todo [tope]]"; exit 1 ;;
+  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | flujo | querytimeout [tope] | todo [tope] | completar <paso>]"; exit 1 ;;
 esac
 case "$MODO" in
   verificar|flujo|querytimeout|todo) ;;
-  *) echo "modo desconocido: $MODO (verificar | flujo | querytimeout [tope] | todo [tope])"; exit 1 ;;
+  completar)
+    [ "$AMBIENTE" = "dev" ] || { echo "completar solo se usa en dev"; exit 1; }
+    PASO="${3:-}"
+    TOPE=60
+    case "$PASO" in
+      estado|remediacion|silver|crawler|gold) ;;
+      *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh dev completar <estado | remediacion | silver | crawler | gold>"; exit 1 ;;
+    esac ;;
+  *) echo "modo desconocido: $MODO (verificar | flujo | querytimeout [tope] | todo [tope] | completar <paso>)"; exit 1 ;;
 esac
 [[ "$TOPE" =~ ^[0-9]+$ ]] && [ "$TOPE" -ge 30 ] || { echo "El tope debe ser un entero de 30 segundos o mas"; exit 1; }
 if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
@@ -269,6 +279,7 @@ def verificar():
             print(f"    paquete {uri} | subido {cabecera['LastModified']} | {sorted({n.split('/')[0] for n in nombres if '/' in n})}")
             resultado(f"{paquete}/" in "\n".join(nombres), f"{job}: el paquete trae {paquete}")
             resultado(MARCA_COMUN in codigo, f"{job}: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido")
+            resultado(not re.search(r"OPTIONAL_JOB_ARGS = \([^)]*JOB_RUN_ID", codigo), f"{job}: no pide JOB_RUN_ID, que Glue reserva")
             for marca in marcas:
                 resultado(marca in codigo, f"{job}: el paquete trae '{marca}'")
 
@@ -664,6 +675,149 @@ for texto in avisos:
 EOF
 }
 
+completar_py() {
+python3 - "$1" <<'EOF'
+import io
+import json
+import re
+import sys
+import zipfile
+from urllib.parse import urlparse
+
+import boto3
+
+REGION = "us-east-1"
+MALLA = "niif-dev-emisiones"
+CRAWLER = "niif-dev-crawler-silver"
+PARAMETROS = "--RUTA_PARAMETROS_EXTRACCION"
+ID = "--EJECUCION_ID"
+ETAPAS = {"remediacion": "Remediacion_", "silver": "PreparacionSilver_", "gold": "GoldSCD_"}
+PREVIA = {"silver": "remediacion", "gold": "silver"}
+ACTIVOS = {"STARTING", "RUNNING", "STOPPING", "WAITING"}
+
+glue, s3, sfn = (boto3.client(n, region_name=REGION) for n in ("glue", "s3", "stepfunctions"))
+
+
+def leer(uri):
+    p = urlparse(uri)
+    return s3.get_object(Bucket=p.netloc, Key=p.path.lstrip("/"))["Body"].read()
+
+
+def maquina():
+    for pagina in sfn.get_paginator("list_state_machines").paginate():
+        for m in pagina["stateMachines"]:
+            if m["name"] == MALLA:
+                return m["stateMachineArn"]
+    sys.exit(f"No existe {MALLA}")
+
+
+def ultima_ejecucion(arn):
+    ejecuciones = sfn.list_executions(stateMachineArn=arn, maxResults=1)["executions"]
+    if not ejecuciones:
+        sys.exit("La malla de Emisiones no tiene ejecuciones.")
+    nombre = ejecuciones[0]["name"]
+    marca = re.search(r"-(\d{8})T(\d{6})Z$", nombre)
+    if not marca:
+        sys.exit(f"{nombre}: el nombre no trae la marca de tiempo del lote.")
+    return nombre, int(marca.group(1) + marca.group(2)), ejecuciones[0]["status"]
+
+
+def tareas(definicion):
+    encontradas = {}
+
+    def recorrer(estados):
+        for nombre, estado in estados.items():
+            for etapa, prefijo in ETAPAS.items():
+                if nombre.startswith(prefijo):
+                    argumentos = {k: v for k, v in estado["Parameters"]["Arguments"].items() if not k.endswith(".$")}
+                    argumentos[ID] = EJECUCION
+                    encontradas.setdefault(etapa, {})[nombre[len(prefijo):]] = (
+                        estado["Parameters"]["JobName"], argumentos)
+            for rama in estado.get("Branches", []):
+                recorrer(rama["States"])
+
+    recorrer(definicion["States"])
+    return encontradas
+
+
+def ultima(job, argumentos):
+    for r in glue.get_job_runs(JobName=job, MaxResults=100)["JobRuns"]:
+        usados = r.get("Arguments", {})
+        if usados.get(ID) == EJECUCION and usados.get(PARAMETROS) == argumentos[PARAMETROS]:
+            return r
+    return None
+
+
+def estado_de(job, argumentos):
+    r = ultima(job, argumentos)
+    return r["JobRunState"] if r else "SIN EJECUTAR"
+
+
+def mostrar(todas):
+    for etapa in ETAPAS:
+        for caso, (job, argumentos) in todas[etapa].items():
+            r = ultima(job, argumentos)
+            detalle = f"{r['JobRunState']} | {r.get('ExecutionTime', 0)} s | {str(r.get('ErrorMessage') or '')[:250]}" \
+                if r else "SIN EJECUTAR"
+            print(f"{etapa:12} {caso:10} {detalle}")
+    print("crawler silver:", glue.get_crawler(Name=CRAWLER)["Crawler"]["State"])
+
+
+def revisar(etapa, todas):
+    if ESTADO not in {"FAILED", "ABORTED", "TIMED_OUT"}:
+        sys.exit(f"La ultima ejecucion de Emisiones esta en {ESTADO}; no se lanza nada.")
+    for caso, (job, argumentos) in todas[etapa].items():
+        lote = int(json.loads(leer(argumentos[PARAMETROS]))["lote_cargue_id"])
+        if lote != LOTE:
+            sys.exit(f"{caso}: el lote publicado es {lote}, no {LOTE}; no se lanza nada.")
+        if etapa in PREVIA:
+            previo = estado_de(*todas[PREVIA[etapa]][caso])
+            if previo != "SUCCEEDED":
+                sys.exit(f"{caso}: {PREVIA[etapa]} esta en {previo}; no se lanza nada.")
+        if etapa == "silver":
+            rutas = glue.get_job(JobName=job)["Job"]["DefaultArguments"].get("--extra-py-files", "").split(",")
+            codigo = ""
+            for ruta in filter(None, (r.strip() for r in rutas)):
+                with zipfile.ZipFile(io.BytesIO(leer(ruta))) as z:
+                    codigo += "".join(z.read(n).decode() for n in z.namelist()
+                                      if n.endswith("emissions_silver/config/settings.py"))
+            if not codigo:
+                sys.exit(f"{job}: no se encontro el codigo del Silver en el paquete; no se lanza nada.")
+            if "ARG_JOB_RUN_ID" in codigo:
+                sys.exit(f"{job}: el paquete publicado todavia no trae el arreglo; no se lanza nada.")
+
+
+def lanzar(etapa, todas):
+    revisar(etapa, todas)
+    if etapa == "gold" and glue.get_crawler(Name=CRAWLER)["Crawler"]["State"] != "READY":
+        sys.exit("El crawler de Silver no ha terminado; no se lanza nada.")
+    for caso, (job, argumentos) in todas[etapa].items():
+        estado = estado_de(job, argumentos)
+        if estado == "SUCCEEDED" or estado in ACTIVOS:
+            print(f"{etapa} {caso}: {estado}, no se repite")
+            continue
+        glue.start_job_run(JobName=job, Arguments=argumentos)
+        print(f"{etapa} {caso}: lanzado ({job})")
+
+
+ARN = maquina()
+EJECUCION, LOTE, ESTADO = ultima_ejecucion(ARN)
+accion = sys.argv[1]
+todas = tareas(json.loads(sfn.describe_state_machine(stateMachineArn=ARN)["definition"]))
+print(f"Ultima ejecucion: {EJECUCION} | {ESTADO} | lote {LOTE}")
+if accion == "estado":
+    mostrar(todas)
+elif accion == "crawler":
+    for caso, tarea in todas["silver"].items():
+        if estado_de(*tarea) != "SUCCEEDED":
+            sys.exit(f"{caso}: Silver no ha terminado bien; no se lanza el crawler.")
+    glue.start_crawler(Name=CRAWLER)
+    print("crawler silver: lanzado")
+else:
+    lanzar(accion, todas)
+EOF
+}
+
 querytimeout() {
   local JOB="niif-$AMBIENTE-extraccion-estandar-emisiones" ESPERA_MAXIMA_MIN=60
   local ROLE CONN GV ST LIMITE
@@ -781,6 +935,7 @@ case "$MODO" in
   verificar) verificar_py despliegue ;;
   flujo) verificar_py flujo ;;
   querytimeout) querytimeout ;;
+  completar) completar_py "$PASO" ;;
   todo) verificar_py despliegue; echo; verificar_py flujo; echo; querytimeout ;;
 esac
 echo "Salida guardada en $OUT"

@@ -1,7 +1,7 @@
 ---
 tipo: contexto
 estado: vigente
-actualizado: 2026-12-16
+actualizado: 2026-12-19
 ---
 # Repo `alfa-repos`: dónde vive ahora el código
 
@@ -11,6 +11,12 @@ Este PC no ve la red de Alfa y el PC corporativo no ve este. Se pasan los cambio
 - `C:\Users\rdpuser\Git\alfa-repos` es el **único** lugar de los repos. Por tipo: `glue\`, `lambdas\`, `s3\`, `iac\`; dentro, una carpeta por repo (ejemplo: `glue\data-datalake-niif-pcr-emisiones-glue-job`). Es un solo Git: la rama activa aplica a todas las carpetas.
 - Permitido: editar archivos y crear ramas. Prohibido: crear repos nuevos o carpetas de repo, clones y copias de trabajo (`git worktree`). Antecedente: el 2026-12-01 se creó `C:\Users\rdpuser\Git\alfa-repos-emisiones-tiempos` (worktree de `feature/pcr-emisiones-tiempos`, con `9a761ec` y la sección 15 del README sin commit) sin preguntar; se retiró el 2026-12-02 y todo quedó en `alfa-repos`.
 - Commits siempre sin coautor.
+
+## Rama única de PCR (decisión del usuario, 2026-12-19)
+- Todo cambio de cualquier repo de PCR (Emisiones, Cedidas, jobs estándar, configuradora, `cfg` y Step Functions) va en **`feature/pcr-optimizacion`**. No se abren más ramas por malla ni por fase.
+- Sale de `main` `fd97260` y une `feature/pcr-emisiones-optimizacion`, `feature/silver-emisiones-modular`, `feature/pcr-cedidas-modular` y `feature/stepfunctions-emisiones-cedidas` (unión completa en `506ac0a`, idéntica repo por repo). Esas cuatro quedan como historial; no reciben commits.
+- Para enviar solo lo nuevo: `-Desde 506ac0a` la primera vez.
+- `niif_glue_common` de `emisiones-vida` sigue en el árbol `8d6861a`; los otros 4 repos, en `8b18723` (con el vigilante).
 
 ## Cómo viaja
 - **Corporativo → aquí:** `scripts\exportar.ps1` copia la foto de `quality` (si no existe, `main`; si está vacía, `develop`) de cada repo de Alfa a `lambdas\`, `glue\`, `s3\`, `iac\`, y anota el commit en `VERSIONES.md`. La clave SSH se pide una vez (ssh-agent).

@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-18
+actualizado: 2026-12-19
 ---
 # Pendientes
 
@@ -118,6 +118,12 @@ Objetivo de la sesión: confirmar que cada tema esté en el backlog, no resolver
 - [x] Verificación de DEV (2026-12-16 19:56 UTC, `verificar-despliegue-emisiones-dev.sh`, hoy `verificar-despliegue-emisiones-cedidas.sh dev`, solo lectura): OK los 5 jobs con el código nuevo, cfg (Silver, IVA fase 8, resumen sin decimales, 55059), `cnf-mallas` fase 8, configuradora con `received_execution_id`, `--EJECUCION_ID` en todas las tareas, X-Ray y `PutMetricData` con `StringLike` `NIIF17/*` en los 3 roles (DevOps ya lo aplicó).
 - [ ] **El pipeline no publica `modulos.zip`** (solo sube `src/jobs/*.py`). Se subieron a mano en DEV el 2026-12-16 19:55 UTC: `glue-resources/pcr-emisiones/modulos.zip` (69522 bytes, `6171181`) y `glue-resources/emisiones-vida/modulos.zip` (61790 bytes, `65ad6b5`); copias en `Tareas/Modularizacion/PCR/01-emisiones/modulos-*.zip`. Pedido a DevOps (Caro) que el pipeline los arme. Un despliegue con `sync --delete` puede borrarlos: verificar antes de cada prueba.
 - [ ] **Prueba completa de Emisiones en DEV, bloqueada** hasta que DevOps ponga `--RUTA_CONFIG_SILVER` en las 3 tareas `PreparacionSilver_*` (el Silver lo exige: `emissions_silver/config/settings.py:7`; sin él falla tras unas 2 h de extracción). Pedir en el mismo despliegue `"idEjecucion.$": "$$.Execution.Name"` en `ConfigurarEmisiones` (sin él, ID del dato distinto al de los logs) y los logs de la Step Function (hoy OFF; no bloquea).
+- [ ] **Primera ejecución completa de Emisiones con el código nuevo en DEV (2026-12-18 21:26 UTC, `EMISIONES-202606-20261218T212607Z`, lote `20261218212607`, periodo 202606, 9 sesiones):** extracción `SUCCEEDED` en 117 min (321 el 24 nov, 128,8 el 30 nov); validación técnica de los 3 casos `SUCCEEDED` en menos de 2 min; remediación de un caso `SUCCEEDED` y dos `STOPPED`; `niif-dev-silver-satelites` **`FAILED` a los 31 s**: `argument --JOB_RUN_ID: conflicting option string`. Gold no empezó.
+  - **Causa (código):** `emissions_silver/config/settings.py:8` pide `JOB_RUN_ID` en `OPTIONAL_JOB_ARGS`; Glue lo reserva. Es el mismo error corregido en la extracción el 2026-11-26 ([[modularizacion-extraccion]]). Afecta a los 3 Silver de Emisiones. Extracción, validación, remediación, SCD y los jobs de Cedidas no lo piden. La prueba `test_adaptadores_silver.py:76` exigía el valor equivocado y el doble de `getResolvedOptions` no imita las opciones reservadas.
+  - **No relanzar la malla con `loteCargueId` fijo para ahorrar la extracción:** las tablas salen con `datos_nuevos=false` (`results.py`, `reused_result`) y la remediación las omite (`availability.py`, `must_make_available`); el Silver base de los dos casos detenidos quedaría incompleto.
+  - `stts_role` está completa (8 filas): los 3 `parametros_extraccion.json` salen `SUCCESS COMPLETA` (25, 51 y 61 tablas); solo faltó su línea de cierre en el log.
+  - [x] Arreglo (2026-12-19): `c064237` en `feature/pcr-optimizacion`, sin push. El doble de `getResolvedOptions` de las pruebas ya imita los argumentos reservados y reprodujo el error. 336 pruebas bien.
+  - [ ] Desplegar el arreglo (solo `data-datalake-emisiones-vida-glue-job`) y completar la malla con los datos ya extraídos: `verificar-despliegue-emisiones-cedidas.sh dev completar <paso>` (`estado`, `remediacion`, `silver`, `crawler`, `gold`; no repite lo terminado y se niega si falta el arreglo o cambió el lote). Después, una ejecución completa de la malla.
 - [ ] Para lanzar: volver a ejecutar el script de verificación; luego reprogramar `PROGRAMACION#EMISIONES` (hoy `scheduleEstado=PROGRAMADO`, `at(2026-12-09T17:45:00)` vencido, periodo `202606`, 3 casos activos, sin ID fijo) con `scheduleEstado=PENDIENTE` y fecha nueva. Medir: tiempo frente a 321 min (meta 90) en `tiempos/registro-tiempos.csv`, IVA de Generales 420.723,26, correo sin decimales, un solo `ejecucion_id` y el ajuste de Accidentes Personales y Vida de Protección Financiera.
 - PRD: `conf_manager/parameters.tf:11` ya apunta `EMISIONES` a `configuration-general` en `quality` (`faa015d`); despliegue en PRD sin validar.
 
