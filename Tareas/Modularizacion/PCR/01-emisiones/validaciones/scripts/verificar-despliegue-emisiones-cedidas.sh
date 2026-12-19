@@ -6,6 +6,7 @@
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
 #   bash verificar-despliegue-emisiones-cedidas.sh dev vigentes                -> tiempo de cada consulta de vigentes de Satelites con un solo lote
 #       (sesion de Glue, Oracle solo lectura; necesita cnf-mallas-dev/filas en la carpeta actual)
+#   bash verificar-despliegue-emisiones-cedidas.sh dev vigentes insuranceobjectdco -> compara su consulta actual con la propuesta: tiempo y filas
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> todo [60]          -> los tres
 #   bash verificar-despliegue-emisiones-cedidas.sh dev completar <paso>        -> termina la ultima ejecucion fallida de Emisiones sin repetir
 #       la extraccion. Pasos, en orden: estado (solo lectura), remediacion, silver, crawler, gold. Es el unico modo que LANZA jobs
@@ -25,11 +26,17 @@ MODO="${2:-verificar}"
 TOPE="${3:-60}"
 case "$AMBIENTE" in
   dev|qa) ;;
-  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso>]"; exit 1 ;;
+  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | estado | flujo | querytimeout [tope] | vigentes [insuranceobjectdco] | todo [tope] | completar <paso>]"; exit 1 ;;
 esac
 case "$MODO" in
   verificar|estado|flujo|querytimeout|todo) ;;
   vigentes)
+    COMPARAR="${3:-}"
+    TOPE=60
+    case "$COMPARAR" in
+      ""|insuranceobjectdco) ;;
+      *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh dev vigentes [insuranceobjectdco]"; exit 1 ;;
+    esac
     FILA="$PWD/cnf-mallas-dev/filas/32-satelites-extraccion.json"
     [ "$AMBIENTE" = "dev" ] || { echo "vigentes solo se usa en dev"; exit 1; }
     grep -q consultas_vigentes "$FILA" 2>/dev/null || { echo "Falta la version nueva de $FILA"; exit 1; } ;;
@@ -41,7 +48,7 @@ case "$MODO" in
       estado|remediacion|silver|crawler|gold) ;;
       *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh dev completar <estado | remediacion | silver | crawler | gold>"; exit 1 ;;
     esac ;;
-  *) echo "modo desconocido: $MODO (verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso>)"; exit 1 ;;
+  *) echo "modo desconocido: $MODO (verificar | estado | flujo | querytimeout [tope] | vigentes [insuranceobjectdco] | todo [tope] | completar <paso>)"; exit 1 ;;
 esac
 [[ "$TOPE" =~ ^[0-9]+$ ]] && [ "$TOPE" -ge 30 ] || { echo "El tope debe ser un entero de 30 segundos o mas"; exit 1; }
 if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
@@ -1152,10 +1159,16 @@ vigentes() {
   [[ "$CONN" == *connection* ]] || { echo "  FALTA  no se pudo leer la conexion de Oracle en cnf-mallas"; return; }
   echo "Conexion de Oracle (la misma de la extraccion): $CONN"
   GV=$(aws glue get-job --job-name "$JOB" --query 'Job.GlueVersion' --output text)
-  python3 - "$FILA" "$CONN" > "$DIR/vigentes.py" <<'EOF'
+  python3 - "$FILA" "$CONN" "$COMPARAR" > "$DIR/vigentes.py" <<'EOF'
 import json, sys
 control = json.load(open(sys.argv[1], encoding="utf-8"))["asignar"]["controlExtraccion"]
 print("CONEXION =", repr(sys.argv[2]))
+print("COMPARAR =", repr(sys.argv[3]))
+print("PROPUESTA =", repr(
+    "SELECT T.* FROM {SCHEMA}.INSURANCEOBJECTDCO T WHERE T.ROWID IN (SELECT X.FILA FROM (SELECT I.ROWID FILA, I.STATUS, I.AGREGATEDOBJECTID, "
+    "MIN(I.AGREGATEDOBJECTID) OVER (PARTITION BY I.OPERATIONPK, I.AGREGATEDPARENTID) MENOR FROM {SCHEMA}.INSURANCEOBJECTDCO I "
+    "WHERE {VIGENTES:OPERATIONPK:I.OPERATIONPK} AND EXISTS (SELECT 1 FROM {SCHEMA}.RISKUNITDCO R WHERE R.OPERATIONPK = I.OPERATIONPK "
+    "AND R.AGREGATEDOBJECTID = I.AGREGATEDPARENTID)) X WHERE X.AGREGATEDOBJECTID = X.MENOR AND X.STATUS = 1)"))
 print("UNIVERSO =", repr(control["universo_vigente"]["consulta_sql"]))
 consultas = control["consultas_vigentes"]
 print("CONSULTAS =", repr(consultas))
@@ -1216,14 +1229,14 @@ def lista(valores, m):
     partes = [datos[i:i + 1000] for i in range(0, len(datos), 1000)]
     return "(" + " OR ".join("%s IN (%s)" % (m.group(2), ",".join(map(str, p))) for p in partes) + ")" if partes else "1 = 0"
 
-def consultar(sql, valores):
+def consultar(sql, valores, resumen="COUNT(*)"):
     cn = None; t0 = time.time()
     try:
         p = jvm.java.util.Properties(); p.setProperty("user", c["user"]); p.setProperty("password", c["password"])
         cn = jvm.java.sql.DriverManager.getConnection(url, p); cn.setReadOnly(True)
         st = cn.createStatement(); st.setQueryTimeout(TOPE); t0 = time.time()
-        rs = st.executeQuery("SELECT COUNT(*) FROM (" + MARCA.sub(lambda m: lista(valores, m), sql.replace("{SCHEMA}.", ESQUEMA)) + ")"); rs.next()
-        return time.time() - t0, rs.getLong(1), None
+        rs = st.executeQuery("SELECT " + resumen + " FROM (" + MARCA.sub(lambda m: lista(valores, m), sql.replace("{SCHEMA}.", ESQUEMA)) + ")"); rs.next()
+        return time.time() - t0, rs.getString(1), None
     except Exception as e:
         return time.time() - t0, 0, limpiar(e)
     finally:
@@ -1244,10 +1257,37 @@ def medir(tabla):
         tabla, "/".join("%.1f" % t for t in tiempos), "/".join(str(s[1]) for s in salidas), lotes, minutos, "; ".join(errores) or "bien"), flush=True)
     return tabla, minutos, bool(errores)
 
+def comparar():
+    huella = ("COUNT(*) || ' filas, huella ' || SUM(ORA_HASH(OPERATIONPK || '-' || AGREGATEDPARENTID || '-' || AGREGATEDOBJECTID || '-' || DCOID || '-' || STATUS))")
+    versiones = {"actual": CONSULTAS[COMPARAR], "nueva": PROPUESTA}; datos, tiempos, fallas = {}, {}, 0
+    def anotar(forma, version, lote, salida):
+        datos.setdefault(lote, set()).add(salida[1] if not salida[2] else salida[2]); tiempos.setdefault((forma, version), []).append(salida[0])
+        print("MEDICION|%s|%s|%s|lote %d|%.1f s|%s" % (COMPARAR, forma, version, lote + 1, salida[0], salida[2] or salida[1]), flush=True)
+        return bool(salida[2])
+    for lote, valores in enumerate(VALORES):
+        for version in (("actual", "nueva", "nueva", "actual") if lote % 2 == 0 else ("nueva", "actual", "actual", "nueva")):
+            fallas += anotar("una a la vez", version, lote, consultar(versiones[version], valores, huella))
+    reloj = {}
+    for version in ("actual", "nueva"):
+        inicio = time.time()
+        with ThreadPoolExecutor(len(VALORES)) as grupo:
+            salidas = list(grupo.map(lambda v: consultar(versiones[version], v, huella), VALORES))
+        reloj[version] = time.time() - inicio
+        for lote, salida in enumerate(salidas):
+            fallas += anotar("%d a la vez" % len(VALORES), version, lote, salida)
+    for version in ("actual", "nueva"):
+        solas = tiempos[("una a la vez", version)]
+        print("MEDICION|RESUMEN|%s|%s|%.1f s por lote una a la vez|%.1f s los %d lotes juntos|%.0f min estimados para %d lotes" % (
+            COMPARAR, version, sum(solas) / len(solas), reloj[version], len(VALORES), reloj[version] * total_lotes / len(VALORES) / 60, total_lotes), flush=True)
+    iguales = not fallas and all(len(d) == 1 for d in datos.values())
+    print("MEDICION|RESUMEN|%s|%s" % (COMPARAR, "MISMAS FILAS en los %d lotes" % len(datos) if iguales else "REVISAR: filas distintas o consultas con error"), flush=True)
+
 if not operaciones:
     print("MEDICION|DETENIDA|no hay vigentes de Satelites; no se mide ninguna tabla", flush=True); FASES = []
 jvm.java.lang.Class.forName("oracle.jdbc.OracleDriver")
 VALORES = [armar_lote(n) for n in range(POR_TABLA)] if operaciones else []
+if COMPARAR and operaciones:
+    comparar(); FASES = []
 comienzo, suma, medidas, malas = time.time(), 0.0, 0, []
 for fase, tablas in FASES:
     with ThreadPoolExecutor(TABLAS_A_LA_VEZ) as grupo:
@@ -1258,8 +1298,9 @@ for fase, tablas in FASES:
         if mala: malas.append(tabla)
     suma += max(turnos)
     print("MEDICION|FASE %s|%d tablas|%.0f min estimados" % (fase, len(tablas), max(turnos)), flush=True)
-print("MEDICION|RESUMEN|%d tablas|%d con problema %s|vigentes de Satelites: %d h %02d min con %d tablas a la vez y %d conexiones por tabla, sin contar el traslado de los datos" % (
-    medidas, len(malas), malas, int(round(suma)) // 60, int(round(suma)) % 60, TABLAS_A_LA_VEZ, POR_TABLA), flush=True)
+if not COMPARAR:
+    print("MEDICION|RESUMEN|%d tablas|%d con problema %s|vigentes de Satelites: %d h %02d min con %d tablas a la vez y %d conexiones por tabla, sin contar el traslado de los datos" % (
+        medidas, len(malas), malas, int(round(suma)) // 60, int(round(suma)) % 60, TABLAS_A_LA_VEZ, POR_TABLA), flush=True)
 """)
 EOF
   echo "== Tiempo de las consultas de vigentes de Satelites con lotes de todos los productos (solo lectura)"
