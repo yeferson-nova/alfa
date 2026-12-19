@@ -4,6 +4,8 @@
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> flujo              -> flujo: despues de ejecutar Emisiones y Cedidas (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> estado             -> estado: como van las ultimas ejecuciones de Emisiones y Cedidas (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
+#   bash verificar-despliegue-emisiones-cedidas.sh dev vigentes                -> tiempo de cada consulta de vigentes de Satelites con un solo lote
+#       (sesion de Glue, Oracle solo lectura; necesita cnf-mallas-dev/filas/32-satelites-extraccion.json en la carpeta actual)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> todo [60]          -> los tres
 #   bash verificar-despliegue-emisiones-cedidas.sh dev completar <paso>        -> termina la ultima ejecucion fallida de Emisiones sin repetir
 #       la extraccion. Pasos, en orden: estado (solo lectura), remediacion, silver, crawler, gold. Es el unico modo que LANZA jobs
@@ -23,10 +25,14 @@ MODO="${2:-verificar}"
 TOPE="${3:-60}"
 case "$AMBIENTE" in
   dev|qa) ;;
-  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | estado | flujo | querytimeout [tope] | todo [tope] | completar <paso>]"; exit 1 ;;
+  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso>]"; exit 1 ;;
 esac
 case "$MODO" in
   verificar|estado|flujo|querytimeout|todo) ;;
+  vigentes)
+    FILA="$PWD/cnf-mallas-dev/filas/32-satelites-extraccion.json"
+    [ "$AMBIENTE" = "dev" ] || { echo "vigentes solo se usa en dev"; exit 1; }
+    grep -q consultas_vigentes "$FILA" 2>/dev/null || { echo "Falta la version nueva de $FILA"; exit 1; } ;;
   completar)
     [ "$AMBIENTE" = "dev" ] || { echo "completar solo se usa en dev"; exit 1; }
     PASO="${3:-}"
@@ -35,7 +41,7 @@ case "$MODO" in
       estado|remediacion|silver|crawler|gold) ;;
       *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh dev completar <estado | remediacion | silver | crawler | gold>"; exit 1 ;;
     esac ;;
-  *) echo "modo desconocido: $MODO (verificar | estado | flujo | querytimeout [tope] | todo [tope] | completar <paso>)"; exit 1 ;;
+  *) echo "modo desconocido: $MODO (verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso>)"; exit 1 ;;
 esac
 [[ "$TOPE" =~ ^[0-9]+$ ]] && [ "$TOPE" -ge 30 ] || { echo "El tope debe ser un entero de 30 segundos o mas"; exit 1; }
 if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
@@ -70,7 +76,7 @@ SILVER_COMO_M1 = ["tipo_asegurado_principal", "conceptos_admitidos", "MISSING_IN
 VENTANA_SILVER_VIEJA = "def _within_window"
 HUELLA_VIEJA = "hashlib.sha1("
 JOBS = [
-    ("EMISIONES", f"niif-{ENV}-extraccion-estandar-emisiones", "emissions_extraction", ["EJECUCION_ID_RESUELTO", "KEY_PROBE_IDLE_SECONDS", "NIIF17/Extraccion", "UNIVERSO_VIGENTE_CARGADO", "VIGENTES_AGREGADAS"]),
+    ("EMISIONES", f"niif-{ENV}-extraccion-estandar-emisiones", "emissions_extraction", ["EJECUCION_ID_RESUELTO", "KEY_PROBE_IDLE_SECONDS", "NIIF17/Extraccion", "UNIVERSO_VIGENTE_CARGADO", "VIGENTES_AGREGADAS", "def key_statements", "ADVERTENCIA_EXTRACCION_DETENIDA"]),
     ("EMISIONES y CEDIDAS", f"niif-{ENV}-val-tecnica-emisiones", "emissions_validation", ["EJECUCION_ID_RESUELTO", "NIIF17/ValidacionTecnica"]),
     ("EMISIONES", f"niif-{ENV}-silver-vida", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
     ("EMISIONES", f"niif-{ENV}-silver-generales", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
@@ -265,6 +271,9 @@ def revisar_universo_vigente(cnf):
         resultado(bloque.get("habilitado") is True and bool(bloque.get("consulta_sql")),
                   f"cnf-mallas MALLA#{malla}/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)")
         bloques.append(json.dumps(bloque, sort_keys=True))
+    satelites = (cnf.get_item(Key={"PK": "MALLA#SATELITES", "SK": "EXTRACCION"}).get("Item") or {}).get("controlExtraccion") or {}
+    resultado(len(satelites.get("consultas_vigentes") or {}) >= 50,
+              "cnf-mallas MALLA#SATELITES/EXTRACCION: consultas_vigentes por llave (se carga despues de desplegar el job)")
     resultado(len(set(bloques)) == 1, "cnf-mallas: universo_vigente igual en los 3 casos (si difiere, la extraccion se detiene)")
 
 
@@ -1126,12 +1135,101 @@ PY
   aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.Output.[Data.TextPlain,ErrorValue]' --output text
 }
 
+vigentes() {
+  local JOB="niif-$AMBIENTE-extraccion-estandar-emisiones" ROLE CONN GV ST LIMITE
+  ROLE=$(aws glue get-job --job-name "$JOB" --query 'Job.Role' --output text)
+  CONN=$(aws glue get-job --job-name "$JOB" --query 'Job.Connections.Connections[0]' --output text)
+  GV=$(aws glue get-job --job-name "$JOB" --query 'Job.GlueVersion' --output text)
+  python3 - "$FILA" "$CONN" > "$DIR/vigentes.py" <<'EOF'
+import json, sys
+control = json.load(open(sys.argv[1], encoding="utf-8"))["asignar"]["controlExtraccion"]
+print("CONEXION =", repr(sys.argv[2]))
+print("UNIVERSO =", repr(control["universo_vigente"]["consulta_sql"]))
+print("CONSULTAS =", repr(control["consultas_vigentes"]))
+print(r"""
+import re, time
+from pyspark.context import SparkContext
+from pyspark.sql import SparkSession
+from awsglue.context import GlueContext
+sc = SparkContext.getOrCreate(); gc = GlueContext(sc); jvm = sc._jvm
+spark = SparkSession.builder.getOrCreate()
+c = gc.extract_jdbc_conf(CONEXION); url = c.get("fullUrl") or c["url"]
+ESQUEMA, LOTE, TOPE, TOTAL_LOTES, SESIONES, LIMITE = "ACSELE_ALFA.", 5000, 60, 38, 9, 2400
+PRODUCTOS = "'Practiseguro','VidaAp','SalvaFactura','Exequias','PetLover','ProteccionVida','ProteccionSalud','ExequiasTradicional'"
+MARCA = re.compile(r"\{VIGENTES:(\w+):([\w.]+)\}")
+LLAVES = ("OPERATIONPK", "PRODUCTID", "POLICY_ID", "POLICY_DCOID", "IDDCOEVENT", "RISK_DCOID")
+
+def limpiar(texto):
+    codigos = re.findall(r"ORA-\d{5}[^\n]{0,120}", str(texto).replace(c["password"], "***").replace(url, "<url>"))
+    return codigos[0] if codigos else type(texto).__name__
+
+base = UNIVERSO.replace("{SCHEMA}.", ESQUEMA).replace("{START_DATE}", "2026-06-01").replace("{END_DATE}", "2026-07-01")
+inicio = time.time()
+filas = (spark.read.format("jdbc").options(url=url, user=c["user"], password=c["password"], driver="oracle.jdbc.OracleDriver",
+         dbtable="(SELECT * FROM (" + base + ") WHERE DESCRIPTION IN (" + PRODUCTOS + ") AND ROWNUM <= " + str(LOTE) + ") t").load().collect())
+print("MEDICION|universo|%.1f s|%d filas" % (time.time() - inicio, len(filas)), flush=True)
+valores = {k: sorted({int(f[k]) for f in filas if f[k] is not None}) for k in LLAVES}
+
+def lista(m):
+    datos = valores[m.group(1)]
+    partes = [datos[i:i + 1000] for i in range(0, len(datos), 1000)]
+    return "(" + " OR ".join("%s IN (%s)" % (m.group(2), ",".join(map(str, p))) for p in partes) + ")" if partes else "1 = 0"
+
+p = jvm.java.util.Properties(); p.setProperty("user", c["user"]); p.setProperty("password", c["password"])
+jvm.java.lang.Class.forName("oracle.jdbc.OracleDriver")
+cn = jvm.java.sql.DriverManager.getConnection(url, p); cn.setReadOnly(True)
+comienzo, suma, malas = time.time(), 0.0, []
+for tabla, sql in CONSULTAS.items():
+    if time.time() - comienzo > LIMITE:
+        malas.append(tabla); print("MEDICION|%s|sin medir, se acabo el tiempo" % tabla, flush=True); continue
+    lotes = TOTAL_LOTES if set(k for k, _ in MARCA.findall(sql)) - {"PRODUCTID"} else 1
+    st = cn.createStatement(); st.setQueryTimeout(TOPE); t0 = time.time(); error = None; cuantas = None
+    try:
+        rs = st.executeQuery("SELECT COUNT(*) FROM (" + MARCA.sub(lista, sql.replace("{SCHEMA}.", ESQUEMA)) + ")"); rs.next(); cuantas = rs.getLong(1)
+    except Exception as e:
+        error = limpiar(e); malas.append(tabla)
+    finally:
+        try: st.close()
+        except Exception: pass
+    tardo = time.time() - t0; suma += tardo * lotes
+    print("MEDICION|%s|%.1f s|%s filas|%d lotes|%s" % (tabla, tardo, cuantas, lotes, error or "bien"), flush=True)
+cn.close()
+print("MEDICION|RESUMEN|%d tablas|%d con problema %s|consultas de vigentes de Satelites: %.0f min en serie, %.0f min con %d conexiones" % (
+    len(CONSULTAS), len(malas), malas, suma / 60, suma / 60 / SESIONES, SESIONES), flush=True)
+""")
+EOF
+  echo "== Tiempo de las consultas de vigentes de Satelites con un lote (solo lectura)"
+  SID="medir-vigentes-$(date +%s)"
+  aws glue create-session --id "$SID" --role "$ROLE" --glue-version "$GV" --worker-type G.1X --number-of-workers 2 \
+    --idle-timeout 30 --command Name=glueetl,PythonVersion=3 --connections Connections="$CONN" \
+    --query 'Session.Status' --output text || { echo "  FALTA  no se pudo crear la sesion de Glue"; SID=""; return; }
+  LIMITE=$(( $(date +%s) + 600 ))
+  until [ "$(aws glue get-session --id "$SID" --query 'Session.Status' --output text)" = "READY" ]; do
+    [ "$(date +%s)" -lt "$LIMITE" ] || { echo "  FALTA  la sesion de Glue no quedo lista en 10 minutos"; return; }
+    sleep 10
+  done
+  ST=$(aws glue run-statement --session-id "$SID" --code "file://$DIR/vigentes.py" --query Id --output text)
+  echo "Sesion lista: $SID. Puede tardar hasta 60 minutos; no cierre CloudShell"
+  LIMITE=$(( $(date +%s) + 3600 ))
+  until [[ "$(aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.State' --output text)" =~ AVAILABLE|ERROR|CANCELLED ]]; do
+    if [ "$(date +%s)" -gt "$LIMITE" ]; then
+      echo "  FALTA  pasaron 60 minutos; se cancela la medicion"
+      aws glue cancel-statement --session-id "$SID" --id "$ST" >/dev/null 2>&1 || true
+      break
+    fi
+    echo "  midiendo, $(date +%H:%M:%S)"
+    sleep 30
+  done
+  aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.Output.[Data.TextPlain,ErrorValue]' --output text
+}
+
 echo "Verificacion ambiente $AMBIENTE, modo $MODO. Hora UTC: $(date -u '+%Y-%m-%d %H:%M:%S')"
 case "$MODO" in
   verificar) verificar_py despliegue ;;
   estado) verificar_py estado ;;
   flujo) verificar_py flujo ;;
   querytimeout) querytimeout ;;
+  vigentes) vigentes ;;
   completar) completar_py "$PASO" ;;
   todo) verificar_py despliegue; echo; verificar_py flujo; echo; querytimeout ;;
 esac
