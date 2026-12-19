@@ -1023,11 +1023,20 @@ else:
 EOF
 }
 
+conexion_oracle() {
+  aws dynamodb get-item --table-name "niif-$AMBIENTE-cnf-mallas" \
+    --key '{"PK":{"S":"MALLA#SATELITES"},"SK":{"S":"EXTRACCION"}}' \
+    --query 'Item.fuente.M.connection_name.S' --output text
+}
+
 querytimeout() {
   local JOB="niif-$AMBIENTE-extraccion-estandar-emisiones" ESPERA_MAXIMA_MIN=60
-  local ROLE CONN GV ST LIMITE
+  local ROLE RED CONN GV ST LIMITE
   ROLE=$(aws glue get-job --job-name "$JOB" --query 'Job.Role' --output text)
-  CONN=$(aws glue get-job --job-name "$JOB" --query 'Job.Connections.Connections[0]' --output text)
+  RED=$(aws glue get-job --job-name "$JOB" --query 'Job.Connections.Connections[0]' --output text)
+  CONN=$(conexion_oracle)
+  [[ "$CONN" == *connection* ]] || { echo "  FALTA  no se pudo leer la conexion de Oracle en cnf-mallas"; return; }
+  echo "Conexion de Oracle (la misma de la extraccion): $CONN"
   GV=$(aws glue get-job --job-name "$JOB" --query 'Job.GlueVersion' --output text)
   cat > "$DIR/prueba.py" <<PY
 import re, time
@@ -1118,7 +1127,7 @@ PY
   echo "== Prueba del tope por consulta (queryTimeout). Job de referencia: $JOB | Glue $GV | tope: $TOPE segundos"
   SID="prueba-querytimeout-$(date +%s)"
   aws glue create-session --id "$SID" --role "$ROLE" --glue-version "$GV" --worker-type G.1X --number-of-workers 2 \
-    --idle-timeout 30 --command Name=glueetl,PythonVersion=3 --connections Connections="$CONN" \
+    --idle-timeout 30 --command Name=glueetl,PythonVersion=3 --connections Connections="$RED" \
     --query 'Session.Status' --output text || { echo "  FALTA  no se pudo crear la sesion de Glue"; SID=""; return; }
   until [ "$(aws glue get-session --id "$SID" --query 'Session.Status' --output text)" = "READY" ]; do sleep 10; done
   echo "Sesion lista: $SID"
@@ -1136,9 +1145,12 @@ PY
 }
 
 vigentes() {
-  local JOB="niif-$AMBIENTE-extraccion-estandar-emisiones" ROLE CONN GV ST LIMITE
+  local JOB="niif-$AMBIENTE-extraccion-estandar-emisiones" ROLE RED CONN GV ST LIMITE
   ROLE=$(aws glue get-job --job-name "$JOB" --query 'Job.Role' --output text)
-  CONN=$(aws glue get-job --job-name "$JOB" --query 'Job.Connections.Connections[0]' --output text)
+  RED=$(aws glue get-job --job-name "$JOB" --query 'Job.Connections.Connections[0]' --output text)
+  CONN=$(conexion_oracle)
+  [[ "$CONN" == *connection* ]] || { echo "  FALTA  no se pudo leer la conexion de Oracle en cnf-mallas"; return; }
+  echo "Conexion de Oracle (la misma de la extraccion): $CONN"
   GV=$(aws glue get-job --job-name "$JOB" --query 'Job.GlueVersion' --output text)
   python3 - "$FILA" "$CONN" > "$DIR/vigentes.py" <<'EOF'
 import json, sys
@@ -1264,7 +1276,7 @@ EOF
   echo "== Tiempo de las consultas de vigentes de Satelites con un lote (solo lectura)"
   SID="medir-vigentes-$(date +%s)"
   aws glue create-session --id "$SID" --role "$ROLE" --glue-version "$GV" --worker-type G.1X --number-of-workers 2 \
-    --idle-timeout 30 --command Name=glueetl,PythonVersion=3 --connections Connections="$CONN" \
+    --idle-timeout 30 --command Name=glueetl,PythonVersion=3 --connections Connections="$RED" \
     --query 'Session.Status' --output text || { echo "  FALTA  no se pudo crear la sesion de Glue"; SID=""; return; }
   LIMITE=$(( $(date +%s) + 600 ))
   until [ "$(aws glue get-session --id "$SID" --query 'Session.Status' --output text)" = "READY" ]; do
