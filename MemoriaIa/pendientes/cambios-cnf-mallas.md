@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-18
+actualizado: 2026-12-19
 ---
 # Cambios acumulados de `cnf-mallas` y la configuradora
 
@@ -12,6 +12,7 @@ actualizado: 2026-12-18
 
 Decisión del usuario: los JSON los generamos y cargamos nosotros, sin depender de Manuel. Carpeta `Tareas\Modularizacion\PCR\cnf-mallas-dev\` (`cargar-cnf-mallas.py` con `simular`, `aplicar` y `revertir`; `filas\` con 10 JSON; `cnf-mallas-dev.zip`).
 - **Emisiones (7 filas):** `CICLO#001` de los 3 casos con los SQL de Git y marcadores (sin `universos`), `EXTRACCION` (`controlExtraccion` con 9 sesiones, sonda y vigilante) y `SCD` de Generales (agrega `IVA_COMISION_INTERMEDIARIO`).
+- **Pendiente de cargar (2026-12-19):** las 3 filas `EXTRACCION` de Emisiones (12, 22 y 32) traen además `controlExtraccion.universo_vigente` ([[pendientes]]). La carpeta y el zip ya están actualizados; las otras 7 filas no cambian.
 - **Cedidas (3 filas):** cubre C1 y C2 de abajo.
 - **Comprobado en local:** la configuradora modular con estas filas produce los mismos JSON de Git en las 137 tablas (solo falta `ajuste_rrc_iva_comision`, informativo). Cargar, repetir y revertir probado con una copia de las filas de DEV del 17 de diciembre.
 - **`VALIDACION` no se toca:** la de DEV está mejor que la de Git. Git tiene `RUD_ISINHERITE{env}ENT` y similares (un reemplazo de `DEV` por `{env}` dañó nombres de columna), `UAADETAIL.PROPERTY` como `INTEGER` (es `VARCHAR2`) y le falta `oasalvafactura`. Pendiente corregirlo en `cfg-datalake-niif-config-s3`.

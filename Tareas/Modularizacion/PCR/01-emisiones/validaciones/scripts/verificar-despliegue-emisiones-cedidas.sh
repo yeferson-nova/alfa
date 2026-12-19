@@ -64,17 +64,20 @@ MODO = sys.argv[1]
 ENV = sys.argv[2]
 ASSETS = f"niif-{ENV}-assets"
 MARCA_COMUN = "_niif_error_clasificado"
+SILVER_COMO_M1 = ["tipo_asegurado_principal", "conceptos_admitidos", "MISSING_INSURED"]
+VENTANA_SILVER_VIEJA = "def _within_window"
+HUELLA_VIEJA = "hashlib.sha1("
 JOBS = [
-    ("EMISIONES", f"niif-{ENV}-extraccion-estandar-emisiones", "emissions_extraction", ["EJECUCION_ID_RESUELTO", "KEY_PROBE_IDLE_SECONDS", "NIIF17/Extraccion"]),
+    ("EMISIONES", f"niif-{ENV}-extraccion-estandar-emisiones", "emissions_extraction", ["EJECUCION_ID_RESUELTO", "KEY_PROBE_IDLE_SECONDS", "NIIF17/Extraccion", "UNIVERSO_VIGENTE_CARGADO", "VIGENTES_AGREGADAS"]),
     ("EMISIONES y CEDIDAS", f"niif-{ENV}-val-tecnica-emisiones", "emissions_validation", ["EJECUCION_ID_RESUELTO", "NIIF17/ValidacionTecnica"]),
-    ("EMISIONES", f"niif-{ENV}-silver-vida", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"]),
-    ("EMISIONES", f"niif-{ENV}-silver-generales", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"]),
-    ("EMISIONES", f"niif-{ENV}-silver-satelites", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"]),
+    ("EMISIONES", f"niif-{ENV}-silver-vida", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
+    ("EMISIONES", f"niif-{ENV}-silver-generales", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
+    ("EMISIONES", f"niif-{ENV}-silver-satelites", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
     ("CEDIDAS", f"niif-{ENV}-preparacion-reutilizables-emisiones", "reusables_preparation", ["estado_preparacion_silver", "ruta_silver_preparada", "NIIF17/Reutilizables"]),
     ("CEDIDAS", f"niif-{ENV}-extraccion-estandar-primas-cedidas", "ceded_extraction", ['SUPPORTED_CONTRACT_VERSION = "4.0"', "max_sesiones_oracle"]),
     ("CEDIDAS", f"niif-{ENV}-silver-primas-cedidas", "ceded_silver", ["NIIF17/SilverPrimasCedidas"]),
     ("ESTANDAR", f"niif-{ENV}-remediacion-estandar", "standard_remediation", ["NIIF17/RemediacionEstandar", "REASON_FINDINGS"]),
-    ("ESTANDAR", f"niif-{ENV}-scd", "standard_scd", ["NIIF17/GoldScd", "ADVERTENCIA_ENTRADA_SILVER_VACIA"]),
+    ("ESTANDAR", f"niif-{ENV}-scd", "standard_scd", ["NIIF17/GoldScd", "ADVERTENCIA_ENTRADA_SILVER_VACIA", "name.lower(): (name, data_type)"]),
     ("ESTANDAR", f"niif-{ENV}-val-tecnica", "standard_validation", ["NIIF17/ValidacionTecnica", "ARCHIVOS_ILEGIBLES"]),
 ]
 JOBS_ESTANDAR = [j[1] for j in JOBS if j[0] == "ESTANDAR"]
@@ -90,6 +93,8 @@ SILVER_ESPERADO = {
     "PreparacionSilver_SATELITES": f"s3://{ASSETS}/satelites/config_silver_satelites.json",
 }
 TABLAS_IVA = {"OPENITEM", "OPENITEMREFERENCE", "UAADETAIL", "PROPERTY", "STCA_DOCTYPE", "STST_SYSTEMPROPERTY"}
+MALLAS_EMISIONES = {"pcr_vida": "PCR_VIDA", "generales": "GENERALES", "satelites": "SATELITES"}
+PYMES = "55139"
 CEDIDAS_PK = "MALLA#PRIMAS_CEDIDAS"
 CEDIDAS_SKS = ("EXTRACCION", "PREPARACION_REUTILIZABLES", "SILVER", "VALIDACION", "REMEDIACION", "SCD")
 CEDIDAS_VERSIONES = {"EXTRACCION": "4.0", "PREPARACION_REUTILIZABLES": "2.0", "SILVER": "3.0"}
@@ -236,6 +241,30 @@ def revisar_fases(origen, objeto):
     resultado(not faltan and not otras, f"{origen}: 6 tablas del IVA en fase 8" + (f" | faltan {faltan}" if faltan else "") + (f" | otra fase {otras}" if otras else ""))
 
 
+def revisar_silver_como_m1(uri, caso, config):
+    if caso == "pcr-vida":
+        resultado(bool(config.get("conceptos_admitidos")), f"{uri}: trae conceptos_admitidos")
+        resultado(config.get("roles", {}).get("patron_asegurado") == "%Asegurado%", f"{uri}: patron_asegurado como M1")
+    elif caso == "satelites":
+        resultado(bool(config.get("tipo_asegurado_principal")), f"{uri}: trae tipo_asegurado_principal")
+    else:
+        grupos = {g.get("columna"): g for g in config.get("conceptos", [])}
+        resultado(grupos.get("iva_prima_anulada_mascotas", {}).get("producto") == 54979, f"{uri}: trae iva_prima_anulada_mascotas para 54979")
+        resultado("SAEDIFICIO" in config.get("suma_asegurada", {}).get("propiedades", []), f"{uri}: sumas aseguradas como M1")
+        resultado("PRIMAEEYE" not in grupos.get("prima", {}).get("conceptos", []), f"{uri}: sin los conceptos de Pymes (no entra en esta entrega)")
+
+
+def revisar_universo_vigente(cnf):
+    bloques = []
+    for caso, malla in MALLAS_EMISIONES.items():
+        fila = cnf.get_item(Key={"PK": f"MALLA#{malla}", "SK": "EXTRACCION"}, ConsistentRead=True).get("Item") or {}
+        bloque = json.loads(json.dumps((fila.get("controlExtraccion") or {}).get("universo_vigente") or {}, default=str))
+        resultado(bloque.get("habilitado") is True and bool(bloque.get("consulta_sql")),
+                  f"cnf-mallas MALLA#{malla}/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)")
+        bloques.append(json.dumps(bloque, sort_keys=True))
+    resultado(len(set(bloques)) == 1, "cnf-mallas: universo_vigente igual en los 3 casos (si difiere, la extraccion se detiene)")
+
+
 def config_cedidas(sk):
     fila = ddb.Table(f"niif-{ENV}-cnf-mallas").get_item(Key={"PK": CEDIDAS_PK, "SK": sk}, ConsistentRead=True).get("Item")
     if not fila:
@@ -282,6 +311,10 @@ def verificar():
             resultado(not re.search(r"OPTIONAL_JOB_ARGS = \([^)]*JOB_RUN_ID", codigo), f"{job}: no pide JOB_RUN_ID, que Glue reserva")
             for marca in marcas:
                 resultado(marca in codigo, f"{job}: el paquete trae '{marca}'")
+            if paquete == "emissions_silver":
+                resultado(VENTANA_SILVER_VIEJA not in codigo, f"{job}: conserva las operaciones vigentes de meses anteriores")
+            if HUELLA_VIEJA in codigo:
+                aviso(f"{job}: el paquete todavia usa SHA-1 (Sonar; no bloquea la ejecucion)")
 
     print("\n== 2. IaC: Step Functions (tareas, jobs, lambdas, crawlers y argumentos fijos)")
     definiciones = {}
@@ -369,6 +402,7 @@ def verificar():
         try:
             config = json_s3(uri)
             resultado(True, f"{uri} existe")
+            revisar_silver_como_m1(uri, caso, config)
             if caso != "pcr-vida":
                 resultado("iva_comision_intermediario" in config, f"{uri}: trae iva_comision_intermediario")
         except Exception as error:
@@ -391,6 +425,8 @@ def verificar():
         item = cnf.get_item(Key={"PK": f"MALLA#{malla}", "SK": "CICLO#001"}, ConsistentRead=True).get("Item")
         if resultado(bool(item), f"cnf-mallas MALLA#{malla}/CICLO#001 existe"):
             revisar_fases(f"cnf-mallas MALLA#{malla}/CICLO#001", json.loads(json.dumps(item, default=str)))
+
+    revisar_universo_vigente(cnf)
 
     print("\n== 4. Configuracion de Primas Cedidas (cnf-mallas -> configuradora -> S3)")
     general = cnf.get_item(Key={"PK": CEDIDAS_PK, "SK": "GENERAL"}, ConsistentRead=True).get("Item") or {}
@@ -425,6 +461,8 @@ def verificar():
             _, codigo = textos_zip(respuesta.read())
         resultado("idEjecucion invalido en el evento" in codigo, "configuradora Emisiones: usa el idEjecucion que llega en el evento")
         resultado("ejecucionId no se puede combinar con ejecutar=true" in codigo, "configuradora Cedidas: usa el ejecucionId que llega en el evento")
+        if HUELLA_VIEJA in codigo:
+            aviso("configuradora: todavia usa SHA-1 (Sonar; no bloquea la ejecucion)")
         resultado("'prod'" not in codigo and '"prod"' not in codigo, "configuradora: ambientes sin 'prod' (se usa 'prd')")
     except Exception as error:
         resultado(False, f"configuradora ({type(error).__name__})")
@@ -518,6 +556,7 @@ def verificar():
     filtros = (prg.get_item(Key={"PK": "PROGRAMACION#EMISIONES", "SK": "METADATA"}).get("Item") or {}).get("filtros") or {}
     productos_generales = [str(p) for p in ((filtros.get("generales") or {}).get("productos") or [])]
     resultado(not productos_generales or "55059" in productos_generales, "Generales incluye Proteccion Financiera (55059) o no filtra productos")
+    resultado(PYMES not in productos_generales, f"Generales no pide Pymes ({PYMES}), que no entra en esta entrega")
 
 
 def ultima_ejecucion(nombre):

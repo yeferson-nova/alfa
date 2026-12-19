@@ -1,0 +1,300 @@
+{
+  "version": "SILVER_SATELITES_V1",
+  "compania": "50.0",
+  "descripciones_producto": [
+    "Practiseguro",
+    "VidaAp",
+    "SalvaFactura",
+    "Exequias",
+    "PetLover",
+    "ProteccionVida",
+    "ProteccionSalud",
+    "ExequiasTradicional"
+  ],
+  "productos_bancaseguros": [
+    55119,
+    55060,
+    55059
+  ],
+  "roles": {
+    "tomador": 25935
+  },
+  "conceptos": [
+    {
+      "columna": "PRIMA",
+      "conceptos": [
+        "PRIMA",
+        "PRIMAREHAB",
+        "PRIMAANU",
+        "PRIMADEV",
+        "PRIMAPERIODOPROVIS",
+        "PRIMAEMITIDAIND",
+        "PRIMAREHABIND",
+        "PRIMAANUIND",
+        "PRIMADEVUELTAIND",
+        "PRIMAPERIODOPROVISIND",
+        "PRIMAEMITIDAPAGVIDAAP",
+        "PRIMAEMITIDAVIDAAP",
+        "PRIMAEMITIDAPAGDEVVIDAAP",
+        "PRIMAEMITIDAANUVIDAAP",
+        "PRIMAEMITIDADEVVIDAAP",
+        "PRIMAEMITIDAREHABVIDAAP",
+        "PRIMAVIDA",
+        "PRIMAVIDADEV",
+        "PRIMAVIDAPROVISDEV",
+        "PRIMAVIDAPROVIS",
+        "PRIMAEXEQ",
+        "PRIMAEXEQDEV",
+        "PRIMAVGR",
+        "PRIMAVGRDEV",
+        "PRIMAACC",
+        "PRIMAACCDEV"
+      ],
+      "negativos": [
+        "PRIMAANU",
+        "PRIMAANUIND",
+        "PRIMAEMITIDADEVVIDAAP",
+        "PRIMAVIDADEV",
+        "PRIMADEV",
+        "PRIMADEVUELTAIND",
+        "PRIMAEMITIDAPAGDEVVIDAAP",
+        "PRIMAEMITIDAANUVIDAAP",
+        "PRIMAVIDAPROVISDEV",
+        "PRIMAEXEQDEV",
+        "PRIMAVGRDEV",
+        "PRIMAACCDEV"
+      ]
+    },
+    {
+      "columna": "COMISION_AGENTE",
+      "conceptos": [
+        "COMISIONAGENTE",
+        "COMISIONAGENTEDEV",
+        "COMISIONVIDA",
+        "COMISIONVIDADEV",
+        "COMISIONVIDAIND",
+        "COMISIONVIDAINDDEV",
+        "COMISIONPAGVIDAAP",
+        "COMISIONPAGVIDAAPDEV",
+        "COMISIONVIDAAP",
+        "COMISIONVIDAAPDEV"
+      ],
+      "negativos": [
+        "COMISIONAGENTEDEV",
+        "COMISIONVIDAINDDEV",
+        "COMISIONVIDADEV",
+        "COMISIONPAGVIDAAPDEV",
+        "COMISIONVIDAAPDEV"
+      ]
+    },
+    {
+      "columna": "COSTO_RECAUDACION",
+      "conceptos": [
+        "COSTORECAUDACION",
+        "COSTORECAUDACIONDEV",
+        "COSTORECAUDOPROVIS",
+        "COSTORECAUDOREHAB",
+        "COSTORECAUDOANU",
+        "COSTORECAUDACIONIND",
+        "COSTORECAUDACIONDEVIND",
+        "COSTORECAUDOPROVISIND",
+        "COSTORECAUDOREHABIND",
+        "COSTORECAUDOANUIND",
+        "COSTORECAUDO",
+        "COSTORECAUDACIONANUVIDAAP",
+        "COSTORECAUDACIONDEVVIDAAP",
+        "COSTORECAUDACIONPAGVIDAAP",
+        "COSTORECAUDACIONREHABVIDAAP",
+        "COSTORECAUDACIONVIDAAP",
+        "COMISIONRECAUDOVIDA",
+        "COMISIONRECAUDOVIDADEV",
+        "COMISIONRECAUDOVIDAPROVISDEV",
+        "COMISIONRECAUDOVIDAPROVIS",
+        "COMISIONRECAUDOEXEQ",
+        "COMISIONRECAUDOEXEQDEV",
+        "COMISIONRECAUDOVGR",
+        "COMISIONRECAUDOVGRDEV",
+        "COMISIONRECAUDOACC",
+        "COMISIONRECAUDOACCDEV"
+      ],
+      "negativos": [
+        "COSTORECAUDACIONDEV",
+        "COSTORECAUDACIONDEVIND",
+        "COSTORECAUDACIONDEVVIDAAP",
+        "COSTORECAUDOANU",
+        "COSTORECAUDOANUIND",
+        "COSTORECAUDACIONANUVIDAAP",
+        "COMISIONRECAUDOVIDADEV",
+        "COMISIONRECAUDOVIDAPROVISDEV",
+        "COMISIONRECAUDOEXEQDEV",
+        "COMISIONRECAUDOVGRDEV",
+        "COMISIONRECAUDOACCDEV"
+      ]
+    },
+    {
+      "columna": "IVA_COSTO_RECAUDACION",
+      "conceptos": [
+        "IVACOSTORECAUDACION",
+        "IVACOSTORECAUDACIONDEV",
+        "IVACOSTORECAUDOPROVIS",
+        "IVACOSTORECAUDOREHAB",
+        "IVACOSTORECAUDOANU",
+        "IVACOSTORECAUDACIONIND",
+        "IVACOSTORECAUDACIONDEVIND",
+        "IVACOSTORECAUDOPROVISIND",
+        "IVACOSTORECAUDOREHABIND",
+        "IVACOSTORECAUDOANUIND",
+        "IVACOSTORECAUDO",
+        "IVACOSTORECAUDACIONVIDAAP",
+        "IVACOSTORECAUDACIONPAGVIDAAP",
+        "IVACOSTORECAUDACIONDEVVIDAAP",
+        "IVACOSTORECAUDACIONANUVIDAAP",
+        "IVACOSTORECAUDACIONREHABVIDAAP",
+        "IVACOMISIONRECAUDOVIDA",
+        "IVACOMISIONRECAUDOVIDADEV",
+        "IVACOMISIONRECAUDOVIDAPROVISDEV",
+        "IVACOMISIONRECAUDOVIDAPROVIS",
+        "IVACOMISIONRECAUDOEXEQ",
+        "IVACOMISIONRECAUDOEXEQDEV",
+        "IVACOMISIONRECAUDOVGR",
+        "IVACOMISIONRECAUDOVGRDEV",
+        "IVACOMISIONRECAUDOACC",
+        "IVACOMISIONRECAUDOACCDEV"
+      ],
+      "negativos": [
+        "IVACOSTORECAUDACIONDEV",
+        "IVACOSTORECAUDACIONDEVIND",
+        "IVACOSTORECAUDACIONDEVVIDAAP",
+        "IVACOSTORECAUDOANU",
+        "IVACOSTORECAUDOANUIND",
+        "IVACOSTORECAUDACIONANUVIDAAP",
+        "IVACOMISIONRECAUDOVIDADEV",
+        "IVACOMISIONRECAUDOVIDAPROVISDEV",
+        "IVACOMISIONRECAUDOEXEQDEV",
+        "IVACOMISIONRECAUDOVGRDEV",
+        "IVACOMISIONRECAUDOACCDEV"
+      ]
+    },
+    {
+      "columna": "GASTOS_EXPEDICION",
+      "conceptos": [
+        "GASTOSEXPEDICION",
+        "GASTOSEXPEDICIONDEV"
+      ],
+      "negativos": [
+        "GASTOSEXPEDICIONDEV"
+      ]
+    }
+  ],
+  "conceptos_finales": [
+    {
+      "columna": "IVA_PRIMA",
+      "conceptos": [
+        "IVAPRIMAVIDA",
+        "IVAPRIMAVIDADEV",
+        "IVAPRIMAVIDAPROVISDEV",
+        "IVAPRIMAVIDAPROVIS",
+        "IVAPRIMAEXEQ",
+        "IVAPRIMAEXEQDEV",
+        "IVAPRIMAVGR",
+        "IVAPRIMAVGRDEV"
+      ],
+      "negativos": [
+        "IVAPRIMAVIDADEV",
+        "IVAPRIMAVIDAPROVISDEV",
+        "IVAPRIMAEXEQDEV",
+        "IVAPRIMAVGRDEV"
+      ]
+    },
+    {
+      "columna": "COMISION_NETA_ALFA",
+      "conceptos": [
+        "COMISIONNETAALFAVIDA",
+        "COMISIONNETAALFAVIDADEV",
+        "COMISIONNETAALFAVIDAPROVISDEV",
+        "COMISIONNETAALFAVIDAPROVIS",
+        "COMISIONNETAALFAVGR",
+        "COMISIONNETAALFAVGRDEV",
+        "COMISIONNETAALFAACC",
+        "COMISIONNETAALFAACCDEV",
+        "COMISIONNETAALFAEXEQ",
+        "COMISIONNETAALFAEXEQDEV"
+      ],
+      "negativos": [
+        "COMISIONNETAALFAVIDADEV",
+        "COMISIONNETAALFAVIDAPROVISDEV",
+        "COMISIONNETAALFAVGRDEV",
+        "COMISIONNETAALFAEXEQDEV",
+        "COMISIONNETAALFAACCDEV"
+      ]
+    },
+    {
+      "columna": "VALOR_NETO_REASEGURO_",
+      "conceptos": [
+        "COMISIONREASEGUROSVIDA",
+        "COMISIONREASEGUROSVIDADEV",
+        "COMISIONREASEGUROSVIDAPROVISDEV",
+        "COMISIONREASEGUROSVIDAPROVIS",
+        "NETOREASEGUROSEXEQ",
+        "NETOREASEGUROSEXEQDEV",
+        "NETOREASEGUROSVGR",
+        "NETOREASEGUROSVGRDEV",
+        "NETOREASEGUROSACC",
+        "NETOREASEGUROSACCDEV",
+        "NETOREASEGUROSVIDA",
+        "NETOREASEGUROSVIDADEV"
+      ],
+      "negativos": [
+        "COMISIONREASEGUROSVIDADEV",
+        "COMISIONREASEGUROSVIDAPROVISDEV",
+        "NETOREASEGUROSEXEQDEV",
+        "NETOREASEGUROSVGRDEV",
+        "NETOREASEGUROSACCDEV",
+        "NETOREASEGUROSVIDADEV"
+      ]
+    },
+    {
+      "columna": "COMISION_TARJETACR",
+      "conceptos": [
+        "COMISIONTARJETAVIDA",
+        "COMISIONTARJETAVIDADEV",
+        "COMISIONTARJETAVIDAPROVIS",
+        "COMISIONTARJETAEXEQ",
+        "COMISIONTARJETAEXEQDEV",
+        "COMISIONTARJETAVGR",
+        "COMISIONTARJETAVGRDEV"
+      ],
+      "negativos": [
+        "COMISIONTARJETAVIDADEV",
+        "COMISIONTARJETAEXEQDEV",
+        "COMISIONTARJETAVGRDEV"
+      ]
+    }
+  ],
+  "iva_comision_intermediario": {
+    "propiedad_sistema": "RRC.COMMISIONINTERMEDIARY",
+    "simbolo_propiedad": "IVACOMISION",
+    "subestado_excluido": "notapplied",
+    "separador_documentos": ","
+  },
+  "tributarias_pendientes": {
+    "columnas": [
+      "RETEICA_AGENTE",
+      "RETEFTE_AGENTE",
+      "RETIVA_AGENTE"
+    ],
+    "estado": "PENDIENTE_DEFINICION_FN_VALORES_TRIBUTARIOS"
+  },
+  "evento_cancelacion": "Cancelar",
+  "suma_asegurada": {
+    "conceptos": [
+      "SUMAASEGURADAPERIODO",
+      "SUMAASEGPERIODO",
+      "TOTALSUMAASEGMUERTE"
+    ],
+    "propiedad_repatriacion": "TotalSumaAsegAuxRepat",
+    "propiedad_muerte": "TotalSumaAsegMuerte"
+  },
+  "fecha_emision_defecto": "1999-01-01 00:00:00",
+  "tipo_asegurado_principal": "1.0"
+}
