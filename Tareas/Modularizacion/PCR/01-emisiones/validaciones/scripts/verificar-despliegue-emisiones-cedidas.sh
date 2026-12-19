@@ -1186,6 +1186,44 @@ anterior = leer(re.sub(r"DESCRIPTION, .*? FROM", "DESCRIPTION FROM", base, count
 viejas = contar("universo anterior", anterior)
 print("MEDICION|universo anterior|%.1f s|%d operaciones|%s" % (
     time.time() - inicio, viejas, "IGUAL al nuevo" if viejas == nuevas else "DISTINTO al nuevo"), flush=True)
+def preguntar(titulo, sql, columnas):
+    pr = jvm.java.util.Properties(); pr.setProperty("user", c["user"]); pr.setProperty("password", c["password"])
+    jvm.java.lang.Class.forName("oracle.jdbc.OracleDriver")
+    con = jvm.java.sql.DriverManager.getConnection(url, pr); t0 = time.time()
+    try:
+        con.setReadOnly(True); st = con.createStatement(); st.setQueryTimeout(TOPE); rs = st.executeQuery(sql); salida = []
+        while rs.next():
+            salida.append(" ".join(str(rs.getString(i + 1)) for i in range(columnas)))
+        print("DIAGNOSTICO|%s|%.1f s|%s" % (titulo, time.time() - t0, "; ".join(salida) or "sin filas"), flush=True)
+    except Exception as e:
+        print("DIAGNOSTICO|%s|%.1f s|%s" % (titulo, time.time() - t0, limpiar(e)), flush=True)
+    finally:
+        con.close()
+
+def diagnosticar():
+    tablas = ("CONTEXTOPERATION", "RISKUNITDCO", "STPS_RELATIONAGREEMENTPOLICY", "STAG_AGREEMENTVERSION", "PREAGREEMENT", "POLICYDCO", "AGREGATEDPOLICY", "PRODUCT")
+    preguntar("hora de Oracle", "SELECT TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS TZR') FROM DUAL", 1)
+    preguntar("creada y ultimo cambio", "SELECT OBJECT_NAME, OBJECT_TYPE, TO_CHAR(CREATED, 'YYYY-MM-DD_HH24:MI'), TO_CHAR(LAST_DDL_TIME, 'YYYY-MM-DD_HH24:MI') "
+              "FROM ALL_OBJECTS WHERE OWNER = 'ACSELE_ALFA' AND OBJECT_TYPE IN ('TABLE', 'VIEW') AND OBJECT_NAME IN (" + ",".join("'%s'" % x for x in tablas) + ")", 4)
+    for tabla in tablas:
+        preguntar("tiene filas " + tabla, "SELECT COUNT(*) FROM (SELECT 1 FROM " + ESQUEMA + tabla + " WHERE ROWNUM <= 1)", 1)
+    preguntar("operaciones por mes y estado", "SELECT TO_CHAR(TIME_STAMP, 'YYYY-MM') MES, STATUS, COUNT(*) FROM " + ESQUEMA + "CONTEXTOPERATION "
+              "WHERE TIME_STAMP >= DATE '2026-04-01' GROUP BY TO_CHAR(TIME_STAMP, 'YYYY-MM'), STATUS ORDER BY 1, 2", 3)
+    cruces = ["", "JOIN {E}CONTEXTOPERATION CO ON CO.ID = RU.OPERATIONPK AND CO.TIME_STAMP < DATE '2026-06-01' AND CO.STATUS IN (2) ",
+              "JOIN {E}STPS_RELATIONAGREEMENTPOLICY RAP ON RAP.RSA_POLICYID = RU.AGREGATEDPARENTID ",
+              "JOIN {E}STAG_AGREEMENTVERSION AV ON AV.AST_ID = RAP.RSA_AST_ID AND RU.INITIALDATE >= AV.AST_FECINI AND RU.INITIALDATE <= AV.AST_FECFIN ",
+              "JOIN {E}PREAGREEMENT PA ON PA.PK = AV.DCOID ", "AND PA.FRECUENCIAPAGOINPUT <> 'Mensual' ",
+              "JOIN {E}POLICYDCO PD ON PD.OPERATIONPK = CO.ID ", "JOIN {E}AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID "]
+    nombres_paso = ["unidades de riesgo vigentes", "+ operaciones antes de junio en estado 2", "+ poliza con acuerdo", "+ version del acuerdo", "+ condiciones del acuerdo",
+                    "+ pago no mensual", "+ version de la poliza", "+ poliza"]
+    armado = ""
+    for nombre, cruce in zip(nombres_paso, cruces):
+        armado += cruce.replace("{E}", ESQUEMA)
+        preguntar("queda al menos una: " + nombre, "SELECT COUNT(*) FROM (SELECT 1 FROM " + ESQUEMA + "RISKUNITDCO RU " + armado +
+                  "WHERE RU.FINISHDATE >= DATE '2026-07-01' - INTERVAL '1' SECOND AND ROWNUM <= 1)", 1)
+
+if not total:
+    diagnosticar()
 nombres = {x.strip("'") for x in PRODUCTOS.split(",")}
 del_caso = universo.filter(universo["DESCRIPTION"].isNotNull()).rdd.filter(lambda f: f["DESCRIPTION"].strip() in nombres)
 lote = set(del_caso.map(lambda f: int(f["OPERATIONPK"])).distinct().takeOrdered(LOTE))
