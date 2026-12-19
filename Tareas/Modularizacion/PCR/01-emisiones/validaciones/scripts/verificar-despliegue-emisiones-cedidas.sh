@@ -60,7 +60,7 @@ limpiar() {
   rm -rf "$DIR"
 }
 trap limpiar EXIT
-exec > >(sed -E 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1************\2/g' | tee "$OUT") 2>&1
+exec > >(sed -u -E 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1************\2/g' | tee "$OUT") 2>&1
 
 verificar_py() {
 python3 - "$1" "$AMBIENTE" <<'EOF'
@@ -1164,10 +1164,35 @@ def limpiar(texto):
     return codigos[0] if codigos else type(texto).__name__
 
 base = UNIVERSO.replace("{SCHEMA}.", ESQUEMA).replace("{START_DATE}", "2026-06-01").replace("{END_DATE}", "2026-07-01")
+def leer(sql):
+    return spark.read.format("jdbc").options(url=url, user=c["user"], password=c["password"], driver="oracle.jdbc.OracleDriver",
+                                             dbtable="(" + sql + ") t", fetchsize="20000").load()
+
+def contar(titulo, universo):
+    resumen = {}
+    for f in universo.select("OPERATIONPK", "PRODUCTID", "DESCRIPTION").distinct().groupBy("PRODUCTID", "DESCRIPTION").count().collect():
+        resumen[(int(f["PRODUCTID"]), f["DESCRIPTION"])] = f["count"]
+    for (producto, nombre), cantidad in sorted(resumen.items(), key=str):
+        print("MEDICION|%s|%s|%r|%d operaciones" % (titulo, producto, nombre, cantidad), flush=True)
+    return sum(resumen.values())
+
 inicio = time.time()
-filas = (spark.read.format("jdbc").options(url=url, user=c["user"], password=c["password"], driver="oracle.jdbc.OracleDriver",
-         dbtable="(SELECT * FROM (" + base + ") WHERE DESCRIPTION IN (" + PRODUCTOS + ") AND ROWNUM <= " + str(LOTE) + ") t").load().collect())
-print("MEDICION|universo|%.1f s|%d filas" % (time.time() - inicio, len(filas)), flush=True)
+universo = leer(base).cache(); total = universo.count()
+print("MEDICION|universo nuevo|%.1f s|%d filas" % (time.time() - inicio, total), flush=True)
+nuevas = contar("universo nuevo", universo)
+inicio = time.time()
+anterior = leer(re.sub(r"DESCRIPTION, .*? FROM", "DESCRIPTION FROM", base, count=1).replace(
+    "JOIN " + ESQUEMA + "RISKUNITDCO RA ON RA.OPERATIONPK = CO.ID ", "")).cache()
+viejas = contar("universo anterior", anterior)
+print("MEDICION|universo anterior|%.1f s|%d operaciones|%s" % (
+    time.time() - inicio, viejas, "IGUAL al nuevo" if viejas == nuevas else "DISTINTO al nuevo"), flush=True)
+nombres = {x.strip("'") for x in PRODUCTOS.split(",")}
+del_caso = universo.filter(universo["DESCRIPTION"].isNotNull()).rdd.filter(lambda f: f["DESCRIPTION"].strip() in nombres)
+lote = set(del_caso.map(lambda f: int(f["OPERATIONPK"])).distinct().takeOrdered(LOTE))
+filas = del_caso.filter(lambda f: int(f["OPERATIONPK"]) in lote).collect()
+print("MEDICION|lote de Satelites|%d operaciones|%d filas" % (len(lote), len(filas)), flush=True)
+if not filas:
+    print("MEDICION|DETENIDA|no hay vigentes de Satelites; no se mide ninguna tabla", flush=True); CONSULTAS = {}
 valores = {k: sorted({int(f[k]) for f in filas if f[k] is not None}) for k in LLAVES}
 
 def lista(m):
