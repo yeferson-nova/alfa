@@ -2,6 +2,7 @@
 # Verifica el flujo completo Emisiones -> Primas Cedidas y los jobs estandar (remediacion, SCD, validacion) en DEV o QA.
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa>                    -> verificar: despliegue, antes de ejecutar (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> flujo              -> flujo: despues de ejecutar Emisiones y Cedidas (solo lectura)
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> estado             -> estado: como van las ultimas ejecuciones de Emisiones y Cedidas (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> todo [60]          -> los tres
 #   bash verificar-despliegue-emisiones-cedidas.sh dev completar <paso>        -> termina la ultima ejecucion fallida de Emisiones sin repetir
@@ -22,10 +23,10 @@ MODO="${2:-verificar}"
 TOPE="${3:-60}"
 case "$AMBIENTE" in
   dev|qa) ;;
-  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | flujo | querytimeout [tope] | todo [tope] | completar <paso>]"; exit 1 ;;
+  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | estado | flujo | querytimeout [tope] | todo [tope] | completar <paso>]"; exit 1 ;;
 esac
 case "$MODO" in
-  verificar|flujo|querytimeout|todo) ;;
+  verificar|estado|flujo|querytimeout|todo) ;;
   completar)
     [ "$AMBIENTE" = "dev" ] || { echo "completar solo se usa en dev"; exit 1; }
     PASO="${3:-}"
@@ -34,7 +35,7 @@ case "$MODO" in
       estado|remediacion|silver|crawler|gold) ;;
       *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh dev completar <estado | remediacion | silver | crawler | gold>"; exit 1 ;;
     esac ;;
-  *) echo "modo desconocido: $MODO (verificar | flujo | querytimeout [tope] | todo [tope] | completar <paso>)"; exit 1 ;;
+  *) echo "modo desconocido: $MODO (verificar | estado | flujo | querytimeout [tope] | todo [tope] | completar <paso>)"; exit 1 ;;
 esac
 [[ "$TOPE" =~ ^[0-9]+$ ]] && [ "$TOPE" -ge 30 ] || { echo "El tope debe ser un entero de 30 segundos o mas"; exit 1; }
 if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
@@ -58,6 +59,7 @@ exec > >(sed -E 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1************\2/g' | tee "$OUT
 verificar_py() {
 python3 - "$1" "$AMBIENTE" <<'EOF'
 import io, json, re, sys, urllib.request, zipfile
+from datetime import datetime, timedelta, timezone
 import boto3
 
 MODO = sys.argv[1]
@@ -107,6 +109,7 @@ s3 = boto3.client("s3")
 glue = boto3.client("glue")
 iam = boto3.client("iam")
 sfn = boto3.client("stepfunctions")
+logs = boto3.client("logs")
 lam = boto3.client("lambda")
 ddb = boto3.resource("dynamodb")
 cuenta = boto3.client("sts").get_caller_identity()["Account"]
@@ -701,8 +704,162 @@ def flujo():
             resultado(False, f"config del SCD {uri} ({type(error).__name__})")
 
 
+BOGOTA = timezone(timedelta(hours=-5))
+GRUPO_SALIDA = "/aws-glue/jobs/output"
+ESTADOS_MAL = {"FAILED", "TIMED_OUT", "ABORTED", "TIMEOUT", "ERROR", "STOPPED"}
+EN_CURSO = {"STARTING", "RUNNING", "STOPPING", "WAITING"}
+
+
+def hora(momento):
+    return momento.astimezone(BOGOTA).strftime("%Y-%m-%d %H:%M:%S") if momento else "-"
+
+
+def duracion(segundos):
+    total = int(segundos // 60)
+    return f"{total // 60} h {total % 60:02d} min" if total >= 60 else f"{total} min {int(segundos % 60):02d} s"
+
+
+def transcurrido(inicio, fin):
+    return duracion(((fin or datetime.now(timezone.utc)) - inicio).total_seconds())
+
+
+def pasos_abiertos(arn):
+    abiertos = {}
+    for pagina in sfn.get_paginator("get_execution_history").paginate(executionArn=arn):
+        for evento in pagina["events"]:
+            if "stateEnteredEventDetails" in evento:
+                nombre = evento["stateEnteredEventDetails"]["name"]
+                abiertos[nombre] = abiertos.get(nombre, 0) + 1
+            elif "stateExitedEventDetails" in evento:
+                nombre = evento["stateExitedEventDetails"]["name"]
+                abiertos[nombre] = abiertos.get(nombre, 0) - 1
+    return [nombre for nombre, cantidad in abiertos.items() if cantidad > 0]
+
+
+def etiqueta(argumentos):
+    if argumentos.get("--FASE"):
+        return argumentos["--FASE"]
+    for valor in argumentos.values():
+        for carpeta in (*CASOS_EMISIONES.values(), "primas-cedidas"):
+            if f"/{carpeta}/" in str(valor):
+                return carpeta
+    return ""
+
+
+def jobs_de(ejecucion):
+    encontrados = []
+    for _, job, _, _ in JOBS:
+        for r in glue.get_job_runs(JobName=job, MaxResults=100)["JobRuns"]:
+            if r.get("Arguments", {}).get("--EJECUCION_ID") == ejecucion:
+                encontrados.append((job, r))
+    return sorted(encontrados, key=lambda par: par[1]["StartedOn"])
+
+
+def eventos_del_job(job, run_id):
+    vistos = {}
+    for secuencia in (f"eventos/EMISIONES/{job}/{run_id}", run_id):
+        pedido = {"logGroupName": GRUPO_SALIDA, "logStreamNames": [secuencia], "filterPattern": '"evento"'}
+        while True:
+            try:
+                pagina = logs.filter_log_events(**pedido)
+            except logs.exceptions.ResourceNotFoundException:
+                break
+            for registro in pagina.get("events", []):
+                for linea in registro["message"].splitlines():
+                    try:
+                        evento = json.loads(linea[linea.index("{"):])
+                    except ValueError:
+                        continue
+                    vistos[json.dumps(evento, sort_keys=True)] = evento
+            if not pagina.get("nextToken"):
+                break
+            pedido["nextToken"] = pagina["nextToken"]
+    return list(vistos.values())
+
+
+def tabla_de(evento):
+    return f"{evento.get('caso')}/{evento.get('tabla_relativa')}"
+
+
+def tablas_esperadas():
+    casos = [json_s3(f"s3://{ASSETS}/{carpeta}/config_extraccion_{caso}.json") for caso, carpeta in CASOS_EMISIONES.items()]
+    nucleo = sum(len(f.get("tablas", [])) for f in casos[0].get("nucleo_comun", {}).get("fases", []))
+    return nucleo + sum(len(s.get("tablas", [])) for c in casos for ciclo in c.get("ciclos", []) for s in ciclo.get("segmentos", []))
+
+
+def avance_extraccion(job, r):
+    print("\n  -- Extraccion de Emisiones por tabla")
+    limite = r["StartedOn"] + timedelta(minutes=r.get("Timeout") or 0)
+    if r["JobRunState"] in EN_CURSO and r.get("Timeout"):
+        print(f"  El job se corta a las {hora(limite)} (hora de Bogota)")
+    eventos = eventos_del_job(job, r["Id"])
+    if not eventos:
+        aviso("la extraccion todavia no tiene eventos en el log")
+        return
+    sesiones = [e.get("max_sesiones_oracle") for e in eventos if e.get("evento") == "CONCURRENCIA_APLICADA"]
+    if sesiones:
+        print(f"  Conexiones a Oracle: {sesiones[-1]}")
+    terminadas = {tabla_de(e): e for e in eventos if e.get("evento") == "PASO_FIN" and e.get("paso") == "extraer_tabla" and e.get("resultado") != "ERROR"}
+    print(f"  Tablas terminadas: {len(terminadas)} de {tablas_esperadas()}")
+    universo = [e for e in eventos if e.get("evento") == "UNIVERSO_VIGENTE_CARGADO"]
+    print(f"  Polizas vigentes por caso: {universo[-1].get('operaciones_por_caso')}" if universo else "  Polizas vigentes: todavia no se cargan")
+    en_curso = {tabla_de(e): e.get("minutos_leyendo") for e in eventos if e.get("evento") == "TABLA_EN_CURSO" and tabla_de(e) not in terminadas}
+    if r["JobRunState"] in EN_CURSO:
+        for tabla, minutos in en_curso.items():
+            print(f"    en curso: {tabla}, {minutos} min leyendo")
+    vigentes = {tabla_de(e): e for e in eventos if e.get("evento") == "VIGENTES_AGREGADAS"}
+    print("  Tablas mas lentas (total | de ese total, vigentes | filas):")
+    for tabla, e in sorted(terminadas.items(), key=lambda par: -(par[1].get("duracion_ms") or 0))[:15]:
+        parte = vigentes.get(tabla)
+        extra = duracion((parte.get("duracion_ms") or 0) / 1000) if parte else "no aplica"
+        print(f"    {tabla}: {duracion((e.get('duracion_ms') or 0) / 1000)} | {extra} | {e.get('filas_salida')}")
+    if vigentes:
+        suma = sum(e.get("duracion_ms") or 0 for e in vigentes.values()) / 1000
+        print(f"  Vigentes agregadas en {len(vigentes)} tablas; suma de tiempos {duracion(suma)} (las tablas van en paralelo)")
+    reintentos = sum(1 for e in eventos if "REINTENTO" in str(e.get("evento")) and "AGOTADOS" not in str(e.get("evento")))
+    if reintentos:
+        aviso(f"extraccion de Emisiones: {reintentos} eventos de reintento de conexion a Oracle")
+    for e in eventos:
+        if e.get("evento") == "ERROR_CLASIFICADO":
+            resultado(False, f"{tabla_de(e)}: {e.get('error_codigo')} {e.get('error_tipo')} {str(e.get('error_detalle'))[:250]}")
+
+
+def estado():
+    inicio_emisiones = None
+    for flujo_malla in ("EMISIONES", "CEDIDAS"):
+        nombre = MAQUINAS[flujo_malla]
+        print(f"\n== {flujo_malla}: {nombre}")
+        datos = maquina(nombre)
+        ejecuciones = sfn.list_executions(stateMachineArn=datos["stateMachineArn"], maxResults=1)["executions"] if datos else []
+        if not ejecuciones:
+            aviso(f"{nombre}: sin ejecuciones")
+            continue
+        ejecucion = ejecuciones[0]
+        situacion = ejecucion["status"]
+        print(f"  {ejecucion['name']} | {situacion} | inicio {hora(ejecucion['startDate'])} | fin {hora(ejecucion.get('stopDate'))}"
+              f" | {transcurrido(ejecucion['startDate'], ejecucion.get('stopDate'))}")
+        if flujo_malla == "EMISIONES":
+            inicio_emisiones = ejecucion["startDate"]
+        elif inicio_emisiones and ejecucion["startDate"] < inicio_emisiones:
+            aviso(f"{nombre}: la ultima ejecucion es anterior a la de Emisiones; todavia no se lanza con los datos nuevos")
+        if situacion == "RUNNING":
+            print(f"  Paso actual: {', '.join(pasos_abiertos(ejecucion['executionArn'])) or '-'}")
+        elif situacion in ESTADOS_MAL:
+            resultado(False, f"{nombre}: {ejecucion['name']} termino en {situacion}")
+        for job, r in jobs_de(ejecucion["name"]):
+            print(f"  {job} {etiqueta(r.get('Arguments', {}))} | {r['JobRunState']} | inicio {hora(r['StartedOn'])}"
+                  f" | {transcurrido(r['StartedOn'], r.get('CompletedOn'))}")
+            if r["JobRunState"] in ESTADOS_MAL:
+                resultado(False, f"{job} {etiqueta(r.get('Arguments', {}))}: {r['JobRunState']} | {str(r.get('ErrorMessage'))[:400]}")
+            if job == f"niif-{ENV}-extraccion-estandar-emisiones":
+                avance_extraccion(job, r)
+                print()
+
+
 if MODO == "despliegue":
     verificar()
+elif MODO == "estado":
+    estado()
 else:
     flujo()
 print("\n== Resumen")
@@ -972,6 +1129,7 @@ PY
 echo "Verificacion ambiente $AMBIENTE, modo $MODO. Hora UTC: $(date -u '+%Y-%m-%d %H:%M:%S')"
 case "$MODO" in
   verificar) verificar_py despliegue ;;
+  estado) verificar_py estado ;;
   flujo) verificar_py flujo ;;
   querytimeout) querytimeout ;;
   completar) completar_py "$PASO" ;;
