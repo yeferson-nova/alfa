@@ -1,7 +1,7 @@
 ---
 tipo: auditoria
 estado: vigente
-actualizado: 2026-11-19
+actualizado: 2026-12-19
 ---
 # Auditoría de observabilidad (2026-11-19)
 
@@ -17,3 +17,13 @@ actualizado: 2026-11-19
 - **COS-10** Sin retención declarada en los grupos de logs. **Confirmado en DEV (us-east-1, 2026-11-19):** grupos de Glue y de todas las lambdas NIIF sin retención.
 
 Ya conocidas que cierra el roadmap: ARQ-12, ARQ-26, ARQ-31, ARQ-32, ARQ-33, SEG-07, SEG-12, SEG-15. Plan: [[roadmap-observabilidad]].
+
+## Comprobación en DEV de los 5 jobs de Emisiones (2026-12-19)
+Con Logs Insights sobre `/aws-glue/jobs/output`, filtro `esquema = "niif17-log/1"`. Ejecuciones `EMISIONES-202606-20261219T201404Z` (detenida por ORA-04036) y `EMISIONES-202606-20261219T225836Z` (completa, con Gold frenado y luego cargado). Resultados en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\log-analytics-results-2026-12-20*.json`.
+
+- **Funciona:** las dos fallas de datos salen en ERROR, clasificadas y con su job: `EXT-ORI-001` en `extraer_tabla` y `SCD-DAT-001` en `evaluar_freno_apagado` (Generales y Satélites). Cada falla se registra varias veces (error clasificado, fin del paso y, si el job cierra, fin del job): no contar ERROR como número de fallas. `request_id`, `etapa` y `mensaje` están en el 100 % de los eventos.
+- **Inicio y fin:** 16 jobs con inicio y 15 con fin en la completa. Un job detenido a mano o por otra rama no deja `COMPONENTE_FIN`; se ve en el estado del job de Glue.
+- **32 WARN en la completa, ninguno es una falla nueva:** 20 salen de las mismas 7 tablas vacías (Generales: `povdeudores`, `podecenal`, `cancelarhogar`, `urvdeudores`, `urdecenal`; Satélites: `poaccpersonales`, `urvdeudores`), que ya venían en 0 en ejecuciones anteriores. PCR Vida siguió sin freno por no tener `periodo_activo.json`, con 0 registros apagados.
+- **Carpeta de hallazgos de PCR Vida vacía: es correcto.** `emissions_validation/application/run_validation.py` solo genera hallazgos por tablas sin filas o ilegibles, y ese caso no tuvo avisos de ese tipo.
+- **Sin cubrir:** lambda configuradora, Step Function y crawlers no escriben en ese grupo; las métricas `NIIF17/*` no se revisaron.
+- Mejoras por hacer (propuesta, sin aprobar): [[pendientes]], "Observabilidad de Emisiones".
