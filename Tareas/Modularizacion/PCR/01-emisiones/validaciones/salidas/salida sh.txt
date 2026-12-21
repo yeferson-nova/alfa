@@ -1,5 +1,5 @@
 ​~ $ bash verificar-despliegue-emisiones-cedidas.sh qa verificar
-Verificacion ambiente qa, modo verificar. Hora UTC: 2026-12-21 14:28:00
+Verificacion ambiente qa, modo verificar. Hora UTC: 2026-12-21 15:55:26
 == 1. IaC: jobs de Glue, paquetes y argumentos
   [EMISIONES] niif-qa-extraccion-estandar-emisiones
     Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-20 03:48:35.696000+00:00
@@ -380,40 +380,40 @@ Verificacion ambiente qa, modo verificar. Hora UTC: 2026-12-21 14:28:00
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/SILVER: solo nombra recursos de qa
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/VALIDACION: solo nombra recursos de qa
   OK     cnf-mallas MALLA#GENERALES/CICLO#001 existe
-  FALTA  cnf-mallas MALLA#GENERALES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['OPENITEM', 'OPENITEMREFERENCE', 'PROPERTY', 'STCA_DOCTYPE', 'STST_SYSTEMPROPERTY', 'UAADETAIL']
+  OK     cnf-mallas MALLA#GENERALES/CICLO#001: 6 tablas del IVA en fase 8
   OK     cnf-mallas MALLA#SATELITES/CICLO#001 existe
-  FALTA  cnf-mallas MALLA#SATELITES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['STCA_DOCTYPE', 'STST_SYSTEMPROPERTY']
-  FALTA  cnf-mallas MALLA#PCR_VIDA/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
-  FALTA  cnf-mallas MALLA#GENERALES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
-  FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
-  FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: consultas_vigentes por llave (se carga despues de desplegar el job)
+  OK     cnf-mallas MALLA#SATELITES/CICLO#001: 6 tablas del IVA en fase 8
+  OK     cnf-mallas MALLA#PCR_VIDA/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+  OK     cnf-mallas MALLA#GENERALES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+  OK     cnf-mallas MALLA#SATELITES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+  OK     cnf-mallas MALLA#SATELITES/EXTRACCION: consultas_vigentes por llave (se carga despues de desplegar el job)
   OK     cnf-mallas: universo_vigente igual en los 3 casos (si difiere, la extraccion se detiene)
 
 == 4. Configuracion de Primas Cedidas (cnf-mallas -> configuradora -> S3)
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/GENERAL activa
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/EXTRACCION existe
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/EXTRACCION activa
-    EXTRACCION: s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json | version en cnf-mallas 3.0 | version publicada 4.0
+    EXTRACCION: s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json | version en cnf-mallas 4.0 | version publicada 4.0
   OK     EXTRACCION: el archivo publicado existe y es JSON valido
-  FALTA  EXTRACCION: cnf-mallas tiene la version 4.0 (la configuradora publica lo de cnf-mallas)
+  OK     EXTRACCION: cnf-mallas tiene la version 4.0 (la configuradora publica lo de cnf-mallas)
   OK     EXTRACCION: S3 tiene la version 4.0
-  FALTA  EXTRACCION: las claves publicadas en S3 son las de cnf-mallas
+  OK     EXTRACCION: las claves publicadas en S3 son las de cnf-mallas
   OK     s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json (publicado): solo nombra recursos de qa
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES existe
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES activa
-    PREPARACION_REUTILIZABLES: s3://niif-qa-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json | version en cnf-mallas 1.0 | version publicada 2.0
+    PREPARACION_REUTILIZABLES: s3://niif-qa-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json | version en cnf-mallas 2.0 | version publicada 2.0
   OK     PREPARACION_REUTILIZABLES: el archivo publicado existe y es JSON valido
-  FALTA  PREPARACION_REUTILIZABLES: cnf-mallas tiene la version 2.0 (la configuradora publica lo de cnf-mallas)
+  OK     PREPARACION_REUTILIZABLES: cnf-mallas tiene la version 2.0 (la configuradora publica lo de cnf-mallas)
   OK     PREPARACION_REUTILIZABLES: S3 tiene la version 2.0
-  FALTA  PREPARACION_REUTILIZABLES: las claves publicadas en S3 son las de cnf-mallas
+  OK     PREPARACION_REUTILIZABLES: las claves publicadas en S3 son las de cnf-mallas
   OK     s3://niif-qa-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json (publicado): solo nombra recursos de qa
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/SILVER existe
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/SILVER activa
-    SILVER: s3://niif-qa-assets/primas-cedidas/config_silver_primas_cedidas.json | version en cnf-mallas 2.0 | version publicada 3.0
+    SILVER: s3://niif-qa-assets/primas-cedidas/config_silver_primas_cedidas.json | version en cnf-mallas 3.0 | version publicada 3.0
   OK     SILVER: el archivo publicado existe y es JSON valido
-  FALTA  SILVER: cnf-mallas tiene la version 3.0 (la configuradora publica lo de cnf-mallas)
+  OK     SILVER: cnf-mallas tiene la version 3.0 (la configuradora publica lo de cnf-mallas)
   OK     SILVER: S3 tiene la version 3.0
-  FALTA  SILVER: las claves publicadas en S3 son las de cnf-mallas
+  OK     SILVER: las claves publicadas en S3 son las de cnf-mallas
   OK     s3://niif-qa-assets/primas-cedidas/config_silver_primas_cedidas.json (publicado): solo nombra recursos de qa
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/VALIDACION existe
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/VALIDACION activa
@@ -437,11 +437,11 @@ Verificacion ambiente qa, modo verificar. Hora UTC: 2026-12-21 14:28:00
     EXTRACCION: max_sesiones_oracle = 9
 
 == 5. Configuradora
-  modificada: 2026-12-17T21:30:25.000+0000
+  modificada: 2026-12-21T15:46:03.000+0000
   OK     niif-qa-configuration-general (variables de entorno): solo nombra recursos de qa
-  FALTA  configuradora Emisiones: usa el idEjecucion que llega en el evento
-  FALTA  configuradora Cedidas: usa el ejecucionId que llega en el evento
-  FALTA  configuradora: ambientes sin 'prod' (se usa 'prd')
+  OK     configuradora Emisiones: usa el idEjecucion que llega en el evento
+  OK     configuradora Cedidas: usa el ejecucionId que llega en el evento
+  OK     configuradora: ambientes sin 'prod' (se usa 'prd')
 
 == 6. Contrato y rutas entre componentes (configuracion publicada)
   OK     reutilizables espera estado_silver_requerido=SUCCESS; el Silver de Emisiones escribe SUCCESS
@@ -453,23 +453,23 @@ Verificacion ambiente qa, modo verificar. Hora UTC: 2026-12-21 14:28:00
   OK     s3://niif-qa-assets/satelites/parametros_extraccion.json existe (lo deja la ultima ejecucion de Emisiones)
   OK     extraccion de Cedidas lee reutilizables en s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables/periodo_negocio={PERIODO_NEGOCIO} (reutilizables escribe en s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables)
   OK     Silver de Cedidas lee reutilizables en s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables/periodo_negocio={PERIODO_NEGOCIO} (reutilizables escribe en s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables)
-  OK     Bronce: la extraccion escribe en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa y el Silver de Cedidas lee de s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
+  OK     Bronce: la extraccion escribe en s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa y el Silver de Cedidas lee de s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa
   OK     s3://niif-qa-assets/pcr-vida/parametros_extraccion.json: solo nombra recursos de qa
-  FALTA  Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa, 17 tablas) no escribe en las carpetas de pcr_vida | compartidas ['preagreement', 'preproduct', 'prethirdparty', 'stag_agreementversion', 'stps_agreementstaticdat']
-  FALTA  Bronce de pcr_vida: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas | mezcladas {'preproduct': ['periodo_negocio=202606/lote_cargue_id=20261212014816']} (la remediacion de Emisiones fallaria con Conflicting directory structures)
+  OK     Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa, 17 tablas) no escribe en las carpetas de pcr_vida
+  OK     Bronce de pcr_vida: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas
   OK     s3://niif-qa-assets/generales/parametros_extraccion.json: solo nombra recursos de qa
-  OK     Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa, 17 tablas) no escribe en las carpetas de generales
+  OK     Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa, 17 tablas) no escribe en las carpetas de generales
   OK     Bronce de generales: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas
   OK     s3://niif-qa-assets/satelites/parametros_extraccion.json: solo nombra recursos de qa
-  OK     Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa, 17 tablas) no escribe en las carpetas de satelites
+  OK     Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa, 17 tablas) no escribe en las carpetas de satelites
   OK     Bronce de satelites: sin lotes de Cedidas (data/ventana_id=) en 9 tablas que tambien lee Cedidas
-  OK     permisos: niif-qa-extraccion-estandar-primas-cedidas (niif-qa-extraccion-estandar-optimized) puede s3:DeleteObject, s3:GetObject, s3:ListBucket, s3:PutObject en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
-  OK     permisos: niif-qa-val-tecnica-emisiones (niif-qa-jobs-val-tecnica) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
-  OK     permisos: niif-qa-remediacion-estandar (niif-qa-remediacion-estandar) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
-  OK     permisos: niif-qa-silver-primas-cedidas (niif-qa-jobs-silver-emisiones) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
+  OK     permisos: niif-qa-extraccion-estandar-primas-cedidas (niif-qa-extraccion-estandar-optimized) puede s3:DeleteObject, s3:GetObject, s3:ListBucket, s3:PutObject en s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa
+  OK     permisos: niif-qa-val-tecnica-emisiones (niif-qa-jobs-val-tecnica) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa
+  FALTA  permisos: niif-qa-remediacion-estandar (niif-qa-remediacion-estandar) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa | negado ['s3:GetObject'] (pedir el permiso en la IaC)
+  FALTA  permisos: niif-qa-silver-primas-cedidas (niif-qa-jobs-silver-emisiones) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa | negado ['s3:GetObject', 's3:ListBucket'] (pedir el permiso en la IaC)
     validacion tecnica (s3://niif-qa-assets/primas-cedidas/config_val_tec_primas_cedidas.json): rutas ['s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas', 's3://niif-qa-assets/primas-cedidas/parametros_extraccion.json']
   OK     la remediacion lee s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas, que es la salida de la validacion tecnica
-  AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa; revisar de donde lee el Bronce
+  AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa; revisar de donde lee el Bronce
     SCD (s3://niif-qa-assets/primas-cedidas/config_scd_primas_cedidas.json): rutas ['s3://alfa-datalake-qa-gold/niif/scd_primas_cedidas/']
   AVISO  el SCD no nombra s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/silver_preparado_primas_cedidas en su config; revisar de donde lee el Silver (puede venir de parametros_extraccion)
 
@@ -496,32 +496,16 @@ Verificacion ambiente qa, modo verificar. Hora UTC: 2026-12-21 14:28:00
   PRIMAS_CEDIDAS.scheduleExpression: "at(2026-12-14T21:35:00)"
   OK     PROGRAMACION#PRIMAS_CEDIDAS: sin idEjecucion ni loteCargueId fijos
   OK     Generales incluye Proteccion Financiera (55059) o no filtra productos
-  FALTA  Generales no pide Pymes (55139), que no entra en esta entrega
+  OK     Generales no pide Pymes (55139), que no entra en esta entrega
 
 == Resumen
-  18 puntos por revisar | 6 avisos
-  FALTA  cnf-mallas MALLA#GENERALES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['OPENITEM', 'OPENITEMREFERENCE', 'PROPERTY', 'STCA_DOCTYPE', 'STST_SYSTEMPROPERTY', 'UAADETAIL']
-  FALTA  cnf-mallas MALLA#SATELITES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['STCA_DOCTYPE', 'STST_SYSTEMPROPERTY']
-  FALTA  cnf-mallas MALLA#PCR_VIDA/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
-  FALTA  cnf-mallas MALLA#GENERALES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
-  FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
-  FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: consultas_vigentes por llave (se carga despues de desplegar el job)
-  FALTA  EXTRACCION: cnf-mallas tiene la version 4.0 (la configuradora publica lo de cnf-mallas)
-  FALTA  EXTRACCION: las claves publicadas en S3 son las de cnf-mallas
-  FALTA  PREPARACION_REUTILIZABLES: cnf-mallas tiene la version 2.0 (la configuradora publica lo de cnf-mallas)
-  FALTA  PREPARACION_REUTILIZABLES: las claves publicadas en S3 son las de cnf-mallas
-  FALTA  SILVER: cnf-mallas tiene la version 3.0 (la configuradora publica lo de cnf-mallas)
-  FALTA  SILVER: las claves publicadas en S3 son las de cnf-mallas
-  FALTA  configuradora Emisiones: usa el idEjecucion que llega en el evento
-  FALTA  configuradora Cedidas: usa el ejecucionId que llega en el evento
-  FALTA  configuradora: ambientes sin 'prod' (se usa 'prd')
-  FALTA  Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa, 17 tablas) no escribe en las carpetas de pcr_vida | compartidas ['preagreement', 'preproduct', 'prethirdparty', 'stag_agreementversion', 'stps_agreementstaticdat']
-  FALTA  Bronce de pcr_vida: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas | mezcladas {'preproduct': ['periodo_negocio=202606/lote_cargue_id=20261212014816']} (la remediacion de Emisiones fallaria con Conflicting directory structures)
-  FALTA  Generales no pide Pymes (55139), que no entra en esta entrega
+  2 puntos por revisar | 6 avisos
+  FALTA  permisos: niif-qa-remediacion-estandar (niif-qa-remediacion-estandar) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa | negado ['s3:GetObject'] (pedir el permiso en la IaC)
+  FALTA  permisos: niif-qa-silver-primas-cedidas (niif-qa-jobs-silver-emisiones) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa | negado ['s3:GetObject', 's3:ListBucket'] (pedir el permiso en la IaC)
   AVISO  niif-qa-emisiones/Remediacion_PCR_VIDA: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-qa-silver/niif/remediacion/pcr_vida/ sin datos todavia (se llena al ejecutar)
   AVISO  niif-qa-emisiones/Remediacion_PCR_VIDA: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-qa-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/ sin datos todavia (se llena al ejecutar)
   AVISO  niif-qa-primas-cedidas/Remediacion: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-qa-silver/niif/remediacion/primas_cedidas/ sin datos todavia (se llena al ejecutar)
   AVISO  niif-qa-primas-cedidas/Remediacion: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas/ sin datos todavia (se llena al ejecutar)
-  AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa; revisar de donde lee el Bronce
+  AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa; revisar de donde lee el Bronce
   AVISO  el SCD no nombra s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/silver_preparado_primas_cedidas en su config; revisar de donde lee el Silver (puede venir de parametros_extraccion)
-Salida guardada en /home/cloudshell-user/verificar-despliegue-qa-verificar-20261221-142800.txt
+Salida guardada en /home/cloudshell-user/verificar-despliegue-qa-verificar-20261221-155526.txt

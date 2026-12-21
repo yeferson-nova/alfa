@@ -306,20 +306,26 @@ def decisiones(rol, acciones, recurso, prefijo=None):
     return {e["EvalActionName"]: e["EvalDecision"] for e in respuesta["EvaluationResults"]}
 
 
-def revisar_permisos_bronce(base):
+def revisar_permisos_bronce(base, tablas):
     bucket, prefijo = partes(base.rstrip("/") + "/")
+    lote = "periodo_negocio=000000/lote_cargue_id=0/data/"
     for job, acciones in PERMISOS_BRONCE_CEDIDAS.items():
+        negadas = {}
         try:
             rol = glue.get_job(JobName=job)["Job"]["Role"]
             arn = rol if rol.startswith("arn:") else iam.get_role(RoleName=rol)["Role"]["Arn"]
-            obtenidas = decisiones(arn, acciones, f"arn:aws:s3:::{bucket}/{prefijo}prueba.parquet")
-            obtenidas.update(decisiones(arn, ["s3:ListBucket"], f"arn:aws:s3:::{bucket}", prefijo))
+            for tabla in sorted(tablas):
+                obtenidas = decisiones(arn, acciones, f"arn:aws:s3:::{bucket}/{prefijo}{tabla}/{lote}ventana_id=0/prueba.parquet")
+                obtenidas.update(decisiones(arn, ["s3:ListBucket"], f"arn:aws:s3:::{bucket}", f"{prefijo}{tabla}/{lote}"))
+                for accion in (a for a, d in obtenidas.items() if d != "allowed"):
+                    negadas.setdefault(accion, []).append(tabla)
         except Exception as error:
             resultado(False, f"permisos de {job} sobre {base} ({type(error).__name__})")
             continue
-        negadas = sorted(a for a, d in obtenidas.items() if d != "allowed")
-        resultado(not negadas, f"permisos: {job} ({arn.split('/')[-1]}) puede {', '.join(sorted(obtenidas))} en {base}"
-                  + (f" | negado {negadas} (pedir el permiso en la IaC)" if negadas else ""))
+        detalle = {a: (t if len(t) < len(tablas) else "todas") for a, t in sorted(negadas.items())}
+        resultado(bool(tablas) and not negadas,
+                  f"permisos: {job} ({arn.split('/')[-1]}) puede {', '.join(sorted(acciones + ['s3:ListBucket']))} en {base}/<tabla>/{lote} ({len(tablas)} tablas)"
+                  + (f" | negado {detalle} (pedir el permiso en la IaC)" if negadas else ""))
 
 
 def config_de_fila(fila):
@@ -675,7 +681,7 @@ def verificar():
         resultado(not mezcladas, f"Bronce de {caso}: sin lotes de Cedidas (data/ventana_id=) en {len(raices)} tablas que tambien lee Cedidas"
                   + (f" | mezcladas {mezcladas} (la remediacion de Emisiones fallaria con Conflicting directory structures)" if mezcladas else ""))
     if bronce_extraccion.startswith("s3://"):
-        revisar_permisos_bronce(bronce_extraccion)
+        revisar_permisos_bronce(bronce_extraccion, tablas_cedidas)
     if "CEDIDAS" in definiciones:
         _, estados = definiciones["CEDIDAS"]
         validacion =estados.get("ValidacionTecnica", {}).get("Parameters", {}).get("Arguments", {}).get("--RUTA_CONFIG_VALIDACION", "")
