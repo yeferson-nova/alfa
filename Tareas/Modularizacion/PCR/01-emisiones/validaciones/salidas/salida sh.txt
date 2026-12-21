@@ -1,0 +1,527 @@
+​~ $ bash verificar-despliegue-emisiones-cedidas.sh qa verificar
+Verificacion ambiente qa, modo verificar. Hora UTC: 2026-12-21 14:28:00
+== 1. IaC: jobs de Glue, paquetes y argumentos
+  [EMISIONES] niif-qa-extraccion-estandar-emisiones
+    Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-20 03:48:35.696000+00:00
+    script: s3://niif-qa-assets/glue-resources/pcr-emisiones/extraccion_estandar_emisiones.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/pcr-emisiones/modulos.zip
+    conexiones: ['datalake-qa-acsele-sop-connection']
+  OK     niif-qa-extraccion-estandar-emisiones (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-extraccion-estandar-emisiones: el script publicado importa emissions_extraction
+  OK     niif-qa-extraccion-estandar-emisiones: script extraccion_estandar_emisiones.py igual al codigo esperado (afd594b05c6ba1f9; esperado afd594b05c6ba1f9)
+  OK     niif-qa-extraccion-estandar-emisiones: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/pcr-emisiones/modulos.zip | subido 2026-12-19 23:31:04+00:00 | ['emissions_extraction', 'emissions_validation', 'niif_glue_common']
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae emissions_extraction
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-extraccion-estandar-emisiones: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae 'EJECUCION_ID_RESUELTO'
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae 'KEY_PROBE_IDLE_SECONDS'
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae 'NIIF17/Extraccion'
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae 'UNIVERSO_VIGENTE_CARGADO'
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae 'VIGENTES_AGREGADAS'
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae 'def key_statements'
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae 'def key_sessions'
+  OK     niif-qa-extraccion-estandar-emisiones: el paquete trae 'ADVERTENCIA_EXTRACCION_DETENIDA'
+  OK     niif-qa-extraccion-estandar-emisiones: emissions_extraction igual al codigo esperado del 2026-12-21 (0c4f217d4f7bc31c, 45 archivos; esperado 0c4f217d4f7bc31c, 45)
+  OK     niif-qa-extraccion-estandar-emisiones: niif_glue_common igual al codigo esperado del 2026-12-21 (e0e81348c3715bc9, 35 archivos; esperado e0e81348c3715bc9, 35)
+  [EMISIONES y CEDIDAS] niif-qa-val-tecnica-emisiones
+    Glue 4.0 | G.1X x 4 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-19 00:47:02.641000+00:00
+    script: s3://niif-qa-assets/glue-resources/pcr-emisiones/validacion_tecnica_emisiones.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/pcr-emisiones/modulos.zip
+    conexiones: []
+  OK     niif-qa-val-tecnica-emisiones (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-val-tecnica-emisiones: el script publicado importa emissions_validation
+  OK     niif-qa-val-tecnica-emisiones: script validacion_tecnica_emisiones.py igual al codigo esperado (c0e101fc5feec3c9; esperado c0e101fc5feec3c9)
+  OK     niif-qa-val-tecnica-emisiones: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/pcr-emisiones/modulos.zip | subido 2026-12-19 23:31:04+00:00 | ['emissions_extraction', 'emissions_validation', 'niif_glue_common']
+  OK     niif-qa-val-tecnica-emisiones: el paquete trae emissions_validation
+  OK     niif-qa-val-tecnica-emisiones: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-val-tecnica-emisiones: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-val-tecnica-emisiones: el paquete trae 'EJECUCION_ID_RESUELTO'
+  OK     niif-qa-val-tecnica-emisiones: el paquete trae 'NIIF17/ValidacionTecnica'
+  OK     niif-qa-val-tecnica-emisiones: emissions_validation igual al codigo esperado del 2026-12-21 (06a7e80c96d0fc80, 21 archivos; esperado 06a7e80c96d0fc80, 21)
+  OK     niif-qa-val-tecnica-emisiones: niif_glue_common igual al codigo esperado del 2026-12-21 (e0e81348c3715bc9, 35 archivos; esperado e0e81348c3715bc9, 35)
+  [EMISIONES] niif-qa-silver-vida
+    Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-19 00:47:02.583000+00:00
+    script: s3://niif-qa-assets/glue-resources/emisiones-vida/silver_vida.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/emisiones-vida/modulos.zip
+    conexiones: []
+  OK     niif-qa-silver-vida (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-silver-vida: el script publicado importa emissions_silver
+  OK     niif-qa-silver-vida: script silver_vida.py igual al codigo esperado (f470753b00f4d67b; esperado f470753b00f4d67b)
+  OK     niif-qa-silver-vida: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/emisiones-vida/modulos.zip | subido 2026-12-19 20:06:02+00:00 | ['emissions_silver', 'niif_glue_common']
+  OK     niif-qa-silver-vida: el paquete trae emissions_silver
+  OK     niif-qa-silver-vida: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-silver-vida: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-silver-vida: el paquete trae 'EJECUCION_ID_RESUELTO'
+  OK     niif-qa-silver-vida: el paquete trae 'NIIF17/PreparacionSilver'
+  OK     niif-qa-silver-vida: el paquete trae 'def control_uri'
+  OK     niif-qa-silver-vida: el paquete trae 'def intermediary_vat'
+  OK     niif-qa-silver-vida: el paquete trae 'tipo_asegurado_principal'
+  OK     niif-qa-silver-vida: el paquete trae 'conceptos_admitidos'
+  OK     niif-qa-silver-vida: el paquete trae 'MISSING_INSURED'
+  OK     niif-qa-silver-vida: conserva las operaciones vigentes de meses anteriores
+  OK     niif-qa-silver-vida: emissions_silver igual al codigo esperado del 2026-12-21 (1bda8bf08be0ea36, 34 archivos; esperado 1bda8bf08be0ea36, 34)
+  OK     niif-qa-silver-vida: niif_glue_common igual al codigo esperado del 2026-12-21 (81304db7705a5166, 30 archivos; esperado 81304db7705a5166, 30)
+  [EMISIONES] niif-qa-silver-generales
+    Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-19 00:47:02.654000+00:00
+    script: s3://niif-qa-assets/glue-resources/emisiones-vida/silver_generales.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/emisiones-vida/modulos.zip
+    conexiones: []
+  OK     niif-qa-silver-generales (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-silver-generales: el script publicado importa emissions_silver
+  OK     niif-qa-silver-generales: script silver_generales.py igual al codigo esperado (3cfb2b80e0b9dcd5; esperado 3cfb2b80e0b9dcd5)
+  OK     niif-qa-silver-generales: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/emisiones-vida/modulos.zip | subido 2026-12-19 20:06:02+00:00 | ['emissions_silver', 'niif_glue_common']
+  OK     niif-qa-silver-generales: el paquete trae emissions_silver
+  OK     niif-qa-silver-generales: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-silver-generales: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-silver-generales: el paquete trae 'EJECUCION_ID_RESUELTO'
+  OK     niif-qa-silver-generales: el paquete trae 'NIIF17/PreparacionSilver'
+  OK     niif-qa-silver-generales: el paquete trae 'def control_uri'
+  OK     niif-qa-silver-generales: el paquete trae 'def intermediary_vat'
+  OK     niif-qa-silver-generales: el paquete trae 'tipo_asegurado_principal'
+  OK     niif-qa-silver-generales: el paquete trae 'conceptos_admitidos'
+  OK     niif-qa-silver-generales: el paquete trae 'MISSING_INSURED'
+  OK     niif-qa-silver-generales: conserva las operaciones vigentes de meses anteriores
+  OK     niif-qa-silver-generales: emissions_silver igual al codigo esperado del 2026-12-21 (1bda8bf08be0ea36, 34 archivos; esperado 1bda8bf08be0ea36, 34)
+  OK     niif-qa-silver-generales: niif_glue_common igual al codigo esperado del 2026-12-21 (81304db7705a5166, 30 archivos; esperado 81304db7705a5166, 30)
+  [EMISIONES] niif-qa-silver-satelites
+    Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-19 00:47:02.948000+00:00
+    script: s3://niif-qa-assets/glue-resources/emisiones-vida/silver_satelites.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/emisiones-vida/modulos.zip
+    conexiones: []
+  OK     niif-qa-silver-satelites (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-silver-satelites: el script publicado importa emissions_silver
+  OK     niif-qa-silver-satelites: script silver_satelites.py igual al codigo esperado (028e112a2275ee71; esperado 028e112a2275ee71)
+  OK     niif-qa-silver-satelites: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/emisiones-vida/modulos.zip | subido 2026-12-19 20:06:02+00:00 | ['emissions_silver', 'niif_glue_common']
+  OK     niif-qa-silver-satelites: el paquete trae emissions_silver
+  OK     niif-qa-silver-satelites: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-silver-satelites: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-silver-satelites: el paquete trae 'EJECUCION_ID_RESUELTO'
+  OK     niif-qa-silver-satelites: el paquete trae 'NIIF17/PreparacionSilver'
+  OK     niif-qa-silver-satelites: el paquete trae 'def control_uri'
+  OK     niif-qa-silver-satelites: el paquete trae 'def intermediary_vat'
+  OK     niif-qa-silver-satelites: el paquete trae 'tipo_asegurado_principal'
+  OK     niif-qa-silver-satelites: el paquete trae 'conceptos_admitidos'
+  OK     niif-qa-silver-satelites: el paquete trae 'MISSING_INSURED'
+  OK     niif-qa-silver-satelites: conserva las operaciones vigentes de meses anteriores
+  OK     niif-qa-silver-satelites: emissions_silver igual al codigo esperado del 2026-12-21 (1bda8bf08be0ea36, 34 archivos; esperado 1bda8bf08be0ea36, 34)
+  OK     niif-qa-silver-satelites: niif_glue_common igual al codigo esperado del 2026-12-21 (81304db7705a5166, 30 archivos; esperado 81304db7705a5166, 30)
+  [CEDIDAS] niif-qa-preparacion-reutilizables-emisiones
+    Glue 4.0 | G.2X x 10 | tiempo maximo 120 min | reintentos 0 | modificado 2026-12-19 00:47:02.605000+00:00
+    script: s3://niif-qa-assets/glue-resources/pcr-cedidas/reutilizables_emisiones.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/pcr-cedidas/modulos.zip
+    conexiones: []
+  OK     niif-qa-preparacion-reutilizables-emisiones (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-preparacion-reutilizables-emisiones: el script publicado importa reusables_preparation
+  OK     niif-qa-preparacion-reutilizables-emisiones: script reutilizables_emisiones.py igual al codigo esperado (dcfe032d9e17f2db; esperado dcfe032d9e17f2db)
+  OK     niif-qa-preparacion-reutilizables-emisiones: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/pcr-cedidas/modulos.zip | subido 2026-12-19 20:04:28+00:00 | ['ceded_extraction', 'niif_glue_common', 'reusables_preparation']
+  OK     niif-qa-preparacion-reutilizables-emisiones: el paquete trae reusables_preparation
+  OK     niif-qa-preparacion-reutilizables-emisiones: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-preparacion-reutilizables-emisiones: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-preparacion-reutilizables-emisiones: el paquete trae 'estado_preparacion_silver'
+  OK     niif-qa-preparacion-reutilizables-emisiones: el paquete trae 'ruta_silver_preparada'
+  OK     niif-qa-preparacion-reutilizables-emisiones: el paquete trae 'NIIF17/Reutilizables'
+  OK     niif-qa-preparacion-reutilizables-emisiones: reusables_preparation igual al codigo esperado del 2026-12-21 (b1164a22d6f08a9e, 24 archivos; esperado b1164a22d6f08a9e, 24)
+  OK     niif-qa-preparacion-reutilizables-emisiones: niif_glue_common igual al codigo esperado del 2026-12-21 (e0e81348c3715bc9, 35 archivos; esperado e0e81348c3715bc9, 35)
+  [CEDIDAS] niif-qa-extraccion-estandar-primas-cedidas
+    Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-20 03:48:04.536000+00:00
+    script: s3://niif-qa-assets/glue-resources/pcr-cedidas/extraccion_estandar_cedidas.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/pcr-cedidas/modulos.zip
+    conexiones: ['datalake-qa-acsele-sop-connection']
+  OK     niif-qa-extraccion-estandar-primas-cedidas (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-extraccion-estandar-primas-cedidas: el script publicado importa ceded_extraction
+  OK     niif-qa-extraccion-estandar-primas-cedidas: script extraccion_estandar_cedidas.py igual al codigo esperado (369f9ba024e6034f; esperado 369f9ba024e6034f)
+  OK     niif-qa-extraccion-estandar-primas-cedidas: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/pcr-cedidas/modulos.zip | subido 2026-12-19 20:04:28+00:00 | ['ceded_extraction', 'niif_glue_common', 'reusables_preparation']
+  OK     niif-qa-extraccion-estandar-primas-cedidas: el paquete trae ceded_extraction
+  OK     niif-qa-extraccion-estandar-primas-cedidas: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-extraccion-estandar-primas-cedidas: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-extraccion-estandar-primas-cedidas: el paquete trae 'SUPPORTED_CONTRACT_VERSION = "4.0"'
+  OK     niif-qa-extraccion-estandar-primas-cedidas: el paquete trae 'max_sesiones_oracle'
+  OK     niif-qa-extraccion-estandar-primas-cedidas: ceded_extraction igual al codigo esperado del 2026-12-21 (75d2d0bd2b9728be, 39 archivos; esperado 75d2d0bd2b9728be, 39)
+  OK     niif-qa-extraccion-estandar-primas-cedidas: niif_glue_common igual al codigo esperado del 2026-12-21 (e0e81348c3715bc9, 35 archivos; esperado e0e81348c3715bc9, 35)
+  [CEDIDAS] niif-qa-silver-primas-cedidas
+    Glue 4.0 | G.2X x 10 | tiempo maximo 180 min | reintentos 0 | modificado 2026-12-19 00:47:02.662000+00:00
+    script: s3://niif-qa-assets/glue-resources/primas-cedidas/silver_primas_cedidas.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/primas-cedidas/modulos.zip
+    conexiones: []
+  OK     niif-qa-silver-primas-cedidas (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-silver-primas-cedidas: el script publicado importa ceded_silver
+  OK     niif-qa-silver-primas-cedidas: script silver_primas_cedidas.py igual al codigo esperado (47666122b132fe4e; esperado 47666122b132fe4e)
+  OK     niif-qa-silver-primas-cedidas: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/primas-cedidas/modulos.zip | subido 2026-12-19 20:05:06+00:00 | ['ceded_silver', 'niif_glue_common']
+  OK     niif-qa-silver-primas-cedidas: el paquete trae ceded_silver
+  OK     niif-qa-silver-primas-cedidas: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-silver-primas-cedidas: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-silver-primas-cedidas: el paquete trae 'NIIF17/SilverPrimasCedidas'
+  OK     niif-qa-silver-primas-cedidas: ceded_silver igual al codigo esperado del 2026-12-21 (051ab247f0f1c840, 22 archivos; esperado 051ab247f0f1c840, 22)
+  OK     niif-qa-silver-primas-cedidas: niif_glue_common igual al codigo esperado del 2026-12-21 (e0e81348c3715bc9, 35 archivos; esperado e0e81348c3715bc9, 35)
+  [ESTANDAR] niif-qa-remediacion-estandar
+    Glue 4.0 | G.1X x 4 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-19 00:47:02.895000+00:00
+    script: s3://niif-qa-assets/glue-resources/estandar/remediacion_estandar.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/estandar/modulos.zip
+    conexiones: []
+  OK     niif-qa-remediacion-estandar (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-remediacion-estandar: el script publicado importa standard_remediation
+  OK     niif-qa-remediacion-estandar: script remediacion_estandar.py igual al codigo esperado (1226737eb2147d2c; esperado 1226737eb2147d2c)
+  OK     niif-qa-remediacion-estandar: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/estandar/modulos.zip | subido 2026-12-19 20:06:30+00:00 | ['niif_glue_common', 'standard_remediation', 'standard_scd', 'standard_validation']
+  OK     niif-qa-remediacion-estandar: el paquete trae standard_remediation
+  OK     niif-qa-remediacion-estandar: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-remediacion-estandar: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-remediacion-estandar: el paquete trae 'NIIF17/RemediacionEstandar'
+  OK     niif-qa-remediacion-estandar: el paquete trae 'REASON_FINDINGS'
+  OK     niif-qa-remediacion-estandar: standard_remediation igual al codigo esperado del 2026-12-21 (c4f82dbd0287b2a6, 23 archivos; esperado c4f82dbd0287b2a6, 23)
+  OK     niif-qa-remediacion-estandar: niif_glue_common igual al codigo esperado del 2026-12-21 (e0e81348c3715bc9, 35 archivos; esperado e0e81348c3715bc9, 35)
+  [ESTANDAR] niif-qa-scd
+    Glue 4.0 | G.1X x 4 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-19 00:47:02.631000+00:00
+    script: s3://niif-qa-assets/glue-resources/estandar/scd.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/estandar/modulos.zip
+    conexiones: []
+  OK     niif-qa-scd (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-scd: el script publicado importa standard_scd
+  OK     niif-qa-scd: script scd.py igual al codigo esperado (f685900b656c4c7b; esperado f685900b656c4c7b)
+  OK     niif-qa-scd: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/estandar/modulos.zip | subido 2026-12-19 20:06:30+00:00 | ['niif_glue_common', 'standard_remediation', 'standard_scd', 'standard_validation']
+  OK     niif-qa-scd: el paquete trae standard_scd
+  OK     niif-qa-scd: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-scd: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-scd: el paquete trae 'NIIF17/GoldScd'
+  OK     niif-qa-scd: el paquete trae 'ADVERTENCIA_ENTRADA_SILVER_VACIA'
+  OK     niif-qa-scd: el paquete trae 'name.lower(): (name, data_type)'
+  OK     niif-qa-scd: standard_scd igual al codigo esperado del 2026-12-21 (88eb0e9abbede11f, 27 archivos; esperado 88eb0e9abbede11f, 27)
+  OK     niif-qa-scd: niif_glue_common igual al codigo esperado del 2026-12-21 (e0e81348c3715bc9, 35 archivos; esperado e0e81348c3715bc9, 35)
+  [ESTANDAR] niif-qa-val-tecnica
+    Glue 4.0 | G.1X x 4 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-19 00:47:02.900000+00:00
+    script: s3://niif-qa-assets/glue-resources/estandar/validacion_tecnica.py
+    --extra-py-files: s3://niif-qa-assets/glue-resources/estandar/modulos.zip
+    conexiones: []
+  OK     niif-qa-val-tecnica (script, argumentos y conexiones): solo nombra recursos de qa
+  OK     niif-qa-val-tecnica: el script publicado importa standard_validation
+  OK     niif-qa-val-tecnica: script validacion_tecnica.py igual al codigo esperado (4e5bf1512a9d4041; esperado 4e5bf1512a9d4041)
+  OK     niif-qa-val-tecnica: tiene --extra-py-files (sin el, ModuleNotFoundError)
+    paquete s3://niif-qa-assets/glue-resources/estandar/modulos.zip | subido 2026-12-19 20:06:30+00:00 | ['niif_glue_common', 'standard_remediation', 'standard_scd', 'standard_validation']
+  OK     niif-qa-val-tecnica: el paquete trae standard_validation
+  OK     niif-qa-val-tecnica: el paquete trae niif_glue_common con codigo, accion y detalle en el cierre fallido
+  OK     niif-qa-val-tecnica: no pide JOB_RUN_ID, que Glue reserva
+  OK     niif-qa-val-tecnica: el paquete trae 'NIIF17/ValidacionTecnica'
+  OK     niif-qa-val-tecnica: el paquete trae 'ARCHIVOS_ILEGIBLES'
+  OK     niif-qa-val-tecnica: standard_validation igual al codigo esperado del 2026-12-21 (88be8f7ae00a71ac, 24 archivos; esperado 88be8f7ae00a71ac, 24)
+  OK     niif-qa-val-tecnica: niif_glue_common igual al codigo esperado del 2026-12-21 (e0e81348c3715bc9, 35 archivos; esperado e0e81348c3715bc9, 35)
+
+== 2. IaC: Step Functions (tareas, jobs, lambdas, crawlers y argumentos fijos)
+  OK     Step Function niif-qa-emisiones: solo nombra recursos de qa
+  niif-qa-emisiones | modificada 2026-11-14 02:48:15.280000+00:00 | 40 estados
+  OK     niif-qa-emisiones/CertificarEmisiones: job niif-qa-certification existe
+  OK     niif-qa-emisiones/ConfigurarEmisiones: lambda niif-qa-configuration-general existe
+  OK     niif-qa-emisiones/ExtraccionConsolidada: job niif-qa-extraccion-estandar-emisiones existe
+  OK     niif-qa-emisiones/IniciarCrawlerBronze: crawler niif-qa-crawler-bronze existe | rutas ['s3://alfa-datalake-qa-bronce/niif/']
+  OK     crawler niif-qa-crawler-bronze: solo nombra recursos de qa
+  OK     niif-qa-emisiones/IniciarCrawlerGold: crawler niif-qa-crawler-gold existe | rutas ['s3://alfa-datalake-qa-gold/niif/']
+  OK     crawler niif-qa-crawler-gold: solo nombra recursos de qa
+  OK     niif-qa-emisiones/IniciarCrawlerSilver: crawler niif-qa-crawler-silver existe | rutas ['s3://alfa-datalake-qa-silver/niif/']
+  OK     crawler niif-qa-crawler-silver: solo nombra recursos de qa
+  OK     niif-qa-emisiones/PreparacionSilver_PCR_VIDA: job niif-qa-silver-vida existe
+  OK     niif-qa-emisiones/PreparacionSilver_PCR_VIDA: --RUTA_CONFIG_SILVER = s3://niif-qa-assets/pcr-vida/config_silver_pcr_vida.json existe
+  OK     niif-qa-emisiones/PreparacionSilver_PCR_VIDA: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/pcr-vida/parametros_extraccion.json existe
+  OK     niif-qa-emisiones/Remediacion_PCR_VIDA: job niif-qa-remediacion-estandar existe
+  OK     niif-qa-emisiones/Remediacion_PCR_VIDA: --RUTA_CONFIG_REMEDIACION = s3://niif-qa-assets/pcr-vida/config_remediacion_pcr_vida.json existe
+  AVISO  niif-qa-emisiones/Remediacion_PCR_VIDA: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-qa-silver/niif/remediacion/pcr_vida/ sin datos todavia (se llena al ejecutar)
+  AVISO  niif-qa-emisiones/Remediacion_PCR_VIDA: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-qa-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/ sin datos todavia (se llena al ejecutar)
+  OK     niif-qa-emisiones/Remediacion_PCR_VIDA: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/pcr-vida/parametros_extraccion.json existe
+  OK     niif-qa-emisiones/ValidacionTecnica_PCR_VIDA: job niif-qa-val-tecnica-emisiones existe
+  OK     niif-qa-emisiones/ValidacionTecnica_PCR_VIDA: --RUTA_CONFIG_VALIDACION = s3://niif-qa-assets/pcr-vida/config_val_tec_pcr_vida.json existe
+  OK     niif-qa-emisiones/PreparacionSilver_GENERALES: job niif-qa-silver-generales existe
+  OK     niif-qa-emisiones/PreparacionSilver_GENERALES: --RUTA_CONFIG_SCD = s3://niif-qa-assets/generales/config_scd_generales.json existe
+  OK     niif-qa-emisiones/PreparacionSilver_GENERALES: --RUTA_CONFIG_SILVER = s3://niif-qa-assets/generales/config_silver_generales.json existe
+  OK     niif-qa-emisiones/PreparacionSilver_GENERALES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/generales/parametros_extraccion.json existe
+  OK     niif-qa-emisiones/Remediacion_GENERALES: job niif-qa-remediacion-estandar existe
+  OK     niif-qa-emisiones/Remediacion_GENERALES: --RUTA_CONFIG_REMEDIACION = s3://niif-qa-assets/generales/config_remediacion_generales.json existe
+  OK     niif-qa-emisiones/Remediacion_GENERALES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/generales/parametros_extraccion.json existe
+  OK     niif-qa-emisiones/ValidacionTecnica_GENERALES: job niif-qa-val-tecnica-emisiones existe
+  OK     niif-qa-emisiones/ValidacionTecnica_GENERALES: --RUTA_CONFIG_VALIDACION = s3://niif-qa-assets/generales/config_val_tec_generales.json existe
+  OK     niif-qa-emisiones/PreparacionSilver_SATELITES: job niif-qa-silver-satelites existe
+  OK     niif-qa-emisiones/PreparacionSilver_SATELITES: --RUTA_CONFIG_SILVER = s3://niif-qa-assets/satelites/config_silver_satelites.json existe
+  OK     niif-qa-emisiones/PreparacionSilver_SATELITES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/satelites/parametros_extraccion.json existe
+  OK     niif-qa-emisiones/Remediacion_SATELITES: job niif-qa-remediacion-estandar existe
+  OK     niif-qa-emisiones/Remediacion_SATELITES: --RUTA_CONFIG_REMEDIACION = s3://niif-qa-assets/satelites/config_remediacion_satelites.json existe
+  OK     niif-qa-emisiones/Remediacion_SATELITES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/satelites/parametros_extraccion.json existe
+  OK     niif-qa-emisiones/ValidacionTecnica_SATELITES: job niif-qa-val-tecnica-emisiones existe
+  OK     niif-qa-emisiones/ValidacionTecnica_SATELITES: --RUTA_CONFIG_VALIDACION = s3://niif-qa-assets/satelites/config_val_tec_satelites.json existe
+  OK     niif-qa-emisiones/GoldSCD_PCR_VIDA: job niif-qa-scd existe
+  OK     niif-qa-emisiones/GoldSCD_PCR_VIDA: --RUTA_CONFIG_SCD = s3://niif-qa-assets/pcr-vida/config_scd_pcr_vida.json existe
+  OK     niif-qa-emisiones/GoldSCD_PCR_VIDA: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/pcr-vida/parametros_extraccion.json existe
+  OK     niif-qa-emisiones/GoldSCD_GENERALES: job niif-qa-scd existe
+  OK     niif-qa-emisiones/GoldSCD_GENERALES: --RUTA_CONFIG_SCD = s3://niif-qa-assets/generales/config_scd_generales.json existe
+  OK     niif-qa-emisiones/GoldSCD_GENERALES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/generales/parametros_extraccion.json existe
+  OK     niif-qa-emisiones/GoldSCD_SATELITES: job niif-qa-scd existe
+  OK     niif-qa-emisiones/GoldSCD_SATELITES: --RUTA_CONFIG_SCD = s3://niif-qa-assets/satelites/config_scd_satelites.json existe
+  OK     niif-qa-emisiones/GoldSCD_SATELITES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/satelites/parametros_extraccion.json existe
+  OK     niif-qa-emisiones/ResolverNotificacion: lambda niif-qa-composite-notification-evaluator existe
+  OK     Step Function niif-qa-primas-cedidas: solo nombra recursos de qa
+  niif-qa-primas-cedidas | modificada 2026-12-15 02:30:23.552000+00:00 | 28 estados
+  OK     niif-qa-primas-cedidas/CertificarPrimasCedidas: job niif-qa-certification existe
+  OK     niif-qa-primas-cedidas/ConfigurarPrimasCedidas: lambda niif-qa-configuration-general existe
+  OK     niif-qa-primas-cedidas/ExtraccionPrimasCedidas: Step Function niif-qa-extraccion-primas-cedidas existe
+  OK     niif-qa-primas-cedidas/GoldSCD: job niif-qa-scd existe
+  OK     niif-qa-primas-cedidas/GoldSCD: --RUTA_CONFIG_SCD = s3://niif-qa-assets/primas-cedidas/config_scd_primas_cedidas.json existe
+  OK     niif-qa-primas-cedidas/GoldSCD: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/primas-cedidas/parametros_extraccion.json existe
+  OK     niif-qa-primas-cedidas/IniciarCrawlerBronze: crawler niif-qa-crawler-bronze existe | rutas ['s3://alfa-datalake-qa-bronce/niif/']
+  OK     crawler niif-qa-crawler-bronze: solo nombra recursos de qa
+  OK     niif-qa-primas-cedidas/IniciarCrawlerGold: crawler niif-qa-crawler-gold existe | rutas ['s3://alfa-datalake-qa-gold/niif/']
+  OK     crawler niif-qa-crawler-gold: solo nombra recursos de qa
+  OK     niif-qa-primas-cedidas/IniciarCrawlerSilver: crawler niif-qa-crawler-silver existe | rutas ['s3://alfa-datalake-qa-silver/niif/']
+  OK     crawler niif-qa-crawler-silver: solo nombra recursos de qa
+  OK     niif-qa-primas-cedidas/PreparacionSilver: job niif-qa-silver-primas-cedidas existe
+  OK     niif-qa-primas-cedidas/PreparacionSilver: --RUTA_CONFIG = s3://niif-qa-assets/primas-cedidas/config_silver_primas_cedidas.json existe
+  OK     niif-qa-primas-cedidas/PreparacionSilver: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/primas-cedidas/parametros_extraccion.json existe
+  OK     niif-qa-primas-cedidas/PrepararReutilizablesEmisiones: job niif-qa-preparacion-reutilizables-emisiones existe
+  OK     niif-qa-primas-cedidas/Remediacion: job niif-qa-remediacion-estandar existe
+  AVISO  niif-qa-primas-cedidas/Remediacion: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-qa-silver/niif/remediacion/primas_cedidas/ sin datos todavia (se llena al ejecutar)
+  AVISO  niif-qa-primas-cedidas/Remediacion: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas/ sin datos todavia (se llena al ejecutar)
+  OK     niif-qa-primas-cedidas/Remediacion: --RUTA_PARAMETROS_EXTRACCION = s3://niif-qa-assets/primas-cedidas/parametros_extraccion.json existe
+  OK     niif-qa-primas-cedidas/ResolverNotificacion: lambda niif-qa-composite-notification-evaluator existe
+  OK     niif-qa-primas-cedidas/ValidacionTecnica: job niif-qa-val-tecnica-emisiones existe
+  OK     niif-qa-primas-cedidas/ValidacionTecnica: --RUTA_CONFIG_VALIDACION = s3://niif-qa-assets/primas-cedidas/config_val_tec_primas_cedidas.json existe
+  OK     Step Function niif-qa-extraccion-primas-cedidas: solo nombra recursos de qa
+  niif-qa-extraccion-primas-cedidas | modificada 2026-12-15 02:30:15.245000+00:00 | 17 estados
+  OK     niif-qa-extraccion-primas-cedidas/01_UNIVERSO: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/01_UNIVERSO: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/02_OPERACIONES: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/02_OPERACIONES: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/03A_GROUPINFO: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/03A_GROUPINFO: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/03B_COMPONENT: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/03B_COMPONENT: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/03C_DETAIL: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/03C_DETAIL: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/04A_PARTICIPATION: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/04A_PARTICIPATION: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/04B_THIRDPARTYROLE: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/04B_THIRDPARTYROLE: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/04C_PROPERTY: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/04C_PROPERTY: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/04D_PRETHIRDPARTY: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/04D_PRETHIRDPARTY: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/05A_ACUERDO_STATIC: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/05A_ACUERDO_STATIC: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/05B_ACUERDO_VERSION: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/05B_ACUERDO_VERSION: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/05C_PREAGREEMENT: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/05C_PREAGREEMENT: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/06A_COVERAGEDCO: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/06A_COVERAGEDCO: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/06B_COBERTURA: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/06B_COBERTURA: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     niif-qa-extraccion-primas-cedidas/07_CATALOGOS: job niif-qa-extraccion-estandar-primas-cedidas existe
+  OK     niif-qa-extraccion-primas-cedidas/07_CATALOGOS: --RUTA_CONFIG_EXTRACCION = s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json existe
+  OK     ConfigurarEmisiones: Payload con idEjecucion.$ = $$.Execution.Name (pedido a DevOps)
+  OK     PreparacionSilver_PCR_VIDA: --RUTA_CONFIG_SILVER = s3://niif-qa-assets/pcr-vida/config_silver_pcr_vida.json (pedido a DevOps)
+  OK     PreparacionSilver_GENERALES: --RUTA_CONFIG_SILVER = s3://niif-qa-assets/generales/config_silver_generales.json (pedido a DevOps)
+  OK     PreparacionSilver_SATELITES: --RUTA_CONFIG_SILVER = s3://niif-qa-assets/satelites/config_silver_satelites.json (pedido a DevOps)
+  OK     niif-qa-emisiones: todas las tareas de Glue con --EJECUCION_ID
+  OK     ConfigurarPrimasCedidas: Payload con ejecucionId.$ = $$.Execution.Name (pedido a DevOps)
+
+  Mallas de QA que usan los jobs estandar (un cambio en ellos las afecta a todas):
+    niif-qa-remediacion-estandar: 8 -> ['niif-qa-auxilios-funerarios', 'niif-qa-emisiones', 'niif-qa-primas-arl', 'niif-qa-primas-cedidas', 'niif-qa-primas-endosos', 'niif-qa-primas-rentas', 'niif-qa-reserva-matematica-arp', 'niif-qa-reserva-matematica-rvi']
+    niif-qa-scd: 8 -> ['niif-qa-auxilios-funerarios', 'niif-qa-emisiones', 'niif-qa-primas-arl', 'niif-qa-primas-cedidas', 'niif-qa-primas-endosos', 'niif-qa-primas-rentas', 'niif-qa-reserva-matematica-arp', 'niif-qa-reserva-matematica-rvi']
+    niif-qa-val-tecnica: 6 -> ['niif-qa-auxilios-funerarios', 'niif-qa-primas-arl', 'niif-qa-primas-endosos', 'niif-qa-primas-rentas', 'niif-qa-reserva-matematica-arp', 'niif-qa-reserva-matematica-rvi']
+
+== 3. Configuracion de Emisiones (S3 y cnf-mallas)
+  OK     s3://niif-qa-assets/pcr-vida/config_silver_pcr_vida.json existe
+  OK     s3://niif-qa-assets/pcr-vida/config_silver_pcr_vida.json: solo nombra recursos de qa
+  OK     s3://niif-qa-assets/pcr-vida/config_silver_pcr_vida.json: trae conceptos_admitidos
+  OK     s3://niif-qa-assets/pcr-vida/config_silver_pcr_vida.json: patron_asegurado como M1
+  OK     s3://niif-qa-assets/generales/config_silver_generales.json existe
+  OK     s3://niif-qa-assets/generales/config_silver_generales.json: solo nombra recursos de qa
+  OK     s3://niif-qa-assets/generales/config_silver_generales.json: trae iva_prima_anulada_mascotas para 54979
+  OK     s3://niif-qa-assets/generales/config_silver_generales.json: sumas aseguradas como M1
+  OK     s3://niif-qa-assets/generales/config_silver_generales.json: sin los conceptos de Pymes (no entra en esta entrega)
+  OK     s3://niif-qa-assets/generales/config_silver_generales.json: trae iva_comision_intermediario
+  OK     s3://niif-qa-assets/satelites/config_silver_satelites.json existe
+  OK     s3://niif-qa-assets/satelites/config_silver_satelites.json: solo nombra recursos de qa
+  OK     s3://niif-qa-assets/satelites/config_silver_satelites.json: trae tipo_asegurado_principal
+  OK     s3://niif-qa-assets/satelites/config_silver_satelites.json: trae iva_comision_intermediario
+  OK     emisiones/emisiones.json: resumen en pesos sin decimales (%,.0f)
+  OK     emisiones/emisiones.json: sin COALESCE ni ROUND con 7
+  OK     emisiones/emisiones.json: incluye ProteccionFinanciera (55059)
+  OK     s3://niif-qa-assets/generales/config_extraccion_generales.json: 6 tablas del IVA en fase 8
+  OK     s3://niif-qa-assets/generales/config_extraccion_generales.json: solo nombra recursos de qa
+  OK     s3://niif-qa-assets/satelites/config_extraccion_satelites.json: 6 tablas del IVA en fase 8
+  OK     s3://niif-qa-assets/satelites/config_extraccion_satelites.json: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PCR_VIDA/CICLO#001: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PCR_VIDA/EXTRACCION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PCR_VIDA/GENERAL: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PCR_VIDA/REMEDIACION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PCR_VIDA/SCD: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PCR_VIDA/VALIDACION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#GENERALES/CICLO#001: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#GENERALES/EXTRACCION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#GENERALES/GENERAL: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#GENERALES/REMEDIACION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#GENERALES/SCD: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#GENERALES/VALIDACION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#SATELITES/CICLO#001: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#SATELITES/EXTRACCION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#SATELITES/GENERAL: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#SATELITES/REMEDIACION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#SATELITES/SCD: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#SATELITES/VALIDACION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/EXTRACCION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/GENERAL: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/REMEDIACION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/SCD: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/SILVER: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/VALIDACION: solo nombra recursos de qa
+  OK     cnf-mallas MALLA#GENERALES/CICLO#001 existe
+  FALTA  cnf-mallas MALLA#GENERALES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['OPENITEM', 'OPENITEMREFERENCE', 'PROPERTY', 'STCA_DOCTYPE', 'STST_SYSTEMPROPERTY', 'UAADETAIL']
+  OK     cnf-mallas MALLA#SATELITES/CICLO#001 existe
+  FALTA  cnf-mallas MALLA#SATELITES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['STCA_DOCTYPE', 'STST_SYSTEMPROPERTY']
+  FALTA  cnf-mallas MALLA#PCR_VIDA/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+  FALTA  cnf-mallas MALLA#GENERALES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+  FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+  FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: consultas_vigentes por llave (se carga despues de desplegar el job)
+  OK     cnf-mallas: universo_vigente igual en los 3 casos (si difiere, la extraccion se detiene)
+
+== 4. Configuracion de Primas Cedidas (cnf-mallas -> configuradora -> S3)
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/GENERAL activa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/EXTRACCION existe
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/EXTRACCION activa
+    EXTRACCION: s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json | version en cnf-mallas 3.0 | version publicada 4.0
+  OK     EXTRACCION: el archivo publicado existe y es JSON valido
+  FALTA  EXTRACCION: cnf-mallas tiene la version 4.0 (la configuradora publica lo de cnf-mallas)
+  OK     EXTRACCION: S3 tiene la version 4.0
+  FALTA  EXTRACCION: las claves publicadas en S3 son las de cnf-mallas
+  OK     s3://niif-qa-assets/primas-cedidas/config_extraccion_primas_cedidas.json (publicado): solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES existe
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES activa
+    PREPARACION_REUTILIZABLES: s3://niif-qa-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json | version en cnf-mallas 1.0 | version publicada 2.0
+  OK     PREPARACION_REUTILIZABLES: el archivo publicado existe y es JSON valido
+  FALTA  PREPARACION_REUTILIZABLES: cnf-mallas tiene la version 2.0 (la configuradora publica lo de cnf-mallas)
+  OK     PREPARACION_REUTILIZABLES: S3 tiene la version 2.0
+  FALTA  PREPARACION_REUTILIZABLES: las claves publicadas en S3 son las de cnf-mallas
+  OK     s3://niif-qa-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json (publicado): solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/SILVER existe
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/SILVER activa
+    SILVER: s3://niif-qa-assets/primas-cedidas/config_silver_primas_cedidas.json | version en cnf-mallas 2.0 | version publicada 3.0
+  OK     SILVER: el archivo publicado existe y es JSON valido
+  FALTA  SILVER: cnf-mallas tiene la version 3.0 (la configuradora publica lo de cnf-mallas)
+  OK     SILVER: S3 tiene la version 3.0
+  FALTA  SILVER: las claves publicadas en S3 son las de cnf-mallas
+  OK     s3://niif-qa-assets/primas-cedidas/config_silver_primas_cedidas.json (publicado): solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/VALIDACION existe
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/VALIDACION activa
+    VALIDACION: s3://niif-qa-assets/primas-cedidas/config_val_tec_primas_cedidas.json | version en cnf-mallas None | version publicada None
+  OK     VALIDACION: el archivo publicado existe y es JSON valido
+  OK     VALIDACION: las claves publicadas en S3 son las de cnf-mallas
+  OK     s3://niif-qa-assets/primas-cedidas/config_val_tec_primas_cedidas.json (publicado): solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/REMEDIACION existe
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/REMEDIACION activa
+    REMEDIACION: s3://niif-qa-assets/primas-cedidas/config_remediacion_primas_cedidas.json | version en cnf-mallas None | version publicada None
+  OK     REMEDIACION: el archivo publicado existe y es JSON valido
+  OK     REMEDIACION: las claves publicadas en S3 son las de cnf-mallas
+  OK     s3://niif-qa-assets/primas-cedidas/config_remediacion_primas_cedidas.json (publicado): solo nombra recursos de qa
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/SCD existe
+  OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/SCD activa
+    SCD: s3://niif-qa-assets/primas-cedidas/config_scd_primas_cedidas.json | version en cnf-mallas None | version publicada None
+  OK     SCD: el archivo publicado existe y es JSON valido
+  OK     SCD: las claves publicadas en S3 son las de cnf-mallas
+  OK     s3://niif-qa-assets/primas-cedidas/config_scd_primas_cedidas.json (publicado): solo nombra recursos de qa
+  OK     EXTRACCION: usa 'fuente' (contrato 4.0), no 'conexion'
+    EXTRACCION: max_sesiones_oracle = 9
+
+== 5. Configuradora
+  modificada: 2026-12-17T21:30:25.000+0000
+  OK     niif-qa-configuration-general (variables de entorno): solo nombra recursos de qa
+  FALTA  configuradora Emisiones: usa el idEjecucion que llega en el evento
+  FALTA  configuradora Cedidas: usa el ejecucionId que llega en el evento
+  FALTA  configuradora: ambientes sin 'prod' (se usa 'prd')
+
+== 6. Contrato y rutas entre componentes (configuracion publicada)
+  OK     reutilizables espera estado_silver_requerido=SUCCESS; el Silver de Emisiones escribe SUCCESS
+  OK     reutilizables lee el contrato de pcr_vida en s3://niif-qa-assets/pcr-vida/parametros_extraccion.json (Emisiones lo escribe en s3://niif-qa-assets/pcr-vida/parametros_extraccion.json)
+  OK     s3://niif-qa-assets/pcr-vida/parametros_extraccion.json existe (lo deja la ultima ejecucion de Emisiones)
+  OK     reutilizables lee el contrato de generales en s3://niif-qa-assets/generales/parametros_extraccion.json (Emisiones lo escribe en s3://niif-qa-assets/generales/parametros_extraccion.json)
+  OK     s3://niif-qa-assets/generales/parametros_extraccion.json existe (lo deja la ultima ejecucion de Emisiones)
+  OK     reutilizables lee el contrato de satelites en s3://niif-qa-assets/satelites/parametros_extraccion.json (Emisiones lo escribe en s3://niif-qa-assets/satelites/parametros_extraccion.json)
+  OK     s3://niif-qa-assets/satelites/parametros_extraccion.json existe (lo deja la ultima ejecucion de Emisiones)
+  OK     extraccion de Cedidas lee reutilizables en s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables/periodo_negocio={PERIODO_NEGOCIO} (reutilizables escribe en s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables)
+  OK     Silver de Cedidas lee reutilizables en s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables/periodo_negocio={PERIODO_NEGOCIO} (reutilizables escribe en s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables)
+  OK     Bronce: la extraccion escribe en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa y el Silver de Cedidas lee de s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
+  OK     s3://niif-qa-assets/pcr-vida/parametros_extraccion.json: solo nombra recursos de qa
+  FALTA  Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa, 17 tablas) no escribe en las carpetas de pcr_vida | compartidas ['preagreement', 'preproduct', 'prethirdparty', 'stag_agreementversion', 'stps_agreementstaticdat']
+  FALTA  Bronce de pcr_vida: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas | mezcladas {'preproduct': ['periodo_negocio=202606/lote_cargue_id=20261212014816']} (la remediacion de Emisiones fallaria con Conflicting directory structures)
+  OK     s3://niif-qa-assets/generales/parametros_extraccion.json: solo nombra recursos de qa
+  OK     Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa, 17 tablas) no escribe en las carpetas de generales
+  OK     Bronce de generales: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas
+  OK     s3://niif-qa-assets/satelites/parametros_extraccion.json: solo nombra recursos de qa
+  OK     Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa, 17 tablas) no escribe en las carpetas de satelites
+  OK     Bronce de satelites: sin lotes de Cedidas (data/ventana_id=) en 9 tablas que tambien lee Cedidas
+  OK     permisos: niif-qa-extraccion-estandar-primas-cedidas (niif-qa-extraccion-estandar-optimized) puede s3:DeleteObject, s3:GetObject, s3:ListBucket, s3:PutObject en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
+  OK     permisos: niif-qa-val-tecnica-emisiones (niif-qa-jobs-val-tecnica) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
+  OK     permisos: niif-qa-remediacion-estandar (niif-qa-remediacion-estandar) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
+  OK     permisos: niif-qa-silver-primas-cedidas (niif-qa-jobs-silver-emisiones) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa
+    validacion tecnica (s3://niif-qa-assets/primas-cedidas/config_val_tec_primas_cedidas.json): rutas ['s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas', 's3://niif-qa-assets/primas-cedidas/parametros_extraccion.json']
+  OK     la remediacion lee s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas, que es la salida de la validacion tecnica
+  AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa; revisar de donde lee el Bronce
+    SCD (s3://niif-qa-assets/primas-cedidas/config_scd_primas_cedidas.json): rutas ['s3://alfa-datalake-qa-gold/niif/scd_primas_cedidas/']
+  AVISO  el SCD no nombra s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/silver_preparado_primas_cedidas en su config; revisar de donde lee el Silver (puede venir de parametros_extraccion)
+
+== 7. Permiso de metricas NIIF17/* en los roles de los jobs
+  OK     rol niif-qa-extraccion-estandar-optimized: PutMetricData admite NIIF17/*
+  OK     rol niif-qa-jobs-scd: PutMetricData admite NIIF17/*
+  OK     rol niif-qa-jobs-silver-emisiones: PutMetricData admite NIIF17/*
+  OK     rol niif-qa-jobs-val-tecnica: PutMetricData admite NIIF17/*
+  OK     rol niif-qa-remediacion-estandar: PutMetricData admite NIIF17/*
+
+== 8. Programaciones
+  EMISIONES.activo: true
+  EMISIONES.periodoNegocio: "202606"
+  EMISIONES.modoEjecucion: "NORMAL"
+  EMISIONES.casosActivos: {"generales": true, "pcr_vida": true, "satelites": true}
+  EMISIONES.scheduleEstado: "PROGRAMADO"
+  EMISIONES.scheduleExpression: "at(2026-12-10T10:05:00)"
+  OK     PROGRAMACION#EMISIONES: sin idEjecucion ni loteCargueId fijos
+  PRIMAS_CEDIDAS.activo: true
+  PRIMAS_CEDIDAS.periodoNegocio: "202605"
+  PRIMAS_CEDIDAS.modoEjecucion: "NORMAL"
+  PRIMAS_CEDIDAS.casosActivos: null
+  PRIMAS_CEDIDAS.scheduleEstado: "PROGRAMADO"
+  PRIMAS_CEDIDAS.scheduleExpression: "at(2026-12-14T21:35:00)"
+  OK     PROGRAMACION#PRIMAS_CEDIDAS: sin idEjecucion ni loteCargueId fijos
+  OK     Generales incluye Proteccion Financiera (55059) o no filtra productos
+  FALTA  Generales no pide Pymes (55139), que no entra en esta entrega
+
+== Resumen
+  18 puntos por revisar | 6 avisos
+  FALTA  cnf-mallas MALLA#GENERALES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['OPENITEM', 'OPENITEMREFERENCE', 'PROPERTY', 'STCA_DOCTYPE', 'STST_SYSTEMPROPERTY', 'UAADETAIL']
+  FALTA  cnf-mallas MALLA#SATELITES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['STCA_DOCTYPE', 'STST_SYSTEMPROPERTY']
+  FALTA  cnf-mallas MALLA#PCR_VIDA/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+  FALTA  cnf-mallas MALLA#GENERALES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+  FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+  FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: consultas_vigentes por llave (se carga despues de desplegar el job)
+  FALTA  EXTRACCION: cnf-mallas tiene la version 4.0 (la configuradora publica lo de cnf-mallas)
+  FALTA  EXTRACCION: las claves publicadas en S3 son las de cnf-mallas
+  FALTA  PREPARACION_REUTILIZABLES: cnf-mallas tiene la version 2.0 (la configuradora publica lo de cnf-mallas)
+  FALTA  PREPARACION_REUTILIZABLES: las claves publicadas en S3 son las de cnf-mallas
+  FALTA  SILVER: cnf-mallas tiene la version 3.0 (la configuradora publica lo de cnf-mallas)
+  FALTA  SILVER: las claves publicadas en S3 son las de cnf-mallas
+  FALTA  configuradora Emisiones: usa el idEjecucion que llega en el evento
+  FALTA  configuradora Cedidas: usa el ejecucionId que llega en el evento
+  FALTA  configuradora: ambientes sin 'prod' (se usa 'prd')
+  FALTA  Bronce separado: Cedidas (s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa, 17 tablas) no escribe en las carpetas de pcr_vida | compartidas ['preagreement', 'preproduct', 'prethirdparty', 'stag_agreementversion', 'stps_agreementstaticdat']
+  FALTA  Bronce de pcr_vida: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas | mezcladas {'preproduct': ['periodo_negocio=202606/lote_cargue_id=20261212014816']} (la remediacion de Emisiones fallaria con Conflicting directory structures)
+  FALTA  Generales no pide Pymes (55139), que no entra en esta entrega
+  AVISO  niif-qa-emisiones/Remediacion_PCR_VIDA: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-qa-silver/niif/remediacion/pcr_vida/ sin datos todavia (se llena al ejecutar)
+  AVISO  niif-qa-emisiones/Remediacion_PCR_VIDA: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-qa-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/ sin datos todavia (se llena al ejecutar)
+  AVISO  niif-qa-primas-cedidas/Remediacion: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-qa-silver/niif/remediacion/primas_cedidas/ sin datos todavia (se llena al ejecutar)
+  AVISO  niif-qa-primas-cedidas/Remediacion: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas/ sin datos todavia (se llena al ejecutar)
+  AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-qa-bronce/niif/ACSELE/acsele_alfa; revisar de donde lee el Bronce
+  AVISO  el SCD no nombra s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/silver_preparado_primas_cedidas en su config; revisar de donde lee el Silver (puede venir de parametros_extraccion)
+Salida guardada en /home/cloudshell-user/verificar-despliegue-qa-verificar-20261221-142800.txt

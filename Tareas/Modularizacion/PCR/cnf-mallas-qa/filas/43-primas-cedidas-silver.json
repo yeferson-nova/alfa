@@ -1,0 +1,134 @@
+{
+  "tabla": "niif-qa-cnf-mallas",
+  "PK": "MALLA#PRIMAS_CEDIDAS",
+  "SK": "SILVER",
+  "asignar": {
+    "config": {
+      "version_contrato": "3.0",
+      "caso_uso": "primas_cedidas",
+      "fuente_certificada": "M2_PRIMAS_CEDIDAS.sql version 1.5",
+      "modo": "TRADUCCION_LITERAL_PC_1_A_PRIMAS_CEDIDAS",
+      "dependencia_emisiones": {
+        "ruta_base": "s3://alfa-datalake-qa-silver/niif/emisiones/reutilizables/periodo_negocio={PERIODO_NEGOCIO}",
+        "ready": "{RUTA_BASE}/_CONTROL/READY.json",
+        "datasets": [
+          "em_opr",
+          "em_3",
+          "em_pub_acu",
+          "em_st_cob"
+        ]
+      },
+      "bronze": {
+        "ruta_base": "s3://alfa-datalake-qa-bronce/niif/primas_cedidas/acsele_alfa",
+        "patron": "{RUTA_BASE}/{DATASET}/periodo_negocio={PERIODO_NEGOCIO}/lote_cargue_id={LOTE_CARGUE_ID}/data/",
+        "datasets": [
+          "preproduct",
+          "reinsuranceoperation",
+          "stps_agreementstaticdat",
+          "reinsuranceoperationgroupinfo",
+          "reinsuranceoperationcomponent",
+          "ri_reinsurancecontract",
+          "reinsuranceoperationdetail",
+          "ri_participation",
+          "thirdpartyrole",
+          "reasegurador",
+          "coveragedco",
+          "cobertura",
+          "stri_reinsurancekind",
+          "reinsuranceoperationproperty",
+          "stag_agreementversion",
+          "preagreement",
+          "prethirdparty"
+        ]
+      },
+      "parametros": {
+        "fecha_inicio": "{FECHA_INICIO}",
+        "companias": []
+      },
+      "reglas_negocio": {
+        "rol_reasegurador": 8275,
+        "tipos_contrato": [
+          {
+            "codigo": "QUOTASHAREREINSURANCECONTRACT",
+            "nombre": "CUOTAPARTE",
+            "sufijo": "cp"
+          },
+          {
+            "codigo": "MANDATORYFACULTATIVECONTRACT",
+            "nombre": "FACULTATIVO",
+            "sufijo": "fc"
+          },
+          {
+            "codigo": "EXCEDENTREINSURANCECONTRACT",
+            "nombre": "EXCEDENTE",
+            "sufijo": "ex"
+          }
+        ],
+        "tipo_contrato_sin_identificar": "IDENTIFICAR TIPO",
+        "propiedades": {
+          "prima_cedida": [
+            "PRICEDIDA",
+            "PRICEDIDAIND"
+          ],
+          "comision_reaseguro": [
+            "COMPRICEDIDA",
+            "COMPRICEDIDAIND"
+          ],
+          "valor_deposito_retenido": [
+            "DEPPRICEDIDA",
+            "DEPPRICEDIDAIND"
+          ],
+          "valor_deposito_interes": [
+            "INTDEPPRICEDIDA",
+            "INTDEPPRICEDIDAIND"
+          ],
+          "retencion_fuente": [
+            "RETPRIMACEDEXT",
+            "RETPRIMACEDINT",
+            "IMPUESTO",
+            "RETPRIMACEDEXTIND"
+          ],
+          "libre_prima_cedida": [
+            "LIBDEPPRIMACEDIDA",
+            "LIBDEPPRIMACEDIDAIND"
+          ]
+        },
+        "propiedad_valor_asegurado": "prima_cedida",
+        "certificacion": {
+          "agrupar_por": [
+            "cod_compania",
+            "nom_compania",
+            "cod_ramo_contable",
+            "nom_ramo_contable",
+            "tipo_contrato"
+          ],
+          "sumar": [
+            "prima_cedida",
+            "comision_reaseguro",
+            "retencion_fuente"
+          ]
+        }
+      },
+      "salidas_intermedias": {
+        "habilitadas": true,
+        "ruta_base": "s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/intermedios/periodo_negocio={PERIODO_NEGOCIO}/lote_cargue_id={LOTE_CARGUE_ID}",
+        "formato": "parquet",
+        "compresion": "snappy",
+        "modo": "overwrite"
+      },
+      "salida_final": {
+        "ruta": "s3://alfa-datalake-qa-silver/niif/t_data_domain/primas_cedidas/silver_preparado_primas_cedidas/periodo_negocio={PERIODO_NEGOCIO}/lote_cargue_id={LOTE_CARGUE_ID}/",
+        "control": "s3://niif-qa-assets/primas-cedidas/ejecuciones/{ID_EJECUCION}/resultado_silver.json",
+        "formato": "parquet",
+        "compresion": "snappy",
+        "modo": "overwrite"
+      },
+      "validaciones": {
+        "identificar_tipo_debe_ser_cero": true,
+        "publicar_conteos_intermedios": true,
+        "publicar_totales_certificacion": true
+      }
+    }
+  },
+  "quitar": []
+}
