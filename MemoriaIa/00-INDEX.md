@@ -26,7 +26,7 @@ actualizado: 2026-12-09
 | Qué hay que pedirle a DevOps (un solo pedido) | [[pedido-devops-emisiones-cedidas]] |
 | Cómo se programa una malla (PRG → schedule → configuradora → Step Function) o por qué no arrancó | [[programacion-mallas]] |
 | Observabilidad: logs, ID de punta a punta, duraciones, tableros y alertas | [[roadmap-observabilidad]] |
-| Optimizar el proceso PCR (Emisiones, Primas Cedidas, Reaseguros, Primas PCR) | [[proceso-pcr]], luego [[modularizacion-extraccion]]; tiempos de punta a punta por malla en [[tiempos-flujo-pcr]] |
+| Optimizar el proceso PCR (Emisiones, Primas Cedidas, Reaseguros, Primas PCR) | [[proceso-pcr]], luego [[modularizacion-extraccion]]; tiempos de punta a punta por malla en [[tiempos-flujo-pcr]]; comandos para verificar y reparar en [[comandos-verificar-reparar-pcr]] |
 | Parámetros actuariales (mortalidad, deslizamiento, prima de iliquidez), la base PRM, "PDM" o "gestor operativo" | [[parametros-actuariales-prm]] |
 | La Step Function `gestor-archivos` (cargue de Campos Única Vez) | [[gestor-archivos-step-function]] |
 | La tarea del gestor de parámetros actuariales (consolidación por funcionalidad, salida a FIS para Prophet) | [[gestor-parametros-actuariales]] |
@@ -88,6 +88,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[roadmap-observabilidad]]: roadmap de logs, trazas y duración de punta a punta (2026-11-19, propuesta)
 - [[modularizacion]]: tarea transversal de modularizar componentes, cerrar deuda y observabilidad (2026-11-20)
 - [[proceso-pcr]]: plan global de PCR (4 mallas): extracción en 1,5 h como máximo, código modular y observabilidad en 3 niveles; carpetas por malla con validaciones
+- [[comandos-verificar-reparar-pcr]]: comandos del script de verificación y reparación de Emisiones y Cedidas (DEV, QA y PRD)
 - [[tiempos-flujo-pcr]]: tiempo de punta a punta (extracción a Gold) por malla y por paso: Emisiones 3 h 27 min; Cedidas por fase contra noviembre
 - [[tiempos-pcr-emisiones]]: registro de tiempos (job, caso y tabla) de la línea base y de cada cambio, para el gráfico de la entrega
 - [[optimizacion-pcr-cedidas]]: contexto del paso de tiempo de Cedidas: por qué filtrar en Spark no ayuda, rangos de llave, qué se reutiliza de Emisiones y riesgos

@@ -10,6 +10,14 @@
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> todo [60]      -> los tres (en prd: verificar y flujo, sin sesion de Glue)
 #   bash verificar-despliegue-emisiones-cedidas.sh dev completar <paso>        -> termina la ultima ejecucion fallida de Emisiones sin repetir
 #       la extraccion. Pasos, en orden: estado (solo lectura), remediacion, silver, crawler, gold. Es el unico modo que LANZA jobs
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar <accion> [simular|aplicar] -> repara lo que verificar marca.
+#       Por defecto simula; con aplicar guarda respaldo en ~ y luego escribe. Acciones:
+#       lote-cedidas        mueve los lotes de Cedidas de niif/ACSELE/acsele_alfa a la ruta de cnf-mallas (copia, compara y borra)
+#       parametros-cedidas  cambia en primas-cedidas/parametros_extraccion.json las rutas de Bronce a la ruta de cnf-mallas
+#       contrato-emisiones  restaura los parametros_extraccion.json de Emisiones atrasados a la version del ultimo lote con Silver SUCCESS
+#       pymes               quita 55139 de PROGRAMACION#EMISIONES (filtros.generales.productos)
+#       cedidas <paso>      completa la ultima ejecucion fallida de Primas Cedidas desde un paso, con los argumentos de su Step Function
+#                           (datos, crawler-bronze, validacion, remediacion, silver, crawler-silver, gold, crawler-gold)
 # Se ejecuta en CloudShell de la cuenta del ambiente. En QA y PRD lo ejecuta DevOps.
 # verificar: IaC desplegada (jobs, paquetes, argumentos, Step Functions, lambdas, crawlers, permisos), configuracion
 #   en S3 y en cnf-mallas, configuradora, y que las rutas y el contrato entre componentes encajen.
@@ -17,7 +25,7 @@
 #   y cada ruta o nombre de recurso debe ser del ambiente pedido (ningun dev, qa, prd ni prod de otro ambiente).
 # flujo: ultimas ejecuciones de las Step Functions y de los jobs, contrato de Emisiones que lee Cedidas,
 #   READY de reutilizables, Bronce, remediacion, Silver y Gold con datos del periodo.
-# Los demas modos no escriben nada en S3, DynamoDB ni Oracle. No imprime cuentas, URL firmadas, claves ni correos.
+# completar y reparar ... aplicar son los unicos que escriben o lanzan; los demas no escriben nada en S3, DynamoDB ni Oracle. No imprime cuentas, URL firmadas, claves ni correos.
 # Salida: verificar-despliegue-<ambiente>-<modo>-<fecha>.txt -> guardarla en ../salidas/
 set -uo pipefail
 export AWS_PAGER=""
@@ -28,7 +36,7 @@ MODO="${2:-verificar}"
 TOPE="${3:-60}"
 case "$AMBIENTE" in
   dev|qa|prd) ;;
-  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> [verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso>]"; exit 1 ;;
+  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> [verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar]]"; exit 1 ;;
 esac
 case "$MODO" in
   verificar|estado|flujo|todo) ;;
@@ -46,7 +54,26 @@ case "$MODO" in
       estado|remediacion|silver|crawler|gold) ;;
       *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh dev completar <estado | remediacion | silver | crawler | gold>"; exit 1 ;;
     esac ;;
-  *) echo "modo desconocido: $MODO (verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso>)"; exit 1 ;;
+  reparar)
+    ACCION="${3:-}"
+    ACCION_MODO="${4:-simular}"
+    TOPE=60
+    case "$ACCION" in
+      lote-cedidas|parametros-cedidas|contrato-emisiones|pymes) ;;
+      cedidas)
+        PASO="${4:-}"
+        ACCION_MODO="${5:-simular}"
+        case "$PASO" in
+          datos|crawler-bronze|validacion|remediacion|silver|crawler-silver|gold|crawler-gold) ACCION="cedidas:$PASO" ;;
+          *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar cedidas <datos | crawler-bronze | validacion | remediacion | silver | crawler-silver | gold | crawler-gold> [simular|aplicar]"; exit 1 ;;
+        esac ;;
+      *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar <lote-cedidas | parametros-cedidas | contrato-emisiones | pymes> [simular|aplicar]"; exit 1 ;;
+    esac
+    case "$ACCION_MODO" in
+      simular|aplicar) ;;
+      *) echo "el ultimo parametro debe ser simular o aplicar"; exit 1 ;;
+    esac ;;
+  *) echo "modo desconocido: $MODO (verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar])"; exit 1 ;;
 esac
 [[ "$TOPE" =~ ^[0-9]+$ ]] && [ "$TOPE" -ge 30 ] || { echo "El tope debe ser un entero de 30 segundos o mas"; exit 1; }
 if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
@@ -71,6 +98,7 @@ verificar_py() {
 python3 - "$1" "$AMBIENTE" <<'EOF'
 import hashlib, io, json, re, sys, urllib.request, zipfile
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from botocore.config import Config
 import boto3
 from boto3.dynamodb.conditions import Key
@@ -152,6 +180,27 @@ HUELLAS_SCRIPTS = {
     "scd.py": "f685900b656c4c7b",
     "validacion_tecnica.py": "4e5bf1512a9d4041",
 }
+CONFIGURADORA = f"niif-{ENV}-configuration-general"
+HUELLAS_CONFIGURADORA = {"niif_configuration": ("d96e65aa668e5228", 31), "niif_glue_common": ("e0e81348c3715bc9", 35)}
+HUELLAS_CNF = {
+    ("MALLA#PCR_VIDA", "CICLO#001"): {"nucleoComun": "5d71455215e825d0", "ciclos": "f4909f2319b4eeed", "__quitar": ["universos"]},
+    ("MALLA#PCR_VIDA", "EXTRACCION"): {"controlExtraccion": "0caede7ed82908ee"},
+    ("MALLA#GENERALES", "CICLO#001"): {"nucleoComun": "97f6fd3b3403a068", "ciclos": "0b86b54abbcf5f71", "__quitar": ["ajuste_rrc_iva_comision", "universos"]},
+    ("MALLA#GENERALES", "EXTRACCION"): {"controlExtraccion": "9887722638582cc6"},
+    ("MALLA#GENERALES", "SCD"): {"columnasCambio": "f0b9cb7e3e581b50"},
+    ("MALLA#SATELITES", "CICLO#001"): {"nucleoComun": "5d71455215e825d0", "ciclos": "fae6292577fbabd3", "__quitar": ["ajuste_rrc_iva_comision", "universos"]},
+    ("MALLA#SATELITES", "EXTRACCION"): {"controlExtraccion": "d43f166721fdfae6"},
+    ("MALLA#PRIMAS_CEDIDAS", "EXTRACCION"): {"config": "fbdf7380bc2a1788"},
+    ("MALLA#PRIMAS_CEDIDAS", "PREPARACION_REUTILIZABLES"): {"tipoRegistro": "5918449c5a103c96", "activo": "b5bea41b6c623f7c",
+                                                           "archivoActivoUri": "4c67b496a25fa29b", "config": "c5bbe9a9d6d38a03"},
+    ("MALLA#PRIMAS_CEDIDAS", "SILVER"): {"config": "5d0eb94945ddfa20"},
+}
+TIEMPO_MAXIMO_EXTRACCION = 2880
+JOBS_EXTRACCION = (f"niif-{ENV}-extraccion-estandar-emisiones", f"niif-{ENV}-extraccion-estandar-primas-cedidas")
+GRUPO_HORARIOS = f"niif-{ENV}-programacion-configuradores"
+MANAGER_PROGRAMACION = f"niif-{ENV}-manager-configuration"
+ROL_HORARIOS = f"niif-{ENV}-scheduler-configuradores-role"
+MALLAS_PROGRAMADAS = ("EMISIONES", "PRIMAS_CEDIDAS")
 
 fallas, avisos = [], []
 s3 = boto3.client("s3")
@@ -160,6 +209,7 @@ iam = boto3.client("iam", config=Config(retries={"max_attempts": 10, "mode": "ad
 sfn = boto3.client("stepfunctions")
 logs = boto3.client("logs")
 lam = boto3.client("lambda")
+horarios = boto3.client("scheduler")
 ddb = boto3.resource("dynamodb")
 cuenta = boto3.client("sts").get_caller_identity()["Account"]
 
@@ -330,6 +380,122 @@ def revisar_permisos_bronce(base, tablas):
                   + (f" | negado {detalle} (pedir el permiso en la IaC)" if negadas else ""))
 
 
+def numeros_normales(valor):
+    if isinstance(valor, dict):
+        return {k: numeros_normales(v) for k, v in valor.items()}
+    if isinstance(valor, list):
+        return [numeros_normales(v) for v in valor]
+    if isinstance(valor, (Decimal, float)) and not isinstance(valor, bool):
+        return int(valor) if valor == int(valor) else float(valor)
+    return valor
+
+
+def huella_campo(valor):
+    texto = json.dumps(numeros_normales(valor), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(re.sub(rf"(?<=[-_/]){ENV}(?=[-_/])", "ENV", texto).encode()).hexdigest()[:16]
+
+
+def valor_de_fila(fila, campo):
+    valor = fila[campo]
+    return json.loads(valor, parse_float=Decimal) if campo == "config" and isinstance(valor, str) else valor
+
+
+def revisar_cnf_entregado(cnf):
+    for (pk, sk), campos in HUELLAS_CNF.items():
+        fila = cnf.get_item(Key={"PK": pk, "SK": sk}, ConsistentRead=True).get("Item")
+        if not resultado(bool(fila), f"cnf-mallas {pk}/{sk} existe"):
+            continue
+        distintos = [campo for campo, esperada in campos.items() if campo != "__quitar"
+                     and (campo not in fila or huella_campo(valor_de_fila(fila, campo)) != esperada)]
+        sobran = [campo for campo in campos.get("__quitar", []) if campo in fila]
+        resultado(not distintos and not sobran, f"cnf-mallas {pk}/{sk}: igual a la configuracion entregada"
+                  + (f" | distinto {distintos}" if distintos else "") + (f" | sobran {sobran}" if sobran else ""))
+
+
+def usos_en_paralelo(nodo, conteo=None):
+    conteo = {} if conteo is None else conteo
+    for estado in nodo.get("States", {}).values():
+        if estado.get("Type") == "Parallel":
+            por_job = {}
+            for rama in estado.get("Branches", []):
+                for job in jobs_en_definicion(rama):
+                    por_job[job] = por_job.get(job, 0) + 1
+            for job, veces in por_job.items():
+                conteo[job] = max(conteo.get(job, 0), veces)
+        if estado.get("Type") == "Map":
+            interno = estado.get("ItemProcessor") or estado.get("Iterator") or {}
+            for job in set(jobs_en_definicion(interno)):
+                conteo[job] = max(conteo.get(job, 0), int(estado.get("MaxConcurrency") or 0) or 999)
+        for rama in estado.get("Branches", []):
+            usos_en_paralelo(rama, conteo)
+    return conteo
+
+
+def jobs_en_definicion(nodo):
+    salida = []
+    for estado in nodo.get("States", {}).values():
+        if "glue:startJobRun" in str(estado.get("Resource", "")):
+            salida.append((estado.get("Parameters", {}) or {}).get("JobName", ""))
+        for rama in estado.get("Branches", []):
+            salida += jobs_en_definicion(rama)
+        for clave in ("ItemProcessor", "Iterator"):
+            if clave in estado:
+                salida += jobs_en_definicion(estado[clave])
+    return salida
+
+
+def revisar_conexion(nombre, origen):
+    try:
+        glue.get_connection(Name=nombre, HidePassword=True)
+        resultado(True, f"conexion {nombre} existe ({origen})")
+    except Exception as error:
+        resultado(False, f"conexion {nombre} ({origen}) no existe o no se pudo leer ({type(error).__name__})")
+
+
+def revisar_programacion():
+    try:
+        variables = lam.get_function_configuration(FunctionName=MANAGER_PROGRAMACION).get("Environment", {}).get("Variables", {})
+        codigos = [c.strip() for c in variables.get("CODIGOS_MALLA", "").split(",") if c.strip()]
+        for malla in MALLAS_PROGRAMADAS:
+            resultado(malla in codigos, f"{MANAGER_PROGRAMACION}: CODIGOS_MALLA incluye {malla}")
+        resultado(variables.get("CONFIGURADOR_GENERAL") == CONFIGURADORA, f"{MANAGER_PROGRAMACION}: CONFIGURADOR_GENERAL = {variables.get('CONFIGURADOR_GENERAL')} (esperado {CONFIGURADORA})")
+        mapa = json.loads(variables.get("CONFIGURADORES_JSON") or "{}")
+        otros = {m: mapa[m] for m in MALLAS_PROGRAMADAS if m in mapa and mapa[m] != CONFIGURADORA}
+        resultado(not otros, f"{MANAGER_PROGRAMACION}: CONFIGURADORES_JSON no manda Emisiones ni Cedidas a otra lambda" + (f" | {otros}" if otros else ""))
+    except Exception as error:
+        resultado(False, f"{MANAGER_PROGRAMACION}: no se pudo leer ({type(error).__name__})")
+    try:
+        nombres = []
+        for pagina in horarios.get_paginator("list_schedules").paginate(GroupName=GRUPO_HORARIOS):
+            nombres += [h["Name"] for h in pagina.get("Schedules", [])]
+        encontrados = {}
+        for nombre in nombres:
+            horario = horarios.get_schedule(GroupName=GRUPO_HORARIOS, Name=nombre)
+            objetivo = horario.get("Target", {})
+            try:
+                entrada = json.loads(objetivo.get("Input") or "{}")
+            except ValueError:
+                entrada = {}
+            malla = entrada.get("codigoMalla")
+            if malla in MALLAS_PROGRAMADAS:
+                encontrados.setdefault(malla, []).append((nombre, horario.get("State"), objetivo.get("Arn", "").split(":function:")[-1].split(":")[0]))
+        for malla in MALLAS_PROGRAMADAS:
+            for nombre, estado, funcion in encontrados.get(malla, []):
+                print(f"  horario {nombre} | {malla} | {estado} | llama a {funcion}")
+                resultado(funcion == CONFIGURADORA, f"horario {nombre} de {malla}: llama a {funcion} (esperado {CONFIGURADORA})")
+            if not encontrados.get(malla):
+                aviso(f"{malla}: sin horario en {GRUPO_HORARIOS} (se crea al programar la malla)")
+    except Exception as error:
+        resultado(False, f"horarios de {GRUPO_HORARIOS}: no se pudieron leer ({type(error).__name__})")
+    try:
+        rol = iam.get_role(RoleName=ROL_HORARIOS)["Role"]["Arn"]
+        funcion = f"arn:aws:lambda:us-east-1:{cuenta}:function:{CONFIGURADORA}"
+        decision = decisiones(rol, ["lambda:InvokeFunction"], funcion).get("lambda:InvokeFunction")
+        resultado(decision == "allowed", f"{ROL_HORARIOS}: puede invocar {CONFIGURADORA} ({decision})")
+    except Exception as error:
+        resultado(False, f"{ROL_HORARIOS}: no se pudo revisar ({type(error).__name__})")
+
+
 def config_de_fila(fila):
     config = fila.get("config")
     if isinstance(config, str):
@@ -423,6 +589,8 @@ def config_cedidas(sk):
 def verificar():
     print("== 1. IaC: jobs de Glue, paquetes y argumentos")
     roles = set()
+    jobs_datos = {}
+    conexiones = {}
     for flujo, job, paquete, marcas in JOBS:
         try:
             datos = glue.get_job(JobName=job)["Job"]
@@ -430,6 +598,12 @@ def verificar():
             resultado(False, f"[{flujo}] {job}: no existe o no se pudo leer ({type(error).__name__})")
             continue
         roles.add(datos["Role"].split("/")[-1])
+        jobs_datos[job] = datos
+        for nombre_conexion in datos.get("Connections", {}).get("Connections", []):
+            conexiones.setdefault(nombre_conexion, f"job {job}")
+        if job in JOBS_EXTRACCION:
+            resultado((datos.get("Timeout") or 0) >= TIEMPO_MAXIMO_EXTRACCION,
+                      f"{job}: tiempo maximo {datos.get('Timeout')} min (minimo {TIEMPO_MAXIMO_EXTRACCION}; con 240 Cedidas se corta en 04C_PROPERTY)")
         argumentos = datos.get("DefaultArguments", {})
         script = datos["Command"]["ScriptLocation"]
         extra = argumentos.get("--extra-py-files", "")
@@ -530,6 +704,10 @@ def verificar():
         if nivel == "OFF":
             aviso(f"{nombre}: logs de la Step Function apagados (pedido a DevOps, no bloquea)")
 
+    for flujo_maquina, (datos_maquina, _) in definiciones.items():
+        for job, veces in usos_en_paralelo(json.loads(datos_maquina["definition"])).items():
+            limite = (jobs_datos.get(job) or glue.get_job(JobName=job)["Job"]).get("ExecutionProperty", {}).get("MaxConcurrentRuns", 1)
+            resultado(limite >= veces, f"{MAQUINAS[flujo_maquina]}: {job} corre {veces if veces < 999 else 'sin tope'} veces en paralelo y admite {limite}")
     if "EMISIONES" in definiciones:
         _, estados = definiciones["EMISIONES"]
         payload = estados.get("ConfigurarEmisiones", {}).get("Parameters", {}).get("Payload", {})
@@ -600,6 +778,7 @@ def verificar():
             revisar_fases(f"cnf-mallas MALLA#{malla}/CICLO#001", json.loads(json.dumps(item, default=str)))
 
     revisar_universo_vigente(cnf)
+    revisar_cnf_entregado(cnf)
 
     print("\n== 4. Configuracion de Primas Cedidas (cnf-mallas -> configuradora -> S3)")
     general = cnf.get_item(Key={"PK": CEDIDAS_PK, "SK": "GENERAL"}, ConsistentRead=True).get("Item") or {}
@@ -627,6 +806,17 @@ def verificar():
     extraccion = configs.get("EXTRACCION", {})
     resultado("fuente" in extraccion and "conexion" not in extraccion, "EXTRACCION: usa 'fuente' (contrato 4.0), no 'conexion'")
     print(f"    EXTRACCION: max_sesiones_oracle = {extraccion.get('control_extraccion', {}).get('max_sesiones_oracle', '(sin la clave: el job usa 9)')}")
+    if extraccion.get("fuente", {}).get("connection_name"):
+        conexiones.setdefault(extraccion["fuente"]["connection_name"], "configuracion de extraccion de Cedidas")
+    for caso in CASOS_EMISIONES.values():
+        try:
+            nombre_conexion = json_s3(f"s3://{ASSETS}/{caso}/config_extraccion_{caso.replace('-', '_')}.json").get("fuente", {}).get("connection_name")
+            if nombre_conexion:
+                conexiones.setdefault(nombre_conexion, f"configuracion de extraccion de {caso}")
+        except Exception as error:
+            resultado(False, f"config_extraccion de {caso} ({type(error).__name__})")
+    for nombre_conexion, origen in sorted(conexiones.items()):
+        revisar_conexion(nombre_conexion, origen)
 
     print("\n== 5. Configuradora")
     try:
@@ -634,7 +824,12 @@ def verificar():
         print(f"  modificada: {funcion['Configuration']['LastModified']}")
         revisar_ambiente(f"niif-{ENV}-configuration-general (variables de entorno)", funcion["Configuration"].get("Environment", {}).get("Variables", {}))
         with urllib.request.urlopen(funcion["Code"]["Location"]) as respuesta:
-            _, codigo = textos_zip(respuesta.read())
+            paquete_lambda = respuesta.read()
+        _, codigo = textos_zip(paquete_lambda)
+        for carpeta, (h_esperada, n_esperado) in HUELLAS_CONFIGURADORA.items():
+            h_obtenida, n_obtenido = huella(archivos_de(paquete_lambda, carpeta))
+            resultado(h_obtenida == h_esperada,
+                      f"configuradora: {carpeta} igual al codigo esperado del {FECHA_HUELLAS} ({h_obtenida}, {n_obtenido} archivos; esperado {h_esperada}, {n_esperado})")
         resultado("idEjecucion invalido en el evento" in codigo, "configuradora Emisiones: usa el idEjecucion que llega en el evento")
         resultado("ejecucionId no se puede combinar con ejecutar=true" in codigo, "configuradora Cedidas: usa el ejecucionId que llega en el evento")
         if HUELLA_VIEJA in codigo:
@@ -682,8 +877,25 @@ def verificar():
         mezcladas = {r.rstrip("/").rsplit("/", 1)[-1]: l for r in raices for l in [lotes_de_cedidas(r)] if l}
         resultado(not mezcladas, f"Bronce de {caso}: sin lotes de Cedidas (data/ventana_id=) en {len(raices)} tablas que tambien lee Cedidas"
                   + (f" | mezcladas {mezcladas} (la remediacion de Emisiones fallaria con Conflicting directory structures)" if mezcladas else ""))
+    contratos = set()
+    for carpeta in CASOS_EMISIONES.values():
+        try:
+            c_caso = json_s3(f"s3://{ASSETS}/{carpeta}/parametros_extraccion.json")
+            contratos.add((str(c_caso.get("periodo_negocio")), str(c_caso.get("lote_cargue_id")), str(c_caso.get("id_ejecucion"))))
+        except Exception:
+            contratos.add(("sin contrato", carpeta, ""))
+    resultado(len(contratos) == 1, "los 3 contratos de Emisiones son de la misma ejecucion (si no, reutilizables de Cedidas lee lotes viejos; reparar con: reparar contrato-emisiones)"
+              + (f" | {sorted(contratos)}" if len(contratos) > 1 else ""))
     if bronce_extraccion.startswith("s3://"):
         revisar_permisos_bronce(bronce_extraccion, tablas_cedidas)
+        try:
+            rutas_crawler = [t.get("Path", "").rstrip("/") for t in glue.get_crawler(Name=f"niif-{ENV}-crawler-bronze")["Crawler"]["Targets"].get("S3Targets", [])]
+            if any(bronce_extraccion == r or bronce_extraccion.startswith(r + "/") for r in rutas_crawler):
+                resultado(True, f"niif-{ENV}-crawler-bronze cubre {bronce_extraccion}")
+            else:
+                aviso(f"niif-{ENV}-crawler-bronze no cubre {bronce_extraccion} (los jobs leen S3 directo; solo falta el catalogo para Athena)")
+        except Exception as error:
+            aviso(f"niif-{ENV}-crawler-bronze: no se pudo leer ({type(error).__name__})")
     if "CEDIDAS" in definiciones:
         _, estados = definiciones["CEDIDAS"]
         validacion =estados.get("ValidacionTecnica", {}).get("Parameters", {}).get("Arguments", {}).get("--RUTA_CONFIG_VALIDACION", "")
@@ -754,6 +966,7 @@ def verificar():
     productos_generales = [str(p) for p in ((filtros.get("generales") or {}).get("productos") or [])]
     resultado(not productos_generales or "55059" in productos_generales, "Generales incluye Proteccion Financiera (55059) o no filtra productos")
     resultado(PYMES not in productos_generales, f"Generales no pide Pymes ({PYMES}), que no entra en esta entrega")
+    revisar_programacion()
 
 
 def ultima_ejecucion(nombre):
@@ -1208,6 +1421,317 @@ else:
 EOF
 }
 
+reparar_py() {
+python3 - "$AMBIENTE" "$ACCION" "$ACCION_MODO" <<'EOF'
+import json, re, sys, time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+import boto3
+
+ENV, ACCION, MODO = sys.argv[1], sys.argv[2], sys.argv[3]
+APLICAR = MODO == "aplicar"
+ASSETS = f"niif-{ENV}-assets"
+BRONCE_CEDIDAS_ANTERIOR = f"s3://alfa-datalake-{ENV}-bronce/niif/ACSELE/acsele_alfa"
+PARAMETROS_CEDIDAS = "primas-cedidas/parametros_extraccion.json"
+CASOS_EMISIONES = ("pcr-vida", "generales", "satelites")
+MAQUINA_CEDIDAS = f"niif-{ENV}-primas-cedidas"
+PASOS_CEDIDAS = {
+    "crawler-bronze": "ConsultarCrawlerBronze", "validacion": "ValidacionTecnica", "remediacion": "Remediacion",
+    "silver": "PreparacionSilver", "crawler-silver": "ConsultarCrawlerSilver", "gold": "GoldSCD", "crawler-gold": "ConsultarCrawlerGold",
+}
+PASOS_QUE_LEEN_PARAMETROS = ("validacion", "remediacion", "silver", "gold")
+ACTIVOS = ("STARTING", "RUNNING", "STOPPING", "WAITING")
+PYMES = "55139"
+s3, glue, sfn = boto3.client("s3"), boto3.client("glue"), boto3.client("stepfunctions")
+ddb = boto3.resource("dynamodb")
+cuenta = boto3.client("sts").get_caller_identity()["Account"]
+marca = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def partes(uri):
+    bucket, _, key = uri[5:].partition("/")
+    return bucket, key
+
+
+def guardar_respaldo(nombre, contenido):
+    ruta = Path.home() / f"respaldo-{nombre}-{ENV}-{marca}.json"
+    ruta.write_text(json.dumps(contenido, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    print(f"Respaldo: {ruta}")
+
+
+def json_actual(bucket, key):
+    objeto = s3.get_object(Bucket=bucket, Key=key)
+    return json.loads(objeto["Body"].read().decode("utf-8-sig")), objeto.get("VersionId")
+
+
+def config_cedidas(sk):
+    fila = ddb.Table(f"niif-{ENV}-cnf-mallas").get_item(Key={"PK": "MALLA#PRIMAS_CEDIDAS", "SK": sk}, ConsistentRead=True).get("Item") or {}
+    config = fila.get("config")
+    config = json.loads(config) if isinstance(config, str) else config
+    return json.loads(json.dumps(config or {}, default=str))
+
+
+def base_y_tablas():
+    config = config_cedidas("EXTRACCION")
+    base = str(config.get("salida", {}).get("ruta_base", "")).replace("{env}", ENV).rstrip("/")
+    tablas = sorted(t.lower() for t in config.get("fuentes", {}))
+    if not base.startswith("s3://") or not tablas:
+        sys.exit("cnf-mallas MALLA#PRIMAS_CEDIDAS/EXTRACCION no trae salida.ruta_base ni fuentes; cargar cnf-mallas primero. No se escribe nada")
+    if base == BRONCE_CEDIDAS_ANTERIOR:
+        sys.exit("Cedidas sigue configurada en la ruta anterior; cargar cnf-mallas con la ruta nueva primero. No se escribe nada")
+    return base, tablas
+
+
+def listar(bucket, prefijo):
+    salida = {}
+    for pagina in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefijo):
+        for o in pagina.get("Contents", []):
+            salida[o["Key"]] = o["Size"]
+    return salida
+
+
+def carpetas(bucket, prefijo):
+    salida = []
+    for pagina in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefijo, Delimiter="/"):
+        salida += [p["Prefix"] for p in pagina.get("CommonPrefixes", [])]
+    return salida
+
+
+def lote_cedidas():
+    base, tablas = base_y_tablas()
+    bucket, vieja = partes(BRONCE_CEDIDAS_ANTERIOR + "/")
+    bucket_nuevo, nueva = partes(base + "/")
+    pendientes, todo_igual = {}, True
+    for tabla in tablas:
+        for periodo in carpetas(bucket, f"{vieja}{tabla}/"):
+            for lote in carpetas(bucket, periodo):
+                origen = listar(bucket, lote + "data/ventana_id=")
+                if not origen:
+                    continue
+                relativas = {k[len(vieja):]: v for k, v in origen.items()}
+                if APLICAR:
+                    destino = listar(bucket_nuevo, nueva + lote[len(vieja):])
+                    faltan = [r for r, v in relativas.items() if destino.get(nueva + r) != v]
+                    with ThreadPoolExecutor(16) as hilos:
+                        list(hilos.map(lambda r: s3.copy({"Bucket": bucket, "Key": vieja + r}, bucket_nuevo, nueva + r), faltan))
+                destino = listar(bucket_nuevo, nueva + lote[len(vieja):])
+                igual = all(destino.get(nueva + r) == v for r, v in relativas.items())
+                todo_igual = todo_igual and igual
+                pendientes[lote] = relativas
+                print(f"  {lote[len(vieja):]:70} {len(relativas):5} obj {sum(relativas.values()) / 1e6:10.1f} MB | en la ruta nueva: {'IGUAL' if igual else 'falta copiar'}")
+    if not pendientes:
+        print("No hay lotes de Cedidas (data/ventana_id=) en la ruta anterior. Nada que reparar")
+        return
+    if not APLICAR:
+        print(f"Simulacion: {len(pendientes)} lotes por mover de {BRONCE_CEDIDAS_ANTERIOR} a {base}. No se escribio nada")
+        return
+    if not todo_igual:
+        sys.exit("La copia no quedo igual en la ruta nueva. No se borra nada; volver a ejecutar aplicar")
+    guardar_respaldo("lotes-cedidas-ruta-anterior", {lote: rel for lote, rel in pendientes.items()})
+    claves = [vieja + r for rel in pendientes.values() for r in rel]
+    for i in range(0, len(claves), 1000):
+        respuesta = s3.delete_objects(Bucket=bucket, Delete={"Objects": [{"Key": k} for k in claves[i:i + 1000]], "Quiet": True})
+        if respuesta.get("Errors"):
+            sys.exit(f"Errores al borrar: {respuesta['Errors'][:3]}")
+    print(f"Copiados y verificados en {base}; borrados {len(claves)} objetos de la ruta anterior")
+
+
+def cambiar_rutas(nodo, vieja, nueva, cambios):
+    if isinstance(nodo, dict):
+        return {k: cambiar_rutas(v, vieja, nueva, cambios) for k, v in nodo.items()}
+    if isinstance(nodo, list):
+        return [cambiar_rutas(v, vieja, nueva, cambios) for v in nodo]
+    if isinstance(nodo, str) and nodo.startswith(vieja + "/"):
+        cambios.append(nodo)
+        return nueva + nodo[len(vieja):]
+    return nodo
+
+
+def tiene_datos(uri):
+    bucket, key = partes(uri)
+    return s3.list_objects_v2(Bucket=bucket, Prefix=key.rstrip("/") + "/", MaxKeys=1).get("KeyCount", 0) > 0
+
+
+def parametros_cedidas():
+    base, _ = base_y_tablas()
+    actual, version = json_actual(ASSETS, PARAMETROS_CEDIDAS)
+    cambios = []
+    nuevo = cambiar_rutas(actual, BRONCE_CEDIDAS_ANTERIOR, base, cambios)
+    faltan = [r for r in cambios if not tiene_datos(base + r[len(BRONCE_CEDIDAS_ANTERIOR):])]
+    print(f"  s3://{ASSETS}/{PARAMETROS_CEDIDAS} | lote {actual.get('lote_cargue_id')} | id {actual.get('id_ejecucion')} | version {version}")
+    for ruta in cambios:
+        print(f"  {ruta[len(BRONCE_CEDIDAS_ANTERIOR) + 1:]:60} {'SIN DATOS en la ruta nueva' if ruta in faltan else 'con datos en la ruta nueva'}")
+    if not cambios:
+        print("El JSON no tiene rutas en la ruta anterior. Nada que reparar")
+        return
+    if faltan:
+        sys.exit(f"{len(faltan)} rutas sin datos en la ruta nueva: primero reparar lote-cedidas. No se escribe nada")
+    if not APLICAR:
+        print(f"Simulacion: {len(cambios)} rutas por cambiar. No se escribio nada")
+        return
+    guardar_respaldo("parametros-cedidas", actual)
+    s3.put_object(Bucket=ASSETS, Key=PARAMETROS_CEDIDAS, Body=json.dumps(nuevo, ensure_ascii=False, indent=2).encode("utf-8"), ContentType="application/json")
+    revisado, _ = json_actual(ASSETS, PARAMETROS_CEDIDAS)
+    quedan = []
+    cambiar_rutas(revisado, BRONCE_CEDIDAS_ANTERIOR, base, quedan)
+    print(f"Escrito. Rutas en la ruta anterior: {len(quedan)} (version anterior {version}, se puede recuperar por versionado)")
+
+
+def contrato_emisiones():
+    actuales = {}
+    for caso in CASOS_EMISIONES:
+        contenido, version = json_actual(ASSETS, f"{caso}/parametros_extraccion.json")
+        actuales[caso] = (contenido, version)
+        print(f"  {caso}: lote {contenido.get('lote_cargue_id')} | id {contenido.get('id_ejecucion')} | silver {contenido.get('estado_preparacion_silver')} | gold {contenido.get('estado_gold_scd')}")
+    objetivo = max(int(c.get("lote_cargue_id") or 0) for c, _ in actuales.values())
+    atrasados = [caso for caso, (c, _) in actuales.items() if int(c.get("lote_cargue_id") or 0) != objetivo]
+    if not atrasados:
+        print(f"Los 3 contratos son del lote {objetivo}. Nada que reparar")
+        return
+    elegidas = {}
+    for caso in atrasados:
+        key = f"{caso}/parametros_extraccion.json"
+        for v in [x for x in s3.list_object_versions(Bucket=ASSETS, Prefix=key).get("Versions", []) if x["Key"] == key]:
+            contenido = json.loads(s3.get_object(Bucket=ASSETS, Key=key, VersionId=v["VersionId"])["Body"].read().decode("utf-8-sig"))
+            if int(contenido.get("lote_cargue_id") or 0) == objetivo and contenido.get("estado_preparacion_silver") == "SUCCESS":
+                elegidas[caso] = (v, contenido)
+                break
+        if caso in elegidas:
+            v, contenido = elegidas[caso]
+            print(f"  {caso}: se restaura la version del {v['LastModified']:%Y-%m-%d %H:%M:%S} UTC (lote {objetivo}, silver SUCCESS, gold {contenido.get('estado_gold_scd')})")
+        else:
+            print(f"  {caso}: no hay ninguna version del lote {objetivo} con silver SUCCESS")
+    if len(elegidas) != len(atrasados):
+        sys.exit("Falta alguna version buena: hay que volver a ejecutar Emisiones. No se escribe nada")
+    if not APLICAR:
+        print(f"Simulacion: {len(elegidas)} contratos por restaurar al lote {objetivo}. No se escribio nada")
+        return
+    for caso, (v, _) in elegidas.items():
+        key = f"{caso}/parametros_extraccion.json"
+        guardar_respaldo(f"contrato-{caso}", actuales[caso][0])
+        s3.copy_object(Bucket=ASSETS, Key=key, CopySource={"Bucket": ASSETS, "Key": key, "VersionId": v["VersionId"]},
+                       ContentType="application/json", MetadataDirective="REPLACE")
+        print(f"  {caso}: restaurado; ahora lote {json_actual(ASSETS, key)[0].get('lote_cargue_id')}")
+
+
+def pymes():
+    tabla = ddb.Table(f"niif-{ENV}-prg-programaciones")
+    llave = {"PK": "PROGRAMACION#EMISIONES", "SK": "METADATA"}
+    item = tabla.get_item(Key=llave, ConsistentRead=True).get("Item")
+    if not item:
+        sys.exit("No existe PROGRAMACION#EMISIONES. No se escribe nada")
+    productos = ((item.get("filtros") or {}).get("generales") or {}).get("productos") or []
+    nuevos = [p for p in productos if str(p) != PYMES]
+    print(f"  filtros.generales.productos: {len(productos)} productos | con {PYMES}: {len(nuevos) != len(productos)}")
+    if len(nuevos) == len(productos):
+        print(f"{PYMES} no esta en la programacion. Nada que reparar")
+        return
+    if not APLICAR:
+        print(f"Simulacion: se quita {PYMES}. No se escribio nada")
+        return
+    guardar_respaldo("programacion-emisiones", item)
+    tabla.update_item(Key=llave, UpdateExpression="SET filtros.generales.productos = :p",
+                      ConditionExpression="filtros.generales.productos = :antes", ExpressionAttributeValues={":p": nuevos, ":antes": productos})
+    print(f"Escrito: {PYMES} fuera de filtros.generales.productos")
+
+
+def ultima_ejecucion_cedidas():
+    arn = f"arn:aws:states:us-east-1:{cuenta}:stateMachine:{MAQUINA_CEDIDAS}"
+    ejecuciones = sfn.list_executions(stateMachineArn=arn, maxResults=1)["executions"]
+    if not ejecuciones:
+        sys.exit(f"{MAQUINA_CEDIDAS} no tiene ejecuciones")
+    ejecucion = ejecuciones[0]
+    if ejecucion["status"] in ("RUNNING", "SUCCEEDED"):
+        sys.exit(f"La ultima ejecucion {ejecucion['name']} esta {ejecucion['status']}: no hay nada que completar")
+    for pagina in sfn.get_paginator("get_execution_history").paginate(executionArn=ejecucion["executionArn"]):
+        for evento in pagina["events"]:
+            detalle = evento.get("stateExitedEventDetails") or {}
+            if detalle.get("name") in ("ConfigurarPrimasCedidas", "UsarConfiguracionExistente"):
+                return ejecucion, json.loads(detalle["output"])["configuracion"]["Payload"]["resultado"]
+    sys.exit(f"No se encontro la configuracion de {ejecucion['name']}")
+
+
+def tarea(paso, resultado):
+    definicion = json.loads(sfn.describe_state_machine(stateMachineArn=f"arn:aws:states:us-east-1:{cuenta}:stateMachine:{MAQUINA_CEDIDAS}")["definition"])
+    estados = {}
+
+    def recorrer(nodo):
+        for nombre, estado in nodo.get("States", {}).items():
+            estados[nombre] = estado
+            for rama in estado.get("Branches", []):
+                recorrer(rama)
+
+    recorrer(definicion)
+    parametros = estados[PASOS_CEDIDAS[paso]].get("Parameters", {})
+    if paso.startswith("crawler"):
+        return {"crawler": parametros["Name"]}
+    argumentos = {}
+    for clave, valor in parametros.get("Arguments", {}).items():
+        if clave.endswith(".$"):
+            patron = re.fullmatch(r"(?:States\.Format\('\{\}', )?\$\.configuracion\.Payload\.resultado\.(\w+)\)?", valor)
+            if not patron or patron.group(1) not in resultado:
+                sys.exit(f"No se puede resolver {valor}")
+            argumentos[clave[:-2]] = str(resultado[patron.group(1)])
+        else:
+            argumentos[clave] = valor
+    return {"job": parametros["JobName"], "argumentos": argumentos}
+
+
+def cedidas(paso):
+    ejecucion, resultado = ultima_ejecucion_cedidas()
+    print(f"  ejecucion {ejecucion['name']} | {ejecucion['status']} | periodo {resultado.get('periodoNegocio')} | lote {resultado.get('loteCargueId')}")
+    if paso == "datos":
+        for nombre in PASOS_CEDIDAS:
+            print(f"  {nombre}: {json.dumps(tarea(nombre, resultado), ensure_ascii=False)}")
+        return
+    if paso in PASOS_QUE_LEEN_PARAMETROS:
+        actual, _ = json_actual(ASSETS, PARAMETROS_CEDIDAS)
+        viejas = []
+        cambiar_rutas(actual, BRONCE_CEDIDAS_ANTERIOR, "", viejas)
+        if str(actual.get("lote_cargue_id")) != str(resultado.get("loteCargueId")):
+            sys.exit(f"parametros_extraccion.json es del lote {actual.get('lote_cargue_id')}, no del {resultado.get('loteCargueId')}. No se lanza nada")
+        if viejas:
+            sys.exit(f"parametros_extraccion.json tiene {len(viejas)} rutas en la ruta anterior: reparar parametros-cedidas. No se lanza nada")
+    t = tarea(paso, resultado)
+    if not APLICAR:
+        print(f"Simulacion: se lanzaria {json.dumps(t, ensure_ascii=False)}. No se lanzo nada")
+        return
+    if "crawler" in t:
+        glue.start_crawler(Name=t["crawler"])
+        time.sleep(20)
+        while glue.get_crawler(Name=t["crawler"])["Crawler"]["State"] != "READY":
+            print(f"  {datetime.now(timezone.utc):%H:%M:%S} UTC {t['crawler']} en ejecucion", flush=True)
+            time.sleep(30)
+        ultimo = glue.get_crawler(Name=t["crawler"])["Crawler"].get("LastCrawl", {})
+        print(f"Termino: {ultimo.get('Status')} {str(ultimo.get('ErrorMessage', ''))[:400]}")
+        return
+    if any(r["JobRunState"] in ACTIVOS for r in glue.get_job_runs(JobName=t["job"], MaxResults=10)["JobRuns"]):
+        sys.exit(f"{t['job']} ya tiene una ejecucion activa. No se lanza otra")
+    id_job = glue.start_job_run(JobName=t["job"], Arguments=t["argumentos"])["JobRunId"]
+    while True:
+        r = glue.get_job_run(JobName=t["job"], RunId=id_job)["JobRun"]
+        print(f"  {datetime.now(timezone.utc):%H:%M:%S} UTC {t['job']} {r['JobRunState']} {r.get('ExecutionTime', 0)} s", flush=True)
+        if r["JobRunState"] not in ACTIVOS:
+            print(f"Termino: {r['JobRunState']} {str(r.get('ErrorMessage', ''))[:600]}")
+            return
+        time.sleep(60)
+
+
+print(f"Reparar {ACCION} en {ENV}, modo {MODO}")
+if ACCION == "lote-cedidas":
+    lote_cedidas()
+elif ACCION == "parametros-cedidas":
+    parametros_cedidas()
+elif ACCION == "contrato-emisiones":
+    contrato_emisiones()
+elif ACCION == "pymes":
+    pymes()
+else:
+    cedidas(ACCION.split(":", 1)[1])
+EOF
+}
+
 conexion_oracle() {
   aws dynamodb get-item --table-name "niif-$AMBIENTE-cnf-mallas" \
     --key '{"PK":{"S":"MALLA#SATELITES"},"SK":{"S":"EXTRACCION"}}' \
@@ -1480,6 +2004,7 @@ case "$MODO" in
   querytimeout) querytimeout ;;
   vigentes) vigentes ;;
   completar) completar_py "$PASO" ;;
+  reparar) reparar_py ;;
   todo)
     verificar_py despliegue; echo; verificar_py flujo
     [ "$AMBIENTE" = "prd" ] || { echo; querytimeout; } ;;

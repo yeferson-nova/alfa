@@ -16,7 +16,7 @@ actualizado: 2026-12-21
 | Malla | Ejecución | Extracción | Hasta Silver | Hasta Gold (sin esperas) | Estado |
 |---|---|---|---|---|---|
 | Emisiones | `EMISIONES-202606-20261219T225836Z` (19-dic 12:58) | 2 h 51 min | 3 h 19 min | **3 h 27 min** | Gold cargado tras revisar el freno |
-| Emisiones QA | `EMISIONES-202606-20261221T160016Z` (21-dic 11:00) | en curso (12:38: 49 de 123 tablas en 1 h 38 min) | — | — | ver §Emisiones en QA |
+| Emisiones QA | `EMISIONES-202606-20261221T160016Z` (21-dic 11:00) | en curso (14:02: 101 de 123 tablas en 3 h 02 min; DEV tenía las 123 a las 2 h 51 min) | — | — | ver §Emisiones en QA |
 | Primas Cedidas | `PRIMAS-CEDIDAS-202606-20261220034612` (19-dic 22:46) | **21 h 32 min** (fin 20-dic 20:18, `fecha_extraccion_fin`) | — | — | Gold cargado el 21-dic; la remediación original falló por Bronce compartido y se completó paso a paso |
 
 Cedidas el 21-dic (pasos manuales, no comparables como tiempo de malla): crawler de Bronce 3 min (11:39-11:42), remediación 4 min 15 s (12:07-12:12), Silver 23 min 28 s (12:15-12:39), crawler de Silver ~1 min 30 s (12:44-12:45), Gold SCD 19 min 29 s (12:45-13:05), crawler de Gold ~1 min (13:45-13:46). Después de la extracción, el resto suma ~53 min de proceso. Detalle en [[pendientes]] §Estado del flujo Emisiones + Cedidas.
@@ -66,6 +66,8 @@ Curva de QA (`PASO_FIN` de `extraer_tabla` en Logs Insights, flujo `eventos/EMIS
 | 90-100 | 9 (hasta 12:38) | 49 |
 
 `qa estado` 12:42: 49 de 123; en curso solo `pcr_vida/insuranceobjectdco` (77,8 min) y `satelites/stte_thirdparty` (1,1 min). Nuevas lentas: `satelites/prethirdparty` 36 min 54 s (29 min 08 s vigentes), `generales/stpo_policyparticipationdco` 33 min 19 s (17.665.426 filas), `satelites/personanatural` 14 min 47 s. Vigentes en 42 tablas, 1 h 51 min sumadas.
+
+`qa estado` 14:02: 101 de 123; en curso `pcr_vida/preagreement`, `satelites/popractiseguro`, `satelites/poaccpersonales` (3 tablas con 9 conexiones). Contra DEV 19-dic: `pcr_vida/insuranceobjectdco` **1 h 36 min** (vigentes 2 min 32 s, 3.704.700 filas) frente a 31 min 55 s; `oavdeudores` 33 min 47 s frente a 45 min 14 s; `satelites/direccion` 21 min 10 s (14 min 53 s vigentes) frente a 23 min 57 s (14 min 38 s); `prepolicy` 18 min 52 s frente a 16 min 16 s. Vigentes en 90 tablas, 3 h 30 min sumadas (DEV: 110 tablas, 3 h 30 min).
 
 Por caso a las 12:38: Generales 21, Satélites 16, núcleo común 7, PCR Vida 5. Curva de DEV 19-dic: sin dato (pedir la misma consulta en DEV, 2026-12-19 17:55 a 21:00 UTC).
 - Falta: fin de extracción, crawler, validación, remediación, Silver, Gold (con `qa estado` y `qa flujo`).

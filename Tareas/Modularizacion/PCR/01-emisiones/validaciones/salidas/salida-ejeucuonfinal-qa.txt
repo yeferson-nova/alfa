@@ -1,35 +1,36 @@
 ~ $ bash verificar-despliegue-emisiones-cedidas.sh qa estado
-Verificacion ambiente qa, modo estado. Hora UTC: 2026-12-21 17:42:07
+Verificacion ambiente qa, modo estado. Hora UTC: 2026-12-21 19:02:57
 
 == EMISIONES: niif-qa-emisiones
-  EMISIONES-202606-20261221T160016Z | RUNNING | inicio 2026-12-21 11:00:18 | fin - | 1 h 41 min
+  EMISIONES-202606-20261221T160016Z | RUNNING | inicio 2026-12-21 11:00:18 | fin - | 3 h 02 min
   Paso actual: ExtraccionConsolidada
-  niif-qa-extraccion-estandar-emisiones pcr-vida | RUNNING | inicio 2026-12-21 11:00:20 | 1 h 41 min
+  niif-qa-extraccion-estandar-emisiones pcr-vida | RUNNING | inicio 2026-12-21 11:00:20 | 3 h 02 min
 
   -- Extraccion de Emisiones por tabla
   El job se corta a las 2026-12-23 11:00:20 (hora de Bogota)
   Conexiones a Oracle: 9
-  Tablas terminadas: 49 de 123
+  Tablas terminadas: 101 de 123
   Polizas vigentes por caso: {'pcr_vida': 1517, 'generales': 377, 'satelites': 185259}
-    en curso: pcr_vida/acsele_alfa/insuranceobjectdco, 77.8 min leyendo
-    en curso: satelites/stte_thirdparty, 1.1 min leyendo
+    en curso: pcr_vida/acsele_alfa/preagreement, 2.6 min leyendo
+    en curso: satelites/popractiseguro, 1.1 min leyendo
+    en curso: satelites/poaccpersonales, 0.2 min leyendo
   Tablas mas lentas (total | de ese total, vigentes | filas):
+    pcr_vida/acsele_alfa/insuranceobjectdco: 1 h 36 min | 2 min 32 s | 3704700
     satelites/prethirdparty: 36 min 54 s | 29 min 08 s | 159450
+    pcr_vida/acsele_alfa/oavdeudores: 33 min 47 s | 3 min 13 s | 3704700
     generales/stpo_policyparticipationdco: 33 min 19 s | 1 min 50 s | 17665426
+    satelites/direccion: 21 min 10 s | 14 min 53 s | 159448
+    satelites/preagreement: 19 min 32 s | 1 min 14 s | 155
     emisiones_comun/acsele_alfa/prepolicy: 18 min 52 s | 12 min 18 s | 4115660
+    pcr_vida/acsele_alfa/stpo_policyparticipationdco: 17 min 52 s | 4 min 56 s | 7293797
     generales/stps_agreementstaticdat: 17 min 10 s | 1 min 11 s | 45
     pcr_vida/acsele_alfa/urvdeudores: 16 min 27 s | 0 min 49 s | 3704700
     satelites/personanatural: 14 min 47 s | 7 min 01 s | 159425
+    satelites/stte_thirdparty: 14 min 08 s | 6 min 35 s | 159450
+    satelites/stte_thirdpartyaddressbook: 13 min 48 s | 6 min 41 s | 159448
     emisiones_comun/acsele_alfa/riskunitdco: 13 min 33 s | 7 min 48 s | 4115660
-    emisiones_comun/acsele_alfa/eventdco: 11 min 43 s | 6 min 47 s | 4115660
-    emisiones_comun/acsele_alfa/agregatedpolicy: 11 min 02 s | 5 min 40 s | 4002747
-    emisiones_comun/acsele_alfa/policydco: 9 min 32 s | 6 min 30 s | 4115765
-    satelites/insuranceobjectdco: 9 min 24 s | 2 min 27 s | 206954
-    generales/stag_agreementversion: 9 min 03 s | 1 min 04 s | 102
-    satelites/stpo_policyparticipationdco: 7 min 44 s | 1 min 51 s | 1518011
-    satelites/stpo_insobjparticipation: 7 min 43 s | 1 min 36 s | 175504
-    satelites/stps_agreementstaticdat: 7 min 43 s | 1 min 06 s | 44
-  Vigentes agregadas en 42 tablas; suma de tiempos 1 h 51 min (las tablas van en paralelo)
+    satelites/openitemreference: 12 min 06 s | 4 min 02 s | 824459
+  Vigentes agregadas en 90 tablas; suma de tiempos 3 h 30 min (las tablas van en paralelo)
 
 
 == CEDIDAS: niif-qa-primas-cedidas
@@ -41,4 +42,4 @@ Verificacion ambiente qa, modo estado. Hora UTC: 2026-12-21 17:42:07
   1 puntos por revisar | 1 avisos
   FALTA  niif-qa-primas-cedidas: PRIMAS-CEDIDAS-202605-20261215023529 termino en FAILED
   AVISO  niif-qa-primas-cedidas: la ultima ejecucion es anterior a la de Emisiones; todavia no se lanza con los datos nuevos
-Salida guardada en /home/cloudshell-user/verificar-despliegue-qa-estado-20261221-174207.txt
+Salida guardada en /home/cloudshell-user/verificar-despliegue-qa-estado-20261221-190256.txt
