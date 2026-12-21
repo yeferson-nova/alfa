@@ -638,6 +638,7 @@ def verificar():
     bronce_silver = con_ambiente(silver.get("bronze", {}).get("ruta_base", "")).rstrip("/")
     resultado(bool(bronce_extraccion) and bronce_extraccion == bronce_silver,
               f"Bronce: la extraccion escribe en {bronce_extraccion} y el Silver de Cedidas lee de {bronce_silver}")
+    tablas_cedidas = {t.lower() for t in extraccion.get("fuentes", {})}
     for caso, carpeta in CASOS_EMISIONES.items():
         try:
             contrato_caso = json_s3(f"s3://{ASSETS}/{carpeta}/parametros_extraccion.json")
@@ -646,9 +647,11 @@ def verificar():
         except Exception as error:
             resultado(False, f"Bronce separado de {caso}: no se pudo leer su parametros_extraccion.json ({type(error).__name__})")
             continue
-        compartidas = sorted({o.split(bronce_extraccion + "/", 1)[1].split("/")[0] for o in origenes if bronce_extraccion and o.startswith(bronce_extraccion + "/")})
-        resultado(bool(bronce_extraccion) and not compartidas,
-                  f"Bronce separado: Cedidas ({bronce_extraccion}) no escribe en las carpetas de {caso}" + (f" | compartidas {compartidas[:10]}" if compartidas else ""))
+        en_base = {o.split(bronce_extraccion + "/", 1)[1].split("/")[0].lower() for o in origenes if bronce_extraccion and o.startswith(bronce_extraccion + "/")}
+        compartidas = sorted(en_base & tablas_cedidas)
+        resultado(bool(bronce_extraccion) and bool(tablas_cedidas) and not compartidas,
+                  f"Bronce separado: Cedidas ({bronce_extraccion}, {len(tablas_cedidas)} tablas) no escribe en las carpetas de {caso}"
+                  + (f" | compartidas {compartidas}" if compartidas else ""))
     if bronce_extraccion.startswith("s3://"):
         revisar_permisos_bronce(bronce_extraccion)
     if "CEDIDAS" in definiciones:
