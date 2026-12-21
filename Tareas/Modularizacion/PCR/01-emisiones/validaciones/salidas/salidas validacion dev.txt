@@ -1,11 +1,11 @@
 ~ $ export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh dev verificar
-Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:14:24
+Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:17:12
 == 1. IaC: jobs de Glue, paquetes y argumentos
   [EMISIONES] niif-dev-extraccion-estandar-emisiones
-    Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-21 15:47:05.088000+00:00
+    Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-21 16:16:15.249000+00:00
     script: s3://niif-dev-assets/glue-resources/pcr-emisiones/extraccion_estandar_emisiones.py
     --extra-py-files: s3://niif-dev-assets/glue-resources/pcr-emisiones/modulos.zip
-    conexiones: ['datalake-dev-acsele-dev-connection']
+    conexiones: ['datalake-dev-acsele-sop-connection']
   OK     niif-dev-extraccion-estandar-emisiones (script, argumentos y conexiones): solo nombra recursos de dev
   OK     niif-dev-extraccion-estandar-emisiones: el script publicado importa emissions_extraction
   OK     niif-dev-extraccion-estandar-emisiones: script extraccion_estandar_emisiones.py igual al codigo esperado (afd594b05c6ba1f9; esperado afd594b05c6ba1f9)
@@ -129,10 +129,10 @@ Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:14:24
   OK     niif-dev-preparacion-reutilizables-emisiones: reusables_preparation igual al codigo esperado del 2026-12-21 (b1164a22d6f08a9e, 24 archivos; esperado b1164a22d6f08a9e, 24)
   OK     niif-dev-preparacion-reutilizables-emisiones: niif_glue_common igual al codigo esperado del 2026-12-21 (e0e81348c3715bc9, 35 archivos; esperado e0e81348c3715bc9, 35)
   [CEDIDAS] niif-dev-extraccion-estandar-primas-cedidas
-    Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-21 15:47:05.087000+00:00
+    Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-21 16:16:57.540000+00:00
     script: s3://niif-dev-assets/glue-resources/pcr-cedidas/extraccion_estandar_cedidas.py
     --extra-py-files: s3://niif-dev-assets/glue-resources/pcr-cedidas/modulos.zip
-    conexiones: ['datalake-dev-acsele-dev-connection']
+    conexiones: ['datalake-dev-acsele-sop-connection']
   OK     niif-dev-extraccion-estandar-primas-cedidas (script, argumentos y conexiones): solo nombra recursos de dev
   OK     niif-dev-extraccion-estandar-primas-cedidas: el script publicado importa ceded_extraction
   OK     niif-dev-extraccion-estandar-primas-cedidas: script extraccion_estandar_cedidas.py igual al codigo esperado (369f9ba024e6034f; esperado 369f9ba024e6034f)
@@ -398,6 +398,7 @@ Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:14:24
   OK     EXTRACCION: S3 tiene la version 4.0
   OK     EXTRACCION: las claves publicadas en S3 son las de cnf-mallas
   OK     s3://niif-dev-assets/primas-cedidas/config_extraccion_primas_cedidas.json (publicado): solo nombra recursos de dev
+
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES existe
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES activa
     PREPARACION_REUTILIZABLES: s3://niif-dev-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json | version en cnf-mallas 2.0 | version publicada 2.0
@@ -462,10 +463,10 @@ Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:14:24
   OK     s3://niif-dev-assets/satelites/parametros_extraccion.json: solo nombra recursos de dev
   OK     Bronce separado: Cedidas (s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa, 17 tablas) no escribe en las carpetas de satelites
   OK     Bronce de satelites: sin lotes de Cedidas (data/ventana_id=) en 9 tablas que tambien lee Cedidas
-  OK     permisos: niif-dev-extraccion-estandar-primas-cedidas (niif-dev-extraccion-estandar-optimized) puede s3:DeleteObject, s3:GetObject, s3:ListBucket, s3:PutObject en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa
-  OK     permisos: niif-dev-val-tecnica-emisiones (niif-dev-jobs-val-tecnica) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa
-  OK     permisos: niif-dev-remediacion-estandar (niif-dev-remediacion-estandar) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa
-  FALTA  permisos: niif-dev-silver-primas-cedidas (niif-dev-jobs-silver-emisiones) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa | negado ['s3:GetObject', 's3:ListBucket'] (pedir el permiso en la IaC)
+  OK     permisos: niif-dev-extraccion-estandar-primas-cedidas (niif-dev-extraccion-estandar-optimized) puede s3:DeleteObject, s3:GetObject, s3:ListBucket, s3:PutObject en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa/<tabla>/periodo_negocio=000000/lote_cargue_id=0/data/ (17 tablas)
+  OK     permisos: niif-dev-val-tecnica-emisiones (niif-dev-jobs-val-tecnica) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa/<tabla>/periodo_negocio=000000/lote_cargue_id=0/data/ (17 tablas)
+  OK     permisos: niif-dev-remediacion-estandar (niif-dev-remediacion-estandar) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa/<tabla>/periodo_negocio=000000/lote_cargue_id=0/data/ (17 tablas)
+  FALTA  permisos de niif-dev-silver-primas-cedidas sobre s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa (ClientError)
     validacion tecnica (s3://niif-dev-assets/primas-cedidas/config_val_tec_primas_cedidas.json): rutas ['s3://alfa-datalake-dev-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas', 's3://niif-dev-assets/primas-cedidas/parametros_extraccion.json']
   OK     la remediacion lee s3://alfa-datalake-dev-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas, que es la salida de la validacion tecnica
   AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa; revisar de donde lee el Bronce
@@ -500,11 +501,11 @@ Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:14:24
 == Resumen
   2 puntos por revisar | 5 avisos
   FALTA  Bronce de pcr_vida: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas | mezcladas {'preagreement': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'preproduct': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'prethirdparty': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'stag_agreementversion': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'stps_agreementstaticdat': ['periodo_negocio=202606/lote_cargue_id=20261220034612']} (la remediacion de Emisiones fallaria con Conflicting directory structures)
-  FALTA  permisos: niif-dev-silver-primas-cedidas (niif-dev-jobs-silver-emisiones) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa | negado ['s3:GetObject', 's3:ListBucket'] (pedir el permiso en la IaC)
+  FALTA  permisos de niif-dev-silver-primas-cedidas sobre s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa (ClientError)
   AVISO  niif-dev-emisiones/Remediacion_PCR_VIDA: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-dev-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/ sin datos todavia (se llena al ejecutar)
   AVISO  niif-dev-primas-cedidas/Remediacion: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-dev-silver/niif/remediacion/primas_cedidas/ sin datos todavia (se llena al ejecutar)
   AVISO  niif-dev-primas-cedidas/Remediacion: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-dev-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas/ sin datos todavia (se llena al ejecutar)
   AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa; revisar de donde lee el Bronce
   AVISO  el SCD no nombra s3://alfa-datalake-dev-silver/niif/t_data_domain/primas_cedidas/silver_preparado_primas_cedidas en su config; revisar de donde lee el Silver (puede venir de parametros_extraccion)
-Salida guardada en /home/cloudshell-user/verificar-despliegue-dev-verificar-20261221-161424.txt
+Salida guardada en /home/cloudshell-user/verificar-despliegue-dev-verificar-20261221-161712.txt
 ~ $ 

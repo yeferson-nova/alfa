@@ -71,6 +71,7 @@ verificar_py() {
 python3 - "$1" "$AMBIENTE" <<'EOF'
 import hashlib, io, json, re, sys, urllib.request, zipfile
 from datetime import datetime, timedelta, timezone
+from botocore.config import Config
 import boto3
 from boto3.dynamodb.conditions import Key
 
@@ -155,7 +156,7 @@ HUELLAS_SCRIPTS = {
 fallas, avisos = [], []
 s3 = boto3.client("s3")
 glue = boto3.client("glue")
-iam = boto3.client("iam")
+iam = boto3.client("iam", config=Config(retries={"max_attempts": 10, "mode": "adaptive"}))
 sfn = boto3.client("stepfunctions")
 logs = boto3.client("logs")
 lam = boto3.client("lambda")
@@ -320,7 +321,8 @@ def revisar_permisos_bronce(base, tablas):
                 for accion in (a for a, d in obtenidas.items() if d != "allowed"):
                     negadas.setdefault(accion, []).append(tabla)
         except Exception as error:
-            resultado(False, f"permisos de {job} sobre {base} ({type(error).__name__})")
+            codigo = getattr(error, "response", {}).get("Error", {}).get("Code", "")
+            resultado(False, f"permisos de {job} sobre {base} ({type(error).__name__} {codigo})")
             continue
         detalle = {a: (t if len(t) < len(tablas) else "todas") for a, t in sorted(negadas.items())}
         resultado(bool(tablas) and not negadas,
