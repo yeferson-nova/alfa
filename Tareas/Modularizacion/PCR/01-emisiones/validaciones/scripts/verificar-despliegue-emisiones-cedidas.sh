@@ -283,6 +283,23 @@ def revisar_ambiente(origen, objeto):
     return resultado(not hallados, f"{origen}: solo nombra recursos de {ENV}" + (f" | de otro ambiente {hallados[:5]}" if hallados else ""))
 
 
+def carpetas(bucket, prefijo):
+    salida = []
+    for pagina in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefijo, Delimiter="/"):
+        salida += [p["Prefix"] for p in pagina.get("CommonPrefixes", [])]
+    return salida
+
+
+def lotes_de_cedidas(raiz):
+    bucket, prefijo = partes(raiz)
+    encontrados = []
+    for periodo in carpetas(bucket, prefijo):
+        for lote in carpetas(bucket, periodo):
+            if s3.list_objects_v2(Bucket=bucket, Prefix=lote + "data/ventana_id=", MaxKeys=1).get("KeyCount", 0):
+                encontrados.append(lote[len(prefijo):].rstrip("/"))
+    return encontrados
+
+
 def decisiones(rol, acciones, recurso, prefijo=None):
     contexto = [{"ContextKeyName": "s3:prefix", "ContextKeyValues": [prefijo], "ContextKeyType": "string"}] if prefijo else []
     respuesta = iam.simulate_principal_policy(PolicySourceArn=rol, ActionNames=acciones, ResourceArns=[recurso], ContextEntries=contexto)
@@ -652,6 +669,11 @@ def verificar():
         resultado(bool(bronce_extraccion) and bool(tablas_cedidas) and not compartidas,
                   f"Bronce separado: Cedidas ({bronce_extraccion}, {len(tablas_cedidas)} tablas) no escribe en las carpetas de {caso}"
                   + (f" | compartidas {compartidas}" if compartidas else ""))
+        raices = sorted({r + "/" for r in (o.split("/periodo_negocio=")[0].rstrip("/") for o in origenes if o.startswith("s3://"))
+                         if r.rsplit("/", 1)[-1].lower() in tablas_cedidas})
+        mezcladas = {r.rstrip("/").rsplit("/", 1)[-1]: l for r in raices for l in [lotes_de_cedidas(r)] if l}
+        resultado(not mezcladas, f"Bronce de {caso}: sin lotes de Cedidas (data/ventana_id=) en {len(raices)} tablas que tambien lee Cedidas"
+                  + (f" | mezcladas {mezcladas} (la remediacion de Emisiones fallaria con Conflicting directory structures)" if mezcladas else ""))
     if bronce_extraccion.startswith("s3://"):
         revisar_permisos_bronce(bronce_extraccion)
     if "CEDIDAS" in definiciones:
