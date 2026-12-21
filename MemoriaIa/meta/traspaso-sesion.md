@@ -1,11 +1,17 @@
 ---
 tipo: contexto
 estado: vigente
-actualizado: 2026-12-09
+actualizado: 2026-12-21
 ---
 # Traspaso entre sesiones (leer primero en una sesión nueva o remota)
 
 Este es el estado al 2026-11-11 para que otra sesión de Claude (local o remota) siga sin perder contexto. **La memoria local de Claude (`~/.claude/...`) está vacía; todo vive en este repo.** Hay que leer `CLAUDE.md` (el índice), esta nota y la skill `.claude\skills\niif17-alfa\`. **Ojo:** `.claude` está en `.gitignore`, así que la skill solo existe en la máquina del usuario. Una sesión remota no la tiene y se guía por esta nota y por [[est-desarrollo-hexagonal]].
+
+## Sesión 2026-12-21: Emisiones en QA y cierre de Cedidas en DEV
+- Estado completo, comandos y respaldos en [[pendientes]] §Estado del flujo Emisiones + Cedidas (2026-12-21). Tiempos en [[tiempos-flujo-pcr]].
+- QA: despliegue verificado con el `.sh` (huellas de código iguales a la rama), configuradora desplegada tras corregir SHA-1 (Sonar), Emisiones en ejecución por Julio desde las 11:00 Bogotá.
+- DEV: Cedidas con Bronce propio `niif/primas_cedidas/acsele_alfa`; remediación OK; faltan Silver (en curso), crawlers, Gold y `dev flujo`.
+- Riesgo abierto: alguien sobrescribe a mano `s3://niif-dev-assets/primas-cedidas/parametros_extraccion.json` con la versión vieja (sin validar quién).
 
 ## Sesión 2026-12-09: gestor de parámetros actuariales (tarea nueva)
 - Reunión con Víctor, Julio y Zulmira ([[reunion-gestor-archivos-parametros-20261209]]). Tarea en [[gestor-parametros-actuariales]]: gestor de archivos + consolidación por funcionalidad; vigentes directo al SFTP de FIS para Prophet, sin certificación; salida B bajo demanda; aviso de rechazo.

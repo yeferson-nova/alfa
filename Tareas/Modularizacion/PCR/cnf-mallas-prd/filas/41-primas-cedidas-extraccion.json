@@ -1,0 +1,339 @@
+{
+  "tabla": "niif-prd-cnf-mallas",
+  "PK": "MALLA#PRIMAS_CEDIDAS",
+  "SK": "EXTRACCION",
+  "asignar": {
+    "config": {
+      "version_contrato": "4.0",
+      "caso_uso": "primas_cedidas",
+      "fuente_certificada": "M2_PRIMAS_CEDIDAS.sql version 1.5",
+      "fuente": {
+        "connection_name": "datalake-prd-acsele-sop-connection",
+        "schema": "ACSELE_ALFA",
+        "driver": "oracle.jdbc.OracleDriver",
+        "fetchsize": 20000
+      },
+      "dependencia_emisiones": {
+        "ruta_base": "s3://alfa-datalake-prd-silver/niif/emisiones/reutilizables/periodo_negocio={PERIODO_NEGOCIO}",
+        "ready": "{RUTA_BASE}/_CONTROL/READY.json"
+      },
+      "salida": {
+        "ruta_base": "s3://alfa-datalake-prd-bronce/niif/primas_cedidas/acsele_alfa",
+        "patron": "{RUTA_BASE}/{DATASET}/periodo_negocio={PERIODO_NEGOCIO}/lote_cargue_id={LOTE_CARGUE_ID}/data/ventana_id={VENTANA_ID}/",
+        "control_fase": "s3://niif-prd-assets/primas-cedidas/ejecuciones/{ID_EJECUCION}/fases/{FASE}/ventana_{VENTANA_ID}.json",
+        "formato": "parquet",
+        "compresion": "snappy",
+        "modo": "overwrite"
+      },
+      "control_extraccion": {
+        "max_sesiones_oracle": 9,
+        "intentos_conexion_oracle": 3,
+        "minutos_sin_datos_oracle": 0,
+        "segundos_inactividad_sonda_oracle": 300,
+        "segundos_entre_sondas_oracle": 60,
+        "sondas_sin_respuesta_oracle": 5,
+        "vigilante_actividad": {
+          "habilitado": true,
+          "segundos_entre_revisiones": 60,
+          "revisiones_sin_avance": 5,
+          "minutos_aviso_sesion_larga": 80,
+          "revisiones_entre_reportes": 5,
+          "vigilar_sesion_oracle": true,
+          "vistas_globales_oracle": false
+        }
+      },
+      "ventanas": {
+        "total": 1
+      },
+      "fases": {
+        "01_UNIVERSO": {
+          "ventanada": false,
+          "salidas": [
+            "preproduct"
+          ],
+          "descripcion": "PREPRODUCT filtrado por universo Emisiones"
+        },
+        "02_OPERACIONES": {
+          "ventanada": true,
+          "salidas": [
+            "reinsuranceoperation"
+          ],
+          "descripcion": "REINSURANCEOPERATION por COR_ID"
+        },
+        "03A_GROUPINFO": {
+          "ventanada": false,
+          "salidas": [
+            "reinsuranceoperationgroupinfo"
+          ],
+          "descripcion": "GROUPINFO por OPERATIONID, dependiente de todas las operaciones"
+        },
+        "03B_COMPONENT": {
+          "ventanada": false,
+          "salidas": [
+            "reinsuranceoperationcomponent"
+          ],
+          "descripcion": "COMPONENT por REINSURANCEGROUPINFOID"
+        },
+        "03C_DETAIL": {
+          "ventanada": false,
+          "salidas": [
+            "reinsuranceoperationdetail"
+          ],
+          "descripcion": "DETAIL por REINOPERCOMPONENTID"
+        },
+        "04A_PARTICIPATION": {
+          "ventanada": false,
+          "salidas": [
+            "ri_participation"
+          ],
+          "descripcion": "PARTICIPATION por PARTICIPATIONID"
+        },
+        "04B_THIRDPARTYROLE": {
+          "ventanada": false,
+          "salidas": [
+            "thirdpartyrole"
+          ],
+          "descripcion": "THIRDPARTYROLE por THIRDPARTYID"
+        },
+        "04C_PROPERTY": {
+          "ventanada": false,
+          "salidas": [
+            "reinsuranceoperationproperty"
+          ],
+          "descripcion": "PROPERTY por ROD_ID"
+        },
+        "04D_PRETHIRDPARTY": {
+          "ventanada": false,
+          "salidas": [
+            "prethirdparty"
+          ],
+          "descripcion": "PRETHIRDPARTY por STATIC"
+        },
+        "05A_ACUERDO_STATIC": {
+          "ventanada": false,
+          "salidas": [
+            "stps_agreementstaticdat"
+          ],
+          "descripcion": "STATICDAT filtrado por em_pub_acu"
+        },
+        "05B_ACUERDO_VERSION": {
+          "ventanada": false,
+          "salidas": [
+            "stag_agreementversion"
+          ],
+          "descripcion": "AGREEMENTVERSION filtrado por em_pub_acu"
+        },
+        "05C_PREAGREEMENT": {
+          "ventanada": false,
+          "salidas": [
+            "preagreement"
+          ],
+          "descripcion": "PREAGREEMENT dependiente de AGREEMENTVERSION"
+        },
+        "06A_COVERAGEDCO": {
+          "ventanada": false,
+          "salidas": [
+            "coveragedco"
+          ],
+          "descripcion": "COVERAGEDCO por OPERATIONPK para delta de operaciones"
+        },
+        "06B_COBERTURA": {
+          "ventanada": false,
+          "salidas": [
+            "cobertura"
+          ],
+          "descripcion": "COBERTURA por PK dependiente de COVERAGEDCO"
+        },
+        "07_CATALOGOS": {
+          "ventanada": false,
+          "salidas": [
+            "ri_reinsurancecontract",
+            "reasegurador",
+            "stri_reinsurancekind"
+          ],
+          "descripcion": "Catalogos pequeños completos"
+        }
+      },
+      "fuentes": {
+        "preproduct": {
+          "tabla": "PREPRODUCT",
+          "columnas": [
+            "PK",
+            "COMPANIAVALUE",
+            "COMPANIAINPUT",
+            "RAMOVALUE",
+            "RAMOINPUT",
+            "CODIGOPRODUCTOINPUT",
+            "DESCRIPCIONPRODUCTOINPUT"
+          ],
+          "ventana_columna": "PK"
+        },
+        "reinsuranceoperation": {
+          "tabla": "REINSURANCEOPERATION",
+          "columnas": [
+            "COR_ID",
+            "AGREGATEDPOLICYID",
+            "OPERATIONID",
+            "AGREGATEDRISKUNITID",
+            "POLICYEVENT",
+            "TOTALPREMIUM",
+            "RO_DATE"
+          ],
+          "ventana_columna": "COR_ID"
+        },
+        "reinsuranceoperationgroupinfo": {
+          "tabla": "REINSURANCEOPERATIONGROUPINFO",
+          "columnas": [
+            "OPERATIONID",
+            "REINSURANCEGROUPINFOID",
+            "GROUPID",
+            "PREMIUMAMOUNT"
+          ],
+          "ventana_columna": "OPERATIONID"
+        },
+        "reinsuranceoperationcomponent": {
+          "tabla": "REINSURANCEOPERATIONCOMPONENT",
+          "columnas": [
+            "REINSURANCEGROUPINFOID",
+            "REINOPERCOMPONENTID",
+            "CONTRACTID",
+            "PARENTID",
+            "CONTRACTTYPE",
+            "TOTALPREMIUM"
+          ],
+          "ventana_columna": "REINSURANCEGROUPINFOID"
+        },
+        "reinsuranceoperationdetail": {
+          "tabla": "REINSURANCEOPERATIONDETAIL",
+          "columnas": [
+            "REINOPERCOMPONENTID",
+            "REINSURANCEOPERATIONDETAILID",
+            "PARTICIPATIONID",
+            "THIRDPARTYID",
+            "THIRDPARTYNAME",
+            "SUMASSURED",
+            "ROD_PRORATEDPREMIUM"
+          ],
+          "ventana_columna": "REINOPERCOMPONENTID"
+        },
+        "ri_participation": {
+          "tabla": "RI_PARTICIPATION",
+          "columnas": [
+            "PARTICIPATIONID",
+            "PERCENTAGE",
+            "THIRDPARTYID"
+          ],
+          "ventana_columna": "PARTICIPATIONID"
+        },
+        "thirdpartyrole": {
+          "tabla": "THIRDPARTYROLE",
+          "columnas": [
+            "THIRDPARTYID",
+            "ROL_ID",
+            "IDDCOROLE"
+          ],
+          "ventana_columna": "THIRDPARTYID"
+        },
+        "reinsuranceoperationproperty": {
+          "tabla": "REINSURANCEOPERATIONPROPERTY",
+          "columnas": [
+            "ROD_ID",
+            "ROPP_NAME",
+            "ROPP_VALUE"
+          ],
+          "ventana_columna": "ROD_ID"
+        },
+        "prethirdparty": {
+          "tabla": "PRETHIRDPARTY",
+          "columnas": [
+            "STATIC",
+            "PK",
+            "TIPODOCUMENTOINPUT",
+            "DOCUMENTOIDENTIDADINPUT"
+          ],
+          "ventana_columna": "STATIC"
+        },
+        "stps_agreementstaticdat": {
+          "tabla": "STPS_AGREEMENTSTATICDAT",
+          "columnas": [
+            "AST_ID",
+            "AST_NUMEROACU",
+            "AST_NOMBREACU"
+          ],
+          "ventana_columna": "AST_ID"
+        },
+        "stag_agreementversion": {
+          "tabla": "STAG_AGREEMENTVERSION",
+          "columnas": [
+            "AST_ID",
+            "DCOID",
+            "AST_FECINI",
+            "AST_FECFIN"
+          ],
+          "ventana_columna": "AST_ID"
+        },
+        "preagreement": {
+          "tabla": "PREAGREEMENT",
+          "columnas": [
+            "PK",
+            "TIPOPRODUCCIONVALUE",
+            "TIPOPRODUCCIONINPUT",
+            "UNIDADNEGOCIOVALUE",
+            "UNIDADNEGOCIOINPUT",
+            "LINEACREDITOVALUE",
+            "LINEACREDITOINPUT",
+            "FRECUENCIAPAGOINPUT"
+          ],
+          "ventana_columna": "PK"
+        },
+        "coveragedco": {
+          "tabla": "COVERAGEDCO",
+          "columnas": [
+            "OPERATIONPK",
+            "DCOID"
+          ],
+          "ventana_columna": "OPERATIONPK"
+        },
+        "cobertura": {
+          "tabla": "COBERTURA",
+          "columnas": [
+            "PK",
+            "COBRAMOCONTABLEVALUE"
+          ],
+          "ventana_columna": "PK"
+        },
+        "ri_reinsurancecontract": {
+          "tabla": "RI_REINSURANCECONTRACT",
+          "columnas": [
+            "RCID",
+            "DESCRIPTION"
+          ],
+          "ventana_columna": "RCID"
+        },
+        "reasegurador": {
+          "tabla": "REASEGURADOR",
+          "columnas": [
+            "PK",
+            "CLASEREASEGUROINPUT",
+            "CLASEREASEGUROVALUE",
+            "CODIGOREASEGURADORINPUT"
+          ],
+          "ventana_columna": "PK"
+        },
+        "stri_reinsurancekind": {
+          "tabla": "STRI_REINSURANCEKIND",
+          "columnas": [
+            "REK_CODE",
+            "REK_DESCRIPTION"
+          ],
+          "ventana_columna": "REK_CODE"
+        }
+      },
+      "estrategia_llaves": {
+        "limite_in": 5000,
+        "tamano_grupo": 900
+      }
+    }
+  },
+  "quitar": []
+}

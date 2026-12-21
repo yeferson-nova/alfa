@@ -1,0 +1,1084 @@
+{
+  "tabla": "niif-prd-cnf-mallas",
+  "PK": "MALLA#PCR_VIDA",
+  "SK": "CICLO#001",
+  "asignar": {
+    "nucleoComun": {
+      "fases": [
+        {
+          "fase": 1,
+          "modo": "CASCADA",
+          "nombre": "PIVOTE_COMUN",
+          "tablas": [
+            {
+              "alcance": "COMUN",
+              "columnas": [
+                "AUDITDATE",
+                "ID",
+                "STATUS",
+                "TIME_STAMP"
+              ],
+              "consulta_sql": "SELECT CTX.* FROM {SCHEMA}.CONTEXTOPERATION CTX WHERE CTX.STATUS IN (${STATUS_OPERACION}) AND CTX.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS')",
+              "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+              "fase": 1,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": "1"
+              },
+              "modo_fase": "CASCADA",
+              "orden": 1,
+              "schema": "ACSELE_ALFA",
+              "segmentacion_horizontal": {
+                "habilitada": true,
+                "id_negocio": "emisiones",
+                "llaves_segmentacion": [
+                  "ID"
+                ],
+                "modo": "EXCLUIR_EXTRAIDOS",
+                "periodo_negocio": "202609",
+                "requiere_preparacion_con_lotes_segmento": true,
+                "segmento_id": "niif17_202609_acsele_contextoperation_emisiones"
+              },
+              "tabla": "CONTEXTOPERATION",
+              "tabla_relativa": "acsele_alfa/contextoperation",
+              "tipo_tabla": "PIVOTE",
+              "where": "{ALIAS}.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS') AND {ALIAS}.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS') AND {ALIAS}.STATUS IN (${STATUS_OPERACION})"
+            }
+          ]
+        },
+        {
+          "fase": 2,
+          "modo": "CASCADA",
+          "nombre": "POLIZA_DEL_PIVOTE",
+          "tablas": [
+            {
+              "alcance": "COMUN",
+              "columnas": [
+                "AGREGATEDOBJECTID",
+                "AGREGATEDPARENTID",
+                "AUDITDATE",
+                "DCOID",
+                "EVENT",
+                "FINISHDATE",
+                "IDDCOEVENT",
+                "INITIALDATE",
+                "OPERATIONPK",
+                "STATUS",
+                "TIME_STAMP"
+              ],
+              "consulta_sql": "SELECT DISTINCT PD.* FROM {SCHEMA}.POLICYDCO PD WHERE EXISTS (SELECT 1 FROM {SCHEMA}.CONTEXTOPERATION CTX WHERE CTX.ID = PD.OPERATIONPK AND CTX.STATUS IN (${STATUS_OPERACION}) AND CTX.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS'))",
+              "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+              "fase": 2,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": "1"
+              },
+              "modo_fase": "CASCADA",
+              "orden": 1,
+              "schema": "ACSELE_ALFA",
+              "segmentacion_horizontal": {
+                "habilitada": false
+              },
+              "tabla": "POLICYDCO",
+              "tabla_relativa": "acsele_alfa/policydco",
+              "tipo_tabla": "DEPENDENCIA"
+            }
+          ]
+        },
+        {
+          "fase": 3,
+          "modo": "PARALELO",
+          "nombre": "NUCLEO_PRODUCTO",
+          "tablas": [
+            {
+              "alcance": "COMUN",
+              "columnas": [
+                "AGREGATEDPOLICYID",
+                "DESCRIPTION",
+                "OPERATIONPK",
+                "PRODUCTID",
+                "TIME_STAMP"
+              ],
+              "consulta_sql": "SELECT DISTINCT AP.* FROM {SCHEMA}.AGREGATEDPOLICY AP LEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID WHERE (AP.PRODUCTID IN (48897,55059,54999,54959,52897,54979,55099) OR PR.DESCRIPTION IN (${PRODUCTOS})) AND EXISTS (SELECT 1 FROM {SCHEMA}.POLICYDCO PD JOIN {SCHEMA}.CONTEXTOPERATION CTX ON CTX.ID = PD.OPERATIONPK WHERE PD.AGREGATEDOBJECTID = AP.AGREGATEDPOLICYID AND CTX.STATUS IN (${STATUS_OPERACION}) AND CTX.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS'))",
+              "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+              "fase": 3,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": "1"
+              },
+              "modo_fase": "PARALELO",
+              "orden": 1,
+              "schema": "ACSELE_ALFA",
+              "segmentacion_horizontal": {
+                "habilitada": false
+              },
+              "tabla": "AGREGATEDPOLICY",
+              "tabla_relativa": "acsele_alfa/agregatedpolicy",
+              "tipo_tabla": "DEPENDENCIA"
+            },
+            {
+              "alcance": "COMUN",
+              "columnas": [
+                "CANALVENTAINPUT",
+                "CANALVENTAVALUE",
+                "FRECUENCIAPAGOINPUT",
+                "FRECUENCIAPAGOVALUE",
+                "MONEDAINPUT",
+                "MONEDAVALUE",
+                "NUMEROPOLIZAINPUT",
+                "NUMEROPOLIZAVALUE",
+                "OFICINAINPUT",
+                "OFICINAVALUE",
+                "PK",
+                "STATIC",
+                "STATUS",
+                "TIPOPOLIZAINPUT",
+                "TIPOPOLIZAVALUE",
+                "TIPOPRODUCCIONINPUT",
+                "TIPOPRODUCCIONVALUE"
+              ],
+              "consulta_sql": "SELECT DISTINCT PP.* FROM {SCHEMA}.PREPOLICY PP WHERE EXISTS (SELECT 1 FROM {SCHEMA}.POLICYDCO PD JOIN {SCHEMA}.CONTEXTOPERATION CTX ON CTX.ID = PD.OPERATIONPK JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID LEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID WHERE PD.DCOID = PP.PK AND CTX.STATUS IN (${STATUS_OPERACION}) AND CTX.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS') AND (AP.PRODUCTID IN (48897,55059,54999,54959,52897,54979,55099) OR PR.DESCRIPTION IN (${PRODUCTOS})))",
+              "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+              "fase": 3,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": "1"
+              },
+              "modo_fase": "PARALELO",
+              "orden": 2,
+              "schema": "ACSELE_ALFA",
+              "segmentacion_horizontal": {
+                "habilitada": false
+              },
+              "tabla": "PREPOLICY",
+              "tabla_relativa": "acsele_alfa/prepolicy",
+              "tipo_tabla": "DEPENDENCIA"
+            },
+            {
+              "alcance": "COMUN",
+              "columnas": [
+                "EVENTTYPEID",
+                "IDDCOEVENT",
+                "OPERATIONPK",
+                "POLICYPK"
+              ],
+              "consulta_sql": "SELECT DISTINCT EVT.* FROM {SCHEMA}.EVENTDCO EVT WHERE EXISTS (SELECT 1 FROM {SCHEMA}.POLICYDCO PD JOIN {SCHEMA}.CONTEXTOPERATION CTX ON CTX.ID = PD.OPERATIONPK JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID LEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID WHERE PD.OPERATIONPK = EVT.OPERATIONPK AND PD.IDDCOEVENT = EVT.IDDCOEVENT AND CTX.STATUS IN (${STATUS_OPERACION}) AND CTX.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS') AND (AP.PRODUCTID IN (48897,55059,54999,54959,52897,54979,55099) OR PR.DESCRIPTION IN (${PRODUCTOS})))",
+              "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+              "fase": 3,
+              "lectura_paralela": {
+                "habilitada": false
+              },
+              "modo_fase": "PARALELO",
+              "orden": 3,
+              "schema": "ACSELE_ALFA",
+              "segmentacion_horizontal": {
+                "habilitada": false
+              },
+              "tabla": "EVENTDCO",
+              "tabla_relativa": "acsele_alfa/eventdco",
+              "tipo_tabla": "DEPENDENCIA"
+            },
+            {
+              "alcance": "COMUN",
+              "columnas": [
+                "AGREGATEDOBJECTID",
+                "AGREGATEDPARENTID",
+                "AUDITDATE",
+                "DCOID",
+                "EVENT",
+                "FINISHDATE",
+                "IDDCOEVENT",
+                "INITIALDATE",
+                "OPERATIONPK",
+                "STATUS",
+                "TIME_STAMP"
+              ],
+              "consulta_sql": "SELECT DISTINCT RU.* FROM {SCHEMA}.RISKUNITDCO RU WHERE EXISTS (SELECT 1 FROM {SCHEMA}.POLICYDCO PD JOIN {SCHEMA}.CONTEXTOPERATION CTX ON CTX.ID = PD.OPERATIONPK JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID LEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID WHERE PD.OPERATIONPK = RU.OPERATIONPK AND CTX.STATUS IN (${STATUS_OPERACION}) AND CTX.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS') AND (AP.PRODUCTID IN (48897,55059,54999,54959,52897,54979,55099) OR PR.DESCRIPTION IN (${PRODUCTOS})))",
+              "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+              "fase": 3,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": "1"
+              },
+              "modo_fase": "PARALELO",
+              "orden": 4,
+              "schema": "ACSELE_ALFA",
+              "segmentacion_horizontal": {
+                "habilitada": false
+              },
+              "tabla": "RISKUNITDCO",
+              "tabla_relativa": "acsele_alfa/riskunitdco",
+              "tipo_tabla": "DEPENDENCIA"
+            },
+            {
+              "alcance": "COMUN",
+              "columnas": [
+                "DESCRIPTION",
+                "PRODUCTID"
+              ],
+              "consulta_sql": "SELECT DISTINCT PR.* FROM {SCHEMA}.PRODUCT PR WHERE PR.PRODUCTID IN (48897,55059,54999,54959,52897,54979,55099) OR PR.DESCRIPTION IN (${PRODUCTOS})",
+              "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+              "fase": 3,
+              "lectura_paralela": {
+                "habilitada": false
+              },
+              "modo_fase": "PARALELO",
+              "orden": 5,
+              "schema": "ACSELE_ALFA",
+              "segmentacion_horizontal": {
+                "habilitada": false
+              },
+              "tabla": "PRODUCT",
+              "tabla_relativa": "acsele_alfa/product",
+              "tipo_tabla": "DEPENDENCIA"
+            }
+          ]
+        }
+      ],
+      "requerido": true
+    },
+    "ciclos": [
+      {
+        "nombre": "rama_particular_pcr_vida",
+        "orden": 1,
+        "segmentos": [
+          {
+            "forma": "CASCADA_POR_FASE",
+            "nombre": "fuentes_particulares_pcr_vida",
+            "orden": 1,
+            "tablas": [
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "CODIGOPRODUCTOINPUT",
+                  "CODIGOPRODUCTOVALUE",
+                  "COMPANIAINPUT",
+                  "COMPANIAVALUE",
+                  "DESCRIPCIONPRODUCTOINPUT",
+                  "DESCRIPCIONPRODUCTOVALUE",
+                  "PK",
+                  "RAMOINPUT",
+                  "RAMOVALUE",
+                  "STATIC",
+                  "STATUS"
+                ],
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "STATIC",
+                        "origen": "PRODUCTID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/agregatedpolicy"
+                  }
+                ],
+                "estrategia_lectura": "DIRECTA",
+                "fase": 4,
+                "lectura_paralela": {
+                  "habilitada": false
+                },
+                "modo_fase": "PARALELO",
+                "orden": 1,
+                "orden_fase": 1,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "PREPRODUCT",
+                "tabla_relativa": "acsele_alfa/preproduct",
+                "tipo_tabla": "DEPENDENCIA",
+                "where": "{ALIAS}.STATIC = 48897 AND {ALIAS}.COMPANIAVALUE = '50.0'"
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "AGREGATEDPOLICYID",
+                  "AGREGATEDRISKUNITID",
+                  "DESCRIPTION",
+                  "OPERATIONPK",
+                  "TIME_STAMP"
+                ],
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "OPERATIONPK",
+                        "origen": "ID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/contextoperation"
+                  }
+                ],
+                "estrategia_lectura": "DEPENDENCIA",
+                "fase": 5,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": "1"
+                },
+                "modo_fase": "PARALELO",
+                "orden": 1,
+                "orden_fase": 1,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "AGREGATEDRISKUNIT",
+                "tabla_relativa": "acsele_alfa/agregatedriskunit",
+                "tipo_tabla": "DEPENDENCIA",
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "FECHADESEMBOLSOINPUT",
+                  "FECHADESEMBOLSOVALUE",
+                  "NUMEROCREDITOINPUT",
+                  "NUMEROCREDITOVALUE",
+                  "PK",
+                  "STATIC",
+                  "STATUS"
+                ],
+                "consulta_sql": "SELECT /*+ parallel(3) */ DISTINCT U.*\nFROM {SCHEMA}.URVDEUDORES U\nWHERE EXISTS (\n    SELECT 1\n    FROM {SCHEMA}.RISKUNITDCO R\n    JOIN {SCHEMA}.CONTEXTOPERATION C\n      ON C.ID = R.OPERATIONPK\n    JOIN {SCHEMA}.POLICYDCO P\n      ON P.OPERATIONPK = C.ID\n    JOIN {SCHEMA}.AGREGATEDPOLICY AP\n      ON AP.AGREGATEDPOLICYID = P.AGREGATEDOBJECTID\n     AND AP.PRODUCTID IN (${PRODUCTOS})\n    JOIN {SCHEMA}.PREPOLICY PPL\n      ON PPL.PK = P.DCOID\n    JOIN {SCHEMA}.PREPRODUCT PPR\n      ON PPR.STATIC = AP.PRODUCTID\n     AND PPR.STATIC = 48897\n     AND PPR.COMPANIAVALUE IN (${COMPANIAS})\n    JOIN {SCHEMA}.STPS_RELATIONAGREEMENTPOLICY SR\n      ON SR.RSA_POLICYID = PPL.STATIC\n    WHERE R.DCOID = U.PK\n      AND C.STATUS IN (${STATUS_OPERACION})\n      AND C.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS')\n      AND C.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS')\n)",
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 4,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": "1"
+                },
+                "modo_fase": "PARALELO",
+                "orden": 2,
+                "orden_fase": 2,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "URVDEUDORES",
+                "tabla_relativa": "acsele_alfa/urvdeudores",
+                "tipo_tabla": "DEPENDENCIA",
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "AGREGATEDOBJECTID",
+                  "AGREGATEDPARENTID",
+                  "AUDITDATE",
+                  "DCOID",
+                  "DESCRIPTION",
+                  "EVENT",
+                  "FINISHDATE",
+                  "IDDCOEVENT",
+                  "INITIALDATE",
+                  "OPERATIONPK",
+                  "STATUS",
+                  "TIME_STAMP"
+                ],
+                "consulta_sql": "SELECT /*+ parallel(3) */ T.AGREGATEDOBJECTID, T.AGREGATEDPARENTID, T.AUDITDATE, T.DCOID, T.DESCRIPTION, T.EVENT, T.FINISHDATE, T.IDDCOEVENT, T.INITIALDATE, T.OPERATIONPK, T.STATUS, T.TIME_STAMP\nFROM {SCHEMA}.INSURANCEOBJECTDCO T\nJOIN (\n SELECT I.OPERATIONPK,I.AGREGATEDPARENTID,MIN(I.AGREGATEDOBJECTID) AGREGATEDOBJECTID\n FROM {SCHEMA}.INSURANCEOBJECTDCO I\n JOIN (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (${STATUS_OPERACION})\nAND C.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (${PRODUCTOS}) AND PP.STATIC = 48897 AND PP.COMPANIAVALUE IN (${COMPANIAS})) U ON U.OPERATIONPK=I.OPERATIONPK AND U.RISK_ID=I.AGREGATEDPARENTID\n GROUP BY I.OPERATIONPK,I.AGREGATEDPARENTID\n) M ON M.OPERATIONPK=T.OPERATIONPK AND M.AGREGATEDPARENTID=T.AGREGATEDPARENTID AND M.AGREGATEDOBJECTID=T.AGREGATEDOBJECTID\nWHERE T.STATUS=1",
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "AGREGATEDPARENTID",
+                        "origen": "AGREGATEDOBJECTID"
+                      },
+                      {
+                        "destino": "OPERATIONPK",
+                        "origen": "OPERATIONPK"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/riskunitdco"
+                  }
+                ],
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 5,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": 1
+                },
+                "modo_fase": "PARALELO",
+                "oracle_parallel": 3,
+                "orden": 2,
+                "orden_fase": 2,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "INSURANCEOBJECTDCO",
+                "tabla_relativa": "acsele_alfa/insuranceobjectdco",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": "{ALIAS}.STATUS = 1 AND {ALIAS}.AGREGATEDOBJECTID = (SELECT MIN(IODCO1.AGREGATEDOBJECTID) FROM ACSELE_ALFA.INSURANCEOBJECTDCO IODCO1 WHERE IODCO1.AGREGATEDPARENTID = {ALIAS}.AGREGATEDPARENTID AND IODCO1.OPERATIONPK = {ALIAS}.OPERATIONPK AND IODCO1.STATUS = 1)"
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "AGREGATEDINSURANCEOBJECTID",
+                  "AGREGATEDRISKUNITID",
+                  "OPERATIONPK",
+                  "TIME_STAMP"
+                ],
+                "consulta_sql": "SELECT /*+ parallel(3) */\n       AIO.AGREGATEDINSURANCEOBJECTID,\n       AIO.AGREGATEDRISKUNITID,\n       AIO.OPERATIONPK,\n       AIO.TIME_STAMP\nFROM ACSELE_ALFA.AGREGATEDINSURANCEOBJECT AIO\nWHERE EXISTS (\n    SELECT 1\n    FROM ACSELE_ALFA.STPO_INSOBJPARTICIPATION P\n    JOIN ACSELE_ALFA.STPO_INSOBJPARTICIPATIONDCO PDCO\n      ON PDCO.AGREGATEDOBJECTID =\n         P.AGREGATEDOBJECTID\n     AND PDCO.OPERATIONPK =\n         P.OPERATIONPK\n     AND PDCO.STATUS = 1\n    JOIN ACSELE_ALFA.CONTEXTOPERATION CO\n      ON CO.ID = PDCO.OPERATIONPK\n    JOIN ACSELE_ALFA.POLICYDCO POL\n      ON POL.OPERATIONPK = CO.ID\n    JOIN ACSELE_ALFA.AGREGATEDPOLICY AP\n      ON AP.AGREGATEDPOLICYID =\n         POL.AGREGATEDOBJECTID\n    JOIN ACSELE_ALFA.PREPRODUCT PRP\n      ON PRP.STATIC = AP.PRODUCTID\n    WHERE P.AGREGATEDPARENTID =\n          AIO.AGREGATEDINSURANCEOBJECTID\n      AND CO.STATUS IN (${STATUS_OPERACION})\n      AND CO.TIME_STAMP >=\n          DATE '{START_DATE}'\n      AND CO.TIME_STAMP <\n          DATE '{END_DATE}'\n      AND PRP.STATIC = 48897\n      AND PRP.COMPANIAVALUE IN (${COMPANIAS})\n)",
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "AGREGATEDINSURANCEOBJECTID",
+                        "origen": "AGREGATEDOBJECTID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/insuranceobjectdco"
+                  }
+                ],
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 7,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": 1
+                },
+                "modo_fase": "PARALELO",
+                "orden": 1,
+                "orden_fase": 1,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "AGREGATEDINSURANCEOBJECT",
+                "tabla_relativa": "acsele_alfa/agregatedinsuranceobject",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "CIUDADINPUT",
+                  "CIUDADVALUE",
+                  "DEPARTAMENTOINPUT",
+                  "DEPARTAMENTOVALUE",
+                  "DIRECCIONASEGURADOINPUT",
+                  "DIRECCIONASEGURADOVALUE",
+                  "DOCUMENTOIDENTIDADASEGINPUT",
+                  "DOCUMENTOIDENTIDADASEGVALUE",
+                  "EDADINPUT",
+                  "EDADVALUE",
+                  "FACTORVIDAINPUT",
+                  "FACTORVIDAVALUE",
+                  "FECHANACIMIENTOASEGINPUT",
+                  "FECHANACIMIENTOASEGVALUE",
+                  "MONTOASEGURADOOAINPUT",
+                  "MONTOASEGURADOOAVALUE",
+                  "PK",
+                  "STATIC",
+                  "STATUS",
+                  "TELEFONOINPUT",
+                  "TELEFONOVALUE",
+                  "VALORSEGUROOAINPUT",
+                  "VALORSEGUROOAVALUE"
+                ],
+                "consulta_sql": "SELECT /*+ parallel(3) */ T.CIUDADINPUT, T.CIUDADVALUE, T.DEPARTAMENTOINPUT, T.DEPARTAMENTOVALUE, T.DIRECCIONASEGURADOINPUT, T.DIRECCIONASEGURADOVALUE, T.DOCUMENTOIDENTIDADASEGINPUT, T.DOCUMENTOIDENTIDADASEGVALUE, T.EDADINPUT, T.EDADVALUE, T.FACTORVIDAINPUT, T.FACTORVIDAVALUE, T.FECHANACIMIENTOASEGINPUT, T.FECHANACIMIENTOASEGVALUE, T.MONTOASEGURADOOAINPUT, T.MONTOASEGURADOOAVALUE, T.PK, T.STATIC, T.STATUS, T.TELEFONOINPUT, T.TELEFONOVALUE, T.VALORSEGUROOAINPUT, T.VALORSEGUROOAVALUE\nFROM {SCHEMA}.OAVDEUDORES T\nWHERE EXISTS (\n SELECT 1 FROM {SCHEMA}.INSURANCEOBJECTDCO I\n JOIN (\n  SELECT X.OPERATIONPK,X.AGREGATEDPARENTID,MIN(X.AGREGATEDOBJECTID) AGREGATEDOBJECTID\n  FROM {SCHEMA}.INSURANCEOBJECTDCO X\n  JOIN (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (${STATUS_OPERACION})\nAND C.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (${PRODUCTOS}) AND PP.STATIC = 48897 AND PP.COMPANIAVALUE IN (${COMPANIAS})) U ON U.OPERATIONPK=X.OPERATIONPK AND U.RISK_ID=X.AGREGATEDPARENTID\n  GROUP BY X.OPERATIONPK,X.AGREGATEDPARENTID\n ) M ON M.OPERATIONPK=I.OPERATIONPK AND M.AGREGATEDPARENTID=I.AGREGATEDPARENTID AND M.AGREGATEDOBJECTID=I.AGREGATEDOBJECTID\n WHERE I.STATUS=1 AND I.DCOID=T.PK\n)",
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "PK",
+                        "origen": "DCOID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/insuranceobjectdco"
+                  }
+                ],
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 6,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": 1
+                },
+                "modo_fase": "PARALELO",
+                "oracle_parallel": 3,
+                "orden": 1,
+                "orden_fase": 1,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "OAVDEUDORES",
+                "tabla_relativa": "acsele_alfa/oavdeudores",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "RSA_AST_ID",
+                  "RSA_POLICYID"
+                ],
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "RSA_POLICYID",
+                        "origen": "STATIC"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/prepolicy"
+                  }
+                ],
+                "estrategia_lectura": "DEPENDENCIA",
+                "fase": 4,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": "1"
+                },
+                "modo_fase": "PARALELO",
+                "orden": 3,
+                "orden_fase": 3,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "STPS_RELATIONAGREEMENTPOLICY",
+                "tabla_relativa": "acsele_alfa/stps_relationagreementpolicy",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "AST_ID",
+                  "AST_NOMBREACU",
+                  "AST_NUMEROACU"
+                ],
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "AST_ID",
+                        "origen": "RSA_AST_ID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/stps_relationagreementpolicy"
+                  }
+                ],
+                "estrategia_lectura": "DEPENDENCIA",
+                "fase": 5,
+                "lectura_paralela": {
+                  "habilitada": false
+                },
+                "modo_fase": "PARALELO",
+                "orden": 3,
+                "orden_fase": 3,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "STPS_AGREEMENTSTATICDAT",
+                "tabla_relativa": "acsele_alfa/stps_agreementstaticdat",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "AST_FECFIN",
+                  "AST_FECINI",
+                  "AST_ID",
+                  "DCOID",
+                  "DESCRIPTION",
+                  "OPERATIONPK",
+                  "STATUS",
+                  "TIME_STAMP"
+                ],
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "AST_ID",
+                        "origen": "AST_ID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/stps_agreementstaticdat"
+                  }
+                ],
+                "estrategia_lectura": "DEPENDENCIA",
+                "fase": 6,
+                "lectura_paralela": {
+                  "habilitada": false
+                },
+                "modo_fase": "PARALELO",
+                "orden": 2,
+                "orden_fase": 2,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "STAG_AGREEMENTVERSION",
+                "tabla_relativa": "acsele_alfa/stag_agreementversion",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "CANALVENTAINPUT",
+                  "CANALVENTAVALUE",
+                  "FRECUENCIAPAGOINPUT",
+                  "FRECUENCIAPAGOVALUE",
+                  "LINEACREDITOINPUT",
+                  "LINEACREDITOVALUE",
+                  "OFICINAINPUT",
+                  "OFICINAVALUE",
+                  "PK",
+                  "STATIC",
+                  "STATUS",
+                  "TIPOPOLIZAINPUT",
+                  "TIPOPOLIZAVALUE",
+                  "TIPOPRODUCCIONINPUT",
+                  "TIPOPRODUCCIONVALUE",
+                  "UNIDADNEGOCIOINPUT",
+                  "UNIDADNEGOCIOVALUE"
+                ],
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "PK",
+                        "origen": "DCOID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/stag_agreementversion"
+                  }
+                ],
+                "estrategia_lectura": "DEPENDENCIA",
+                "fase": 8,
+                "lectura_paralela": {
+                  "habilitada": false
+                },
+                "modo_fase": "PARALELO",
+                "orden": 1,
+                "orden_fase": 1,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "PREAGREEMENT",
+                "tabla_relativa": "acsele_alfa/preagreement",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "DESCRIPTION",
+                  "EVENTTYPEID",
+                  "STATUS"
+                ],
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "EVENTTYPEID",
+                        "origen": "EVENTTYPEID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/eventdco"
+                  }
+                ],
+                "estrategia_lectura": "DEPENDENCIA",
+                "fase": 8,
+                "lectura_paralela": {
+                  "habilitada": false
+                },
+                "modo_fase": "PARALELO",
+                "orden": 2,
+                "orden_fase": 2,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "EVENTTYPE",
+                "tabla_relativa": "acsele_alfa/eventtype",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "AGREGATEDOBJECTID",
+                  "AGREGATEDPARENTID",
+                  "DESCRIPTION",
+                  "OPERATIONPK",
+                  "ROL_ID",
+                  "THIRDPARTYID",
+                  "TIME_STAMP"
+                ],
+                "consulta_sql": "SELECT /*+ parallel(3) */ T.AGREGATEDOBJECTID, T.AGREGATEDPARENTID, T.DESCRIPTION, T.OPERATIONPK, T.ROL_ID, T.THIRDPARTYID, T.TIME_STAMP FROM {SCHEMA}.STPO_POLICYPARTICIPATION T WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (${STATUS_OPERACION})\nAND C.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (${PRODUCTOS}) AND PP.STATIC = 48897 AND PP.COMPANIAVALUE IN (${COMPANIAS})) U WHERE U.AGREGATEDPOLICYID=T.AGREGATEDPARENTID)",
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "AGREGATEDPARENTID",
+                        "origen": "AGREGATEDPOLICYID"
+                      },
+                      {
+                        "destino": "OPERATIONPK",
+                        "origen": "OPERATIONPK"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/agregatedpolicy"
+                  }
+                ],
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 7,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": 1
+                },
+                "modo_fase": "PARALELO",
+                "oracle_parallel": 3,
+                "orden": 4,
+                "orden_fase": 4,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "STPO_POLICYPARTICIPATION",
+                "tabla_relativa": "acsele_alfa/stpo_policyparticipation",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "ADDRESSBOOKID",
+                  "ADDRESSBOOKMAILID",
+                  "AGREGATEDOBJECTID",
+                  "AUDITDATE",
+                  "DCOID",
+                  "OPERATIONPK",
+                  "STATUS",
+                  "TIME_STAMP"
+                ],
+                "consulta_sql": "SELECT /*+ parallel(3) */ T.ADDRESSBOOKID, T.ADDRESSBOOKMAILID, T.AGREGATEDOBJECTID, T.AUDITDATE, T.DCOID, T.OPERATIONPK, T.STATUS, T.TIME_STAMP FROM {SCHEMA}.STPO_POLICYPARTICIPATIONDCO T\nWHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_POLICYPARTICIPATION P JOIN (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (${STATUS_OPERACION})\nAND C.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (${PRODUCTOS}) AND PP.STATIC = 48897 AND PP.COMPANIAVALUE IN (${COMPANIAS})) U ON U.AGREGATEDPOLICYID=P.AGREGATEDPARENTID WHERE P.AGREGATEDOBJECTID=T.AGREGATEDOBJECTID AND P.OPERATIONPK=T.OPERATIONPK)",
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "AGREGATEDOBJECTID",
+                        "origen": "AGREGATEDOBJECTID"
+                      },
+                      {
+                        "destino": "OPERATIONPK",
+                        "origen": "OPERATIONPK"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/stpo_policyparticipation"
+                  }
+                ],
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 7,
+                "lectura_paralela": {
+                  "columna_particion": "OPERATIONPK",
+                  "habilitada": true,
+                  "limite_inferior": "0",
+                  "limite_superior": "70000000000",
+                  "numero_particiones": "4"
+                },
+                "modo_fase": "PARALELO",
+                "oracle_parallel": 3,
+                "orden": 5,
+                "orden_fase": 5,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "STPO_POLICYPARTICIPATIONDCO",
+                "tabla_relativa": "acsele_alfa/stpo_policyparticipationdco",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "ADDRESSBOOKID",
+                  "ADDRESSBOOKMAILID",
+                  "AGREGATEDOBJECTID",
+                  "AUDITDATE",
+                  "DCOID",
+                  "OPERATIONPK",
+                  "STATUS",
+                  "TIME_STAMP"
+                ],
+                "consulta_sql": "SELECT /*+ parallel(3) */ T.ADDRESSBOOKID, T.ADDRESSBOOKMAILID, T.AGREGATEDOBJECTID, T.AUDITDATE, T.DCOID, T.OPERATIONPK, T.STATUS, T.TIME_STAMP FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO T WHERE T.STATUS=1 AND EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (${STATUS_OPERACION})\nAND C.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (${PRODUCTOS}) AND PP.STATIC = 48897 AND PP.COMPANIAVALUE IN (${COMPANIAS})) U WHERE U.OPERATIONPK=T.OPERATIONPK)",
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "OPERATIONPK",
+                        "origen": "OPERATIONPK"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/policydco"
+                  }
+                ],
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 7,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": 1
+                },
+                "modo_fase": "PARALELO",
+                "oracle_parallel": 3,
+                "orden": 2,
+                "orden_fase": 2,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "STPO_INSOBJPARTICIPATIONDCO",
+                "tabla_relativa": "acsele_alfa/stpo_insobjparticipationdco",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": "{ALIAS}.STATUS = 1"
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "AGREGATEDOBJECTID",
+                  "AGREGATEDPARENTID",
+                  "DESCRIPTION",
+                  "OPERATIONPK",
+                  "ROL_ID",
+                  "THIRDPARTYID",
+                  "TIME_STAMP"
+                ],
+                "consulta_sql": "SELECT /*+ parallel(3) */ T.AGREGATEDOBJECTID, T.AGREGATEDPARENTID, T.DESCRIPTION, T.OPERATIONPK, T.ROL_ID, T.THIRDPARTYID, T.TIME_STAMP FROM {SCHEMA}.STPO_INSOBJPARTICIPATION T\nWHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO D JOIN (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (${STATUS_OPERACION})\nAND C.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (${PRODUCTOS}) AND PP.STATIC = 48897 AND PP.COMPANIAVALUE IN (${COMPANIAS})) U ON U.OPERATIONPK=D.OPERATIONPK WHERE D.STATUS=1 AND D.AGREGATEDOBJECTID=T.AGREGATEDOBJECTID)\nAND EXISTS (SELECT 1 FROM {SCHEMA}.AGREGATEDINSURANCEOBJECT A WHERE A.AGREGATEDINSURANCEOBJECTID=T.AGREGATEDPARENTID)",
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "AGREGATEDOBJECTID",
+                        "origen": "AGREGATEDOBJECTID"
+                      },
+                      {
+                        "destino": "OPERATIONPK",
+                        "origen": "OPERATIONPK"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/stpo_insobjparticipationdco"
+                  },
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "AGREGATEDPARENTID",
+                        "origen": "AGREGATEDINSURANCEOBJECTID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/agregatedinsuranceobject"
+                  }
+                ],
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 7,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": 1
+                },
+                "modo_fase": "PARALELO",
+                "oracle_parallel": 3,
+                "orden": 3,
+                "orden_fase": 3,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "STPO_INSOBJPARTICIPATION",
+                "tabla_relativa": "acsele_alfa/stpo_insobjparticipation",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "AMMOUNT",
+                  "CONCEPT",
+                  "DESCPROPERTY",
+                  "OPERATIONPK",
+                  "PK",
+                  "POLICYID",
+                  "ROL_ID",
+                  "STATUS",
+                  "THIRDPARTY"
+                ],
+                "consulta_sql": "SELECT /*+ parallel(3) */ T.AMMOUNT, T.CONCEPT, T.DESCPROPERTY, T.OPERATIONPK, T.PK, T.POLICYID, T.ROL_ID, T.STATUS, T.THIRDPARTY FROM {SCHEMA}.THIRDPARTYMOVEMENTPOLICY T WHERE T.AMMOUNT <> 0 AND EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (${STATUS_OPERACION})\nAND C.TIME_STAMP >= TO_DATE('${FECHA_INICIO}','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('${FECHA_FIN}','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (${PRODUCTOS}) AND PP.STATIC = 48897 AND PP.COMPANIAVALUE IN (${COMPANIAS})) U WHERE U.OPERATIONPK=T.OPERATIONPK)",
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "OPERATIONPK",
+                        "origen": "ID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/contextoperation"
+                  }
+                ],
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 9,
+                "lectura_paralela": {
+                  "habilitada": false,
+                  "numero_particiones": 1
+                },
+                "modo_fase": "CASCADA",
+                "oracle_parallel": 3,
+                "orden": 1,
+                "orden_fase": 1,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "THIRDPARTYMOVEMENTPOLICY",
+                "tabla_relativa": "acsele_alfa/thirdpartymovementpolicy",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": "{ALIAS}.AMMOUNT <> 0"
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "DOCUMENTOIDENTIDADINPUT",
+                  "DOCUMENTOIDENTIDADVALUE",
+                  "EMAILINPUT",
+                  "EMAILVALUE",
+                  "NOMBREPREDETERMINADOINPUT",
+                  "NOMBREPREDETERMINADOVALUE",
+                  "PK",
+                  "STATIC",
+                  "STATUS",
+                  "TELEFONOOFICINACOMPLETINPUT",
+                  "TELEFONOOFICINACOMPLETVALUE",
+                  "TIPODOCUMENTOINPUT",
+                  "TIPODOCUMENTOVALUE"
+                ],
+                "consulta_sql": "WITH BASE_POLIZAS AS (\n    SELECT DISTINCT\n        AP.AGREGATEDPOLICYID\n    FROM {SCHEMA}.CONTEXTOPERATION C\n    JOIN {SCHEMA}.POLICYDCO PD\n      ON PD.OPERATIONPK = C.ID\n    JOIN {SCHEMA}.AGREGATEDPOLICY AP\n      ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID\n    JOIN {SCHEMA}.PREPRODUCT PP\n      ON PP.STATIC = AP.PRODUCTID\n    WHERE C.STATUS IN (${STATUS_OPERACION})\n      AND C.TIME_STAMP >= TO_DATE(\n          '${FECHA_INICIO}',\n          'YYYY-MM-DD HH24:MI:SS'\n      )\n      AND C.TIME_STAMP < TO_DATE(\n          '${FECHA_FIN}',\n          'YYYY-MM-DD HH24:MI:SS'\n      )\n      AND AP.PRODUCTID IN (${PRODUCTOS})\n      AND PP.STATIC = 48897\n      AND PP.COMPANIAVALUE IN (${COMPANIAS})\n),\nTHIRD_PARTY_KEYS AS (\n    SELECT P.THIRDPARTYID\n    FROM {SCHEMA}.STPO_POLICYPARTICIPATION P\n    JOIN BASE_POLIZAS B\n      ON B.AGREGATEDPOLICYID = P.AGREGATEDPARENTID\n    WHERE P.THIRDPARTYID IS NOT NULL\n\n    UNION\n\n    SELECT I.THIRDPARTYID\n    FROM {SCHEMA}.STPO_INSOBJPARTICIPATION I\n    WHERE I.THIRDPARTYID IS NOT NULL\n      AND EXISTS (\n          SELECT 1\n          FROM {SCHEMA}.STPO_POLICYPARTICIPATION P\n          JOIN BASE_POLIZAS B\n            ON B.AGREGATEDPOLICYID = P.AGREGATEDPARENTID\n          WHERE P.AGREGATEDOBJECTID =\n                I.AGREGATEDPARENTID\n      )\n)\nSELECT\n    T.DOCUMENTOIDENTIDADINPUT,\n    T.DOCUMENTOIDENTIDADVALUE,\n    T.EMAILINPUT,\n    T.EMAILVALUE,\n    T.NOMBREPREDETERMINADOINPUT,\n    T.NOMBREPREDETERMINADOVALUE,\n    T.PK,\n    T.STATIC,\n    T.STATUS,\n    T.TELEFONOOFICINACOMPLETINPUT,\n    T.TELEFONOOFICINACOMPLETVALUE,\n    T.TIPODOCUMENTOINPUT,\n    T.TIPODOCUMENTOVALUE\nFROM {SCHEMA}.PRETHIRDPARTY T\nJOIN THIRD_PARTY_KEYS K\n  ON K.THIRDPARTYID = T.STATIC",
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "STATIC",
+                        "origen": "THIRDPARTYID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/stpo_policyparticipation"
+                  },
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "STATIC",
+                        "origen": "THIRDPARTYID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/stpo_insobjparticipation"
+                  }
+                ],
+                "estrategia_lectura": "SQL_CONFIGURADA",
+                "fase": 7,
+                "lectura_paralela": {
+                  "columna_particion": "PK",
+                  "habilitada": true,
+                  "limite_inferior": "0",
+                  "limite_superior": "70000000000",
+                  "numero_particiones": "4"
+                },
+                "modo_fase": "PARALELO",
+                "orden": 6,
+                "orden_fase": 6,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "PRETHIRDPARTY",
+                "tabla_relativa": "acsele_alfa/prethirdparty",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              },
+              {
+                "alcance": "PARTICULAR",
+                "caso_uso": "pcr_vida",
+                "columnas": [
+                  "ROL_DESCRIPTION",
+                  "ROL_ID"
+                ],
+                "dependencias_lectura": [
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "ROL_ID",
+                        "origen": "ROL_ID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/stpo_policyparticipation"
+                  },
+                  {
+                    "mapeo": [
+                      {
+                        "destino": "ROL_ID",
+                        "origen": "ROL_ID"
+                      }
+                    ],
+                    "tabla_origen": "acsele_alfa/stpo_insobjparticipation"
+                  }
+                ],
+                "estrategia_lectura": "DEPENDENCIA",
+                "fase": 7,
+                "lectura_paralela": {
+                  "habilitada": false
+                },
+                "modo_fase": "PARALELO",
+                "orden": 8,
+                "orden_fase": 8,
+                "schema": "ACSELE_ALFA",
+                "segmentacion_horizontal": {
+                  "habilitada": false
+                },
+                "tabla": "STTS_ROLE",
+                "tabla_relativa": "acsele_alfa/stts_role",
+                "tipo_tabla": "DEPENDENCIA",
+                "usar_distinct": false,
+                "where": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "quitar": [
+    "universos"
+  ]
+}

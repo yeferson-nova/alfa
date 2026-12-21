@@ -1,5 +1,44 @@
+~ $ 
+~ $ export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && python3 ~/mover-lote-cedidas-dev.py borrar
+cobertura                        ACSELE      4 obj       84.6 MB | primas_cedidas      4 obj       84.6 MB | IGUAL
+coveragedco                      ACSELE      4 obj      131.4 MB | primas_cedidas      4 obj      131.4 MB | IGUAL
+preagreement                     ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+preproduct                       ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+prethirdparty                    ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+reasegurador                     ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+reinsuranceoperation             ACSELE      4 obj      114.7 MB | primas_cedidas      4 obj      114.7 MB | IGUAL
+reinsuranceoperationcomponent    ACSELE      4 obj      139.9 MB | primas_cedidas      4 obj      139.9 MB | IGUAL
+reinsuranceoperationdetail       ACSELE      4 obj      219.9 MB | primas_cedidas      4 obj      219.9 MB | IGUAL
+reinsuranceoperationgroupinfo    ACSELE      4 obj       76.8 MB | primas_cedidas      4 obj       76.8 MB | IGUAL
+reinsuranceoperationproperty     ACSELE      4 obj      794.3 MB | primas_cedidas      4 obj      794.3 MB | IGUAL
+ri_participation                 ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+ri_reinsurancecontract           ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+stag_agreementversion            ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+stps_agreementstaticdat          ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+stri_reinsurancekind             ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+thirdpartyrole                   ACSELE      1 obj        0.0 MB | primas_cedidas      1 obj        0.0 MB | IGUAL
+Inventario de lo borrado: ~/respaldo-lote-cedidas-acsele-dev-20261221-162714.json
+Borrados 38 objetos del lote de Cedidas en niif/ACSELE/acsele_alfa
+Modo borrar | todo igual en primas_cedidas: True
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ 
 ~ $ export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh dev verificar
-Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:17:12
+Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:27:19
 == 1. IaC: jobs de Glue, paquetes y argumentos
   [EMISIONES] niif-dev-extraccion-estandar-emisiones
     Glue 4.0 | G.2X x 10 | tiempo maximo 2880 min | reintentos 0 | modificado 2026-12-21 16:16:15.249000+00:00
@@ -398,7 +437,6 @@ Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:17:12
   OK     EXTRACCION: S3 tiene la version 4.0
   OK     EXTRACCION: las claves publicadas en S3 son las de cnf-mallas
   OK     s3://niif-dev-assets/primas-cedidas/config_extraccion_primas_cedidas.json (publicado): solo nombra recursos de dev
-
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES existe
   OK     cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES activa
     PREPARACION_REUTILIZABLES: s3://niif-dev-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json | version en cnf-mallas 2.0 | version publicada 2.0
@@ -456,7 +494,7 @@ Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:17:12
   OK     Bronce: la extraccion escribe en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa y el Silver de Cedidas lee de s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa
   OK     s3://niif-dev-assets/pcr-vida/parametros_extraccion.json: solo nombra recursos de dev
   OK     Bronce separado: Cedidas (s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa, 17 tablas) no escribe en las carpetas de pcr_vida
-  FALTA  Bronce de pcr_vida: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas | mezcladas {'preagreement': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'preproduct': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'prethirdparty': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'stag_agreementversion': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'stps_agreementstaticdat': ['periodo_negocio=202606/lote_cargue_id=20261220034612']} (la remediacion de Emisiones fallaria con Conflicting directory structures)
+  OK     Bronce de pcr_vida: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas
   OK     s3://niif-dev-assets/generales/parametros_extraccion.json: solo nombra recursos de dev
   OK     Bronce separado: Cedidas (s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa, 17 tablas) no escribe en las carpetas de generales
   OK     Bronce de generales: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas
@@ -466,7 +504,7 @@ Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:17:12
   OK     permisos: niif-dev-extraccion-estandar-primas-cedidas (niif-dev-extraccion-estandar-optimized) puede s3:DeleteObject, s3:GetObject, s3:ListBucket, s3:PutObject en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa/<tabla>/periodo_negocio=000000/lote_cargue_id=0/data/ (17 tablas)
   OK     permisos: niif-dev-val-tecnica-emisiones (niif-dev-jobs-val-tecnica) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa/<tabla>/periodo_negocio=000000/lote_cargue_id=0/data/ (17 tablas)
   OK     permisos: niif-dev-remediacion-estandar (niif-dev-remediacion-estandar) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa/<tabla>/periodo_negocio=000000/lote_cargue_id=0/data/ (17 tablas)
-  FALTA  permisos de niif-dev-silver-primas-cedidas sobre s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa (ClientError)
+  OK     permisos: niif-dev-silver-primas-cedidas (niif-dev-jobs-silver-emisiones) puede s3:GetObject, s3:ListBucket en s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa/<tabla>/periodo_negocio=000000/lote_cargue_id=0/data/ (17 tablas)
     validacion tecnica (s3://niif-dev-assets/primas-cedidas/config_val_tec_primas_cedidas.json): rutas ['s3://alfa-datalake-dev-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas', 's3://niif-dev-assets/primas-cedidas/parametros_extraccion.json']
   OK     la remediacion lee s3://alfa-datalake-dev-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas, que es la salida de la validacion tecnica
   AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa; revisar de donde lee el Bronce
@@ -499,13 +537,11 @@ Verificacion ambiente dev, modo verificar. Hora UTC: 2026-12-21 16:17:12
   OK     Generales no pide Pymes (55139), que no entra en esta entrega
 
 == Resumen
-  2 puntos por revisar | 5 avisos
-  FALTA  Bronce de pcr_vida: sin lotes de Cedidas (data/ventana_id=) en 5 tablas que tambien lee Cedidas | mezcladas {'preagreement': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'preproduct': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'prethirdparty': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'stag_agreementversion': ['periodo_negocio=202606/lote_cargue_id=20261220034612'], 'stps_agreementstaticdat': ['periodo_negocio=202606/lote_cargue_id=20261220034612']} (la remediacion de Emisiones fallaria con Conflicting directory structures)
-  FALTA  permisos de niif-dev-silver-primas-cedidas sobre s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa (ClientError)
+  0 puntos por revisar | 5 avisos
   AVISO  niif-dev-emisiones/Remediacion_PCR_VIDA: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-dev-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/ sin datos todavia (se llena al ejecutar)
   AVISO  niif-dev-primas-cedidas/Remediacion: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-dev-silver/niif/remediacion/primas_cedidas/ sin datos todavia (se llena al ejecutar)
   AVISO  niif-dev-primas-cedidas/Remediacion: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-dev-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas/ sin datos todavia (se llena al ejecutar)
   AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa; revisar de donde lee el Bronce
   AVISO  el SCD no nombra s3://alfa-datalake-dev-silver/niif/t_data_domain/primas_cedidas/silver_preparado_primas_cedidas en su config; revisar de donde lee el Silver (puede venir de parametros_extraccion)
-Salida guardada en /home/cloudshell-user/verificar-despliegue-dev-verificar-20261221-161712.txt
+Salida guardada en /home/cloudshell-user/verificar-despliegue-dev-verificar-20261221-162719.txt
 ~ $ 
