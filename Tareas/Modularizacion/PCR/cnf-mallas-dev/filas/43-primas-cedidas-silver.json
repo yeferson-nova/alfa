@@ -19,7 +19,7 @@
         ]
       },
       "bronze": {
-        "ruta_base": "s3://alfa-datalake-dev-bronce/niif/ACSELE/acsele_alfa",
+        "ruta_base": "s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa",
         "patron": "{RUTA_BASE}/{DATASET}/periodo_negocio={PERIODO_NEGOCIO}/lote_cargue_id={LOTE_CARGUE_ID}/data/",
         "datasets": [
           "preproduct",

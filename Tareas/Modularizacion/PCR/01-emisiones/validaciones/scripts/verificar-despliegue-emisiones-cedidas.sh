@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# Verifica el flujo completo Emisiones -> Primas Cedidas y los jobs estandar (remediacion, SCD, validacion) en DEV o QA.
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa>                    -> verificar: despliegue, antes de ejecutar (solo lectura)
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> flujo              -> flujo: despues de ejecutar Emisiones y Cedidas (solo lectura)
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> estado             -> estado: como van las ultimas ejecuciones de Emisiones y Cedidas (solo lectura)
+# Verifica el flujo completo Emisiones -> Primas Cedidas y los jobs estandar (remediacion, SCD, validacion) en DEV, QA o PRD.
+# El ambiente es el primer parametro: todo lo que revisa (jobs, paquetes, rutas, configuracion) debe ser de ese ambiente.
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd>                -> verificar: despliegue, antes de ejecutar (solo lectura)
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> flujo          -> flujo: despues de ejecutar Emisiones y Cedidas (solo lectura)
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> estado         -> estado: como van las ultimas ejecuciones de Emisiones y Cedidas (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
 #   bash verificar-despliegue-emisiones-cedidas.sh dev vigentes                -> tiempo de cada consulta de vigentes de Satelites con un solo lote
 #       (sesion de Glue, Oracle solo lectura; necesita cnf-mallas-dev/filas en la carpeta actual)
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> todo [60]          -> los tres
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> todo [60]      -> los tres (en prd: verificar y flujo, sin sesion de Glue)
 #   bash verificar-despliegue-emisiones-cedidas.sh dev completar <paso>        -> termina la ultima ejecucion fallida de Emisiones sin repetir
 #       la extraccion. Pasos, en orden: estado (solo lectura), remediacion, silver, crawler, gold. Es el unico modo que LANZA jobs
-# Se ejecuta en CloudShell de la cuenta del ambiente. En QA lo ejecuta DevOps.
+# Se ejecuta en CloudShell de la cuenta del ambiente. En QA y PRD lo ejecuta DevOps.
 # verificar: IaC desplegada (jobs, paquetes, argumentos, Step Functions, lambdas, crawlers, permisos), configuracion
 #   en S3 y en cnf-mallas, configuradora, y que las rutas y el contrato entre componentes encajen.
+#   Cada paquete y script desplegado se compara con la huella del codigo esperado (HUELLAS_PAQUETES y HUELLAS_SCRIPTS),
+#   y cada ruta o nombre de recurso debe ser del ambiente pedido (ningun dev, qa, prd ni prod de otro ambiente).
 # flujo: ultimas ejecuciones de las Step Functions y de los jobs, contrato de Emisiones que lee Cedidas,
 #   READY de reutilizables, Bronce, remediacion, Silver y Gold con datos del periodo.
 # Los demas modos no escriben nada en S3, DynamoDB ni Oracle. No imprime cuentas, URL firmadas, claves ni correos.
@@ -24,11 +27,13 @@ AMBIENTE="${1:-}"
 MODO="${2:-verificar}"
 TOPE="${3:-60}"
 case "$AMBIENTE" in
-  dev|qa) ;;
-  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> [verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso>]"; exit 1 ;;
+  dev|qa|prd) ;;
+  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> [verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso>]"; exit 1 ;;
 esac
 case "$MODO" in
-  verificar|estado|flujo|querytimeout|todo) ;;
+  verificar|estado|flujo|todo) ;;
+  querytimeout)
+    [ "$AMBIENTE" != "prd" ] || { echo "querytimeout abre una sesion de Glue contra Oracle: no se usa en prd"; exit 1; } ;;
   vigentes)
     FILA="$PWD/cnf-mallas-dev/filas/32-satelites-extraccion.json"
     [ "$AMBIENTE" = "dev" ] || { echo "vigentes solo se usa en dev"; exit 1; }
@@ -64,9 +69,10 @@ exec > >(sed -u -E 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1************\2/g' | tee "$
 
 verificar_py() {
 python3 - "$1" "$AMBIENTE" <<'EOF'
-import io, json, re, sys, urllib.request, zipfile
+import hashlib, io, json, re, sys, urllib.request, zipfile
 from datetime import datetime, timedelta, timezone
 import boto3
+from boto3.dynamodb.conditions import Key
 
 MODO = sys.argv[1]
 ENV = sys.argv[2]
@@ -109,6 +115,42 @@ CEDIDAS_VERSIONES = {"EXTRACCION": "4.0", "PREPARACION_REUTILIZABLES": "2.0", "S
 CEDIDAS_PARAMETROS = f"s3://{ASSETS}/primas-cedidas/parametros_extraccion.json"
 ESTADO_SILVER_EMISIONES = "SUCCESS"
 CAMPOS_CONTRATO = ("periodo_negocio", "lote_cargue_id", "id_ejecucion", "estado_preparacion_silver", "datasets_extraidos")
+MALLAS_CNF = ("MALLA#PCR_VIDA", "MALLA#GENERALES", "MALLA#SATELITES", "MALLA#EMISIONES", CEDIDAS_PK)
+PATRON_AMBIENTE = re.compile(r"(?:niif|datalake|alfa)[-_](dev|qa|prd|prod)(?=[-_/.]|$)|[-_](dev|qa|prd|prod)-assets|/(dev|qa|prd|prod)/", re.I)
+PERMISOS_BRONCE_CEDIDAS = {
+    f"niif-{ENV}-extraccion-estandar-primas-cedidas": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+    f"niif-{ENV}-val-tecnica-emisiones": ["s3:GetObject"],
+    f"niif-{ENV}-remediacion-estandar": ["s3:GetObject"],
+    f"niif-{ENV}-silver-primas-cedidas": ["s3:GetObject"],
+}
+FECHA_HUELLAS = "2026-12-21"
+HUELLAS_PAQUETES = {
+    "extraccion-estandar-emisiones": ("0c4f217d4f7bc31c", 45, "e0e81348c3715bc9", 35),
+    "val-tecnica-emisiones": ("06a7e80c96d0fc80", 21, "e0e81348c3715bc9", 35),
+    "silver-vida": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
+    "silver-generales": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
+    "silver-satelites": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
+    "preparacion-reutilizables-emisiones": ("b1164a22d6f08a9e", 24, "e0e81348c3715bc9", 35),
+    "extraccion-estandar-primas-cedidas": ("75d2d0bd2b9728be", 39, "e0e81348c3715bc9", 35),
+    "silver-primas-cedidas": ("051ab247f0f1c840", 22, "e0e81348c3715bc9", 35),
+    "remediacion-estandar": ("c4f82dbd0287b2a6", 23, "e0e81348c3715bc9", 35),
+    "scd": ("88eb0e9abbede11f", 27, "e0e81348c3715bc9", 35),
+    "val-tecnica": ("88be8f7ae00a71ac", 24, "e0e81348c3715bc9", 35),
+}
+HUELLAS_SCRIPTS = {
+    "extraccion_estandar_emisiones.py": "afd594b05c6ba1f9",
+    "validacion_tecnica_emisiones.py": "c0e101fc5feec3c9",
+    "silver_generales.py": "3cfb2b80e0b9dcd5",
+    "silver_satelites.py": "028e112a2275ee71",
+    "silver_vida.py": "f470753b00f4d67b",
+    "extraccion_estandar_cedidas.py": "369f9ba024e6034f",
+    "reutilizables_emisiones.py": "dcfe032d9e17f2db",
+    "validacion_tecnica_cedidas.py": "81e0f64a4e39bcce",
+    "silver_primas_cedidas.py": "47666122b132fe4e",
+    "remediacion_estandar.py": "1226737eb2147d2c",
+    "scd.py": "f685900b656c4c7b",
+    "validacion_tecnica.py": "4e5bf1512a9d4041",
+}
 
 fallas, avisos = [], []
 s3 = boto3.client("s3")
@@ -196,6 +238,71 @@ def textos_zip(contenido):
         nombres = z.namelist()
         codigo = "\n".join(z.read(n).decode("utf-8", "ignore") for n in nombres if n.endswith(".py"))
     return nombres, codigo
+
+
+def sin_crlf(datos):
+    return datos.replace(b"\r\n", b"\n")
+
+
+def huella(pares):
+    calculo = hashlib.sha256()
+    for nombre, datos in sorted(pares):
+        calculo.update(nombre.encode() + b"\0" + sin_crlf(datos) + b"\0")
+    return calculo.hexdigest()[:16], len(pares)
+
+
+def archivos_de(contenido, carpeta):
+    marca = f"{carpeta}/"
+    pares = []
+    with zipfile.ZipFile(io.BytesIO(contenido)) as z:
+        for nombre in z.namelist():
+            inicio = 0 if nombre.startswith(marca) else nombre.find("/" + marca) + 1
+            if nombre.endswith(".py") and (nombre.startswith(marca) or inicio > 0):
+                pares.append((nombre[inicio:], z.read(nombre)))
+    return pares
+
+
+def ambientes_en(objeto, ruta="", hallados=None):
+    hallados = [] if hallados is None else hallados
+    if isinstance(objeto, dict):
+        for clave, valor in objeto.items():
+            ambientes_en(valor, f"{ruta}.{clave}" if ruta else str(clave), hallados)
+    elif isinstance(objeto, list):
+        for posicion, valor in enumerate(objeto):
+            ambientes_en(valor, f"{ruta}[{posicion}]", hallados)
+    elif isinstance(objeto, str):
+        for encontrado in PATRON_AMBIENTE.finditer(objeto):
+            ambiente = next(g for g in encontrado.groups() if g).lower()
+            if ambiente != ENV:
+                hallados.append(f"{ruta or 'valor'}: {encontrado.group(0)}")
+    return hallados
+
+
+def revisar_ambiente(origen, objeto):
+    hallados = ambientes_en(objeto)
+    return resultado(not hallados, f"{origen}: solo nombra recursos de {ENV}" + (f" | de otro ambiente {hallados[:5]}" if hallados else ""))
+
+
+def decisiones(rol, acciones, recurso, prefijo=None):
+    contexto = [{"ContextKeyName": "s3:prefix", "ContextKeyValues": [prefijo], "ContextKeyType": "string"}] if prefijo else []
+    respuesta = iam.simulate_principal_policy(PolicySourceArn=rol, ActionNames=acciones, ResourceArns=[recurso], ContextEntries=contexto)
+    return {e["EvalActionName"]: e["EvalDecision"] for e in respuesta["EvaluationResults"]}
+
+
+def revisar_permisos_bronce(base):
+    bucket, prefijo = partes(base.rstrip("/") + "/")
+    for job, acciones in PERMISOS_BRONCE_CEDIDAS.items():
+        try:
+            rol = glue.get_job(JobName=job)["Job"]["Role"]
+            arn = rol if rol.startswith("arn:") else iam.get_role(RoleName=rol)["Role"]["Arn"]
+            obtenidas = decisiones(arn, acciones, f"arn:aws:s3:::{bucket}/{prefijo}prueba.parquet")
+            obtenidas.update(decisiones(arn, ["s3:ListBucket"], f"arn:aws:s3:::{bucket}", prefijo))
+        except Exception as error:
+            resultado(False, f"permisos de {job} sobre {base} ({type(error).__name__})")
+            continue
+        negadas = sorted(a for a, d in obtenidas.items() if d != "allowed")
+        resultado(not negadas, f"permisos: {job} ({arn.split('/')[-1]}) puede {', '.join(sorted(obtenidas))} en {base}"
+                  + (f" | negado {negadas} (pedir el permiso en la IaC)" if negadas else ""))
 
 
 def config_de_fila(fila):
@@ -304,16 +411,30 @@ def verificar():
         print(f"  [{flujo}] {job}\n    Glue {datos.get('GlueVersion')} | {datos.get('WorkerType')} x {datos.get('NumberOfWorkers')} | "
               f"tiempo maximo {datos.get('Timeout')} min | reintentos {datos.get('MaxRetries')} | modificado {datos.get('LastModifiedOn')}\n"
               f"    script: {script}\n    --extra-py-files: {extra or '(no tiene)'}\n    conexiones: {datos.get('Connections', {}).get('Connections', [])}")
+        revisar_ambiente(f"{job} (script, argumentos y conexiones)",
+                         {"script": script, "argumentos": argumentos, "conexiones": datos.get("Connections", {}).get("Connections", [])})
         try:
-            resultado(paquete in leer_s3(script).decode("utf-8", "ignore"), f"{job}: el script publicado importa {paquete}")
+            fuente = leer_s3(script)
+            resultado(paquete in fuente.decode("utf-8", "ignore"), f"{job}: el script publicado importa {paquete}")
+            nombre_script = script.rsplit("/", 1)[-1]
+            esperada = HUELLAS_SCRIPTS.get(nombre_script)
+            obtenida = hashlib.sha256(sin_crlf(fuente)).hexdigest()[:16]
+            if esperada:
+                resultado(obtenida == esperada, f"{job}: script {nombre_script} igual al codigo esperado ({obtenida}; esperado {esperada})")
+            else:
+                aviso(f"{job}: el script {nombre_script} no esta en HUELLAS_SCRIPTS (huella {obtenida})")
         except Exception as error:
             resultado(False, f"{job}: no se pudo leer el script ({type(error).__name__})")
         if not resultado(bool(extra), f"{job}: tiene --extra-py-files (sin el, ModuleNotFoundError)"):
             continue
+        propios, comunes = [], []
         for uri in [u.strip() for u in extra.split(",") if u.strip()]:
             try:
                 cabecera = s3.head_object(Bucket=partes(uri)[0], Key=partes(uri)[1])
-                nombres, codigo = textos_zip(leer_s3(uri))
+                contenido = leer_s3(uri)
+                nombres, codigo = textos_zip(contenido)
+                propios += archivos_de(contenido, paquete)
+                comunes += archivos_de(contenido, "niif_glue_common")
             except Exception as error:
                 resultado(False, f"{job}: no se pudo leer {uri} ({type(error).__name__})")
                 continue
@@ -327,6 +448,13 @@ def verificar():
                 resultado(VENTANA_SILVER_VIEJA not in codigo, f"{job}: conserva las operaciones vigentes de meses anteriores")
             if HUELLA_VIEJA in codigo:
                 aviso(f"{job}: el paquete todavia usa SHA-1 (Sonar; no bloquea la ejecucion)")
+        esperado = HUELLAS_PAQUETES.get(job[len(f"niif-{ENV}-"):])
+        if esperado:
+            h_paquete, n_paquete, h_comun, n_comun = esperado
+            for carpeta, pares, h_esperada, n_esperado in ((paquete, propios, h_paquete, n_paquete), ("niif_glue_common", comunes, h_comun, n_comun)):
+                h_obtenida, n_obtenido = huella(pares)
+                resultado(h_obtenida == h_esperada,
+                          f"{job}: {carpeta} igual al codigo esperado del {FECHA_HUELLAS} ({h_obtenida}, {n_obtenido} archivos; esperado {h_esperada}, {n_esperado})")
 
     print("\n== 2. IaC: Step Functions (tareas, jobs, lambdas, crawlers y argumentos fijos)")
     definiciones = {}
@@ -336,6 +464,7 @@ def verificar():
             continue
         estados = estados_de(json.loads(datos["definition"]))
         definiciones[flujo] = (datos, estados)
+        revisar_ambiente(f"Step Function {nombre}", json.loads(datos["definition"]))
         print(f"  {nombre} | modificada {datos.get('creationDate')} | {len(estados)} estados")
         for estado_nombre, estado in estados.items():
             recurso = str(estado.get("Resource", ""))
@@ -366,6 +495,7 @@ def verificar():
                 try:
                     objetivos = glue.get_crawler(Name=crawler)["Crawler"]["Targets"].get("S3Targets", [])
                     resultado(True, f"{nombre}/{estado_nombre}: crawler {crawler} existe | rutas {[t.get('Path') for t in objetivos]}")
+                    revisar_ambiente(f"crawler {crawler}", [t.get("Path") for t in objetivos])
                 except Exception:
                     resultado(False, f"{nombre}/{estado_nombre}: crawler {crawler} no existe")
             elif "states:startExecution" in recurso:
@@ -414,6 +544,7 @@ def verificar():
         try:
             config = json_s3(uri)
             resultado(True, f"{uri} existe")
+            revisar_ambiente(uri, config)
             revisar_silver_como_m1(uri, caso, config)
             if caso != "pcr-vida":
                 resultado("iva_comision_intermediario" in config, f"{uri}: trae iva_comision_intermediario")
@@ -429,10 +560,15 @@ def verificar():
     for caso in ("generales", "satelites"):
         uri = f"s3://{ASSETS}/{caso}/config_extraccion_{caso}.json"
         try:
-            revisar_fases(uri, json_s3(uri))
+            config = json_s3(uri)
+            revisar_fases(uri, config)
+            revisar_ambiente(uri, config)
         except Exception as error:
             resultado(False, f"{uri} ({type(error).__name__})")
     cnf = ddb.Table(f"niif-{ENV}-cnf-mallas")
+    for pk in MALLAS_CNF:
+        for fila in cnf.query(KeyConditionExpression=Key("PK").eq(pk), ConsistentRead=True).get("Items", []):
+            revisar_ambiente(f"cnf-mallas {pk}/{fila.get('SK')}", json.loads(json.dumps(fila, default=str)))
     for malla in ("GENERALES", "SATELITES"):
         item = cnf.get_item(Key={"PK": f"MALLA#{malla}", "SK": "CICLO#001"}, ConsistentRead=True).get("Item")
         if resultado(bool(item), f"cnf-mallas MALLA#{malla}/CICLO#001 existe"):
@@ -461,6 +597,8 @@ def verificar():
         if publicada is not None and en_cnf:
             resultado(sorted(en_cnf) == sorted(publicada), f"{sk}: las claves publicadas en S3 son las de cnf-mallas")
         configs[sk] = publicada or {}
+        if publicada is not None:
+            revisar_ambiente(f"{uri} (publicado)", publicada)
     extraccion = configs.get("EXTRACCION", {})
     resultado("fuente" in extraccion and "conexion" not in extraccion, "EXTRACCION: usa 'fuente' (contrato 4.0), no 'conexion'")
     print(f"    EXTRACCION: max_sesiones_oracle = {extraccion.get('control_extraccion', {}).get('max_sesiones_oracle', '(sin la clave: el job usa 9)')}")
@@ -469,6 +607,7 @@ def verificar():
     try:
         funcion = lam.get_function(FunctionName=f"niif-{ENV}-configuration-general")
         print(f"  modificada: {funcion['Configuration']['LastModified']}")
+        revisar_ambiente(f"niif-{ENV}-configuration-general (variables de entorno)", funcion["Configuration"].get("Environment", {}).get("Variables", {}))
         with urllib.request.urlopen(funcion["Code"]["Location"]) as respuesta:
             _, codigo = textos_zip(respuesta.read())
         resultado("idEjecucion invalido en el evento" in codigo, "configuradora Emisiones: usa el idEjecucion que llega en el evento")
@@ -499,9 +638,22 @@ def verificar():
     bronce_silver = con_ambiente(silver.get("bronze", {}).get("ruta_base", "")).rstrip("/")
     resultado(bool(bronce_extraccion) and bronce_extraccion == bronce_silver,
               f"Bronce: la extraccion escribe en {bronce_extraccion} y el Silver de Cedidas lee de {bronce_silver}")
+    for caso, carpeta in CASOS_EMISIONES.items():
+        try:
+            contrato_caso = json_s3(f"s3://{ASSETS}/{carpeta}/parametros_extraccion.json")
+            revisar_ambiente(f"s3://{ASSETS}/{carpeta}/parametros_extraccion.json", contrato_caso)
+            origenes = [d.get("ruta_dataset_origen") or "" for d in contrato_caso.get("datasets_extraidos") or []]
+        except Exception as error:
+            resultado(False, f"Bronce separado de {caso}: no se pudo leer su parametros_extraccion.json ({type(error).__name__})")
+            continue
+        compartidas = sorted({o.split(bronce_extraccion + "/", 1)[1].split("/")[0] for o in origenes if bronce_extraccion and o.startswith(bronce_extraccion + "/")})
+        resultado(bool(bronce_extraccion) and not compartidas,
+                  f"Bronce separado: Cedidas ({bronce_extraccion}) no escribe en las carpetas de {caso}" + (f" | compartidas {compartidas[:10]}" if compartidas else ""))
+    if bronce_extraccion.startswith("s3://"):
+        revisar_permisos_bronce(bronce_extraccion)
     if "CEDIDAS" in definiciones:
         _, estados = definiciones["CEDIDAS"]
-        validacion = estados.get("ValidacionTecnica", {}).get("Parameters", {}).get("Arguments", {}).get("--RUTA_CONFIG_VALIDACION", "")
+        validacion =estados.get("ValidacionTecnica", {}).get("Parameters", {}).get("Arguments", {}).get("--RUTA_CONFIG_VALIDACION", "")
         remediacion = estados.get("Remediacion", {}).get("Parameters", {}).get("Arguments", {})
         scd = estados.get("GoldSCD", {}).get("Parameters", {}).get("Arguments", {}).get("--RUTA_CONFIG_SCD", "")
         origen = con_ambiente(remediacion.get("--RUTA_ORIGEN_REMEDIACION", "")).rstrip("/")
@@ -1295,6 +1447,8 @@ case "$MODO" in
   querytimeout) querytimeout ;;
   vigentes) vigentes ;;
   completar) completar_py "$PASO" ;;
-  todo) verificar_py despliegue; echo; verificar_py flujo; echo; querytimeout ;;
+  todo)
+    verificar_py despliegue; echo; verificar_py flujo
+    [ "$AMBIENTE" = "prd" ] || { echo; querytimeout; } ;;
 esac
 echo "Salida guardada en $OUT"

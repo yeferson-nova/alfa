@@ -18,7 +18,7 @@
         "ready": "{RUTA_BASE}/_CONTROL/READY.json"
       },
       "salida": {
-        "ruta_base": "s3://alfa-datalake-dev-bronce/niif/ACSELE/acsele_alfa",
+        "ruta_base": "s3://alfa-datalake-dev-bronce/niif/primas_cedidas/acsele_alfa",
         "patron": "{RUTA_BASE}/{DATASET}/periodo_negocio={PERIODO_NEGOCIO}/lote_cargue_id={LOTE_CARGUE_ID}/data/ventana_id={VENTANA_ID}/",
         "control_fase": "s3://niif-dev-assets/primas-cedidas/ejecuciones/{ID_EJECUCION}/fases/{FASE}/ventana_{VENTANA_ID}.json",
         "formato": "parquet",
