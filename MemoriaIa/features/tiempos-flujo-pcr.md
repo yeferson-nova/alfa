@@ -16,7 +16,7 @@ actualizado: 2026-12-21
 | Malla | Ejecución | Extracción | Hasta Silver | Hasta Gold (sin esperas) | Estado |
 |---|---|---|---|---|---|
 | Emisiones | `EMISIONES-202606-20261219T225836Z` (19-dic 12:58) | 2 h 51 min | 3 h 19 min | **3 h 27 min** | Gold cargado tras revisar el freno |
-| Emisiones QA | `EMISIONES-202606-20261221T160016Z` (21-dic 11:00) | en curso (14:02: 101 de 123 tablas en 3 h 02 min; DEV tenía las 123 a las 2 h 51 min) | — | — | ver §Emisiones en QA |
+| Emisiones QA | `EMISIONES-202606-20261221T160016Z` (21-dic 11:00) | 3 h 29 min (123 de 123, fin 14:29:49) | 3 h 55 min (14:55:11) | no llegó: Gold Satélites `FAILED` por `ESQUEMA_INCOMPATIBLE` (15:03), PCR Vida y Generales `STOPPED` | malla `FAILED` a las 4 h 03 min; ver §Emisiones en QA |
 | Primas Cedidas | `PRIMAS-CEDIDAS-202606-20261220034612` (19-dic 22:46) | **21 h 32 min** (fin 20-dic 20:18, `fecha_extraccion_fin`) | — | — | Gold cargado el 21-dic; la remediación original falló por Bronce compartido y se completó paso a paso |
 
 Cedidas el 21-dic (pasos manuales, no comparables como tiempo de malla): crawler de Bronce 3 min (11:39-11:42), remediación 4 min 15 s (12:07-12:12), Silver 23 min 28 s (12:15-12:39), crawler de Silver ~1 min 30 s (12:44-12:45), Gold SCD 19 min 29 s (12:45-13:05), crawler de Gold ~1 min (13:45-13:46). Después de la extracción, el resto suma ~53 min de proceso. Detalle en [[pendientes]] §Estado del flujo Emisiones + Cedidas.
@@ -38,7 +38,24 @@ Cedidas el 21-dic (pasos manuales, no comparables como tiempo de malla): crawler
 - Vigentes de meses anteriores: PCR Vida 1.517, Generales 377 (317 en Silver, las 60 de PYMES salen), Satélites 185.259; 3 h 30 min sumadas en 110 tablas, en paralelo.
 - Gold: PCR Vida 3.704.665 activos; Generales 204.006 nuevos y 203.999 apagados; Satélites 206.954 nuevos y 206.418 apagados; cuadre contra Silver bien. El primer intento frenó por el 20 % (cambio de `NUMEROPOLIZAINPUT` en la fuente, causa sin validar) y la espera de la revisión llevó el reloj a 4 h 02 min.
 
-## Emisiones en QA (21-dic, en curso)
+## Emisiones en QA (21-dic)
+`qa estado` 15:04 (hora de Bogotá), contra DEV 19-dic:
+
+| Tramo | QA | DEV |
+|---|---|---|
+| Extracción, 123 tablas | **3 h 29 min** (11:00:20 a 14:29:49) | 2 h 51 min |
+| Crawler de Bronce | ~4 min 30 s (hasta 14:34:20) | ~7 min |
+| Validación técnica (el más lento) | 2 min 06 s (Satélites) | 1 min 58 s |
+| Remediación (el más lento) | 10 min 05 s (PCR Vida) | 9 min 29 s |
+| Silver | Satélites 10 min 23 s, Generales 4 min 58 s, PCR Vida 4 min 15 s | 10 min 31 s, 5 min 02 s, 4 min 22 s |
+| Hasta Silver | **3 h 55 min** (hasta 14:55:11) | 3 h 19 min |
+| Crawler de Silver | ~6 min 28 s (hasta 15:01:39) | 4 min 49 s |
+| Gold SCD | Satélites `FAILED` a 1 min 52 s; PCR Vida y Generales `STOPPED` | 3 min 55 s |
+
+- La diferencia de 36 min está en la extracción; los pasos siguientes tardan igual que en DEV. Tabla que más pesa: `pcr_vida/insuranceobjectdco` 1 h 36 min frente a 31 min 55 s. `thirdpartymovementpolicy` 25 min 19 s, igual a DEV.
+- Gold Satélites: `ESQUEMA_INCOMPATIBLE` (`FECHAEMISION` y `FECHA_INCIAL_POL` string en Gold y timestamp en Silver; `UNIDAD_RIESGO` decimal(19,0) en Gold y string en Silver; `NRO_OPERACION_POL` string en Gold y decimal(19,0) en Silver; `IVA_COMIS_AGE` y `RETEICA_AGENTE` decimal(38,8) en Gold y decimal(38,10) en Silver). Causa sin validar; antecedente en DEV en [[pendientes]] (Gold del 19-dic, Satélites con tipos distintos).
+
+### Avance de la extracción en QA
 Fuente: `qa estado` 12:23 (`Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\salida-ejeucuonfinal-qa.txt`). 9 conexiones; tope del job 23-dic 11:00. Vigentes iguales a DEV (PCR Vida 1.517, Generales 377, Satélites 185.259), 33 tablas con vigentes, 1 h 38 min sumadas.
 
 | Tabla | QA (total / vigentes) | DEV 19-dic |
@@ -69,8 +86,7 @@ Curva de QA (`PASO_FIN` de `extraer_tabla` en Logs Insights, flujo `eventos/EMIS
 
 `qa estado` 14:02: 101 de 123; en curso `pcr_vida/preagreement`, `satelites/popractiseguro`, `satelites/poaccpersonales` (3 tablas con 9 conexiones). Contra DEV 19-dic: `pcr_vida/insuranceobjectdco` **1 h 36 min** (vigentes 2 min 32 s, 3.704.700 filas) frente a 31 min 55 s; `oavdeudores` 33 min 47 s frente a 45 min 14 s; `satelites/direccion` 21 min 10 s (14 min 53 s vigentes) frente a 23 min 57 s (14 min 38 s); `prepolicy` 18 min 52 s frente a 16 min 16 s. Vigentes en 90 tablas, 3 h 30 min sumadas (DEV: 110 tablas, 3 h 30 min).
 
-Por caso a las 12:38: Generales 21, Satélites 16, núcleo común 7, PCR Vida 5. Curva de DEV 19-dic: sin dato (pedir la misma consulta en DEV, 2026-12-19 17:55 a 21:00 UTC).
-- Falta: fin de extracción, crawler, validación, remediación, Silver, Gold (con `qa estado` y `qa flujo`).
+Por caso a las 12:38: Generales 21, Satélites 16, núcleo común 7, PCR Vida 5. Curva de DEV 19-dic: sin dato (pedir la misma consulta en DEV, 2026-12-19 12:55 a 16:00 hora de Bogotá).
 
 ## Primas Cedidas, por fase (19-20 dic, en curso)
 Las 15 fases van en serie. Noviembre = línea base del lote `20261126000946` (código anterior, 28 h 16 min).

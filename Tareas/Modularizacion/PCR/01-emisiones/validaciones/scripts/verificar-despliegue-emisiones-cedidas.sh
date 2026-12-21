@@ -4,6 +4,8 @@
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd>                -> verificar: despliegue, antes de ejecutar (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> flujo          -> flujo: despues de ejecutar Emisiones y Cedidas (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> estado         -> estado: como van las ultimas ejecuciones de Emisiones y Cedidas (solo lectura)
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> esquemas       -> esquemas: tipos del Silver y del Gold de los 4 casos en el catalogo
+#       (solo lectura; en dev imprime ESQUEMAS_SILVER para el script cuando cambia el codigo del Silver)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> json           -> json: archivos de cnf-mallas-<ambiente>/ antes de cargarlos (JSON valido,
 #       tabla, filas, ambiente y huellas; no lee DynamoDB ni escribe nada; ejecutar en la carpeta donde se descomprimio el zip)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
@@ -38,10 +40,10 @@ MODO="${2:-verificar}"
 TOPE="${3:-60}"
 case "$AMBIENTE" in
   dev|qa|prd) ;;
-  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> [verificar | estado | flujo | json | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar]]"; exit 1 ;;
+  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> [verificar | estado | flujo | json | esquemas | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar]]"; exit 1 ;;
 esac
 case "$MODO" in
-  verificar|estado|flujo|json|todo) ;;
+  verificar|estado|flujo|json|esquemas|todo) ;;
   querytimeout)
     [ "$AMBIENTE" != "prd" ] || { echo "querytimeout abre una sesion de Glue contra Oracle: no se usa en prd"; exit 1; } ;;
   vigentes)
@@ -75,7 +77,7 @@ case "$MODO" in
       simular|aplicar) ;;
       *) echo "el ultimo parametro debe ser simular o aplicar"; exit 1 ;;
     esac ;;
-  *) echo "modo desconocido: $MODO (verificar | estado | flujo | json | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar])"; exit 1 ;;
+  *) echo "modo desconocido: $MODO (verificar | estado | flujo | json | esquemas | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar])"; exit 1 ;;
 esac
 [[ "$TOPE" =~ ^[0-9]+$ ]] && [ "$TOPE" -ge 30 ] || { echo "El tope debe ser un entero de 30 segundos o mas"; exit 1; }
 if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
@@ -218,6 +220,19 @@ ARGUMENTOS_OBLIGATORIOS = {
     "GoldSCD": ["--RUTA_CONFIG_SCD", "--RUTA_PARAMETROS_EXTRACCION"],
 }
 CARPETA_VIEJA_PCR_VIDA = f"s3://{ASSETS}/pcr_vida/"
+CASOS_GOLD = {
+    "pcr_vida": ("EMISIONES", "GoldSCD_PCR_VIDA", f"s3://{ASSETS}/pcr-vida/parametros_extraccion.json"),
+    "generales": ("EMISIONES", "GoldSCD_GENERALES", f"s3://{ASSETS}/generales/parametros_extraccion.json"),
+    "satelites": ("EMISIONES", "GoldSCD_SATELITES", f"s3://{ASSETS}/satelites/parametros_extraccion.json"),
+    "primas_cedidas": ("CEDIDAS", "GoldSCD", f"s3://{ASSETS}/primas-cedidas/parametros_extraccion.json"),
+}
+COLUMNAS_TECNICAS_SCD = ("FEC_INI_VIG_REG", "FEC_FIN_VIG_REG", "VRS_REG", "ACT_REG", "HASH")
+RANGO_ENTERO = {"tinyint": 1, "smallint": 2, "int": 3, "bigint": 4}
+DIGITOS_ENTERO = {"tinyint": 3, "smallint": 5, "int": 10, "bigint": 20}
+RANGO_FLOTANTE = {"float": 1, "double": 2}
+EXACTO_EN_DOUBLE = {"tinyint", "smallint", "int", "float"}
+FECHA_ESQUEMAS = "PENDIENTE"
+ESQUEMAS_SILVER = {}
 JOBS_ESCRIBEN_PARAMETROS = {f"niif-{ENV}-{j}" for j in ("remediacion-estandar", "scd", "silver-vida", "silver-generales", "silver-satelites", "silver-primas-cedidas")}
 BRONCE_CEDIDAS_ANTERIOR = f"s3://alfa-datalake-{ENV}-bronce/niif/ACSELE/acsele_alfa"
 PARAMETROS_CEDIDAS = f"s3://{ASSETS}/primas-cedidas/parametros_extraccion.json"
@@ -253,6 +268,8 @@ ERRORES_CONOCIDOS = [
     ("Metricas NIIF17/* en los roles", ["PutMetricData"]),
     ("La configuradora puede publicar los JSON de Cedidas", ["configuradora puede"]),
     ("Carpeta vieja pcr_vida/ en assets", ["carpeta vieja pcr_vida/"]),
+    ("DEV 19-dic y QA 21-dic: Gold con tipos incompatibles con el Silver nuevo (ESQUEMA_INCOMPATIBLE)", ["tipos compatibles con el Gold"]),
+    ("DEV 19-dic: el Silver no trae llaves o columnas de cambio del SCD", ["llaves y columnas de cambio"]),
 ]
 FUERA_DEL_SCRIPT = [
     "Redrive no relanza el paso fallido: completar Cedidas con 'reparar cedidas <paso>'",
@@ -361,8 +378,145 @@ def conf_mal_formado(valor):
     return [p for p in partes_conf if "=" not in p or p.startswith("-") or " " in p.split("=", 1)[0]]
 
 
+def tipo_decimal(tipo):
+    encontrado = re.fullmatch(r"decimal\((\d+),(\d+)\)", tipo)
+    return (int(encontrado.group(1)), int(encontrado.group(2))) if encontrado else None
+
+
+def amplia(origen, destino):
+    if origen == destino:
+        return True
+    if origen in RANGO_ENTERO and destino in RANGO_ENTERO:
+        return RANGO_ENTERO[origen] <= RANGO_ENTERO[destino]
+    if origen in RANGO_FLOTANTE and destino in RANGO_FLOTANTE:
+        return RANGO_FLOTANTE[origen] <= RANGO_FLOTANTE[destino]
+    if destino == "double":
+        return origen in EXACTO_EN_DOUBLE
+    decimal_destino = tipo_decimal(destino)
+    if decimal_destino is not None:
+        precision, escala = decimal_destino
+        if origen in DIGITOS_ENTERO:
+            return precision - escala >= DIGITOS_ENTERO[origen]
+        decimal_origen = tipo_decimal(origen)
+        if decimal_origen is not None:
+            return escala >= decimal_origen[1] and precision - escala >= decimal_origen[0] - decimal_origen[1]
+        return False
+    return origen == "date" and destino == "timestamp"
+
+
+def columnas_de_datos(esquema):
+    return {n.lower(): t.lower().replace(" ", "") for n, t in esquema.items() if n.upper() not in COLUMNAS_TECNICAS_SCD}
+
+
+def comparar_tipos(silver, gold):
+    s, g = columnas_de_datos(silver), columnas_de_datos(gold)
+    incompatibles, ampliaciones = [], []
+    for nombre in sorted(set(s) & set(g)):
+        if s[nombre] == g[nombre]:
+            continue
+        if amplia(g[nombre], s[nombre]) or amplia(s[nombre], g[nombre]):
+            ampliaciones.append(f"{nombre} {g[nombre]}->{s[nombre]}")
+        else:
+            incompatibles.append(f"{nombre}: Gold {g[nombre]}, Silver {s[nombre]}")
+    return incompatibles, ampliaciones, sorted(set(s) - set(g)), sorted(set(g) - set(s))
+
+
+tablas_por_base = {}
+
+
+def esquema_por_ruta(crawler, ruta):
+    base = glue.get_crawler(Name=crawler)["Crawler"].get("DatabaseName", "")
+    if base not in tablas_por_base:
+        tablas_por_base[base] = [t for pagina in glue.get_paginator("get_tables").paginate(DatabaseName=base) for t in pagina["TableList"]]
+    ruta = con_ambiente(ruta).rstrip("/")
+    candidatas = [t for t in tablas_por_base[base] if (t.get("StorageDescriptor", {}).get("Location") or "").rstrip("/")
+                  and (ruta == t["StorageDescriptor"]["Location"].rstrip("/") or ruta.startswith(t["StorageDescriptor"]["Location"].rstrip("/") + "/"))]
+    if not candidatas:
+        return None, None
+    tabla = max(candidatas, key=lambda t: len(t["StorageDescriptor"]["Location"]))
+    columnas = tabla["StorageDescriptor"].get("Columns", []) + tabla.get("PartitionKeys", [])
+    return f"{base}.{tabla['Name']}", {c["Name"]: c["Type"] for c in columnas}
+
+
+def datos_scd(definiciones, caso):
+    flujo_caso, tarea, parametros_uri = CASOS_GOLD[caso]
+    if flujo_caso not in definiciones:
+        return None, None, None
+    _, estados = definiciones[flujo_caso]
+    uri_config = con_ambiente(estados.get(tarea, {}).get("Parameters", {}).get("Arguments", {}).get("--RUTA_CONFIG_SCD", ""))
+    config = json_s3(uri_config) if uri_config.startswith("s3://") else {}
+    try:
+        silver = con_ambiente(json_s3(parametros_uri).get("ruta_silver_preparada") or "")
+    except Exception:
+        silver = ""
+    return config, con_ambiente((config.get("salida") or {}).get("ruta_gold", "")), silver
+
+
+def revisar_tipos_gold(definiciones):
+    print(f"\n== 9. Tipos del Silver contra el Gold de cada caso (regla del SCD; ESQUEMAS_SILVER del {FECHA_ESQUEMAS})")
+    for caso in CASOS_GOLD:
+        try:
+            config, ruta_gold, ruta_silver = datos_scd(definiciones, caso)
+            if config is None:
+                continue
+            llaves = config.get("llaves", {}).get("primaria", []) + config.get("llaves", {}).get("apertura", [])
+            cambio = config.get("columnas_cambio", {}).get("normales", []) + config.get("columnas_cambio", {}).get("alerta", [])
+            esperado = ESQUEMAS_SILVER.get(caso)
+            tabla_silver, silver_catalogo = esquema_por_ruta(f"niif-{ENV}-crawler-silver", ruta_silver) if ruta_silver else (None, None)
+            if not resultado(bool(esperado), f"{caso}: el script trae el esquema del Silver nuevo (ESQUEMAS_SILVER; se toma con 'dev esquemas')"):
+                esperado = silver_catalogo or {}
+            elif silver_catalogo is not None:
+                inc_s, amp_s, sobran_s, faltan_s = comparar_tipos(silver_catalogo, esperado)
+                if inc_s or amp_s or sobran_s or faltan_s:
+                    aviso(f"{caso}: el Silver del catalogo ({tabla_silver}) no es el del codigo nuevo (todavia no se ejecuta con el codigo nuevo)"
+                          f" | tipos {(inc_s + amp_s)[:4]} | sobran {sobran_s[:4]} | faltan {faltan_s[:4]}")
+                else:
+                    resultado(True, f"{caso}: el Silver del catalogo ({tabla_silver}) tiene los tipos del codigo nuevo")
+            nombres = {n.lower() for n in esperado}
+            faltan_llaves = [n for n in llaves + cambio if n.lower() not in nombres]
+            resultado(bool(esperado) and not faltan_llaves, f"{caso}: el Silver trae las llaves y columnas de cambio del SCD ({len(llaves)} llaves, {len(cambio)} de cambio)"
+                      + (f" | faltan {faltan_llaves[:6]}" if faltan_llaves else ""))
+            tabla_gold, gold = esquema_por_ruta(f"niif-{ENV}-crawler-gold", ruta_gold)
+            if gold is None:
+                resultado(True, f"{caso}: sin Gold en el catalogo para {ruta_gold}; el SCD hace primera carga sin comparar tipos (tipos compatibles con el Gold)")
+                continue
+            incompatibles, ampliaciones, nuevas, quitadas = comparar_tipos(esperado, gold)
+            resultado(not incompatibles, f"{caso}: tipos compatibles con el Gold {tabla_gold}"
+                      + (f" | ESQUEMA_INCOMPATIBLE en {len(incompatibles)} columnas {incompatibles[:6]} (respaldar y vaciar ese Gold antes de ejecutar)" if incompatibles else ""))
+            if ampliaciones or nuevas or quitadas:
+                aviso(f"{caso}: el SCD ajusta el Gold {tabla_gold} (ADVERTENCIA_ESQUEMA_CAMBIADO) | amplia {ampliaciones[:4]} | agrega {nuevas[:4]} | conserva sin dato {quitadas[:4]}")
+        except Exception as error:
+            codigo = getattr(error, "response", {}).get("Error", {}).get("Code", "")
+            resultado(False, f"{caso}: tipos compatibles con el Gold: no se pudo revisar ({type(error).__name__} {codigo})")
+
+
+def mostrar_esquemas():
+    definiciones = {}
+    for flujo_caso, nombre in MAQUINAS.items():
+        datos = maquina(nombre)
+        if datos:
+            definiciones[flujo_caso] = (datos, estados_de(json.loads(datos["definition"])))
+    salida = {}
+    for caso in CASOS_GOLD:
+        print(f"\n== {caso}")
+        try:
+            _, ruta_gold, ruta_silver = datos_scd(definiciones, caso)
+            tabla_silver, silver = esquema_por_ruta(f"niif-{ENV}-crawler-silver", ruta_silver) if ruta_silver else (None, None)
+            tabla_gold, gold = esquema_por_ruta(f"niif-{ENV}-crawler-gold", ruta_gold) if ruta_gold else (None, None)
+            print(f"  Silver {ruta_silver} -> {tabla_silver} | {len(silver or {})} columnas")
+            print(f"  Gold   {ruta_gold} -> {tabla_gold} | {len(gold or {})} columnas")
+            if silver:
+                salida[caso] = {n.lower(): t for n, t in silver.items()}
+                if gold:
+                    incompatibles, ampliaciones, nuevas, quitadas = comparar_tipos(silver, gold)
+                    print(f"  incompatibles {incompatibles}\n  amplia {ampliaciones}\n  agrega {nuevas}\n  solo en Gold {quitadas}")
+        except Exception as error:
+            print(f"  no se pudo leer ({type(error).__name__})")
+    print("\nESQUEMAS_SILVER = " + json.dumps(salida, sort_keys=True, separators=(",", ":")))
+
+
 def errores_conocidos():
-    print("\n== 9. Errores ya vistos en DEV, QA y PRD: revision que los cubre en esta ejecucion")
+    print("\n== 10. Errores ya vistos en DEV, QA y PRD: revision que los cubre en esta ejecucion")
     for descripcion, patrones in ERRORES_CONOCIDOS:
         hallados = [estado for estado, texto in registro if any(p in texto for p in patrones)]
         if not hallados:
@@ -1266,6 +1420,7 @@ def verificar():
     except Exception as error:
         codigo = getattr(error, "response", {}).get("Error", {}).get("Code", "")
         resultado(False, f"stream de niif-{ENV}-prg-programaciones: no se pudo revisar ({type(error).__name__} {codigo})")
+    revisar_tipos_gold(definiciones)
     errores_conocidos()
 
 
@@ -1567,6 +1722,8 @@ if MODO == "despliegue":
     verificar()
 elif MODO == "json":
     revisar_archivos_cnf()
+elif MODO == "esquemas":
+    mostrar_esquemas()
 elif MODO == "estado":
     estado()
 else:
@@ -2304,6 +2461,7 @@ case "$MODO" in
   estado) verificar_py estado ;;
   flujo) verificar_py flujo ;;
   json) verificar_py json ;;
+  esquemas) verificar_py esquemas ;;
   querytimeout) querytimeout ;;
   vigentes) vigentes ;;
   completar) completar_py "$PASO" ;;

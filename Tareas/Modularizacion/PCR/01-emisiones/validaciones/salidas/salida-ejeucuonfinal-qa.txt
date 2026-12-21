@@ -1,45 +1,117 @@
-~ $ bash verificar-despliegue-emisiones-cedidas.sh qa estado
-Verificacion ambiente qa, modo estado. Hora UTC: 2026-12-21 19:02:57
+~ $ export AWS_PAGER=""
+~ $ export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
+~ $ python3 - <<'EOF'
+> import boto3
+> glue = boto3.client("glue")
+> s3 = boto3.client("s3")
+> AMB = "qa"
+> GOLD = f"alfa-datalake-{AMB}-gold"
+> CASOS = {"satelites": ("satelites",), "generales": ("generales",), "pcr_vida": ("pcr_vida", "pcr-vida")}
+> ADMIN = {"fec_ini_vig_reg", "fec_fin_vig_reg", "vrs_reg", "act_reg", "hash_registro"}
+> 
+> def tablas(base):
+>     for p in glue.get_paginator("get_tables").paginate(DatabaseName=base):
+>         yield from p["TableList"]
+> 
+> def tipos(t):
+>     return {c["Name"].lower(): c["Type"] for c in t["StorageDescriptor"]["Columns"]}
+> 
+> silver = list(tablas(f"niif-{AMB}-silver-catalog-db"))
+> gold = {t["Name"]: t for t in tablas(f"niif-{AMB}-gold-catalog-db")}
+> for caso, carpetas in CASOS.items():
+>     print(f"\n== {caso}")
+>     objetos = [o for p in s3.get_paginator("list_objects_v2").paginate(Bucket=GOLD, Prefix=f"niif/scd_{caso}/")
+>                for o in p.get("Contents", []) if o["Key"].endswith(".parquet")]
+>     print(f"  Gold archivos: {len(objetos)} | fechas {sorted({o['LastModified'].strftime('%Y-%m-%d') for o in objetos})}")
+>     try:
+>         cuerpo = s3.get_object(Bucket=GOLD, Key=f"niif/_control_scd/scd_{caso}/periodo_activo.json")["Body"].read()
+>         print(f"  Control: {cuerpo.decode()[:300]}")
+>     except s3.exceptions.NoSuchKey:
+>         print("  Control: no existe")
+>     g = gold.get(f"scd_{caso}")
+>     candidatas = [t for t in silver if any(f"/preparacion_emisiones/{c}/periodo_negocio=202606/" in t["StorageDescriptor"]["Location"] for c in carpetas)]
+>     if not candidatas:
+>         print("  Silver 202606: no esta en el catalogo")
+>         continue
+>     s = max(candidatas, key=lambda t: t["UpdateTime"])
+>     print(f"  Silver: {s['Name']} | actualizada {s['UpdateTime']}")
+>     if not g:
+>         print("  Gold: no esta en el catalogo (primera carga)")
+>         continue
+>     tg, ts = tipos(g), tipos(s)
+>     distintos = sorted(c for c in tg.keys() & ts.keys() if tg[c] != ts[c])
+>     solo_gold = sorted(c for c in tg.keys() - ts.keys() if c not in ADMIN)
+>     solo_silver = sorted(ts.keys() - tg.keys())
+>     print(f"  Tipos distintos: {len(distintos)}")
+>     for c in distintos:
+>         print(f"    {c}: Gold {tg[c]} | Silver {ts[c]}")
+>     print(f"  Solo en Gold: {solo_gold}")
+>     print(f"  Solo en Silver: {solo_silver}")
+> EOF
 
-== EMISIONES: niif-qa-emisiones
-  EMISIONES-202606-20261221T160016Z | RUNNING | inicio 2026-12-21 11:00:18 | fin - | 3 h 02 min
-  Paso actual: ExtraccionConsolidada
-  niif-qa-extraccion-estandar-emisiones pcr-vida | RUNNING | inicio 2026-12-21 11:00:20 | 3 h 02 min
+== satelites
+  Gold archivos: 13 | fechas ['2026-11-26']
+  Control: {
+  "periodo_negocio": "202606",
+  "lote_cargue_id": 20261125200536,
+  "fecha_consolidacion": "2026-11-26T02:14:17"
+}
+  Silver: periodo_negocio_202606_6fe541313d11a15a7f85aa4f0c958ec4 | actualizada 2026-12-21 19:59:34+00:00
+  Tipos distintos: 9
+    fecha_incial_pol: Gold string | Silver timestamp
+    fechaemision: Gold string | Silver timestamp
+    iva_comis_age: Gold decimal(38,8) | Silver decimal(38,10)
+    nro_operacion_pol: Gold string | Silver decimal(19,0)
+    retefte_agente: Gold decimal(38,8) | Silver decimal(38,10)
+    reteica_agente: Gold decimal(38,8) | Silver decimal(38,10)
+    retiva_agente: Gold decimal(38,8) | Silver decimal(38,10)
+    unidad_riesgo: Gold decimal(19,0) | Silver string
+    valor_comision_reaseguro: Gold string | Silver decimal(38,10)
+  Solo en Gold: []
+  Solo en Silver: []
 
-  -- Extraccion de Emisiones por tabla
-  El job se corta a las 2026-12-23 11:00:20 (hora de Bogota)
-  Conexiones a Oracle: 9
-  Tablas terminadas: 101 de 123
-  Polizas vigentes por caso: {'pcr_vida': 1517, 'generales': 377, 'satelites': 185259}
-    en curso: pcr_vida/acsele_alfa/preagreement, 2.6 min leyendo
-    en curso: satelites/popractiseguro, 1.1 min leyendo
-    en curso: satelites/poaccpersonales, 0.2 min leyendo
-  Tablas mas lentas (total | de ese total, vigentes | filas):
-    pcr_vida/acsele_alfa/insuranceobjectdco: 1 h 36 min | 2 min 32 s | 3704700
-    satelites/prethirdparty: 36 min 54 s | 29 min 08 s | 159450
-    pcr_vida/acsele_alfa/oavdeudores: 33 min 47 s | 3 min 13 s | 3704700
-    generales/stpo_policyparticipationdco: 33 min 19 s | 1 min 50 s | 17665426
-    satelites/direccion: 21 min 10 s | 14 min 53 s | 159448
-    satelites/preagreement: 19 min 32 s | 1 min 14 s | 155
-    emisiones_comun/acsele_alfa/prepolicy: 18 min 52 s | 12 min 18 s | 4115660
-    pcr_vida/acsele_alfa/stpo_policyparticipationdco: 17 min 52 s | 4 min 56 s | 7293797
-    generales/stps_agreementstaticdat: 17 min 10 s | 1 min 11 s | 45
-    pcr_vida/acsele_alfa/urvdeudores: 16 min 27 s | 0 min 49 s | 3704700
-    satelites/personanatural: 14 min 47 s | 7 min 01 s | 159425
-    satelites/stte_thirdparty: 14 min 08 s | 6 min 35 s | 159450
-    satelites/stte_thirdpartyaddressbook: 13 min 48 s | 6 min 41 s | 159448
-    emisiones_comun/acsele_alfa/riskunitdco: 13 min 33 s | 7 min 48 s | 4115660
-    satelites/openitemreference: 12 min 06 s | 4 min 02 s | 824459
-  Vigentes agregadas en 90 tablas; suma de tiempos 3 h 30 min (las tablas van en paralelo)
+== generales
+  Gold archivos: 19 | fechas ['2026-11-26']
+  Control: {
+  "periodo_negocio": "202606",
+  "lote_cargue_id": 20261125200536,
+  "fecha_consolidacion": "2026-11-26T02:16:14"
+}
+  Silver: periodo_negocio_202606 | actualizada 2026-12-21 19:59:34+00:00
+  Tipos distintos: 0
+  Solo en Gold: []
+  Solo en Silver: ['iva_comision_intermediario', 'iva_prima_anulada_mascotas']
 
-
-== CEDIDAS: niif-qa-primas-cedidas
-  PRIMAS-CEDIDAS-202605-20261215023529 | FAILED | inicio 2026-12-14 21:35:31 | fin 2026-12-14 21:37:31 | 2 min 00 s
-  AVISO  niif-qa-primas-cedidas: la ultima ejecucion es anterior a la de Emisiones; todavia no se lanza con los datos nuevos
-  FALTA  niif-qa-primas-cedidas: PRIMAS-CEDIDAS-202605-20261215023529 termino en FAILED
-
-== Resumen
-  1 puntos por revisar | 1 avisos
-  FALTA  niif-qa-primas-cedidas: PRIMAS-CEDIDAS-202605-20261215023529 termino en FAILED
-  AVISO  niif-qa-primas-cedidas: la ultima ejecucion es anterior a la de Emisiones; todavia no se lanza con los datos nuevos
-Salida guardada en /home/cloudshell-user/verificar-despliegue-qa-estado-20261221-190256.txt
+== pcr_vida
+  Gold archivos: 13 | fechas ['2026-11-26']
+  Control: {
+  "periodo_negocio": "202606",
+  "lote_cargue_id": 20261125200536,
+  "fecha_consolidacion": "2026-11-26T02:22:22"
+}
+  Silver: periodo_negocio_202606_dc4db6c095f1ad55b5b8d4fce88c46d8 | actualizada 2026-12-21 19:59:34+00:00
+  Tipos distintos: 0
+  Solo en Gold: []
+  Solo en Silver: []
+~ $ 
+~ $ 
+~ $ 
+~ $ 
+~ $ aws s3 rm s3://alfa-datalake-qa-gold/niif/scd_satelites/ --recursive
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00000-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00004-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00002-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00007-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00006-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00009-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00003-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00010-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00001-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00008-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00005-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00011-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+delete: s3://alfa-datalake-qa-gold/niif/scd_satelites/part-00012-b7bc20ef-8a60-46be-9ae2-325f98218822-c000.snappy.parquet
+~ $ aws s3 rm s3://alfa-datalake-qa-gold/niif/_control_scd/scd_satelites/ --recursive
+delete: s3://alfa-datalake-qa-gold/niif/_control_scd/scd_satelites/periodo_activo.json
+~ $ aws s3 ls s3://alfa-datalake-qa-gold/niif/scd_satelites/ --recursive | wc -l
+0
