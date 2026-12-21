@@ -4,6 +4,8 @@
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd>                -> verificar: despliegue, antes de ejecutar (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> flujo          -> flujo: despues de ejecutar Emisiones y Cedidas (solo lectura)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> estado         -> estado: como van las ultimas ejecuciones de Emisiones y Cedidas (solo lectura)
+#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> json           -> json: archivos de cnf-mallas-<ambiente>/ antes de cargarlos (JSON valido,
+#       tabla, filas, ambiente y huellas; no lee DynamoDB ni escribe nada; ejecutar en la carpeta donde se descomprimio el zip)
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
 #   bash verificar-despliegue-emisiones-cedidas.sh dev vigentes                -> tiempo de cada consulta de vigentes de Satelites con un solo lote
 #       (sesion de Glue, Oracle solo lectura; necesita cnf-mallas-dev/filas en la carpeta actual)
@@ -36,10 +38,10 @@ MODO="${2:-verificar}"
 TOPE="${3:-60}"
 case "$AMBIENTE" in
   dev|qa|prd) ;;
-  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> [verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar]]"; exit 1 ;;
+  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> [verificar | estado | flujo | json | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar]]"; exit 1 ;;
 esac
 case "$MODO" in
-  verificar|estado|flujo|todo) ;;
+  verificar|estado|flujo|json|todo) ;;
   querytimeout)
     [ "$AMBIENTE" != "prd" ] || { echo "querytimeout abre una sesion de Glue contra Oracle: no se usa en prd"; exit 1; } ;;
   vigentes)
@@ -73,7 +75,7 @@ case "$MODO" in
       simular|aplicar) ;;
       *) echo "el ultimo parametro debe ser simular o aplicar"; exit 1 ;;
     esac ;;
-  *) echo "modo desconocido: $MODO (verificar | estado | flujo | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar])"; exit 1 ;;
+  *) echo "modo desconocido: $MODO (verificar | estado | flujo | json | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar])"; exit 1 ;;
 esac
 [[ "$TOPE" =~ ^[0-9]+$ ]] && [ "$TOPE" -ge 30 ] || { echo "El tope debe ser un entero de 30 segundos o mas"; exit 1; }
 if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
@@ -97,6 +99,7 @@ exec > >(sed -u -E 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1************\2/g' | tee "$
 verificar_py() {
 python3 - "$1" "$AMBIENTE" <<'EOF'
 import hashlib, io, json, re, sys, urllib.request, zipfile
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from botocore.config import Config
@@ -195,6 +198,66 @@ HUELLAS_CNF = {
                                                            "archivoActivoUri": "4c67b496a25fa29b", "config": "c5bbe9a9d6d38a03"},
     ("MALLA#PRIMAS_CEDIDAS", "SILVER"): {"config": "5d0eb94945ddfa20"},
 }
+HUELLA_CARGADOR_CNF = "31550abe205cc696"
+IDENTIFICADOR_DANADO = re.compile(r"[A-Z0-9]{2,}(?:dev|qa|prd|prod)[A-Z0-9]{2,}")
+ARGUMENTOS_OBLIGATORIOS = {
+    "PreparacionSilver_PCR_VIDA": ["--RUTA_CONFIG_SILVER", "--RUTA_PARAMETROS_EXTRACCION"],
+    "PreparacionSilver_GENERALES": ["--RUTA_CONFIG_SILVER", "--RUTA_CONFIG_SCD", "--RUTA_PARAMETROS_EXTRACCION"],
+    "PreparacionSilver_SATELITES": ["--RUTA_CONFIG_SILVER", "--RUTA_PARAMETROS_EXTRACCION"],
+    "Remediacion_PCR_VIDA": ["--RUTA_CONFIG_REMEDIACION", "--RUTA_PARAMETROS_EXTRACCION"],
+    "Remediacion_GENERALES": ["--RUTA_CONFIG_REMEDIACION", "--RUTA_PARAMETROS_EXTRACCION"],
+    "Remediacion_SATELITES": ["--RUTA_CONFIG_REMEDIACION", "--RUTA_PARAMETROS_EXTRACCION"],
+    "GoldSCD_PCR_VIDA": ["--RUTA_CONFIG_SCD", "--RUTA_PARAMETROS_EXTRACCION"],
+    "GoldSCD_GENERALES": ["--RUTA_CONFIG_SCD", "--RUTA_PARAMETROS_EXTRACCION"],
+    "GoldSCD_SATELITES": ["--RUTA_CONFIG_SCD", "--RUTA_PARAMETROS_EXTRACCION"],
+    "ValidacionTecnica": ["--RUTA_CONFIG_VALIDACION"],
+    "Remediacion": ["--RUTA_ORIGEN_REMEDIACION", "--RUTA_DESTINO_REMEDIACION", "--RUTA_PARAMETROS_EXTRACCION"],
+    "PreparacionSilver": ["--RUTA_CONFIG", "--RUTA_PARAMETROS_EXTRACCION"],
+    "GoldSCD": ["--RUTA_CONFIG_SCD", "--RUTA_PARAMETROS_EXTRACCION"],
+}
+CARPETA_VIEJA_PCR_VIDA = f"s3://{ASSETS}/pcr_vida/"
+JOBS_ESCRIBEN_PARAMETROS = {f"niif-{ENV}-{j}" for j in ("remediacion-estandar", "scd", "silver-vida", "silver-generales", "silver-satelites", "silver-primas-cedidas")}
+BRONCE_CEDIDAS_ANTERIOR = f"s3://alfa-datalake-{ENV}-bronce/niif/ACSELE/acsele_alfa"
+PARAMETROS_CEDIDAS = f"s3://{ASSETS}/primas-cedidas/parametros_extraccion.json"
+ERRORES_CONOCIDOS = [
+    ("PRD 26-nov: el horario llamaba a una lambda que no existe", ["CONFIGURADORES_JSON", "CONFIGURADOR_GENERAL", "puede invocar", ": llama a "]),
+    ("PRD: ambiente 'prod' en vez de 'prd' en la configuradora", ["ambientes sin 'prod'"]),
+    ("DEV 27-nov: ModuleNotFoundError por job sin --extra-py-files", ["tiene --extra-py-files"]),
+    ("DEV 9-dic: LAUNCH ERROR por script o paquete que no existe", ["no se pudo leer el script", "el script publicado importa", "el rol puede leer el script"]),
+    ("DEV 18-dic: modulos.zip sin un paquete o con codigo viejo", ["el paquete trae", "igual al codigo esperado"]),
+    ("Glue reserva JOB_RUN_ID", ["JOB_RUN_ID"]),
+    ("QA 11-dic: IVA/RRC a medias (6 tablas que la extraccion no bajaba)", ["6 tablas del IVA", "iva_"]),
+    ("QA 11-dic: reemplazo de ambiente que dano nombres de columnas (RUD_ISINHERITEqaENT)", ["nombres de columnas sin danar"]),
+    ("QA 11-dic y DEV 21-dic: parametros_extraccion.json de Emisiones con un lote viejo", ["los 3 contratos de Emisiones"]),
+    ("QA 11-dic: la remediacion descartaba tablas REUSED / lotes ausentes", ["standard_remediation igual"]),
+    ("QA 11-dic: reutilizables sin permiso de escritura y leyendo rutas que nadie escribe", ["reutilizables"]),
+    ("DEV 7-dic: el firewall corta Oracle a los 60 min (sonda) y tope de sesiones", ["/EXTRACCION: igual a la configuracion entregada", "max_sesiones_oracle"]),
+    ("DEV 20-dic: extraccion de Cedidas cortada por el tiempo maximo", ["tiempo maximo"]),
+    ("DEV 20-dic: Bronce compartido Emisiones/Cedidas (Conflicting directory structures)", ["Bronce separado", "Bronce: la extraccion escribe", "sin lotes de Cedidas"]),
+    ("DEV 21-dic: parametros de Cedidas con rutas de la base anterior", ["parametros_extraccion.json de Cedidas"]),
+    ("DEV 21-dic: cnf-mallas con la ruta anterior y S3 con la nueva", ["igual a la configuracion entregada", "valor por valor", "no es igual a cnf-mallas"]),
+    ("DEV 21-dic: permisos de los roles sobre la base nueva de Cedidas", ["permisos: "]),
+    ("IaC: --EJECUCION_ID y el ID de la ejecucion en todas las tareas", ["--EJECUCION_ID", "idEjecucion", "ejecucionId"]),
+    ("IaC: argumentos obligatorios de cada tarea (QA: Silver Generales sin --RUTA_CONFIG_SCD)", ["argumentos obligatorios"]),
+    ("IaC: los roles pueden leer y escribir las rutas que reciben", ["puede leer y escribir"]),
+    ("IaC: JSON de configuracion que reciben las tareas", ["es JSON valido"]),
+    ("Pymes (55139) no entra en esta entrega", ["Pymes"]),
+    ("Crawler de Bronce sin la base de Cedidas", ["crawler-bronze cubre"]),
+    ("Contrato de extraccion de Cedidas 4.0 ('fuente')", ["usa 'fuente'", "version 4.0"]),
+    ("Conexion a Oracle de los jobs", ["conexion "]),
+    ("Ejecuciones en paralelo por encima del limite del job", ["veces en paralelo"]),
+    ("DEV 27-nov: dos programadores leen el stream de programaciones", ["stream de niif-"]),
+    ("DEV: LAUNCH ERROR Invalid input to --conf", ["--conf"]),
+    ("Metricas NIIF17/* en los roles", ["PutMetricData"]),
+    ("La configuradora puede publicar los JSON de Cedidas", ["configuradora puede"]),
+    ("Carpeta vieja pcr_vida/ en assets", ["carpeta vieja pcr_vida/"]),
+]
+FUERA_DEL_SCRIPT = [
+    "Redrive no relanza el paso fallido: completar Cedidas con 'reparar cedidas <paso>'",
+    "Alguien sube a mano versiones viejas de los JSON: se ve en 'los 3 contratos de Emisiones' y en 'parametros_extraccion.json de Cedidas'",
+    "Freno del SCD (mas del 20 % apagado): se ve al ejecutar en el paso GoldSCD",
+    "La DBA corta sesiones de Oracle de mas de 2 h y el permiso SELECT sobre V$SESSION: se ven en los logs de la extraccion",
+]
 TIEMPO_MAXIMO_EXTRACCION = 2880
 JOBS_EXTRACCION = (f"niif-{ENV}-extraccion-estandar-emisiones", f"niif-{ENV}-extraccion-estandar-primas-cedidas")
 GRUPO_HORARIOS = f"niif-{ENV}-programacion-configuradores"
@@ -202,7 +265,7 @@ MANAGER_PROGRAMACION = f"niif-{ENV}-manager-configuration"
 ROL_HORARIOS = f"niif-{ENV}-scheduler-configuradores-role"
 MALLAS_PROGRAMADAS = ("EMISIONES", "PRIMAS_CEDIDAS")
 
-fallas, avisos = [], []
+fallas, avisos, registro = [], [], []
 s3 = boto3.client("s3")
 glue = boto3.client("glue")
 iam = boto3.client("iam", config=Config(retries={"max_attempts": 10, "mode": "adaptive"}))
@@ -216,6 +279,7 @@ cuenta = boto3.client("sts").get_caller_identity()["Account"]
 
 def resultado(ok, texto):
     print(("  OK     " if ok else "  FALTA  ") + texto)
+    registro.append(("OK" if ok else "FALTA", texto))
     if not ok:
         fallas.append(texto)
     return ok
@@ -223,7 +287,84 @@ def resultado(ok, texto):
 
 def aviso(texto):
     print("  AVISO  " + texto)
+    registro.append(("AVISO", texto))
     avisos.append(texto)
+
+
+roles_de_jobs, decisiones_vistas, json_revisados = {}, {}, set()
+
+
+def arn_de_rol(job):
+    if job not in roles_de_jobs:
+        rol = glue.get_job(JobName=job)["Job"]["Role"]
+        roles_de_jobs[job] = rol if rol.startswith("arn:") else iam.get_role(RoleName=rol.split("/")[-1])["Role"]["Arn"]
+    return roles_de_jobs[job]
+
+
+def permitido(arn, accion, uri, carpeta=False):
+    bucket, key = partes(uri)
+    key = key.rstrip("/") + "/" if carpeta else key
+    clave = (arn, accion, bucket, key)
+    if clave not in decisiones_vistas:
+        if accion == "s3:ListBucket":
+            obtenida = decisiones(arn, [accion], f"arn:aws:s3:::{bucket}", key)
+        else:
+            obtenida = decisiones(arn, [accion], f"arn:aws:s3:::{bucket}/{key}{'prueba.parquet' if carpeta else ''}")
+        decisiones_vistas[clave] = obtenida.get(accion)
+    return decisiones_vistas[clave] == "allowed"
+
+
+def revisar_acceso(origen, arn, pedidos):
+    negados = []
+    try:
+        for accion, uri, carpeta in pedidos:
+            acciones = [accion, "s3:ListBucket"] if accion == "s3:GetObject" and carpeta else [accion]
+            negados += [f"{a} {uri}" for a in acciones if not permitido(arn, a, uri, carpeta)]
+    except Exception as error:
+        codigo = getattr(error, "response", {}).get("Error", {}).get("Code", "")
+        return resultado(False, f"{origen}: no se pudieron simular los permisos ({type(error).__name__} {codigo})")
+    return resultado(not negados, f"{origen} ({arn.split('/')[-1]}) puede leer y escribir lo que recibe ({len(pedidos)} rutas)"
+                     + (f" | negado {negados[:6]} (pedir el permiso en la IaC)" if negados else ""))
+
+
+def danados(objeto):
+    return sorted(set(IDENTIFICADOR_DANADO.findall(json.dumps(objeto, ensure_ascii=False))))
+
+
+def revisar_json_s3(origen, uri):
+    if uri in json_revisados:
+        return None
+    json_revisados.add(uri)
+    try:
+        contenido = json_s3(uri)
+    except Exception as error:
+        resultado(False, f"{origen}: {uri} es JSON valido ({type(error).__name__})")
+        return None
+    resultado(True, f"{origen}: {uri} es JSON valido")
+    revisar_ambiente(uri, contenido)
+    malos = danados(contenido)
+    resultado(not malos, f"{uri}: nombres de columnas sin danar por un reemplazo de ambiente" + (f" | {malos[:5]}" if malos else ""))
+    return contenido
+
+
+def conf_mal_formado(valor):
+    partes_conf = [p.strip() for p in re.split(r"\s+--conf\s+", str(valor).strip()) if p.strip()]
+    return [p for p in partes_conf if "=" not in p or p.startswith("-") or " " in p.split("=", 1)[0]]
+
+
+def errores_conocidos():
+    print("\n== 9. Errores ya vistos en DEV, QA y PRD: revision que los cubre en esta ejecucion")
+    for descripcion, patrones in ERRORES_CONOCIDOS:
+        hallados = [estado for estado, texto in registro if any(p in texto for p in patrones)]
+        if not hallados:
+            print(f"  ??     {descripcion}: ninguna revision lo cubrio en esta ejecucion (revisar la salida)")
+            continue
+        en_falta = hallados.count("FALTA")
+        print(f"  {'FALTA' if en_falta else 'OK   '}  {descripcion} ({len(hallados)} revisiones"
+              + (f", {en_falta} en FALTA" if en_falta else "") + (f", {hallados.count('AVISO')} avisos" if "AVISO" in hallados else "") + ")")
+    print("  No los puede revisar el script; se vigilan al ejecutar:")
+    for texto in FUERA_DEL_SCRIPT:
+        print(f"    - {texto}")
 
 
 def con_ambiente(texto):
@@ -410,6 +551,64 @@ def revisar_cnf_entregado(cnf):
         sobran = [campo for campo in campos.get("__quitar", []) if campo in fila]
         resultado(not distintos and not sobran, f"cnf-mallas {pk}/{sk}: igual a la configuracion entregada"
                   + (f" | distinto {distintos}" if distintos else "") + (f" | sobran {sobran}" if sobran else ""))
+
+
+def diferencias_json(antes, despues, ruta=""):
+    if isinstance(antes, dict) and isinstance(despues, dict):
+        for clave in sorted({*antes, *despues}):
+            if clave not in antes or clave not in despues:
+                yield f"{ruta}/{clave}"
+            else:
+                yield from diferencias_json(antes[clave], despues[clave], f"{ruta}/{clave}")
+    elif isinstance(antes, list) and isinstance(despues, list) and len(antes) == len(despues):
+        for posicion, (izquierda, derecha) in enumerate(zip(antes, despues)):
+            yield from diferencias_json(izquierda, derecha, f"{ruta}[{posicion}]")
+    elif antes != despues:
+        yield ruta or "/"
+
+
+def con_marcas_aws(valor):
+    texto = json.dumps(numeros_normales(valor), ensure_ascii=False)
+    region = boto3.session.Session().region_name or "us-east-1"
+    return json.loads(texto.replace("{env}", ENV).replace("{region}", region).replace("{account_id}", cuenta))
+
+
+def revisar_archivos_cnf():
+    carpeta = Path.cwd() / f"cnf-mallas-{ENV}"
+    print(f"\n== Archivos de cnf-mallas por cargar ({carpeta})")
+    if not resultado((carpeta / "filas").is_dir(), f"existe {carpeta}/filas (descomprimir cnf-mallas-{ENV}.zip en esta carpeta)"):
+        return
+    cargador = carpeta / "cargar-cnf-mallas.py"
+    if resultado(cargador.is_file(), "existe cargar-cnf-mallas.py"):
+        texto = cargador.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        obtenida = hashlib.sha256(re.sub(rf"(?<=[-_/]){ENV}(?=[-_/])", "ENV", texto).encode()).hexdigest()[:16]
+        resultado(obtenida == HUELLA_CARGADOR_CNF, f"cargar-cnf-mallas.py igual al entregado del {FECHA_HUELLAS} ({obtenida}; esperado {HUELLA_CARGADOR_CNF})")
+    vistas = set()
+    for archivo in sorted((carpeta / "filas").glob("*.json")):
+        nombre = archivo.name
+        try:
+            datos = json.loads(archivo.read_text(encoding="utf-8"), parse_float=Decimal)
+        except Exception as error:
+            resultado(False, f"{nombre}: JSON valido ({type(error).__name__})")
+            continue
+        resultado(True, f"{nombre}: JSON valido")
+        llave = (datos.get("PK"), datos.get("SK"))
+        resultado(datos.get("tabla") == f"niif-{ENV}-cnf-mallas", f"{nombre}: tabla {datos.get('tabla')} (esperada niif-{ENV}-cnf-mallas)")
+        esperado = HUELLAS_CNF.get(llave)
+        if not resultado(esperado is not None and llave not in vistas, f"{nombre}: fila {llave[0]}/{llave[1]} es de la entrega y no se repite"):
+            continue
+        vistas.add(llave)
+        revisar_ambiente(nombre, numeros_normales(datos))
+        asignar = datos.get("asignar") or {}
+        campos = {campo: huella for campo, huella in esperado.items() if campo != "__quitar"}
+        distintos = sorted(campo for campo, huella in campos.items() if campo not in asignar or huella_campo(asignar[campo]) != huella)
+        sobran = sorted(set(asignar) - set(campos))
+        quitar_ok = sorted(datos.get("quitar") or []) == sorted(esperado.get("__quitar", []))
+        resultado(not distintos and not sobran and quitar_ok, f"{nombre}: contenido igual al entregado del {FECHA_HUELLAS}"
+                  + (f" | distinto {distintos}" if distintos else "") + (f" | sobran {sobran}" if sobran else "")
+                  + ("" if quitar_ok else f" | quitar {datos.get('quitar')} (esperado {esperado.get('__quitar', [])})"))
+    faltan = sorted(f"{pk}/{sk}" for pk, sk in set(HUELLAS_CNF) - vistas)
+    resultado(not faltan, f"estan las {len(HUELLAS_CNF)} filas de la entrega" + (f" | faltan {faltan}" if faltan else ""))
 
 
 def usos_en_paralelo(nodo, conteo=None):
@@ -624,6 +823,14 @@ def verificar():
                 aviso(f"{job}: el script {nombre_script} no esta en HUELLAS_SCRIPTS (huella {obtenida})")
         except Exception as error:
             resultado(False, f"{job}: no se pudo leer el script ({type(error).__name__})")
+        if "--conf" in argumentos:
+            malos_conf = conf_mal_formado(argumentos["--conf"])
+            resultado(not malos_conf, f"{job}: --conf bien formado (si no, LAUNCH ERROR Invalid input to --conf)" + (f" | {malos_conf}" if malos_conf else ""))
+        try:
+            revisar_acceso(f"{job}: el rol puede leer el script y los paquetes", arn_de_rol(job),
+                           [("s3:GetObject", u, False) for u in [script] + [u.strip() for u in extra.split(",") if u.strip()]])
+        except Exception as error:
+            resultado(False, f"{job}: el rol puede leer el script y los paquetes ({type(error).__name__})")
         if not resultado(bool(extra), f"{job}: tiene --extra-py-files (sin el, ModuleNotFoundError)"):
             continue
         propios, comunes = [], []
@@ -655,6 +862,9 @@ def verificar():
                 resultado(h_obtenida == h_esperada,
                           f"{job}: {carpeta} igual al codigo esperado del {FECHA_HUELLAS} ({h_obtenida}, {n_obtenido} archivos; esperado {h_esperada}, {n_esperado})")
 
+    con_conf = [j for j, d in jobs_datos.items() if "--conf" in d.get("DefaultArguments", {})]
+    resultado(True, f"--conf revisado en {len(con_conf)} jobs que lo traen {con_conf}")
+
     print("\n== 2. IaC: Step Functions (tareas, jobs, lambdas, crawlers y argumentos fijos)")
     definiciones = {}
     for flujo, nombre in MAQUINAS.items():
@@ -675,13 +885,30 @@ def verificar():
                     resultado(True, f"{nombre}/{estado_nombre}: job {job} existe")
                 except Exception:
                     resultado(False, f"{nombre}/{estado_nombre}: job {job} no existe")
-                for clave, valor in (parametros.get("Arguments", {}) or {}).items():
+                argumentos_tarea = parametros.get("Arguments", {}) or {}
+                obligatorios = ARGUMENTOS_OBLIGATORIOS.get(estado_nombre, [])
+                if obligatorios:
+                    faltan_args = [a for a in obligatorios if a not in argumentos_tarea and f"{a}.$" not in argumentos_tarea]
+                    resultado(not faltan_args, f"{nombre}/{estado_nombre}: trae los argumentos obligatorios {obligatorios}" + (f" | faltan {faltan_args}" if faltan_args else ""))
+                pedidos = []
+                for clave, valor in argumentos_tarea.items():
                     if clave.endswith(".$") or not str(valor).startswith("s3://"):
                         continue
                     if str(valor).endswith(".json"):
-                        resultado(existe(valor), f"{nombre}/{estado_nombre}: {clave} = {valor} existe")
-                    elif not tiene_datos(valor):
-                        aviso(f"{nombre}/{estado_nombre}: {clave} = {valor} sin datos todavia (se llena al ejecutar)")
+                        if resultado(existe(valor), f"{nombre}/{estado_nombre}: {clave} = {valor} existe"):
+                            revisar_json_s3(f"{nombre}/{estado_nombre} {clave}", valor)
+                        pedidos.append(("s3:GetObject", valor, False))
+                        if clave == "--RUTA_PARAMETROS_EXTRACCION" and job in JOBS_ESCRIBEN_PARAMETROS:
+                            pedidos.append(("s3:PutObject", valor, False))
+                    else:
+                        if not tiene_datos(valor):
+                            aviso(f"{nombre}/{estado_nombre}: {clave} = {valor} sin datos todavia (se llena al ejecutar)")
+                        pedidos.append(("s3:PutObject" if "DESTINO" in clave else "s3:GetObject", valor, True))
+                if pedidos:
+                    try:
+                        revisar_acceso(f"{nombre}/{estado_nombre}: el rol de {job}", arn_de_rol(job), pedidos)
+                    except Exception as error:
+                        resultado(False, f"{nombre}/{estado_nombre}: el rol de {job} puede leer y escribir lo que recibe ({type(error).__name__})")
             elif "lambda:invoke" in recurso:
                 funcion = str(parametros.get("FunctionName", "")).split(":function:")[-1].split(":")[0]
                 try:
@@ -721,9 +948,13 @@ def verificar():
         _, estados = definiciones["CEDIDAS"]
         payload = estados.get("ConfigurarPrimasCedidas", {}).get("Parameters", {}).get("Payload", {})
         resultado(payload.get("ejecucionId.$") == "$$.Execution.Name", "ConfigurarPrimasCedidas: Payload con ejecucionId.$ = $$.Execution.Name (pedido a DevOps)")
-        sin_id = [n for n, e in estados.items() if "glue:startJobRun" in str(e.get("Resource")) and "--EJECUCION_ID.$" not in (e.get("Parameters", {}).get("Arguments", {}) or {})]
-        if sin_id:
-            aviso(f"{MAQUINAS['CEDIDAS']}: tareas de Glue sin --EJECUCION_ID {sin_id} (los jobs lo aceptan opcional; no bloquea)")
+    for flujo_id in ("CEDIDAS", "CEDIDAS_EXTRACCION"):
+        if flujo_id in definiciones:
+            _, estados = definiciones[flujo_id]
+            tareas_glue = [n for n, e in estados.items() if "glue:startJobRun" in str(e.get("Resource"))]
+            sin_id = [n for n in tareas_glue if "--EJECUCION_ID.$" not in (estados[n].get("Parameters", {}).get("Arguments", {}) or {})]
+            resultado(bool(tareas_glue) and not sin_id, f"{MAQUINAS[flujo_id]}: las {len(tareas_glue)} tareas de Glue con --EJECUCION_ID (pedido a DevOps)"
+                      + (f" | faltan {sin_id}" if sin_id else ""))
 
     print(f"\n  Mallas de {ENV.upper()} que usan los jobs estandar (un cambio en ellos las afecta a todas):")
     usos = {job: [] for job in JOBS_ESTANDAR}
@@ -783,7 +1014,7 @@ def verificar():
     print("\n== 4. Configuracion de Primas Cedidas (cnf-mallas -> configuradora -> S3)")
     general = cnf.get_item(Key={"PK": CEDIDAS_PK, "SK": "GENERAL"}, ConsistentRead=True).get("Item") or {}
     resultado(bool(general.get("activo")), f"cnf-mallas {CEDIDAS_PK}/GENERAL activa")
-    configs = {}
+    configs, uris_cedidas = {}, []
     for sk in CEDIDAS_SKS:
         fila, publicada = config_cedidas(sk)
         if not resultado(bool(fila), f"cnf-mallas {CEDIDAS_PK}/{sk} existe"):
@@ -800,9 +1031,19 @@ def verificar():
             resultado(version_s3 == esperada, f"{sk}: S3 tiene la version {esperada}")
         if publicada is not None and en_cnf:
             resultado(sorted(en_cnf) == sorted(publicada), f"{sk}: las claves publicadas en S3 son las de cnf-mallas")
+            cambios = list(diferencias_json(con_marcas_aws(valor_de_fila(fila, "config")), numeros_normales(publicada)))
+            if cambios:
+                aviso(f"{sk}: el JSON publicado en S3 no es igual a cnf-mallas en {len(cambios)} valores {cambios[:5]}"
+                      " (la configuradora lo publica al ejecutar la malla; despues de ejecutar debe quedar igual)")
+            else:
+                resultado(True, f"{sk}: el JSON publicado en S3 es igual a cnf-mallas (valor por valor)")
         configs[sk] = publicada or {}
+        if uri.startswith("s3://"):
+            uris_cedidas.append(uri)
         if publicada is not None:
             revisar_ambiente(f"{uri} (publicado)", publicada)
+            malos = danados(publicada)
+            resultado(not malos, f"{uri}: nombres de columnas sin danar por un reemplazo de ambiente" + (f" | {malos[:5]}" if malos else ""))
     extraccion = configs.get("EXTRACCION", {})
     resultado("fuente" in extraccion and "conexion" not in extraccion, "EXTRACCION: usa 'fuente' (contrato 4.0), no 'conexion'")
     print(f"    EXTRACCION: max_sesiones_oracle = {extraccion.get('control_extraccion', {}).get('max_sesiones_oracle', '(sin la clave: el job usa 9)')}")
@@ -837,6 +1078,17 @@ def verificar():
         resultado("'prod'" not in codigo and '"prod"' not in codigo, "configuradora: ambientes sin 'prod' (se usa 'prd')")
     except Exception as error:
         resultado(False, f"configuradora ({type(error).__name__})")
+
+    try:
+        rol_configuradora = lam.get_function_configuration(FunctionName=CONFIGURADORA)["Role"]
+        revisar_acceso("configuradora puede publicar los JSON de Primas Cedidas y su parametros_extraccion.json", rol_configuradora,
+                       [("s3:PutObject", u, False) for u in uris_cedidas + [PARAMETROS_CEDIDAS]])
+        metricas = decisiones(rol_configuradora, ["cloudwatch:PutMetricData"], "*").get("cloudwatch:PutMetricData")
+        if metricas != "allowed":
+            aviso(f"configuradora: PutMetricData {metricas} (las metricas NIIF17/Configuracion no se publican; no falla)")
+    except Exception as error:
+        codigo = getattr(error, "response", {}).get("Error", {}).get("Code", "")
+        resultado(False, f"configuradora puede publicar: no se pudo revisar ({type(error).__name__} {codigo})")
 
     print("\n== 6. Contrato y rutas entre componentes (configuracion publicada)")
     reutilizables = configs.get("PREPARACION_REUTILIZABLES", {})
@@ -886,6 +1138,29 @@ def verificar():
             contratos.add(("sin contrato", carpeta, ""))
     resultado(len(contratos) == 1, "los 3 contratos de Emisiones son de la misma ejecucion (si no, reutilizables de Cedidas lee lotes viejos; reparar con: reparar contrato-emisiones)"
               + (f" | {sorted(contratos)}" if len(contratos) > 1 else ""))
+    try:
+        parametros_cedidas = json_s3(PARAMETROS_CEDIDAS)
+        viejas = [r for r in rutas_s3(parametros_cedidas) if con_ambiente(r).startswith(BRONCE_CEDIDAS_ANTERIOR + "/")]
+        if viejas:
+            aviso(f"parametros_extraccion.json de Cedidas tiene {len(viejas)} rutas en {BRONCE_CEDIDAS_ANTERIOR} (la configuradora lo reescribe al ejecutar;"
+                  " si Cedidas falla a mitad: reparar parametros-cedidas)")
+        else:
+            resultado(True, f"parametros_extraccion.json de Cedidas sin rutas en {BRONCE_CEDIDAS_ANTERIOR}")
+    except Exception as error:
+        aviso(f"parametros_extraccion.json de Cedidas: no se pudo leer ({type(error).__name__}; lo crea la primera ejecucion)")
+    if salida_reutilizables.startswith("s3://"):
+        try:
+            revisar_acceso("reutilizables: el job", arn_de_rol(f"niif-{ENV}-preparacion-reutilizables-emisiones"),
+                           [("s3:PutObject", salida_reutilizables, True)]
+                           + [("s3:GetObject", f"s3://{ASSETS}/{c}/parametros_extraccion.json", False) for c in CASOS_EMISIONES.values()])
+            for job_lector in (f"niif-{ENV}-extraccion-estandar-primas-cedidas", f"niif-{ENV}-silver-primas-cedidas"):
+                revisar_acceso(f"reutilizables: {job_lector} lee la salida", arn_de_rol(job_lector), [("s3:GetObject", salida_reutilizables, True)])
+        except Exception as error:
+            resultado(False, f"reutilizables: permisos ({type(error).__name__})")
+    if tiene_datos(CARPETA_VIEJA_PCR_VIDA):
+        aviso(f"{CARPETA_VIEJA_PCR_VIDA} todavia existe (carpeta vieja pcr_vida/; la buena es pcr-vida/; pedir a DevOps borrarla)")
+    else:
+        resultado(True, f"{CARPETA_VIEJA_PCR_VIDA} no existe (carpeta vieja pcr_vida/)")
     if bronce_extraccion.startswith("s3://"):
         revisar_permisos_bronce(bronce_extraccion, tablas_cedidas)
         try:
@@ -967,6 +1242,22 @@ def verificar():
     resultado(not productos_generales or "55059" in productos_generales, "Generales incluye Proteccion Financiera (55059) o no filtra productos")
     resultado(PYMES not in productos_generales, f"Generales no pide Pymes ({PYMES}), que no entra en esta entrega")
     revisar_programacion()
+    try:
+        flujo_tabla = boto3.client("dynamodb").describe_table(TableName=f"niif-{ENV}-prg-programaciones")["Table"].get("LatestStreamArn")
+        lectores = sorted({m["FunctionArn"].split(":function:")[-1].split(":")[0]
+                           for m in (lam.list_event_source_mappings(EventSourceArn=flujo_tabla).get("EventSourceMappings", []) if flujo_tabla else [])
+                           if m.get("State") not in ("Disabled", "Disabling", "Deleting")})
+        otros = [f for f in lectores if f != MANAGER_PROGRAMACION]
+        texto = (f"stream de niif-{ENV}-prg-programaciones: lo lee {MANAGER_PROGRAMACION}" + ("" if MANAGER_PROGRAMACION in lectores else " | NO lo lee")
+                 + (f" | tambien {otros} (dos programadores: gana el ultimo que escribe el horario)" if otros else ""))
+        if otros and MANAGER_PROGRAMACION in lectores and ENV == "dev":
+            aviso(texto)
+        else:
+            resultado(MANAGER_PROGRAMACION in lectores and not otros, texto)
+    except Exception as error:
+        codigo = getattr(error, "response", {}).get("Error", {}).get("Code", "")
+        resultado(False, f"stream de niif-{ENV}-prg-programaciones: no se pudo revisar ({type(error).__name__} {codigo})")
+    errores_conocidos()
 
 
 def ultima_ejecucion(nombre):
@@ -1265,6 +1556,8 @@ def estado():
 
 if MODO == "despliegue":
     verificar()
+elif MODO == "json":
+    revisar_archivos_cnf()
 elif MODO == "estado":
     estado()
 else:
@@ -2001,6 +2294,7 @@ case "$MODO" in
   verificar) verificar_py despliegue ;;
   estado) verificar_py estado ;;
   flujo) verificar_py flujo ;;
+  json) verificar_py json ;;
   querytimeout) querytimeout ;;
   vigentes) vigentes ;;
   completar) completar_py "$PASO" ;;
