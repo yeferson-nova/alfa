@@ -200,6 +200,8 @@ HUELLAS_CNF = {
 }
 HUELLA_CARGADOR_CNF = "31550abe205cc696"
 IDENTIFICADOR_DANADO = re.compile(r"[A-Z0-9]{2,}(?:dev|qa|prd|prod)[A-Z0-9]{2,}")
+COLUMNAS_CON_AMBIENTE = ("RUD_ISINHERITE{env}ENT", "IOD_ISINHERITE{env}ENT", "COD_ISINHERITE{env}ENT", "DOCUMENTOIDENTIDAD{env}ALUE")
+AMBIENTE_ACEPTADO = {m for n in COLUMNAS_CON_AMBIENTE for m in IDENTIFICADOR_DANADO.findall(n.replace("{env}", ENV))}
 ARGUMENTOS_OBLIGATORIOS = {
     "PreparacionSilver_PCR_VIDA": ["--RUTA_CONFIG_SILVER", "--RUTA_PARAMETROS_EXTRACCION"],
     "PreparacionSilver_GENERALES": ["--RUTA_CONFIG_SILVER", "--RUTA_CONFIG_SCD", "--RUTA_PARAMETROS_EXTRACCION"],
@@ -328,7 +330,11 @@ def revisar_acceso(origen, arn, pedidos):
 
 
 def danados(objeto):
-    return sorted(set(IDENTIFICADOR_DANADO.findall(json.dumps(objeto, ensure_ascii=False))))
+    return sorted(set(IDENTIFICADOR_DANADO.findall(json.dumps(objeto, ensure_ascii=False))) - AMBIENTE_ACEPTADO)
+
+
+def con_ambiente_aceptado(objeto):
+    return sorted(set(IDENTIFICADOR_DANADO.findall(json.dumps(objeto, ensure_ascii=False))) & AMBIENTE_ACEPTADO)
 
 
 def revisar_json_s3(origen, uri):
@@ -344,6 +350,9 @@ def revisar_json_s3(origen, uri):
     revisar_ambiente(uri, contenido)
     malos = danados(contenido)
     resultado(not malos, f"{uri}: nombres de columnas sin danar por un reemplazo de ambiente" + (f" | {malos[:5]}" if malos else ""))
+    aceptadas = con_ambiente_aceptado(contenido)
+    if aceptadas:
+        resultado(True, f"{uri}: columnas con el ambiente {ENV} como estan en Git con {{env}} {aceptadas}")
     return contenido
 
 

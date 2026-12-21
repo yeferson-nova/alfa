@@ -6,7 +6,7 @@ Fecha del paquete: 2026-12-21. Ambiente: prd. Region: us-east-1.
 ARCHIVOS QUE SE ENTREGAN
 ======================================================================
 1. verificar-despliegue-emisiones-cedidas.sh
-   sha256: 0cdeb04274566985fd4a9fb897beb90b511a2d57e27211bd48acaf8e4152f354
+   sha256: f98ac3089a5d2a73196a8826dfca9e9430fc3a4736f9917e8f9e31e2b5b44274
 2. cnf-mallas-prd.zip
    sha256: 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e
 
@@ -34,7 +34,7 @@ PASO 2. COMPROBAR QUE LOS ARCHIVOS SON LOS CORRECTOS
 ======================================================================
 2.1 Validar las huellas (compara automaticamente; no hay que leerlas a ojo):
 
-cd ~ && printf '%s  %s\n' 0cdeb04274566985fd4a9fb897beb90b511a2d57e27211bd48acaf8e4152f354 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c - && echo "HUELLAS OK: se puede seguir" || echo "HUELLAS DISTINTAS: PARAR y avisar a Desarrollo"
+cd ~ && printf '%s  %s\n' f98ac3089a5d2a73196a8826dfca9e9430fc3a4736f9917e8f9e31e2b5b44274 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c - && echo "HUELLAS OK: se puede seguir" || echo "HUELLAS DISTINTAS: PARAR y avisar a Desarrollo"
 
 Esperado, exactamente:
 verificar-despliegue-emisiones-cedidas.sh: OK
