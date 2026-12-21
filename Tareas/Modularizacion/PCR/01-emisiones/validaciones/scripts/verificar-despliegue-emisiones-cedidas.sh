@@ -20,6 +20,10 @@
 #       parametros-cedidas  cambia en primas-cedidas/parametros_extraccion.json las rutas de Bronce a la ruta de cnf-mallas
 #       contrato-emisiones  restaura los parametros_extraccion.json de Emisiones atrasados a la version del ultimo lote con Silver SUCCESS
 #       pymes               quita 55139 de PROGRAMACION#EMISIONES (filtros.generales.productos)
+#       contrato-cedidas    restaura primas-cedidas/parametros_extraccion.json a la version del lote de la ultima ejecucion de Cedidas
+#       gold <caso>         respalda el Gold del caso y su periodo_activo.json en <bucket gold>/respaldo_scd/, compara y vacia el Gold
+#                           (pcr_vida, generales, satelites, primas_cedidas; cuando verificar marca ESQUEMA_INCOMPATIBLE)
+#       gold-revertir <caso> devuelve al Gold vacio el ultimo respaldo de 'gold <caso>'
 #       cedidas <paso>      completa la ultima ejecucion fallida de Primas Cedidas desde un paso, con los argumentos de su Step Function
 #                           (datos, crawler-bronze, validacion, remediacion, silver, crawler-silver, gold, crawler-gold)
 # Se ejecuta en CloudShell de la cuenta del ambiente. En QA y PRD lo ejecuta DevOps.
@@ -63,7 +67,14 @@ case "$MODO" in
     ACCION_MODO="${4:-simular}"
     TOPE=60
     case "$ACCION" in
-      lote-cedidas|parametros-cedidas|contrato-emisiones|pymes) ;;
+      lote-cedidas|parametros-cedidas|contrato-emisiones|contrato-cedidas|pymes) ;;
+      gold|gold-revertir)
+        CASO="${4:-}"
+        ACCION_MODO="${5:-simular}"
+        case "$CASO" in
+          pcr_vida|generales|satelites|primas_cedidas) ACCION="$ACCION:$CASO" ;;
+          *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar $ACCION <pcr_vida | generales | satelites | primas_cedidas> [simular|aplicar]"; exit 1 ;;
+        esac ;;
       cedidas)
         PASO="${4:-}"
         ACCION_MODO="${5:-simular}"
@@ -71,7 +82,7 @@ case "$MODO" in
           datos|crawler-bronze|validacion|remediacion|silver|crawler-silver|gold|crawler-gold) ACCION="cedidas:$PASO" ;;
           *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar cedidas <datos | crawler-bronze | validacion | remediacion | silver | crawler-silver | gold | crawler-gold> [simular|aplicar]"; exit 1 ;;
         esac ;;
-      *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar <lote-cedidas | parametros-cedidas | contrato-emisiones | pymes> [simular|aplicar]"; exit 1 ;;
+      *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar <lote-cedidas | parametros-cedidas | contrato-emisiones | contrato-cedidas | pymes | gold <caso> | gold-revertir <caso>> [simular|aplicar]"; exit 1 ;;
     esac
     case "$ACCION_MODO" in
       simular|aplicar) ;;
@@ -270,6 +281,7 @@ ERRORES_CONOCIDOS = [
     ("Carpeta vieja pcr_vida/ en assets", ["carpeta vieja pcr_vida/"]),
     ("DEV 19-dic y QA 21-dic: Gold con tipos incompatibles con el Silver nuevo (ESQUEMA_INCOMPATIBLE)", ["tipos compatibles con el Gold"]),
     ("DEV 19-dic: el Silver no trae llaves o columnas de cambio del SCD", ["llaves y columnas de cambio"]),
+    ("Catalogo de Gold desactualizado frente a los archivos", ["el catalogo de", "no tiene archivos; el SCD"]),
 ]
 FUERA_DEL_SCRIPT = [
     "Redrive no relanza el paso fallido: completar Cedidas con 'reparar cedidas <paso>'",
@@ -421,7 +433,7 @@ def comparar_tipos(silver, gold):
     return incompatibles, ampliaciones, sorted(set(s) - set(g)), sorted(set(g) - set(s))
 
 
-tablas_por_base = {}
+tablas_por_base, fechas_tablas = {}, {}
 
 
 def esquema_por_ruta(crawler, ruta):
@@ -435,6 +447,7 @@ def esquema_por_ruta(crawler, ruta):
         return None, None
     tabla = max(candidatas, key=lambda t: len(t["StorageDescriptor"]["Location"]))
     columnas = tabla["StorageDescriptor"].get("Columns", []) + tabla.get("PartitionKeys", [])
+    fechas_tablas[f"{base}.{tabla['Name']}"] = tabla.get("UpdateTime")
     return f"{base}.{tabla['Name']}", {c["Name"]: c["Type"] for c in columnas}
 
 
@@ -480,9 +493,19 @@ def revisar_tipos_gold(definiciones):
             if gold is None:
                 resultado(True, f"{caso}: sin Gold en el catalogo para {ruta_gold}; el SCD hace primera carga sin comparar tipos (tipos compatibles con el Gold)")
                 continue
+            ultimo_gold, fecha_tabla = ultimo_objeto(ruta_gold), fechas_tablas.get(tabla_gold)
+            if ultimo_gold and fecha_tabla and ultimo_gold > fecha_tabla:
+                aviso(f"{caso}: el catalogo de {tabla_gold} es del {fecha_tabla:%Y-%m-%d %H:%M} y el Gold tiene archivos del {ultimo_gold:%Y-%m-%d %H:%M}:"
+                      f" el esquema puede estar desactualizado (ejecutar niif-{ENV}-crawler-gold y volver a verificar)")
+            elif ultimo_gold is None:
+                resultado(True, f"{caso}: el Gold {ruta_gold} no tiene archivos; el SCD hace primera carga (tipos compatibles con el Gold)")
+                continue
+            else:
+                resultado(True, f"{caso}: el catalogo de {tabla_gold} esta al dia con los archivos del Gold")
             incompatibles, ampliaciones, nuevas, quitadas = comparar_tipos(esperado, gold)
             resultado(not incompatibles, f"{caso}: tipos compatibles con el Gold {tabla_gold}"
-                      + (f" | ESQUEMA_INCOMPATIBLE en {len(incompatibles)} columnas {incompatibles[:6]} (respaldar y vaciar ese Gold antes de ejecutar)" if incompatibles else ""))
+                      + (f" | ESQUEMA_INCOMPATIBLE en {len(incompatibles)} columnas {incompatibles[:6]}"
+                         f" (reparar con: reparar gold {caso}, que respalda y vacia ese Gold; volver atras: reparar gold-revertir {caso})" if incompatibles else ""))
             if ampliaciones or nuevas or quitadas:
                 aviso(f"{caso}: el SCD ajusta el Gold {tabla_gold} (ADVERTENCIA_ESQUEMA_CAMBIADO) | amplia {ampliaciones[:4]} | agrega {nuevas[:4]} | conserva sin dato {quitadas[:4]}")
         except Exception as error:
@@ -1306,7 +1329,7 @@ def verificar():
         viejas = [r for r in rutas_s3(parametros_cedidas) if con_ambiente(r).startswith(BRONCE_CEDIDAS_ANTERIOR + "/")]
         if viejas:
             aviso(f"parametros_extraccion.json de Cedidas tiene {len(viejas)} rutas en {BRONCE_CEDIDAS_ANTERIOR} (la configuradora lo reescribe al ejecutar;"
-                  " si Cedidas falla a mitad: reparar parametros-cedidas)")
+                  " si Cedidas falla a mitad: reparar parametros-cedidas, o reparar contrato-cedidas si alguien subio una version vieja)")
         else:
             resultado(True, f"parametros_extraccion.json de Cedidas sin rutas en {BRONCE_CEDIDAS_ANTERIOR}")
     except Exception as error:
@@ -2177,6 +2200,125 @@ def cedidas(paso):
         time.sleep(60)
 
 
+CONFIG_SCD = {"pcr_vida": "pcr-vida/config_scd_pcr_vida.json", "generales": "generales/config_scd_generales.json",
+              "satelites": "satelites/config_scd_satelites.json", "primas_cedidas": "primas-cedidas/config_scd_primas_cedidas.json"}
+
+
+def rutas_gold(caso):
+    config, _ = json_actual(ASSETS, CONFIG_SCD[caso])
+    gold = str((config.get("salida") or {}).get("ruta_gold", "")).replace("{env}", ENV).rstrip("/")
+    if not gold.startswith(f"s3://alfa-datalake-{ENV}-gold/"):
+        sys.exit(f"{CONFIG_SCD[caso]}: salida.ruta_gold {gold or '(vacia)'} no es del Gold de {ENV}. No se escribe nada")
+    bucket, prefijo = partes(gold + "/")
+    tramos = prefijo.rstrip("/").split("/")
+    control = "/".join(tramos[:-1] + ["_control_scd", tramos[-1]]) + "/periodo_activo.json"
+    return bucket, prefijo, control, f"respaldo_scd/{tramos[-1]}/"
+
+
+def tamano(bucket, key):
+    try:
+        return s3.head_object(Bucket=bucket, Key=key)["ContentLength"]
+    except Exception:
+        return None
+
+
+def scd_en_ejecucion():
+    return [r["Id"] for r in glue.get_job_runs(JobName=f"niif-{ENV}-scd", MaxResults=50)["JobRuns"] if r["JobRunState"] in ACTIVOS]
+
+
+def gold_respaldar_y_vaciar(caso):
+    bucket, prefijo, control, base = rutas_gold(caso)
+    objetos = listar(bucket, prefijo)
+    tamano_control = tamano(bucket, control)
+    if tamano_control is not None:
+        objetos[control] = tamano_control
+    print(f"  Gold s3://{bucket}/{prefijo}: {len(objetos) - (tamano_control is not None)} objetos, {sum(objetos.values()) / 1e6:.1f} MB"
+          f" | control s3://{bucket}/{control}: {'existe' if tamano_control is not None else 'no existe'}")
+    if not objetos:
+        print("El Gold y su control ya estan vacios. Nada que reparar")
+        return
+    activos = scd_en_ejecucion()
+    if activos:
+        sys.exit(f"niif-{ENV}-scd tiene ejecuciones activas {activos}: esperar a que terminen. No se escribe nada")
+    destino = f"{base}{marca}/"
+    if not APLICAR:
+        print(f"Simulacion: se copian {len(objetos)} objetos a s3://{bucket}/{destino}, se comparan por tamano y solo despues se borran del Gold."
+              " El SCD hara primera carga con el Silver nuevo. No se escribio nada")
+        return
+    for key in objetos:
+        s3.copy({"Bucket": bucket, "Key": key}, bucket, destino + key)
+    copiados = listar(bucket, destino)
+    distintos = [k for k, tam in objetos.items() if copiados.get(destino + k) != tam]
+    if distintos:
+        sys.exit(f"El respaldo no quedo igual en {len(distintos)} objetos {distintos[:5]}. No se borro nada del Gold")
+    inventario = {"caso": caso, "gold": f"s3://{bucket}/{prefijo}", "control": f"s3://{bucket}/{control}",
+                  "respaldo": f"s3://{bucket}/{destino}", "objetos": objetos}
+    s3.put_object(Bucket=bucket, Key=destino + "inventario.json", Body=json.dumps(inventario, indent=1).encode("utf-8"), ContentType="application/json")
+    guardar_respaldo(f"gold-{caso}", inventario)
+    claves = list(objetos)
+    for inicio in range(0, len(claves), 1000):
+        s3.delete_objects(Bucket=bucket, Delete={"Objects": [{"Key": k} for k in claves[inicio:inicio + 1000]], "Quiet": True})
+    quedan = len(listar(bucket, prefijo)) + (tamano(bucket, control) is not None)
+    print(f"Respaldo verificado en s3://{bucket}/{destino} ({len(objetos)} objetos). Gold vaciado; quedan {quedan} objetos."
+          f" Para volver atras: reparar gold-revertir {caso} aplicar")
+
+
+def gold_revertir(caso):
+    bucket, prefijo, control, base = rutas_gold(caso)
+    marcas = sorted({k[len(base):].split("/")[0] for k in listar(bucket, base)})
+    if not marcas:
+        sys.exit(f"No hay respaldos en s3://{bucket}/{base}. No se escribe nada")
+    destino = f"{base}{marcas[-1]}/"
+    inventario = json.loads(s3.get_object(Bucket=bucket, Key=destino + "inventario.json")["Body"].read().decode("utf-8"))
+    print(f"  respaldos: {marcas} | se usa el ultimo: s3://{bucket}/{destino} ({len(inventario['objetos'])} objetos)")
+    actuales = listar(bucket, prefijo)
+    if actuales:
+        sys.exit(f"El Gold tiene {len(actuales)} objetos (ya se escribio otro Gold): no se mezclan. Vaciarlo antes con 'reparar gold {caso} aplicar'. No se escribe nada")
+    if not APLICAR:
+        print(f"Simulacion: se devuelven {len(inventario['objetos'])} objetos al Gold y su control. No se escribio nada")
+        return
+    for key in inventario["objetos"]:
+        s3.copy({"Bucket": bucket, "Key": destino + key}, bucket, key)
+    distintos = [k for k, tam in inventario["objetos"].items() if tamano(bucket, k) != tam]
+    if distintos:
+        sys.exit(f"No quedaron iguales {len(distintos)} objetos {distintos[:5]}; el respaldo sigue en s3://{bucket}/{destino}")
+    print(f"Gold restaurado desde s3://{bucket}/{destino} ({len(inventario['objetos'])} objetos). Ejecutar el crawler de Gold para el catalogo")
+
+
+def contrato_cedidas():
+    arn = f"arn:aws:states:us-east-1:{cuenta}:stateMachine:{MAQUINA_CEDIDAS}"
+    ejecuciones = sfn.list_executions(stateMachineArn=arn, maxResults=1)["executions"]
+    if not ejecuciones:
+        sys.exit(f"{MAQUINA_CEDIDAS} no tiene ejecuciones. No se escribe nada")
+    ejecucion, lote = ejecuciones[0], None
+    for pagina in sfn.get_paginator("get_execution_history").paginate(executionArn=ejecucion["executionArn"]):
+        for evento in pagina["events"]:
+            detalle = evento.get("stateExitedEventDetails") or {}
+            if detalle.get("name") in ("ConfigurarPrimasCedidas", "UsarConfiguracionExistente"):
+                lote = str(json.loads(detalle["output"])["configuracion"]["Payload"]["resultado"].get("loteCargueId"))
+    if not lote:
+        sys.exit(f"No se encontro el lote de {ejecucion['name']}. No se escribe nada")
+    key = PARAMETROS_CEDIDAS
+    actual, _ = json_actual(ASSETS, key)
+    print(f"  ultima ejecucion {ejecucion['name']} | {ejecucion['status']} | lote {lote} | parametros_extraccion.json con lote {actual.get('lote_cargue_id')}")
+    if str(actual.get("lote_cargue_id")) == lote:
+        print(f"El contrato de Cedidas ya es del lote {lote}. Nada que reparar")
+        return
+    for v in [x for x in s3.list_object_versions(Bucket=ASSETS, Prefix=key).get("Versions", []) if x["Key"] == key]:
+        contenido = json.loads(s3.get_object(Bucket=ASSETS, Key=key, VersionId=v["VersionId"])["Body"].read().decode("utf-8-sig"))
+        if str(contenido.get("lote_cargue_id")) == lote:
+            print(f"  se restaura la version del {v['LastModified']:%Y-%m-%d %H:%M:%S} UTC (lote {lote})")
+            if not APLICAR:
+                print("Simulacion: no se escribio nada")
+                return
+            guardar_respaldo("contrato-cedidas", actual)
+            s3.copy_object(Bucket=ASSETS, Key=key, CopySource={"Bucket": ASSETS, "Key": key, "VersionId": v["VersionId"]},
+                           ContentType="application/json", MetadataDirective="REPLACE")
+            print(f"Restaurado; ahora lote {json_actual(ASSETS, key)[0].get('lote_cargue_id')}. Revisar despues: reparar parametros-cedidas")
+            return
+    sys.exit(f"No hay ninguna version del lote {lote}. No se escribe nada")
+
+
 print(f"Reparar {ACCION} en {ENV}, modo {MODO}")
 if ACCION == "lote-cedidas":
     lote_cedidas()
@@ -2186,6 +2328,12 @@ elif ACCION == "contrato-emisiones":
     contrato_emisiones()
 elif ACCION == "pymes":
     pymes()
+elif ACCION == "contrato-cedidas":
+    contrato_cedidas()
+elif ACCION.startswith("gold-revertir:"):
+    gold_revertir(ACCION.split(":", 1)[1])
+elif ACCION.startswith("gold:"):
+    gold_respaldar_y_vaciar(ACCION.split(":", 1)[1])
 else:
     cedidas(ACCION.split(":", 1)[1])
 EOF

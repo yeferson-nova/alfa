@@ -6,7 +6,7 @@ Fecha del paquete: 2026-12-21. Ambiente: prd. Region: us-east-1.
 ARCHIVOS QUE SE ENTREGAN
 ======================================================================
 1. verificar-despliegue-emisiones-cedidas.sh
-   sha256: f98ac3089a5d2a73196a8826dfca9e9430fc3a4736f9917e8f9e31e2b5b44274
+   sha256: 08ef05f15b21e9c90e0630660c131c60fa9371e971f899fe8f162890dae0df03
 2. cnf-mallas-prd.zip
    sha256: 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e
 
@@ -34,7 +34,7 @@ PASO 2. COMPROBAR QUE LOS ARCHIVOS SON LOS CORRECTOS
 ======================================================================
 2.1 Validar las huellas (compara automaticamente; no hay que leerlas a ojo):
 
-cd ~ && printf '%s  %s\n' f98ac3089a5d2a73196a8826dfca9e9430fc3a4736f9917e8f9e31e2b5b44274 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c - && echo "HUELLAS OK: se puede seguir" || echo "HUELLAS DISTINTAS: PARAR y avisar a Desarrollo"
+cd ~ && printf '%s  %s\n' 08ef05f15b21e9c90e0630660c131c60fa9371e971f899fe8f162890dae0df03 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c - && echo "HUELLAS OK: se puede seguir" || echo "HUELLAS DISTINTAS: PARAR y avisar a Desarrollo"
 
 Esperado, exactamente:
 verificar-despliegue-emisiones-cedidas.sh: OK
@@ -94,13 +94,22 @@ permiso del rol para leer script y paquetes); las 3 Step Functions (cada tarea, 
 y que el rol del job pueda leer y escribir cada ruta que recibe); cnf-mallas igual a lo entregado; los JSON
 publicados en S3; la configuradora (codigo y permiso para publicar); rutas y contratos entre Emisiones y Cedidas;
 permisos sobre el Bronce de Cedidas y los reutilizables; programacion, horarios y stream de programaciones.
-La seccion "== 9. Errores ya vistos" lista cada error que ya paso en DEV, QA o PRD y si quedo cubierto.
+La seccion "== 9" compara los tipos de columnas del Silver nuevo contra el Gold de pcr_vida, generales,
+satelites y primas_cedidas (el error ESQUEMA_INCOMPATIBLE del Gold de Satelites en QA). Si un tipo no es
+compatible sale FALTA con el comando que lo repara ("reparar con: reparar gold <caso>").
+La seccion "== 10. Errores ya vistos" lista cada error que ya paso en DEV, QA o PRD y si quedo cubierto.
 
-Esperado: al final "== Resumen" con "0 puntos por revisar", y en la seccion 9 ninguna linea con FALTA ni con "??".
+Esperado: al final "== Resumen" con "0 puntos por revisar", y en la seccion 10 ninguna linea con FALTA ni con "??".
 Los AVISO no bloquean (carpetas que se llenan al ejecutar, horarios que se crean al programar).
 Antes de ejecutar es normal el AVISO "el JSON publicado en S3 no es igual a cnf-mallas": la configuradora
 publica los JSON de Primas Cedidas en S3 cuando se ejecuta la malla.
 Si sale algun FALTA: ir al PASO 5. No ejecutar las mallas con FALTA.
+
+4.1 Si la seccion 9 tiene FALTA o AVISO de tipos, ver el detalle de los esquemas (solo lectura):
+
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd esquemas
+
+Muestra por caso las columnas y tipos del Silver y del Gold y sus diferencias. Enviar la salida a Desarrollo.
 
 ======================================================================
 PASO 5. REPARAR LO QUE MARQUE EL PASO 4 (solo si hubo FALTA)
@@ -125,7 +134,25 @@ export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ &&
 Pymes (55139) en la programacion de Emisiones:
 export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar pymes aplicar
 
+Tipos del Silver incompatibles con el Gold (FALTA de la seccion 9 del PASO 4).
+NO se aplica sin la aprobacion escrita de negocio para vaciar ese Gold en prd. Primero simular:
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar gold <caso>
+Con la aprobacion, aplicar (copia el Gold y su control a s3://alfa-datalake-prd-gold/respaldo_scd/scd_<caso>/<fecha>/,
+compara los tamanos y solo despues los borra; el SCD hace primera carga en la siguiente ejecucion):
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar gold <caso> aplicar
+<caso> es el que nombra el FALTA: pcr_vida, generales, satelites o primas_cedidas. ANOTAR la carpeta de respaldo.
+
+Solo si hay que volver atras el Gold (el Gold debe estar vacio; simular y luego aplicar):
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar gold-revertir <caso>
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar gold-revertir <caso> aplicar
+Despues de revertir, ejecutar el crawler de Gold (niif-prd-crawler-gold) para el catalogo.
+
+Contrato de Cedidas (parametros_extraccion.json de primas-cedidas) de otro lote:
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar contrato-cedidas
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar contrato-cedidas aplicar
+
 Notas:
+- reparar gold y gold-revertir se detienen sin escribir si el job niif-prd-scd esta en ejecucion.
 - Si contrato-emisiones dice "hay que volver a ejecutar Emisiones", no se aplica nada:
   se resuelve ejecutando Emisiones (PASO 6).
 - Si el FALTA es de cnf-mallas ("igual a la configuracion entregada | distinto"), repetir el PASO 3.
@@ -220,13 +247,16 @@ querytimeout, vigentes y completar: el script los bloquea en prd. No ejecutarlos
 RESUMEN DE TODOS LOS MODOS DEL .sh QUE SE USAN EN PRD
 ======================================================================
 prd json                                   paso 2.3   valida los JSON del zip antes de cargar     no escribe
-prd verificar                              paso 4     ambiente, codigo, IaC, cnf-mallas, S3       no escribe
+prd verificar                              paso 4     ambiente, codigo, IaC, cnf-mallas, S3, tipos no escribe
+prd esquemas                               paso 4.1   tipos del Silver y del Gold por caso        no escribe
 prd reparar <accion>                       paso 5     simula una reparacion                       no escribe
 prd reparar <accion> aplicar               paso 5     repara con respaldo                         escribe
+prd reparar gold <caso> aplicar            paso 5     respalda y vacia un Gold (con aprobacion)   escribe y borra
+prd reparar gold-revertir <caso> aplicar   paso 5     devuelve el Gold desde el respaldo          escribe
 prd estado                                 pasos 6-8  avance de las ejecuciones                   no escribe
 prd flujo                                  paso 6.3   datos en Bronce, Silver y Gold              no escribe
 prd todo                                   paso 7.3   verificar + flujo                           no escribe
 prd reparar cedidas datos                  paso 8.1   ejecucion fallida y argumentos              no escribe
 prd reparar cedidas <paso> aplicar         paso 8.3   lanza un paso de Cedidas                    lanza un job
-Acciones de reparar: lote-cedidas, parametros-cedidas, contrato-emisiones, pymes.
+Acciones de reparar: lote-cedidas, parametros-cedidas, contrato-emisiones, contrato-cedidas, pymes, gold <caso>, gold-revertir <caso>.
 Pasos de reparar cedidas: crawler-bronze, validacion, remediacion, silver, crawler-silver, gold, crawler-gold.
