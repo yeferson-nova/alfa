@@ -3,7 +3,8 @@
 #   bash preparar-despliegue-emisiones-cedidas.sh <dev|qa|prd> preparar [simular|aplicar] [opciones]
 #       valida huellas, cnf-mallas del zip y el despliegue; si el despliegue (IaC, jobs, codigo, permisos) no esta bien, se detiene
 #       sin escribir; si esta bien, corrige lo conocido (cnf-mallas, lotes de Cedidas en la ruta anterior, Pymes, Gold con tipos
-#       incompatibles solo con --vaciar-gold) y deja programadas Emisiones y Cedidas. Por defecto simula; aplicar escribe con respaldo.
+#       incompatibles o con el mismo periodo ya cargado, solo con --vaciar-gold) y deja programadas Emisiones y Cedidas.
+#       Por defecto simula; aplicar escribe con respaldo.
 #   bash preparar-despliegue-emisiones-cedidas.sh <dev|qa|prd> validar [opciones]
 #       solo lectura: huellas, cnf-mallas, despliegue, programacion, horarios y estado; junta todas las salidas en un zip.
 # Opciones: --periodo AAAAMM --emisiones AAAA-MM-DDTHH:MM --cedidas AAAA-MM-DDTHH:MM (hora de Bogota) --vaciar-gold --sin-programar
@@ -287,10 +288,11 @@ EOF
 }
 
 controles_gold() {
-  python3 - "$AMBIENTE" "$PERIODO" <<'EOF'
+  python3 - "$AMBIENTE" "$PERIODO" "$1" <<'EOF'
 import json, sys
 import boto3
-ENV, PERIODO = sys.argv[1], sys.argv[2]
+ENV, PERIODO, MISMO_PERIODO = sys.argv[1], sys.argv[2], sys.argv[3]
+mismo_periodo = []
 s3 = boto3.client("s3")
 for caso in ("pcr_vida", "generales", "satelites", "primas_cedidas"):
     key = f"niif/_control_scd/scd_{caso}/periodo_activo.json"
@@ -302,10 +304,13 @@ for caso in ("pcr_vida", "generales", "satelites", "primas_cedidas"):
     periodo = str(control.get("periodo_negocio"))
     texto = f"{caso}: el Gold tiene el periodo {periodo}, lote {control.get('lote_cargue_id')}"
     if PERIODO and periodo == PERIODO:
-        print(f"  AVISO  {texto}: es el mismo periodo, aplica el freno del 20 % (si la fuente cambio las llaves, el SCD se detiene;"
-              f" con aprobacion de negocio: reparar gold {caso} aplicar)")
+        print(f"  FALTA  {texto}: es el mismo periodo que se va a ejecutar; el SCD compararia contra lo ya cargado y se detiene"
+              f" con SCD_APAGADO_MASIVO si la fuente cambio las llaves. Se carga en blanco con --vaciar-gold (respaldo en respaldo_scd/)")
+        mismo_periodo.append(caso)
     else:
         print(f"  OK     {texto}: otro periodo, el SCD cambia de periodo sin freno")
+with open(MISMO_PERIODO, "w", encoding="utf-8", newline="\n") as salida:
+    salida.write("".join(f"{caso}\n" for caso in mismo_periodo))
 EOF
 }
 
@@ -331,16 +336,25 @@ ejecutar_verificar verificar "$TMP/verificar-antes.txt"
 faltas_de "$TMP/verificar-antes.txt" > "$TMP/faltas-antes.txt"
 clasificar "$TMP/faltas-antes.txt" > "$TMP/clases.txt"
 mapfile -t DESPLIEGUE < <(awk -F'\t' '$1=="DESPLIEGUE"{print $2}' "$TMP/clases.txt")
-mapfile -t GOLDS < <(awk -F'\t' '$1 ~ /^GOLD:/{sub("GOLD:","",$1); print $1}' "$TMP/clases.txt" | sort -u)
+mapfile -t GOLDS_TIPOS < <(awk -F'\t' '$1 ~ /^GOLD:/{sub("GOLD:","",$1); print $1}' "$TMP/clases.txt" | sort -u)
 echo
 echo "  Clasificacion de lo marcado (lo que corrige este script y lo que no):"
 if [ -s "$TMP/clases.txt" ]; then sed 's/^/    /' "$TMP/clases.txt"; else echo "    nada marcado"; fi
 fase "3.1 Control de periodo de los Gold (freno del SCD)"
-controles_gold
+controles_gold "$TMP/mismo-periodo.txt"
+declare -A MOTIVO_GOLD=()
+for c in "${GOLDS_TIPOS[@]}"; do MOTIVO_GOLD[$c]="tipos incompatibles con el Silver nuevo"; done
+while read -r c; do
+  c="${c%$'\r'}"
+  [ -n "$c" ] || continue
+  previo="${MOTIVO_GOLD[$c]-}"
+  MOTIVO_GOLD[$c]="${previo:+$previo y }periodo $PERIODO ya cargado"
+done < "$TMP/mismo-periodo.txt"
+mapfile -t GOLDS < <(printf '%s\n' "${!MOTIVO_GOLD[@]}" | grep -v '^$' | sort)
 
 if [ "$MODO" = "validar" ]; then
   for f in "${DESPLIEGUE[@]}"; do FALLAS+=("$f"); done
-  for c in "${GOLDS[@]}"; do FALLAS+=("Gold de $c con tipos incompatibles (reparar gold $c, con aprobacion de negocio)"); done
+  for c in "${GOLDS[@]}"; do FALLAS+=("Gold de $c: ${MOTIVO_GOLD[$c]} (se carga en blanco con --vaciar-gold, con aprobacion de negocio)"); done
   if [ "$PROGRAMAR" = "si" ]; then
     fase "4. Programacion y horarios"
     programacion validar || FALLAS+=("programacion o horario distinto a lo pedido (ver seccion 4)")
@@ -355,8 +369,8 @@ if [ ${#DESPLIEGUE[@]} -gt 0 ]; then
   terminar 2 "EL DESPLIEGUE NO ES CORRECTO (IaC, jobs, codigo o permisos): lo corrige DevOps. No se escribio nada."
 fi
 if [ ${#GOLDS[@]} -gt 0 ] && [ "$VACIAR_GOLD" != "si" ]; then
-  for c in "${GOLDS[@]}"; do FALLAS+=("Gold de $c con tipos incompatibles con el Silver nuevo"); done
-  terminar 3 "HAY GOLD CON TIPOS INCOMPATIBLES: vaciarlo requiere aprobacion escrita de negocio. Con la aprobacion, volver a ejecutar con --vaciar-gold. No se escribio nada."
+  for c in "${GOLDS[@]}"; do FALLAS+=("Gold de $c: ${MOTIVO_GOLD[$c]}"); done
+  terminar 3 "HAY GOLD QUE SE DEBE CARGAR EN BLANCO (tipos incompatibles o mismo periodo ya cargado): vaciarlo requiere aprobacion escrita de negocio. Con la aprobacion, volver a ejecutar con --vaciar-gold. No se escribio nada."
 fi
 
 fase "4. Cargar cnf-mallas ($ESCRIBE)"
@@ -378,7 +392,7 @@ reparar lote-cedidas
 echo "  Pymes (55139) fuera de la programacion de Emisiones:"
 reparar pymes
 for c in "${GOLDS[@]}"; do
-  echo "  Gold de $c con tipos incompatibles (aprobado con --vaciar-gold; respaldo en respaldo_scd/):"
+  echo "  Gold de $c, ${MOTIVO_GOLD[$c]} (aprobado con --vaciar-gold; respaldo en respaldo_scd/):"
   reparar gold "$c"
 done
 

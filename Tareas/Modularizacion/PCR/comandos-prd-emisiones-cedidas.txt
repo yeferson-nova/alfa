@@ -9,7 +9,7 @@ Ejecuciones que quedan programadas (hora de Bogota), periodo 202606:
 ARCHIVOS QUE SE ENTREGAN
 ======================================================================
 1. preparar-despliegue-emisiones-cedidas.sh
-   sha256: b285ace68a6e9fc4e4510e96c749cad6889eee6871c9d15fe01d137dbdd02e7d
+   sha256: 9cc511964fbac6f65c3907dbe4596c0c76fa9d09ebbcd02ca08e9149d834d7fd
 2. verificar-despliegue-emisiones-cedidas.sh
    sha256: 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561
 3. cnf-mallas-prd.zip
@@ -36,7 +36,7 @@ rm -f ~/preparar-despliegue-emisiones-cedidas.sh ~/verificar-despliegue-emisione
 ======================================================================
 PASO 2. COMPROBAR QUE LOS ARCHIVOS SON LOS CORRECTOS
 ======================================================================
-cd ~ && printf '%s  %s\n' b285ace68a6e9fc4e4510e96c749cad6889eee6871c9d15fe01d137dbdd02e7d preparar-despliegue-emisiones-cedidas.sh 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c - && echo "HUELLAS OK: se puede seguir" || echo "HUELLAS DISTINTAS: PARAR y avisar a Desarrollo"
+cd ~ && printf '%s  %s\n' 9cc511964fbac6f65c3907dbe4596c0c76fa9d09ebbcd02ca08e9149d834d7fd preparar-despliegue-emisiones-cedidas.sh 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c - && echo "HUELLAS OK: se puede seguir" || echo "HUELLAS DISTINTAS: PARAR y avisar a Desarrollo"
 
 Esperado, exactamente:
 preparar-despliegue-emisiones-cedidas.sh: OK
@@ -57,7 +57,9 @@ Hace, en orden:
   3. Despliegue completo con verificar-despliegue-emisiones-cedidas.sh: jobs, scripts, --extra-py-files, --conf, huellas del
      codigo, Step Functions, permisos de los roles, configuradora, rutas, contratos, tipos del Silver contra el Gold y los
      errores ya vistos en DEV, QA y PRD. Clasifica cada FALTA: lo que corrige el script y lo que es de despliegue.
-     Muestra tambien el periodo guardado en el control de cada Gold (freno del 20 % del SCD).
+     Revisa el periodo guardado en el control de cada Gold: si ya tiene el periodo 202606 que se va a ejecutar, el SCD
+     compararia contra lo ya cargado y se detendria con SCD_APAGADO_MASIVO si la fuente cambio las llaves (paso en QA el
+     21-dic). Ese Gold se marca para cargarlo en blanco.
   4. Lo que cargaria en cnf-mallas.
   5. Correcciones conocidas: lotes de Cedidas en la ruta anterior y Pymes (55139) en la programacion.
   6. La programacion de Emisiones y Cedidas: fechas futuras, Cedidas al menos 4 h despues de Emisiones,
@@ -67,7 +69,8 @@ Resultado al final, en "======== Resultado":
   SIMULACION LISTA                         -> seguir al PASO 4.
   EL DESPLIEGUE NO ES CORRECTO             -> lo corrige DevOps (IaC, jobs, codigo o permisos). No se escribio nada.
                                               Corregir y repetir el PASO 3.
-  HAY GOLD CON TIPOS INCOMPATIBLES         -> PARAR. Vaciar ese Gold requiere aprobacion escrita de negocio (ver PASO 4.1).
+  HAY GOLD QUE SE DEBE CARGAR EN BLANCO   -> PARAR. Tipos incompatibles o periodo 202606 ya cargado. Vaciar ese Gold
+                                              requiere aprobacion escrita de negocio (ver PASO 4.1).
   ARCHIVOS DISTINTOS A LOS ENTREGADOS      -> PARAR: no es el paquete probado. Volver al PASO 1.3.
   LOS ARCHIVOS DE cnf-mallas DEL ZIP NO ESTAN BIEN -> PARAR y enviar el zip de salidas a Desarrollo.
   SIMULACION CON PUNTOS POR REVISAR        -> PARAR y enviar el zip de salidas a Desarrollo.
@@ -85,7 +88,7 @@ Esperado al final: "LISTO PARA EJECUTAR: Emisiones y Cedidas quedan programadas 
 Los respaldos quedan en ~/respaldo-cnf-mallas-prd-<fecha>/ y ~/respaldo-programacion-prd-<malla>-<fecha>.json.
 Si sale "QUEDAN PUNTOS POR REVISAR": PARAR y enviar el zip de salidas a Desarrollo.
 
-4.1 Solo si el PASO 3 dijo "HAY GOLD CON TIPOS INCOMPATIBLES" y negocio lo aprobo por escrito
+4.1 Solo si el PASO 3 dijo "HAY GOLD QUE SE DEBE CARGAR EN BLANCO" y negocio lo aprobo por escrito
     (copia el Gold y su control a s3://alfa-datalake-prd-gold/respaldo_scd/scd_<caso>/<fecha>/, compara y solo despues vacia):
 
 export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold
@@ -202,7 +205,7 @@ RESUMEN DE COMANDOS
 ======================================================================
 preparar-despliegue-emisiones-cedidas.sh prd preparar                 paso 3    revisa todo y muestra el plan            no escribe
 preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar         paso 4    corrige lo conocido y programa           escribe con respaldo
-preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold  4.1  ademas vacia Gold incompatible (aprobado)  escribe y borra con respaldo
+preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold  4.1  ademas carga en blanco el Gold marcado (aprobado)  escribe y borra con respaldo
 preparar-despliegue-emisiones-cedidas.sh prd validar                  paso 5    valida todo y junta el log               no escribe
 verificar-despliegue-emisiones-cedidas.sh prd estado                  6, 7, 8   avance de las ejecuciones                no escribe
 verificar-despliegue-emisiones-cedidas.sh prd flujo                   paso 6.2  datos en Bronce, Silver y Gold           no escribe
