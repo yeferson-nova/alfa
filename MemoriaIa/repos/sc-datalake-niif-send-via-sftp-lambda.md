@@ -30,6 +30,7 @@ malla: transversal
 ## Estado
 - En Alfa: `origin/quality`, commit `2c68017` (2026-10-08); en DEV figura inactiva (captura del 2026-11-11), nombre pendiente de decidir.
 - `quality` frente a `main` (medido en GitHub el 2026-11-12): 0 commits solo en `quality`, 1 solo en `main`, 0 archivos distintos; mismo contenido que `main` (los commits de diferencia son merges); la base `quality` sirve. Ver ARQ-50 en [[auditoria-repos-2026-11]].
+- **DEV, 2026-12-22 (CloudShell):** `niif-dev-transport` tiene disparador `export/` → `datalake-dev-niif-send-via-sftp` y está vacío (lo llena `niif-dev-copy-s3-cert`); la lambda tiene `SFTP_BASE_DIR = In` y `S3_ROOT_PREFIX = export` y su grupo de logs no tiene flujos (nunca se ejecutó o los logs vencieron). La cadena vieja `datalake-dev-niif-copy-s3` escribe en `alfa-datalake-dev-niif-transport` (17 archivos de mar-may 2026 en la raíz, sin `export/` ni disparador). Ruta destino según código e IaC: `/In/<carpeta del caso>/<archivo>`. QA y PRD sin validar.
 - Código nuevo nuestro: ninguno (rama `feature/codigo-nuevo-notificacion` idéntica). Entró al alcance como parte del flujo completo (paso 5 del roadmap, transporte a FIS).
 
 ## Brechas y relacionadas
