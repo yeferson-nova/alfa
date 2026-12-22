@@ -1,0 +1,124 @@
+Victor Daniel Cortes Restrepo
+09:04 a.m.
+Esta regla está en la parte de reserva matemática a RP porque hace parte del cálculo.
+Que en este momento toma como ejercicio un negocio.
+Para sacar el número de las mesadas que le deben ser pagas.
+I am.
+A las personas que tienen el beneficio.
+Sea por renta.
+O sea, por pensión, en este caso sería por pensión.
+¿Cuál era el inconveniente que teníamos nosotros? Habían 2 inconvenientes.
+Uno era que teníamos unos registros en los que se pagaban.
+13 mesadas y nosotros los teníamos 14 y había otro que es un siniestro.
+¿Que por algún motivo?
+En ese momento no sabíamos cuál era, estaba dando 13 cuando eran 14, o sea, que estaba como al revés de los otros síntomas.
+Es este motivo era porque nos aparecía el valor de la pensión que nosotros tomamos en el cálculo nulo.
+Sí.
+Y eso nos terminaba afectando ese único registro, que es el que ustedes ven ahí en que en la situación, si mal no estoy, pero además de eso se estaba tomando en el ejercicio.
+Un momento en el que no era.
+El salario mínimo, sí, o sea, se estaba sumando el salario mínimo como no era entonces.
+Que también hace parte del cálculo. Entonces, ¿cómo se solucionaron las 2 cosas? Entonces, el valor de la pensión.
+Vamos a irlo revisando.
+Aquí simple y sencillamente es para sacarlo.
+El valor de la pensión sale de una tabla.
+Que es la histórica de los datos de invalidez muerte.
+Sí.
+Esa histórica generalmente tiene.
+El último que se ingresó respecto al periodo que yo estoy tomando.
+Okay.
+Pero ese periodo.
+Nosotros lo estamos tomando de otra manera, ahorita ya los 2 periodos tienen que ir con la ficha fin del periodo de corte.
+Sí.
+Esto hace que nosotros podamos tomar el valor de la pensión de manera adecuada.
+Listo, entonces ese es el primero que se resuelve.
+Y es revisando acá como lo estamos tomando, listo.
+Él tiene otras 2 situaciones, y es que también hay una.
+Tabla que es la del dato de invalidez muerte que está actualmente, sí, pero nosotros porque lo tomamos desde la tabla histórica y no desde el que está actualmente.
+Manuel Francisco Machado
+09:07 a.m.
+Yeah.
+Victor Daniel Cortes Restrepo
+09:07 a.m.
+Porque si en algún momento ellos quieren hacer un ejercicio para revisar algún mes anterior, pues el actual.
+De ese mes.
+No queda sí, porque este es el último que ingresaron. Sí, entonces la historia no queda ahí en esa tabla, esa tabla solamente tiene los presentes. Entonces si yo llego y paso eso y voy a buscar en Zardatos invalidez muerte, pues él me toma es el último que él que él tiene, no me va a tomar el último.
+Ejercicio que se hizo para el menos 6 de Julio del año actual, donde aparece ese, pues en el otro, entonces adelante van a encontrar la decisión que esa ya está funcionando, esa no hay ningún inconveniente, pero el problema era acá en el en los periodos listo.
+Esa bala, esa es la primera, eso era como para hacer un recorderis de lo que ya teníamos.
+La segunda, bueno, el valor de la pensión, entonces este valor de la pensión era el que nos salía nulos.
+Listo.
+Andres Mauricio Castañeda Castañeda
+09:08 a.m.
+¿Pero era porque el valor venía así, no?
+Victor Daniel Cortes Restrepo
+09:08 a.m.
+Sí, porque así lo habían configurado ya en la tabla histórica. entonces.
+Andres Mauricio Castañeda Castañeda
+09:08 a.m.
+Okey.
+Victor Daniel Cortes Restrepo
+09:08 a.m.
+Eso tocaba revisarlo porque él siempre debe tomar, o sea, si que se cambió, pues la decisión en el en el punto en el que, pues si eso es nulo, pues no lo tome y ya.
+Andres Mauricio Castañeda Castañeda
+09:09 a.m.
+Sí, ok.
+Victor Daniel Cortes Restrepo
+09:09 a.m.
+Sí, pero digamos que el core debería estar acá.
+Esto es.
+Y por acá empezamos ya a ver.
+Vamos a ver valor de pensión.
+Aquí está el uno de los puntos que es para sacar la mesada. Hay que tener en cuenta que para negocio la mesada prácticamente es el mismo valor de la pensión. Listo, aquí estaría el otro valor de la pensión, esta tabla a venga, miramos esta tabla a.
+Andres Mauricio Castañeda Castañeda
+09:09 a.m.
+Y cuando dices que es prácticamente prácticamente el mismo, es que hay algún escenario en el cual no se da igual.
+Victor Daniel Cortes Restrepo
+09:09 a.m.
+Es de la G de Dios.
+Ah.
+Victor Daniel Cortes Restrepo
+09:14 a.m.
+Igual Andrés, digamos que si da el mismo valor, pues colóquenlo directo.
+Andres Mauricio Castañeda Castañeda
+09:14 a.m.
+Sí, no era como una reflexión, una reflexión ahí en ese punto.
+Victor Daniel Cortes Restrepo
+09:14 a.m.
+No hay ningún lío porque la lógica, no, sí, la lógica está así.
+Andres Mauricio Castañeda Castañeda
+09:14 a.m.
+Listo, listo, dale.
+Victor Daniel Cortes Restrepo
+09:14 a.m.
+Debe ser del reuso porque nosotros hicimos primero la parte previsional.
+Y después montamos sobre la misma estructura, o sea, la situación de a RL que para las mesadas fue lo que cambió.
+Entonces puede ser que haya una regla previsional y yo simplemente reemplacé los valores, no la pensé mucho.
+Andres Mauricio Castañeda Castañeda
+09:14 a.m.
+Okay.
+Victor Daniel Cortes Restrepo
+09:14 a.m.
+¿Dónde más está esto?
+Valor de la pensión.
+Aquí ya se pasa igualito y ya viene. Bueno, hay otro punto y es esto.
+Te.
+Este first value lo que nos dice es que yo estoy sacando el n ID que es este cierto porque él aquí me en esta tabla si ustedes van y la ejecutan esta RP 2 si ustedes la ejecutan él me saca como todos.
+Pero venga la ejecutamos, creo que tenemos la base de esto.
+Esto ya lo debe conocer Manu al 100%, pero venga lo ejecutamos, que si no después se me va olvidando que es lo que hice.
+Es que esto ya lleva mucho tiempo.
+¿Hace cuánto hicimos esto, Julito?
+Julio Alberto Mesias Guzman
+09:15 a.m.
+No, eso fue, fue ya hace ratos, como hace martes 6 meses.
+Victor Daniel Cortes Restrepo
+09:15 a.m.
+Hace 2 meses.
+Julio Alberto Mesias Guzman
+09:15 a.m.
+No, el último ajuste fue como hace, pero el inicio fue como.
+Victor Daniel Cortes Restrepo
+09:16 a.m.
+Sí, o sea, la primera versión la tenemos hace de a principios de este año. Entonces aquí tenemos este Navy.
+Y aquí tenemos los otros en ID.
+Este es el que nos va a indicar cuál es el que deberíamos sacar para ese periodo. Sí, entonces él te dice, oiga, mire.
+Para ese periodo debería usted sacar esta.
+Sí, que es el igualito, porque cuando yo voy y reviso la siguiente tabla, acuérdense que esto es un ejercicio columnar, chicos, o sea, está basado en otra base.
