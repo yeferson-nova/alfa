@@ -73,7 +73,7 @@ Humano: `Tareas\Modularizacion\Extraccion\README.md` y `diseno-lectura-por-rango
   - Medición por tabla: script `Tareas/Modularizacion/PCR/01-emisiones/validaciones/scripts/medir-tiempos-dev.sh` (pendiente de correr). **No ejecuta el job** (pedido de Manuel): lee las corridas existentes (Glue, Step Functions, `parametros_extraccion.json` y los checkpoints `_control/_SUCCESS.json` de Bronce, que guardan tiempos y filas por tabla y lote).
 
 ## Diccionario Acsel-e (consultas 1 y 2, 2026-11-25)
-Archivos: `Tareas/Modularizacion/PCR/01-emisiones/validaciones/salidas/consulta1-llaves-indices.xlsx` y `consulta2-tamanos.xlsx`. Usuario personal, base COREPROD; la conexión de Glue usa el servicio ACSSOP (usuario en secreto, no se abre). Confirmar con Julio que ACSSOP es COREPROD.
+Archivos: `Tareas/Modularizacion/PCR/01-emisiones/validaciones/salidas/oracle/consulta1-llaves-indices.xlsx` y `consulta2-tamanos.xlsx`. Usuario personal, base COREPROD; la conexión de Glue usa el servicio ACSSOP (usuario en secreto, no se abre). Confirmar con Julio que ACSSOP es COREPROD.
 - Visibles las 93 tablas y las 144 llaves. Estadísticas del 22-23 nov 2026.
 - Llaves: 132 NUMBER, 5 DATE, 7 VARCHAR2 → los rangos (opción D) aplican a casi todas. 9 llaves sin índice y 6 solo como 2.ª-4.ª columna: candidatas a recomendación de índice (Víctor → Yair).
 - Tamaño: 31.000 millones de filas en total. Las más grandes son de M1 y ya se extraen: THIRDPARTYMOVEMENTPOLICY 7.547 M, OPENITEM y OPENITEMREFERENCE 2.043 M c/u, EVENTDCO 1.926 M, COBERTURA y COVERAGEDCO 1.245 M c/u. Pivote CONTEXTOPERATION: 331 M filas, particionada, TIME_STAMP con índice propio.

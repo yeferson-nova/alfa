@@ -9,7 +9,7 @@ actualizado: 2026-12-15
 
 Relacionado: [[data-datalake-niif-pcr-emisiones-glue-job]], [[data-datalake-emisiones-vida-glue-job]], [[data-datalake-niif-rmd-ext-estandar-glue-job]], [[cfg-datalake-niif-config-s3]], [[iac-analytics-datalake-niif-operations-manager]], [[data-datalake-niif-pcr-cedidas-glue-job]], [[inprod-rvi-lotes-ausentes-qa-20261130]] (misma `construir_ruta_destino_silver` y el mismo patrón de despliegue que pisa el estado), [[tiempos-pcr-emisiones]].
 
-Versión de QA: la **no modular**. Salidas y scripts en `Tareas\Modularizacion\PCR\01-emisiones\fixqa\` y `validaciones\scripts\`.
+Versión de QA: la **no modular**. Las salidas y scripts de ese diagnóstico se borraron el 2026-12-22 (siguen en el historial de Git del repo `alfa`, commit `f66987b`).
 
 ## Causas confirmadas (con evidencia)
 1. **IVA/RRC a medias** (`RRC_IVA_COMISION_V1`, bloque `ajuste_iva_comision_rrc`). Tocó 5 archivos de `niif-qa-assets`:

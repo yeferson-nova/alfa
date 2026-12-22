@@ -58,7 +58,7 @@ Cedidas el 21-dic (pasos manuales, no comparables como tiempo de malla): crawler
 - Gold Satélites: `ESQUEMA_INCOMPATIBLE` (`FECHAEMISION` y `FECHA_INCIAL_POL` string en Gold y timestamp en Silver; `UNIDAD_RIESGO` decimal(19,0) en Gold y string en Silver; `NRO_OPERACION_POL` string en Gold y decimal(19,0) en Silver; `IVA_COMIS_AGE` y `RETEICA_AGENTE` decimal(38,8) en Gold y decimal(38,10) en Silver). Causa sin validar; antecedente en DEV en [[pendientes]] (Gold del 19-dic, Satélites con tipos distintos).
 
 ### Avance de la extracción en QA
-Fuente: `qa estado` 12:23 (`Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\salida-ejeucuonfinal-qa.txt`). 9 conexiones; tope del job 23-dic 11:00. Vigentes iguales a DEV (PCR Vida 1.517, Generales 377, Satélites 185.259), 33 tablas con vigentes, 1 h 38 min sumadas.
+Fuente: `qa estado` 12:23 (`salida pegada en el chat; el archivo se sobrescribió y no se guardó`). 9 conexiones; tope del job 23-dic 11:00. Vigentes iguales a DEV (PCR Vida 1.517, Generales 377, Satélites 185.259), 33 tablas con vigentes, 1 h 38 min sumadas.
 
 | Tabla | QA (total / vigentes) | DEV 19-dic |
 |---|---|---|

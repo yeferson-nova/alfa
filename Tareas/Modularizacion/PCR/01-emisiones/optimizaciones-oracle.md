@@ -108,7 +108,7 @@ Detalle y demostración en `analisis-sql-pivote.md`, sección "Tablas con SQL pr
 
 ## 4. Índices
 
-Columnas de cruce de las consultas de Emisiones **sin índice**, o que solo aparecen en un índice desde la segunda posición en adelante. Fuente: `validaciones/salidas/consulta1-llaves-indices.xlsx`, revisada el 17 dic con el DDL de producción: **los índices de las 95 tablas que usa la extracción son los mismos en soporte y en producción** (producción tiene uno de más, `IDX_PRETHIRDPARTY_NOMBPREDETERMINADOINPUT`, que no cambia esta lista). La última columna se sacó buscando el nombre de la tabla y de la columna en las consultas de cada caso.
+Columnas de cruce de las consultas de Emisiones **sin índice**, o que solo aparecen en un índice desde la segunda posición en adelante. Fuente: `validaciones/salidas/oracle/consulta1-llaves-indices.xlsx`, revisada el 17 dic con el DDL de producción: **los índices de las 95 tablas que usa la extracción son los mismos en soporte y en producción** (producción tiene uno de más, `IDX_PRETHIRDPARTY_NOMBPREDETERMINADOINPUT`, que no cambia esta lista). La última columna se sacó buscando el nombre de la tabla y de la columna en las consultas de cada caso.
 
 | Tabla | Columna | Índice hoy | Casos que la usan |
 |---|---|---|---|
@@ -152,7 +152,7 @@ Ya respondido con el DDL (no se pide): la columna y el tipo de partición de las
 ## Fuentes
 
 - Consultas que envía el job: configuración de extracción de cada caso (`config_extraccion_<caso>.json`, campo `consulta_sql`), armadas con el código del job (`src/emissions_extraction/domain/sql_compiler.py` y `read_plan.py` del repo `data-datalake-niif-pcr-emisiones-glue-job`).
-- Índices, tamaños y estadísticas: `validaciones/salidas/consulta1-llaves-indices.xlsx` y `consulta2-tamanos.xlsx`.
+- Índices, tamaños y estadísticas: `validaciones/salidas/oracle/consulta1-llaves-indices.xlsx` y `consulta2-tamanos.xlsx`.
 - Particiones e índices de soporte y de producción: DDL de `ACSELE_ALFA` en `Docs\05-arquitectura\ddl-db\` (`DDL_ACSELE_ALFA 1.sql`, soporte) y `Docs\05-arquitectura\ddl-db\ddl-prd\DDL_ACSELE_ALFA.sql` (producción).
 - Tiempos y filas: salidas de las ejecuciones en `validaciones/salidas/` y registro en `tiempos/`.
 - Análisis detallado de las consultas: `analisis-sql-pivote.md`.

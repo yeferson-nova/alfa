@@ -105,7 +105,7 @@ Las 7 solicitudes de `optimizaciones-oracle.md` §6 (corregido el 2026-12-17: si
 - **Por validar:** el job solo extrae `MES` en `CONTEXTOPERATION`; no se sabe si quitar `VIGENTE` fue a propósito ([[preguntas-abiertas]]).
 
 ## Cómo se obtuvieron los datos
-- Consultas de solo lectura sobre `ALL_TAB_COLUMNS`, `ALL_IND_COLUMNS`, `ALL_INDEXES` y `ALL_TABLES` (el usuario de servicio las ve). Resultado y SQL en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\consulta1-llaves-indices.xlsx` (hoja `SQL`) y `consulta2-tamanos.xlsx`. Para tablas nuevas, reusar esas SQL agregando filas al `WITH`.
+- Consultas de solo lectura sobre `ALL_TAB_COLUMNS`, `ALL_IND_COLUMNS`, `ALL_INDEXES` y `ALL_TABLES` (el usuario de servicio las ve). Resultado y SQL en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\oracle\consulta1-llaves-indices.xlsx` (hoja `SQL`) y `consulta2-tamanos.xlsx`. Para tablas nuevas, reusar esas SQL agregando filas al `WITH`.
 - La columna "Uso" de abajo se calculó con las configuraciones de Emisiones del repo del job (`tests\fixtures\config\`): **E** = la extrae, **C** = solo la cruza en una SQL; **N** núcleo, **V** PCR Vida, **G** Generales, **S** Satélites.
 - 15 de las 93 tablas no aparecen en Emisiones (vacío en "Uso"): las de reaseguro (`REINSURANCEOPERATION*`, `RI_*`, `REASEGURADOR`, `TDCALIFICACIONRIESGO`), `EXT_RISKRESERVEALFA`, `PARTICIPACION`, `FINANCIALPLANDCO`, `PERSONAJURIDICA` y `STCA_DOCTYPE` (esta última entra a Generales con la versión `RRC_IVA_V3` de `cnf-mallas`). En qué malla PCR se usan las demás: *por confirmar* (probablemente Primas Cedidas y Reaseguros, [[proceso-pcr]]).
 
