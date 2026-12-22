@@ -1,201 +1,67 @@
 PASO A PRD - EMISIONES Y PRIMAS CEDIDAS
-Pasos y comandos completos, en orden. Ninguno es opcional salvo los marcados "solo si".
 Fecha del paquete: 2026-12-22. Ambiente: prd. Region: us-east-1.
-Ejecuciones que quedan programadas (hora de Bogota), periodo 202606:
+Quedan programadas (hora de Bogota), las dos con periodo 202606:
   Emisiones        2026-12-23 22:00
   Primas Cedidas   2026-12-24 19:00
 
-======================================================================
-ARCHIVOS QUE SE ENTREGAN
-======================================================================
-1. preparar-despliegue-emisiones-cedidas.sh
-   sha256: f730cb8c372f7e385a156ee0c9ac510b2a1acc595f9e6ea2f2c56087ab6820c9
-2. verificar-despliegue-emisiones-cedidas.sh
-   sha256: 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561
-3. cnf-mallas-prd.zip
-   sha256: 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e
-
-Reglas:
-- Todos los comandos se ejecutan en CloudShell de la cuenta de PRD, en us-east-1, en la carpeta ~.
-- Cada comando es UNA sola linea: copiarla completa.
-- "validar" y los comandos de seguimiento no escriben. "preparar aplicar" escribe, y antes guarda un respaldo.
-- Si algo sale distinto a lo esperado y no esta en este documento: PARAR y enviar el zip de salidas a Desarrollo.
-  No se edita ningun script ni archivo en PRD.
-- Cada ejecucion deja su salida y un zip con todas las salidas: ~/despliegue-prd-<modo>-<fecha>.zip.
+Antes de empezar: DevOps ya desplego el codigo (jobs de Glue, configuradora, configuracion) y la IaC
+(jobs, Step Functions, permisos, timeout de extraccion en 2880 min).
+Todos los comandos se ejecutan en CloudShell de la cuenta de PRD, en us-east-1. Cada comando es UNA sola linea.
+No se edita ningun script ni archivo en PRD. Si algo sale distinto a lo esperado: PARAR y enviar el zip de salidas a Desarrollo.
 
 ======================================================================
-PASO 1. DESPLIEGUE (DevOps, antes de cualquier comando)
+PASO 1. CARGAR LOS 3 ARCHIVOS EN CLOUDSHELL
 ======================================================================
-1.1 Desplegar el codigo de los jobs de Glue, la configuradora y la configuracion (pipeline).
-1.2 Desplegar la IaC (jobs, Step Functions, permisos, timeout de extraccion en 2880 min).
-1.3 Subir a CloudShell los 3 archivos de arriba.
-    Si CloudShell dice que el archivo ya existe, borrarlos primero y volver a subirlos:
+Archivos (Actions -> Upload file):
+  preparar-despliegue-emisiones-cedidas.sh
+  verificar-despliegue-emisiones-cedidas.sh
+  cnf-mallas-prd.zip
+
+Si ya existen en CloudShell, borrarlos primero y volver a subirlos:
 
 rm -f ~/preparar-despliegue-emisiones-cedidas.sh ~/verificar-despliegue-emisiones-cedidas.sh ~/cnf-mallas-prd.zip
 
 ======================================================================
-PASO 2. COMPROBAR QUE LOS ARCHIVOS SON LOS CORRECTOS
+PASO 2. COMPROBAR QUE SON LOS ARCHIVOS ENTREGADOS
 ======================================================================
-cd ~ && printf '%s  %s\n' f730cb8c372f7e385a156ee0c9ac510b2a1acc595f9e6ea2f2c56087ab6820c9 preparar-despliegue-emisiones-cedidas.sh 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c - && echo "HUELLAS OK: se puede seguir" || echo "HUELLAS DISTINTAS: PARAR y avisar a Desarrollo"
+cd ~ && printf '%s  %s\n' f730cb8c372f7e385a156ee0c9ac510b2a1acc595f9e6ea2f2c56087ab6820c9 preparar-despliegue-emisiones-cedidas.sh 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c -
 
-Esperado, exactamente:
+Debe dar los 3 archivos en OK, exactamente:
 preparar-despliegue-emisiones-cedidas.sh: OK
 verificar-despliegue-emisiones-cedidas.sh: OK
 cnf-mallas-prd.zip: OK
-HUELLAS OK: se puede seguir
 
-Si alguna linea dice FAILED, o sale "No such file", o "HUELLAS DISTINTAS": PARAR.
+Si alguna linea dice FAILED o "No such file": PARAR y volver al PASO 1.
 
 ======================================================================
-PASO 3. PREPARAR TODO (un solo comando: valida, corrige, carga y programa)
+PASO 3. EJECUTAR (solo si los 3 archivos dieron OK): valida, corrige y deja programado
 ======================================================================
 export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold
 
-Hace, en orden:
-  1. Huellas del script de verificacion y del zip. Si no son las entregadas, se detiene sin escribir.
-  2. Archivos de cnf-mallas del zip (JSON valido, tabla niif-prd-cnf-mallas, solo recursos de prd, iguales a lo probado).
-  3. Despliegue completo con verificar-despliegue-emisiones-cedidas.sh: jobs, scripts, --extra-py-files, --conf, huellas del
-     codigo, Step Functions, permisos de los roles, configuradora, rutas, contratos, tipos del Silver contra el Gold y los
-     errores ya vistos en DEV y QA. Si algo es de despliegue (IaC, jobs, codigo o permisos), se detiene sin escribir.
-  3.1 Control de periodo de cada Gold: si ya tiene el periodo 202606 que se va a ejecutar, el SCD se detendria con
-     SCD_APAGADO_MASIVO si la fuente cambio las llaves (paso en QA el 21-dic). Ese Gold, y el que tenga tipos
-     incompatibles, se carga en blanco.
-  4. Carga cnf-mallas en niif-prd-cnf-mallas, con respaldo.
-  5. Correcciones conocidas: lotes de Cedidas en la ruta anterior, Pymes (55139) fuera de la programacion y el Gold
-     marcado en 3 y 3.1 (copia el Gold y su control a s3://alfa-datalake-prd-gold/respaldo_scd/scd_<caso>/<fecha>/,
-     compara y solo despues vacia).
-  6. Programa Emisiones y Cedidas con periodo 202606 y las fechas de arriba (fechas futuras, Cedidas al menos 4 h despues,
-     sin otro horario activo de la misma malla) y espera a que niif-prd-manager-configuration cree los horarios.
-  7. Vuelve a ejecutar la verificacion completa.
 
 Resultado al final, en "======== Resultado":
-  LISTO PARA EJECUTAR                      -> seguir al PASO 5.
+  LISTO PARA EJECUTAR                      -> todo bien. Seguir al PASO 4.
   EL DESPLIEGUE NO ES CORRECTO             -> lo corrige DevOps (IaC, jobs, codigo o permisos). No se escribio nada.
                                               Corregir y repetir el PASO 3.
-  ARCHIVOS DISTINTOS A LOS ENTREGADOS      -> PARAR: no es el paquete probado. Volver al PASO 1.3.
+  ARCHIVOS DISTINTOS A LOS ENTREGADOS      -> PARAR y volver al PASO 1.
   LOS ARCHIVOS DE cnf-mallas DEL ZIP NO ESTAN BIEN -> PARAR y enviar el zip de salidas a Desarrollo.
   QUEDAN PUNTOS POR REVISAR                -> PARAR y enviar el zip de salidas a Desarrollo.
-Los respaldos quedan en ~/respaldo-cnf-mallas-prd-<fecha>/, ~/respaldo-programacion-prd-<malla>-<fecha>.json y,
-si se vacio algun Gold, en s3://alfa-datalake-prd-gold/respaldo_scd/.
 
 ======================================================================
-PASO 4. VOLVER ATRAS (solo si hay que deshacer el PASO 3)
-======================================================================
-4.1 cnf-mallas (reemplazar <carpeta> por la de ~/respaldo-cnf-mallas-prd-<fecha>):
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~/cnf-mallas-prd && python3 cargar-cnf-mallas.py revertir <carpeta>
-
-4.2 Un Gold vaciado en el PASO 3 (el Gold debe estar vacio; simular y luego aplicar):
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar gold-revertir <caso>
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar gold-revertir <caso> aplicar
-
-======================================================================
-PASO 5. VALIDAR Y SACAR EL LOG DE TODO EL DESPLIEGUE (solo lectura)
+PASO 4. VALIDAR Y SACAR EL LOG (no escribe nada)
 ======================================================================
 export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash preparar-despliegue-emisiones-cedidas.sh prd validar
 
-Revisa huellas, cnf-mallas, el despliegue completo, la programacion (fecha, periodo, PROGRAMADO) y los horarios
-(activos, en America/Bogota, periodo 202606, llaman a niif-prd-configuration-general), y el estado de las ejecuciones.
 Esperado al final: "VALIDACION SIN PUNTOS POR REVISAR".
-Junta todas las salidas en ~/despliegue-prd-validar-<fecha>.zip. Se puede ejecutar cuantas veces se quiera.
 
 ======================================================================
-PASO 6. EMISIONES (arranca sola el 2026-12-23 a las 22:00, hora de Bogota)
+PASO 5. ENVIAR A DESARROLLO LA SALIDA DEL DESPLIEGUE
 ======================================================================
-6.1 Seguimiento, cuantas veces se quiera (solo lectura):
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && zip -q salidas-prd-emisiones-cedidas.zip despliegue-prd-*.zip && unzip -l salidas-prd-emisiones-cedidas.zip
 
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd estado
+Junta las salidas de los PASOS 3 y 4 (despliegue-prd-preparar-<fecha>.zip y despliegue-prd-validar-<fecha>.zip),
+donde queda la evidencia de que todo se valido, se corrigio y quedo programado.
+Descargar ~/salidas-prd-emisiones-cedidas.zip (Actions -> Download file) y enviarlo a Desarrollo.
+Los respaldo-* se dejan en CloudShell hasta que Desarrollo confirme el cierre.
 
-Muestra el paso actual, las tablas terminadas de la extraccion y la hora en que se corta el job.
-Mientras la extraccion corre es normal un FALTA de "los 3 contratos de Emisiones".
-
-6.2 Al terminar Emisiones (solo lectura):
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd flujo
-
-Esperado: Silver y Gold de pcr_vida, generales y satelites con datos del periodo 202606.
-
-======================================================================
-PASO 7. PRIMAS CEDIDAS (arranca sola el 2026-12-24 a las 19:00, hora de Bogota)
-======================================================================
-7.1 Antes de las 18:00 del 2026-12-24, confirmar que Emisiones termino en SUCCEEDED (PASO 6.1).
-    Solo si Emisiones no termino en SUCCEEDED: quitar el horario de Cedidas para que no arranque con datos viejos
-    y avisar a Desarrollo:
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && aws scheduler delete-schedule --group-name niif-prd-programacion-configuradores --name niif-prd-primas-cedidas-202606-20261224-1900
-
-7.2 Seguimiento (solo lectura). La extraccion de Cedidas tarda cerca de 21 h 30 min:
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd estado
-
-7.3 Al terminar (solo lectura):
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd todo
-
-Esperado: Silver y Gold de primas_cedidas con datos del periodo y 0 puntos por revisar.
-Despues de ejecutar Cedidas, en la seccion 4 cada fila (EXTRACCION, PREPARACION_REUTILIZABLES, SILVER, VALIDACION,
-REMEDIACION y SCD) debe decir "el JSON publicado en S3 es igual a cnf-mallas (valor por valor)".
-Si sale el AVISO "el JSON publicado en S3 no es igual a cnf-mallas": enviar la salida a Desarrollo.
-
-======================================================================
-PASO 8. SOLO SI PRIMAS CEDIDAS FALLA DESPUES DE LA EXTRACCION
-(completar sin repetir las 21 h de extraccion)
-======================================================================
-8.1 Ver la ejecucion fallida y sus argumentos (no escribe):
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas datos
-
-Enviar la salida a Desarrollo; Desarrollo indica desde que paso seguir.
-
-8.2 Si hay rutas anteriores o un contrato de otro lote, corregirlos primero (simular y luego aplicar):
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar parametros-cedidas
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar parametros-cedidas aplicar
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar contrato-cedidas
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar contrato-cedidas aplicar
-
-8.3 Lanzar desde el paso indicado, en este orden, UNO POR UNO.
-Cada linea lanza un job o crawler; esperar que termine (8.4) antes de la siguiente.
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas crawler-bronze aplicar
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas validacion aplicar
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas remediacion aplicar
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas silver aplicar
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas crawler-silver aplicar
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas gold aplicar
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas crawler-gold aplicar
-
-Cada paso revisa antes de lanzar que el lote coincida, que no queden rutas anteriores y que el job
-no tenga una ejecucion activa; si algo no cuadra, se detiene sin lanzar.
-
-8.4 Ver si el paso lanzado termino:
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd estado
-
-8.5 Al terminar crawler-gold, repetir el PASO 7.3.
-
-======================================================================
-PASO 9. ENTREGAR LAS SALIDAS A DESARROLLO
-======================================================================
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && ls -1d despliegue-prd-*.zip verificar-despliegue-prd-*.txt respaldo-* 2>/dev/null; zip -q salidas-prd-emisiones-cedidas.zip despliegue-prd-*.zip verificar-despliegue-prd-*.txt
-
-Descargar salidas-prd-emisiones-cedidas.zip y enviarlo a Desarrollo.
-Las carpetas y archivos respaldo-* se dejan en CloudShell hasta que Desarrollo confirme el cierre.
-
-======================================================================
-COMANDOS QUE NO SE USAN EN PRD
-======================================================================
-querytimeout, vigentes y completar de verificar-despliegue-emisiones-cedidas.sh: el script los bloquea en prd.
-
-======================================================================
-RESUMEN DE COMANDOS
-======================================================================
-preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold  paso 3  valida, corrige, carga y programa  escribe con respaldo
-preparar-despliegue-emisiones-cedidas.sh prd validar                  paso 5    valida todo y junta el log               no escribe
-verificar-despliegue-emisiones-cedidas.sh prd estado                  6, 7, 8   avance de las ejecuciones                no escribe
-verificar-despliegue-emisiones-cedidas.sh prd flujo                   paso 6.2  datos en Bronce, Silver y Gold           no escribe
-verificar-despliegue-emisiones-cedidas.sh prd todo                    paso 7.3  verificar + flujo                        no escribe
-verificar-despliegue-emisiones-cedidas.sh prd reparar <accion>        paso 8    simula una reparacion                    no escribe
-verificar-despliegue-emisiones-cedidas.sh prd reparar <accion> aplicar  paso 8  repara con respaldo                      escribe
-verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas <paso> aplicar  8.3  lanza un paso de Cedidas             lanza un job
+FIN DEL DESPLIEGUE. Las ejecuciones de Emisiones y Cedidas arrancan solas en las fechas de arriba.
