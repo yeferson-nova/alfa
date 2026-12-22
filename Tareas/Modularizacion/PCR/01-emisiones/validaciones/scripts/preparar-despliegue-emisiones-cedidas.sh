@@ -8,7 +8,7 @@
 #   bash preparar-despliegue-emisiones-cedidas.sh <dev|qa|prd> validar [opciones]
 #       solo lectura: huellas, cnf-mallas, despliegue, programacion, horarios y estado; junta todas las salidas en un zip.
 # Opciones: --periodo AAAAMM --emisiones AAAA-MM-DDTHH:MM --cedidas AAAA-MM-DDTHH:MM (hora de Bogota) --vaciar-gold --sin-programar
-# En prd, sin opciones: periodo 202606, Emisiones 2026-12-23T20:00 y Cedidas 2026-12-24T19:00.
+# En prd, sin opciones: periodo 202606, Emisiones 2026-12-23T22:00 y Cedidas 2026-12-24T19:00.
 set -uo pipefail
 export AWS_PAGER=""
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
@@ -27,7 +27,7 @@ shift 2 2>/dev/null || { echo "$USO"; exit 1; }
 ESCRIBE="simular"
 if [ "$MODO" = "preparar" ] && [ "${1:-}" = "simular" -o "${1:-}" = "aplicar" ]; then ESCRIBE="$1"; shift; fi
 PERIODO="" FECHA_EMISIONES="" FECHA_CEDIDAS="" VACIAR_GOLD="no" PROGRAMAR="si"
-if [ "$AMBIENTE" = "prd" ]; then PERIODO="202606" FECHA_EMISIONES="2026-12-23T20:00" FECHA_CEDIDAS="2026-12-24T19:00"; fi
+if [ "$AMBIENTE" = "prd" ]; then PERIODO="202606" FECHA_EMISIONES="2026-12-23T22:00" FECHA_CEDIDAS="2026-12-24T19:00"; fi
 while [ $# -gt 0 ]; do
   case "$1" in
     --periodo) PERIODO="${2:-}"; shift 2 ;;

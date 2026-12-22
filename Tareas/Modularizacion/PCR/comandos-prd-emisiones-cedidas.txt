@@ -2,14 +2,14 @@ PASO A PRD - EMISIONES Y PRIMAS CEDIDAS
 Pasos y comandos completos, en orden. Ninguno es opcional salvo los marcados "solo si".
 Fecha del paquete: 2026-12-22. Ambiente: prd. Region: us-east-1.
 Ejecuciones que quedan programadas (hora de Bogota), periodo 202606:
-  Emisiones        2026-12-23 20:00
+  Emisiones        2026-12-23 22:00
   Primas Cedidas   2026-12-24 19:00
 
 ======================================================================
 ARCHIVOS QUE SE ENTREGAN
 ======================================================================
 1. preparar-despliegue-emisiones-cedidas.sh
-   sha256: 9cc511964fbac6f65c3907dbe4596c0c76fa9d09ebbcd02ca08e9149d834d7fd
+   sha256: f730cb8c372f7e385a156ee0c9ac510b2a1acc595f9e6ea2f2c56087ab6820c9
 2. verificar-despliegue-emisiones-cedidas.sh
    sha256: 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561
 3. cnf-mallas-prd.zip
@@ -18,7 +18,7 @@ ARCHIVOS QUE SE ENTREGAN
 Reglas:
 - Todos los comandos se ejecutan en CloudShell de la cuenta de PRD, en us-east-1, en la carpeta ~.
 - Cada comando es UNA sola linea: copiarla completa.
-- "preparar" sin "aplicar" no escribe nada. Solo "aplicar" escribe, y antes guarda un respaldo en ~.
+- "validar" y los comandos de seguimiento no escriben. "preparar aplicar" escribe, y antes guarda un respaldo.
 - Si algo sale distinto a lo esperado y no esta en este documento: PARAR y enviar el zip de salidas a Desarrollo.
   No se edita ningun script ni archivo en PRD.
 - Cada ejecucion deja su salida y un zip con todas las salidas: ~/despliegue-prd-<modo>-<fecha>.zip.
@@ -36,7 +36,7 @@ rm -f ~/preparar-despliegue-emisiones-cedidas.sh ~/verificar-despliegue-emisione
 ======================================================================
 PASO 2. COMPROBAR QUE LOS ARCHIVOS SON LOS CORRECTOS
 ======================================================================
-cd ~ && printf '%s  %s\n' 9cc511964fbac6f65c3907dbe4596c0c76fa9d09ebbcd02ca08e9149d834d7fd preparar-despliegue-emisiones-cedidas.sh 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c - && echo "HUELLAS OK: se puede seguir" || echo "HUELLAS DISTINTAS: PARAR y avisar a Desarrollo"
+cd ~ && printf '%s  %s\n' f730cb8c372f7e385a156ee0c9ac510b2a1acc595f9e6ea2f2c56087ab6820c9 preparar-despliegue-emisiones-cedidas.sh 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c - && echo "HUELLAS OK: se puede seguir" || echo "HUELLAS DISTINTAS: PARAR y avisar a Desarrollo"
 
 Esperado, exactamente:
 preparar-despliegue-emisiones-cedidas.sh: OK
@@ -47,57 +47,45 @@ HUELLAS OK: se puede seguir
 Si alguna linea dice FAILED, o sale "No such file", o "HUELLAS DISTINTAS": PARAR.
 
 ======================================================================
-PASO 3. PREPARAR, SIMULANDO (no escribe nada)
+PASO 3. PREPARAR TODO (un solo comando: valida, corrige, carga y programa)
 ======================================================================
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash preparar-despliegue-emisiones-cedidas.sh prd preparar
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold
 
 Hace, en orden:
-  1. Huellas del script de verificacion y del zip.
+  1. Huellas del script de verificacion y del zip. Si no son las entregadas, se detiene sin escribir.
   2. Archivos de cnf-mallas del zip (JSON valido, tabla niif-prd-cnf-mallas, solo recursos de prd, iguales a lo probado).
   3. Despliegue completo con verificar-despliegue-emisiones-cedidas.sh: jobs, scripts, --extra-py-files, --conf, huellas del
      codigo, Step Functions, permisos de los roles, configuradora, rutas, contratos, tipos del Silver contra el Gold y los
-     errores ya vistos en DEV, QA y PRD. Clasifica cada FALTA: lo que corrige el script y lo que es de despliegue.
-     Revisa el periodo guardado en el control de cada Gold: si ya tiene el periodo 202606 que se va a ejecutar, el SCD
-     compararia contra lo ya cargado y se detendria con SCD_APAGADO_MASIVO si la fuente cambio las llaves (paso en QA el
-     21-dic). Ese Gold se marca para cargarlo en blanco.
-  4. Lo que cargaria en cnf-mallas.
-  5. Correcciones conocidas: lotes de Cedidas en la ruta anterior y Pymes (55139) en la programacion.
-  6. La programacion de Emisiones y Cedidas: fechas futuras, Cedidas al menos 4 h despues de Emisiones,
-     sin otro horario activo de la misma malla.
+     errores ya vistos en DEV y QA. Si algo es de despliegue (IaC, jobs, codigo o permisos), se detiene sin escribir.
+  3.1 Control de periodo de cada Gold: si ya tiene el periodo 202606 que se va a ejecutar, el SCD se detendria con
+     SCD_APAGADO_MASIVO si la fuente cambio las llaves (paso en QA el 21-dic). Ese Gold, y el que tenga tipos
+     incompatibles, se carga en blanco.
+  4. Carga cnf-mallas en niif-prd-cnf-mallas, con respaldo.
+  5. Correcciones conocidas: lotes de Cedidas en la ruta anterior, Pymes (55139) fuera de la programacion y el Gold
+     marcado en 3 y 3.1 (copia el Gold y su control a s3://alfa-datalake-prd-gold/respaldo_scd/scd_<caso>/<fecha>/,
+     compara y solo despues vacia).
+  6. Programa Emisiones y Cedidas con periodo 202606 y las fechas de arriba (fechas futuras, Cedidas al menos 4 h despues,
+     sin otro horario activo de la misma malla) y espera a que niif-prd-manager-configuration cree los horarios.
+  7. Vuelve a ejecutar la verificacion completa.
 
 Resultado al final, en "======== Resultado":
-  SIMULACION LISTA                         -> seguir al PASO 4.
+  LISTO PARA EJECUTAR                      -> seguir al PASO 5.
   EL DESPLIEGUE NO ES CORRECTO             -> lo corrige DevOps (IaC, jobs, codigo o permisos). No se escribio nada.
                                               Corregir y repetir el PASO 3.
-  HAY GOLD QUE SE DEBE CARGAR EN BLANCO   -> PARAR. Tipos incompatibles o periodo 202606 ya cargado. Vaciar ese Gold
-                                              requiere aprobacion escrita de negocio (ver PASO 4.1).
   ARCHIVOS DISTINTOS A LOS ENTREGADOS      -> PARAR: no es el paquete probado. Volver al PASO 1.3.
   LOS ARCHIVOS DE cnf-mallas DEL ZIP NO ESTAN BIEN -> PARAR y enviar el zip de salidas a Desarrollo.
-  SIMULACION CON PUNTOS POR REVISAR        -> PARAR y enviar el zip de salidas a Desarrollo.
-Enviar a Desarrollo el zip ~/despliegue-prd-preparar-<fecha>.zip antes de aplicar.
+  QUEDAN PUNTOS POR REVISAR                -> PARAR y enviar el zip de salidas a Desarrollo.
+Los respaldos quedan en ~/respaldo-cnf-mallas-prd-<fecha>/, ~/respaldo-programacion-prd-<malla>-<fecha>.json y,
+si se vacio algun Gold, en s3://alfa-datalake-prd-gold/respaldo_scd/.
 
 ======================================================================
-PASO 4. PREPARAR, APLICANDO (escribe con respaldo y programa las mallas)
+PASO 4. VOLVER ATRAS (solo si hay que deshacer el PASO 3)
 ======================================================================
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar
-
-Repite las revisiones del PASO 3, carga cnf-mallas, aplica las correcciones conocidas, deja PROGRAMACION#EMISIONES y
-PROGRAMACION#PRIMAS_CEDIDAS con periodo 202606 y las fechas de arriba, espera a que niif-prd-manager-configuration las
-marque PROGRAMADO y cree los horarios, y vuelve a ejecutar la verificacion completa.
-Esperado al final: "LISTO PARA EJECUTAR: Emisiones y Cedidas quedan programadas como se pidio."
-Los respaldos quedan en ~/respaldo-cnf-mallas-prd-<fecha>/ y ~/respaldo-programacion-prd-<malla>-<fecha>.json.
-Si sale "QUEDAN PUNTOS POR REVISAR": PARAR y enviar el zip de salidas a Desarrollo.
-
-4.1 Solo si el PASO 3 dijo "HAY GOLD QUE SE DEBE CARGAR EN BLANCO" y negocio lo aprobo por escrito
-    (copia el Gold y su control a s3://alfa-datalake-prd-gold/respaldo_scd/scd_<caso>/<fecha>/, compara y solo despues vacia):
-
-export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold
-
-4.2 Solo si hay que volver atras cnf-mallas (reemplazar <carpeta> por la de ~/respaldo-cnf-mallas-prd-<fecha>):
+4.1 cnf-mallas (reemplazar <carpeta> por la de ~/respaldo-cnf-mallas-prd-<fecha>):
 
 export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~/cnf-mallas-prd && python3 cargar-cnf-mallas.py revertir <carpeta>
 
-4.3 Solo si hay que volver atras un Gold vaciado en 4.1 (el Gold debe estar vacio; simular y luego aplicar):
+4.2 Un Gold vaciado en el PASO 3 (el Gold debe estar vacio; simular y luego aplicar):
 
 export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar gold-revertir <caso>
 export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash verificar-despliegue-emisiones-cedidas.sh prd reparar gold-revertir <caso> aplicar
@@ -113,7 +101,7 @@ Esperado al final: "VALIDACION SIN PUNTOS POR REVISAR".
 Junta todas las salidas en ~/despliegue-prd-validar-<fecha>.zip. Se puede ejecutar cuantas veces se quiera.
 
 ======================================================================
-PASO 6. EMISIONES (arranca sola el 2026-12-23 a las 20:00, hora de Bogota)
+PASO 6. EMISIONES (arranca sola el 2026-12-23 a las 22:00, hora de Bogota)
 ======================================================================
 6.1 Seguimiento, cuantas veces se quiera (solo lectura):
 
@@ -203,9 +191,7 @@ querytimeout, vigentes y completar de verificar-despliegue-emisiones-cedidas.sh:
 ======================================================================
 RESUMEN DE COMANDOS
 ======================================================================
-preparar-despliegue-emisiones-cedidas.sh prd preparar                 paso 3    revisa todo y muestra el plan            no escribe
-preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar         paso 4    corrige lo conocido y programa           escribe con respaldo
-preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold  4.1  ademas carga en blanco el Gold marcado (aprobado)  escribe y borra con respaldo
+preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold  paso 3  valida, corrige, carga y programa  escribe con respaldo
 preparar-despliegue-emisiones-cedidas.sh prd validar                  paso 5    valida todo y junta el log               no escribe
 verificar-despliegue-emisiones-cedidas.sh prd estado                  6, 7, 8   avance de las ejecuciones                no escribe
 verificar-despliegue-emisiones-cedidas.sh prd flujo                   paso 6.2  datos en Bronce, Silver y Gold           no escribe
