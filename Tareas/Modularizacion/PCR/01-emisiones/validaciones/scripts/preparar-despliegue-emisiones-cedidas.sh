@@ -2,7 +2,7 @@
 # Prepara y valida el ambiente para ejecutar Emisiones y Primas Cedidas, usando verificar-despliegue-emisiones-cedidas.sh.
 #   bash preparar-despliegue-emisiones-cedidas.sh <dev|qa|prd> preparar [simular|aplicar] [opciones]
 #       valida huellas, cnf-mallas del zip y el despliegue; si el despliegue (IaC, jobs, codigo, permisos) no esta bien, se detiene
-#       sin escribir; si esta bien, corrige lo conocido (cnf-mallas, lotes de Cedidas en la ruta anterior, Pymes, Gold con tipos
+#       sin escribir; si esta bien, corrige lo conocido (cnf-mallas, lotes de Cedidas en la ruta anterior y en el Bronce propio, Pymes, Gold con tipos
 #       incompatibles o con el mismo periodo ya cargado, solo con --vaciar-gold) y deja programadas Emisiones y Cedidas.
 #       Por defecto simula; aplicar escribe con respaldo.
 #   bash preparar-despliegue-emisiones-cedidas.sh <dev|qa|prd> validar [opciones]
@@ -13,7 +13,7 @@ set -uo pipefail
 export AWS_PAGER=""
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
 
-HUELLA_VERIFICAR="856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561"
+HUELLA_VERIFICAR="a8ac2cc52485c97adb13ad16069b5fea4f1707d37b910c608f3707c19301a862"
 declare -A HUELLA_ZIP=(
   [prd]="67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e"
   [qa]="2b63d2708633398a571f311a5e6c1ab1a3cb405b5dcb92835359482a78c0d2a1"
@@ -389,6 +389,8 @@ fi
 fase "5. Correcciones conocidas ($ESCRIBE)"
 echo "  Lotes de Cedidas en la ruta anterior (la remediacion de Emisiones falla con Conflicting directory structures):"
 reparar lote-cedidas
+echo "  Lotes de ejecuciones anteriores en el Bronce propio de Cedidas (con mas de un lote la remediacion de Cedidas falla con Conflicting directory structures):"
+reparar lotes-propios-cedidas
 echo "  Pymes (55139) fuera de la programacion de Emisiones:"
 reparar pymes
 for c in "${GOLDS[@]}"; do

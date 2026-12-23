@@ -17,6 +17,8 @@
 #   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar <accion> [simular|aplicar] -> repara lo que verificar marca.
 #       Por defecto simula; con aplicar guarda respaldo en ~ y luego escribe. Acciones:
 #       lote-cedidas        mueve los lotes de Cedidas de niif/ACSELE/acsele_alfa a la ruta de cnf-mallas (copia, compara y borra)
+#       lotes-propios-cedidas respalda en <bucket bronce>/respaldo_lotes_cedidas/ los lotes de ejecuciones anteriores del Bronce propio
+#                           de Cedidas, compara y los borra (la remediacion falla con mas de un lote; preparar lo hace antes de programar)
 #       parametros-cedidas  cambia en primas-cedidas/parametros_extraccion.json las rutas de Bronce a la ruta de cnf-mallas
 #       contrato-emisiones  restaura los parametros_extraccion.json de Emisiones atrasados a la version del ultimo lote con Silver SUCCESS
 #       pymes               quita 55139 de PROGRAMACION#EMISIONES (filtros.generales.productos)
@@ -67,7 +69,7 @@ case "$MODO" in
     ACCION_MODO="${4:-simular}"
     TOPE=60
     case "$ACCION" in
-      lote-cedidas|parametros-cedidas|contrato-emisiones|contrato-cedidas|pymes) ;;
+      lote-cedidas|lotes-propios-cedidas|parametros-cedidas|contrato-emisiones|contrato-cedidas|pymes) ;;
       gold|gold-revertir)
         CASO="${4:-}"
         ACCION_MODO="${5:-simular}"
@@ -82,7 +84,7 @@ case "$MODO" in
           datos|crawler-bronze|validacion|remediacion|silver|crawler-silver|gold|crawler-gold) ACCION="cedidas:$PASO" ;;
           *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar cedidas <datos | crawler-bronze | validacion | remediacion | silver | crawler-silver | gold | crawler-gold> [simular|aplicar]"; exit 1 ;;
         esac ;;
-      *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar <lote-cedidas | parametros-cedidas | contrato-emisiones | contrato-cedidas | pymes | gold <caso> | gold-revertir <caso>> [simular|aplicar]"; exit 1 ;;
+      *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar <lote-cedidas | lotes-propios-cedidas | parametros-cedidas | contrato-emisiones | contrato-cedidas | pymes | gold <caso> | gold-revertir <caso>> [simular|aplicar]"; exit 1 ;;
     esac
     case "$ACCION_MODO" in
       simular|aplicar) ;;
@@ -244,7 +246,7 @@ RANGO_FLOTANTE = {"float": 1, "double": 2}
 EXACTO_EN_DOUBLE = {"tinyint", "smallint", "int", "float"}
 FECHA_ESQUEMAS = "2026-12-21"
 ESQUEMAS_SILVER = {"generales":{"agente":"string","ano_construcion_edificio":"string","asegurado":"string","caso_uso":"string","ciudad_inmueble":"string","ciudad_tom":"string","cod_ciudad_inmueble":"string","cod_departamento_inmueble":"string","cod_divipol_municipio":"string","cod_tipo_estructura_bien":"string","cod_unidad_negocio":"string","cod_zona_sismica":"string","codigo_compania":"string","codigo_producto":"string","codigo_ramo":"string","codigo_sucursal":"string","comision_intermediario_inc":"decimal(37,8)","comision_intermediario_terr":"decimal(37,8)","comision_neta_alfa":"decimal(37,8)","comision_neta_vida":"decimal(37,8)","comision_tarjetacr":"decimal(37,8)","comision_tarjetacr_vida":"decimal(37,8)","comision_total_interincter":"decimal(37,8)","compania":"string","contrib_bomberos_hogar":"decimal(37,8)","contrib_bomberos_incendio":"decimal(37,8)","contrib_bomberos_terremoto":"decimal(37,8)","costo_recaudacion":"decimal(37,8)","costo_recaudacion_inc":"decimal(37,8)","costo_recaudacion_respcivil":"decimal(37,8)","costo_recaudacion_terr":"decimal(37,8)","costo_recaudacion_vida":"decimal(37,8)","departamento_inmueble":"string","departamento_tom":"string","descripcion_evento":"string","detalle_mascota":"string","direccion_inmueble":"string","direcion_tom":"string","edad_mascota":"string","email_tomador":"string","estado_acuerdo":"string","estado_poliza":"string","fecha_final_pol":"timestamp","fecha_final_proyecto":"string","fecha_final_ur":"timestamp","fecha_incial_pol":"timestamp","fecha_inicial_proyecto":"string","fecha_inicial_ur":"timestamp","fecha_proceso":"timestamp","fechaemision":"timestamp","fechafin_acuerdo":"string","fechaini_acuerdo":"string","frecuencia_pago":"string","genero_mascota":"string","id_ejecucion":"string","idacuerdo":"decimal(19,0)","identif_asegurado":"string","identifica_pagador_maestro":"string","identificacion_empleador":"string","identificacion_pagador":"string","identificacion_tomador":"string","idpoliza":"decimal(19,0)","idproducto":"decimal(19,0)","informacion_pagador_maestro":"string","iva_comision_intermediario":"decimal(38,10)","iva_costo_recaudacion":"decimal(37,8)","iva_costo_recaudacion_vida":"decimal(37,8)","iva_costo_recaudo_inc":"decimal(37,8)","iva_costo_recaudo_provinc":"decimal(37,8)","iva_costo_recaudo_provterr":"decimal(37,8)","iva_costo_recaudo_rescivil":"decimal(37,8)","iva_costo_recaudo_terr":"decimal(37,8)","iva_prima_anulada_mascotas":"decimal(37,8)","iva_prima_asistencia":"decimal(37,8)","iva_prima_bancaseg":"decimal(37,8)","iva_prima_incendio":"decimal(37,8)","iva_prima_provincendio":"decimal(37,8)","iva_prima_provrespcivil":"decimal(37,8)","iva_prima_provterremoto":"decimal(37,8)","iva_prima_repcivil":"decimal(37,8)","iva_prima_responsabilidad":"decimal(37,8)","iva_prima_sustraccion":"decimal(37,8)","iva_prima_terremoto":"decimal(37,8)","iva_prima_total":"decimal(37,8)","linea_credito":"string","lote_cargue_id":"bigint","moneda_acuerdo":"string","nombre_acuerdo":"string","nombre_edificio":"string","nombre_empleador":"string","nombre_mascota":"string","nro_operacion":"decimal(19,0)","nro_operacion_factura":"string","nro_operacion_pol":"decimal(19,0)","nro_poliza":"string","numero_credito":"string","numero_pisos":"string","numero_poliza_matriz":"string","origen_dato":"string","pagador":"string","periodo_fechaemision":"string","periodo_gracia":"string","periodo_negocio":"string","porc_comis_reaseguro":"string","porc_comis_reaseguro_vda":"string","porc_comis_recaudo":"string","prima":"decimal(37,8)","prima_asistencia":"decimal(37,8)","prima_incendio":"decimal(37,8)","prima_respcivil":"decimal(37,8)","prima_responsabilidad":"decimal(37,8)","prima_sustraccion":"decimal(37,8)","prima_terremoto":"decimal(37,8)","prima_vida":"decimal(37,8)","producto":"string","ramo":"string","raza_mascota":"string","sucursal":"string","suma_asegurada_periodo":"decimal(37,8)","telefono_tomador":"string","tipo_estructura_bien":"string","tipo_identif_asegurado":"string","tipo_inmueble":"string","tipo_mascota":"string","tipo_poliza":"string","tipo_produccion":"string","tomador":"string","unidad_negocio":"string","unidad_riesgo":"string","valor_anticipo":"string","valor_comision_reaseguro":"string","valor_comision_reaseguro_vda":"string","valor_neto_reaseguro":"decimal(37,8)","valor_neto_reaseguro_vida":"decimal(37,8)","vigencia_tecnica":"string"},"pcr_vida":{"acuerdo":"string","agente":"string","agreement_dcoid":"decimal(19,0)","asegurado":"string","caso_uso":"string","ciudad_asegurado":"string","cod_ciudad":"string","cod_departamento":"string","codigo_ciudad":"string","codigo_compania":"string","codigo_departamento":"string","codigo_divipola_municipio":"string","codigo_producto":"decimal(38,0)","codigo_ramo":"string","codigo_sucursal":"string","codigo_unidad_negocio":"string","comision":"decimal(38,10)","compania":"string","costo_recaudo":"decimal(38,10)","departamento_asegurado":"string","desc_ciudad":"string","desc_departamento":"string","descripcion_evento":"string","direccion_aseguado":"string","direccion_asegurado":"string","edad_aseguado":"string","edad_asegurado":"string","estado_poliza":"decimal(10,0)","evento_policydco":"string","factor_vida":"string","fecha_desembolso":"string","fecha_emision":"timestamp","fecha_final_pol":"timestamp","fecha_final_ur":"timestamp","fecha_incial_pol":"timestamp","fecha_inicial_pol":"timestamp","fecha_inicial_ur":"timestamp","fecha_nacer_asegurado":"string","fecha_nacimiento_asegurado":"string","fecha_proceso":"timestamp","fechafin_acuerdo":"timestamp","fechaini_acuerdo":"timestamp","frecuencia_pago":"string","id_ejecucion":"string","id_evento_dco":"decimal(19,0)","id_prepoliza":"decimal(19,0)","id_tipo_evento":"decimal(19,0)","idacuerdo":"decimal(19,0)","identificacion_asegurado":"string","identificacion_tomador":"string","idpoliza":"decimal(19,0)","idproducto":"decimal(19,0)","iva_costo_recaudo":"decimal(38,10)","linea_credito":"string","linea_credito_nego":"string","lote_cargue_id":"bigint","moneda_acuerdo":"string","nombre_acuerdo":"string","nro_operacion":"decimal(19,0)","nro_poliza":"string","numero_credito":"string","pagador_maestro":"string","periodo_negocio":"string","periodo_operacion":"string","pidentaseg":"string","pnomaseg":"string","prepolicy_pk":"decimal(38,0)","prepolicy_static":"decimal(38,0)","prima":"decimal(38,10)","producto":"string","producto_del_acuerdo":"string","ptipidentaseg":"string","ramo":"string","risk_dcoid":"decimal(19,0)","rsa_policyid":"decimal(19,0)","sucursal":"string","tipo_identificacion_asegurado":"string","tipo_poliza":"string","tipo_produccion":"string","tomador":"string","unidad_negocio":"string","unidad_riesgo":"decimal(19,0)","valor_asegurado":"decimal(38,10)"},"primas_cedidas":{"cod_acuerdo":"decimal(19,0)","cod_clase_reasegurador":"string","cod_compania":"string","cod_componente":"decimal(19,0)","cod_contrato":"decimal(19,0)","cod_frecuencia_pago":"string","cod_linea_credito":"string","cod_moneda":"string","cod_producto":"string","cod_ramo_contable":"string","cod_ramo_tecnico":"string","cod_sucursal":"string","cod_tipo_poliza":"string","cod_tipo_produccion":"string","cod_unidad_negocio":"string","comision_reaseguro":"decimal(38,10)","comision_reaseguro_cp":"decimal(38,10)","comision_reaseguro_ex":"decimal(38,10)","comision_reaseguro_fc":"decimal(38,10)","des_acuerdo":"string","des_clase_reasegurador":"string","des_contrato":"string","des_frecuencia_pago":"string","des_linea_credito":"string","des_moneda":"string","des_tipo_poliza":"string","des_tipo_produccion":"string","des_unidad_negocio":"string","fe_fin_acuerdo":"timestamp","fe_inicio_acuerdo":"timestamp","fe_operacion":"timestamp","fecha_preparacion":"timestamp","id_ejecucion":"string","libre_prima_cedida":"decimal(38,10)","libre_prima_cedida_cp":"decimal(38,10)","libre_prima_cedida_ex":"decimal(38,10)","libre_prima_cedida_fc":"decimal(38,10)","lote_cargue_id":"string","nom_compania":"string","nom_producto":"string","nom_ramo_contable":"string","nom_ramo_tecnico":"string","nom_sucursal":"string","nom_tercero":"string","num_documento_tercero":"string","operacion":"decimal(19,0)","periodo_negocio":"string","poliza_matriz":"string","porcentaje_participacion":"decimal(5,4)","pr_operacion":"int","prima_cedida":"decimal(38,10)","prima_cedida_cp":"decimal(38,10)","prima_cedida_ex":"decimal(38,10)","prima_cedida_fc":"decimal(38,10)","retencion_fuente":"decimal(38,10)","retencion_fuente_cp":"decimal(38,10)","retencion_fuente_ex":"decimal(38,10)","retencion_fuente_fc":"decimal(38,10)","tipo_contrato":"string","tipo_documento_tercero":"string","universo":"string","valor_asegurado_cp":"decimal(24,2)","valor_asegurado_ex":"decimal(24,2)","valor_asegurado_fc":"decimal(24,2)","valor_asegurado_re":"decimal(24,2)","valor_deposito_interes":"decimal(38,10)","valor_deposito_interes_cp":"decimal(38,10)","valor_deposito_interes_ex":"decimal(38,10)","valor_deposito_interes_fc":"decimal(38,10)","valor_deposito_retenido":"decimal(38,10)","valor_deposito_retenido_cp":"decimal(38,10)","valor_deposito_retenido_ex":"decimal(38,10)","valor_deposito_retenido_fc":"decimal(38,10)"},"satelites":{"agente":"string","asegurado":"string","calidad_fuentes":"string","campana":"string","canal_venta":"string","caso_uso":"string","ciudad_asegurado":"string","ciudad_tom":"string","cod_campana":"string","cod_nombre_campana":"string","codigo_compania":"string","codigo_mes_gas":"string","codigo_producto":"string","codigo_ramo":"string","codigo_ramo_contable":"string","codigo_sucursal":"string","codigo_venta":"string","comision_agente":"decimal(38,8)","comision_neta_alfa":"decimal(38,8)","comision_tarjetacr":"decimal(38,8)","compania":"string","costo_recaudacion":"decimal(38,8)","departamento_tom":"string","desc_movimiento":"string","descrip_producto":"string","descrip_venta":"string","descripcion_evento":"string","dire_asegurado":"string","direcion_tom":"string","divipol_asegurado":"string","divipol_tom":"string","dpto_asegurado":"string","dpto_smartflex":"string","edad_mascota":"string","email_asegurado":"string","email_tomador":"string","estado_acuerdo":"string","estado_civil":"string","estado_final_pol":"string","estado_poliza":"string","fecha_efectiva_cancelanu":"string","fecha_final_pol":"timestamp","fecha_final_ur":"timestamp","fecha_incial_pol":"timestamp","fecha_inicial_ur":"timestamp","fecha_mov_cancelanul":"string","fecha_nacer_aseg":"string","fecha_proceso":"timestamp","fechaemision":"timestamp","fechafin_acuerdo":"string","fechaini_acuerdo":"string","frecuencia_pago":"string","gastos_expedicion":"decimal(38,8)","genero":"string","genero_asegurado":"string","genero_mascota":"string","hijos":"string","idacuerdo":"decimal(19,0)","ident_asegurado":"string","identif_asegurado":"string","identificacion_tomador":"string","idpoliza":"decimal(19,0)","idproducto":"decimal(19,0)","informacion_pagador_maestro":"string","iva_comis_age":"decimal(38,10)","iva_costo_recaudacion":"decimal(38,8)","iva_prima":"decimal(38,8)","job_run_id":"string","linea_credito":"string","llave_integral_prod":"string","localida_smartflex":"string","moneda_acuerdo":"string","monto_asegurado":"decimal(38,8)","motivo_cancelanul":"string","motivocancelacion":"string","nombre_acuerdo":"string","nombre_campana":"string","nombre_mascota":"string","nombre_mascota_dos_exequias":"string","nro_operacion":"decimal(19,0)","nro_operacion_pol":"decimal(19,0)","nro_poliza":"string","numero_contrato":"string","numero_credito":"string","numero_pol_gas":"string","numero_poliza_matriz":"string","origen_dato":"string","periodo_emision":"string","periodo_negocio":"string","plan_gasera":"string","porc_comis_agente":"string","porc_comis_reaseguro":"string","porc_comis_recaudo":"string","porc_part_agente":"string","prima":"decimal(38,8)","prima_anual":"decimal(38,8)","prima_mensual":"decimal(38,8)","primera_vig_dsd_pol":"timestamp","producto":"string","producto_del_acuerdo":"string","promotor":"string","ramo":"string","ramo_contable":"string","raza_mascota":"string","retefte_agente":"decimal(38,10)","reteica_agente":"decimal(38,10)","retiva_agente":"decimal(38,10)","sponsor":"string","sucursal":"string","suma_aseg_exeq_aux_repatria":"decimal(38,8)","suma_aseg_exeq_muerte":"decimal(38,8)","suma_asegurada_periodo":"decimal(38,8)","tel_asegurado":"string","telefono_tomador":"string","tip_ident_asegurado":"string","tipo_asegurado":"string","tipo_mascota":"string","tipo_mascota_dos_exequias":"string","tipo_negocio":"string","tipo_poliza":"string","tipo_produccion":"string","tomador":"string","unidad_negocio":"string","unidad_riesgo":"string","valor_comision_reaseguro":"decimal(38,10)","valor_comision_reaseguro_ap":"decimal(38,8)","valor_comision_reaseguro_exe":"decimal(38,8)","valor_neto_reaseguro_":"decimal(38,8)","vigencia_tecnica":"string","vlr_asegurado_aux_repatriacion":"decimal(38,8)"}}
-JOBS_ESCRIBEN_PARAMETROS = {f"niif-{ENV}-{j}" for j in ("remediacion-estandar", "scd", "silver-vida", "silver-generales", "silver-satelites", "silver-primas-cedidas")}
+JOBS_ESCRIBEN_PARAMETROS = {f"niif-{ENV}-{j}" for j in ("val-tecnica-emisiones", "remediacion-estandar", "scd", "silver-vida", "silver-generales", "silver-satelites", "silver-primas-cedidas")}
 BRONCE_CEDIDAS_ANTERIOR = f"s3://alfa-datalake-{ENV}-bronce/niif/ACSELE/acsele_alfa"
 PARAMETROS_CEDIDAS = f"s3://{ASSETS}/primas-cedidas/parametros_extraccion.json"
 ERRORES_CONOCIDOS = [
@@ -262,12 +264,14 @@ ERRORES_CONOCIDOS = [
     ("DEV 7-dic: el firewall corta Oracle a los 60 min (sonda) y tope de sesiones", ["/EXTRACCION: igual a la configuracion entregada", "max_sesiones_oracle"]),
     ("DEV 20-dic: extraccion de Cedidas cortada por el tiempo maximo", ["tiempo maximo"]),
     ("DEV 20-dic: Bronce compartido Emisiones/Cedidas (Conflicting directory structures)", ["Bronce separado", "Bronce: la extraccion escribe", "sin lotes de Cedidas"]),
+    ("QA 23-dic: dos lotes en el Bronce propio de Cedidas (Conflicting directory structures en la remediacion)", ["Bronce propio de Cedidas"]),
     ("DEV 21-dic: parametros de Cedidas con rutas de la base anterior", ["parametros_extraccion.json de Cedidas"]),
     ("DEV 21-dic: cnf-mallas con la ruta anterior y S3 con la nueva", ["igual a la configuracion entregada", "valor por valor", "no es igual a cnf-mallas"]),
     ("DEV 21-dic: permisos de los roles sobre la base nueva de Cedidas", ["permisos: "]),
     ("IaC: --EJECUCION_ID y el ID de la ejecucion en todas las tareas", ["--EJECUCION_ID", "idEjecucion", "ejecucionId"]),
     ("IaC: argumentos obligatorios de cada tarea (QA: Silver Generales sin --RUTA_CONFIG_SCD)", ["argumentos obligatorios"]),
     ("IaC: los roles pueden leer y escribir las rutas que reciben", ["puede leer y escribir"]),
+    ("QA 23-dic: validacion tecnica de Cedidas sin s3:GetObject sobre parametros_extraccion.json (ruta dentro de su configuracion)", ["rutas de su configuracion"]),
     ("IaC: JSON de configuracion que reciben las tareas", ["es JSON valido"]),
     ("Pymes (55139) no entra en esta entrega", ["Pymes"]),
     ("Crawler de Bronce sin la base de Cedidas", ["crawler-bronze cubre"]),
@@ -343,6 +347,42 @@ def permitido(arn, accion, uri, carpeta=False):
             obtenida = decisiones(arn, [accion], f"arn:aws:s3:::{bucket}/{key}{'prueba.parquet' if carpeta else ''}")
         decisiones_vistas[clave] = obtenida.get(accion)
     return decisiones_vistas[clave] == "allowed"
+
+
+RUTAS_DE_ESCRITURA = ("salida", "destino", "control", "intermedi", "trazabilidad")
+RUTAS_DE_LECTURA_Y_ESCRITURA = ("ruta_gold", "bronze_base", "bronze_comun")
+
+
+def rutas_en(nodo, camino=""):
+    if isinstance(nodo, dict):
+        for clave, valor in nodo.items():
+            yield from rutas_en(valor, f"{camino}.{clave}" if camino else str(clave))
+    elif isinstance(nodo, list):
+        for valor in nodo:
+            yield from rutas_en(valor, camino)
+    elif isinstance(nodo, str) and nodo.startswith("s3://"):
+        yield camino, nodo
+
+
+def pedidos_de_configuracion(job, config):
+    pedidos = set()
+    for camino, uri in rutas_en(config):
+        ruta = con_ambiente(uri).split("{", 1)[0]
+        if len(ruta.split("/")) < 4:
+            continue
+        carpeta = not ruta.endswith(".json")
+        clave = camino.lower()
+        if ruta.endswith("parametros_extraccion.json"):
+            pedidos.add(("s3:GetObject", ruta, False))
+            if job in JOBS_ESCRIBEN_PARAMETROS:
+                pedidos.add(("s3:PutObject", ruta, False))
+        elif any(p in clave for p in RUTAS_DE_LECTURA_Y_ESCRITURA):
+            pedidos.update({("s3:GetObject", ruta, carpeta), ("s3:PutObject", ruta, carpeta)})
+        elif any(p in clave for p in RUTAS_DE_ESCRITURA):
+            pedidos.add(("s3:PutObject", ruta, carpeta))
+        else:
+            pedidos.add(("s3:GetObject", ruta, carpeta))
+    return sorted(pedidos)
 
 
 def revisar_acceso(origen, arn, pedidos):
@@ -676,6 +716,17 @@ def lotes_de_cedidas(raiz):
             if s3.list_objects_v2(Bucket=bucket, Prefix=lote + "data/ventana_id=", MaxKeys=1).get("KeyCount", 0):
                 encontrados.append(lote[len(prefijo):].rstrip("/"))
     return encontrados
+
+
+def lotes_por_tabla(base, tablas):
+    bucket, prefijo = partes(base.rstrip("/") + "/")
+    salida = {}
+    for tabla in tablas:
+        for periodo in carpetas(bucket, f"{prefijo}{tabla}/"):
+            for lote in carpetas(bucket, periodo):
+                if s3.list_objects_v2(Bucket=bucket, Prefix=lote, MaxKeys=1).get("KeyCount", 0):
+                    salida.setdefault(tabla, []).append(lote[len(prefijo) + len(tabla) + 1:].rstrip("/"))
+    return salida
 
 
 def decisiones(rol, acciones, recurso, prefijo=None):
@@ -1095,6 +1146,21 @@ def verificar():
                         revisar_acceso(f"{nombre}/{estado_nombre}: el rol de {job}", arn_de_rol(job), pedidos)
                     except Exception as error:
                         resultado(False, f"{nombre}/{estado_nombre}: el rol de {job} puede leer y escribir lo que recibe ({type(error).__name__})")
+                for clave, valor in argumentos_tarea.items():
+                    if clave.endswith(".$") or not clave.startswith("--RUTA_CONFIG") or not str(valor).endswith(".json"):
+                        continue
+                    if clave == "--RUTA_CONFIG_SCD" and not job.endswith("-scd"):
+                        continue
+                    try:
+                        internos = pedidos_de_configuracion(job, json_s3(valor))
+                    except Exception as error:
+                        resultado(False, f"{nombre}/{estado_nombre}: el rol de {job}, rutas de su configuracion {clave}: no se pudo leer ({type(error).__name__})")
+                        continue
+                    if internos:
+                        try:
+                            revisar_acceso(f"{nombre}/{estado_nombre}: el rol de {job}, rutas de su configuracion {clave}", arn_de_rol(job), internos)
+                        except Exception as error:
+                            resultado(False, f"{nombre}/{estado_nombre}: el rol de {job}, rutas de su configuracion {clave} ({type(error).__name__})")
             elif "lambda:invoke" in recurso:
                 funcion = str(parametros.get("FunctionName", "")).split(":function:")[-1].split(":")[0]
                 try:
@@ -1297,6 +1363,19 @@ def verificar():
     resultado(bool(bronce_extraccion) and bronce_extraccion == bronce_silver,
               f"Bronce: la extraccion escribe en {bronce_extraccion} y el Silver de Cedidas lee de {bronce_silver}")
     tablas_cedidas = {t.lower() for t in extraccion.get("fuentes", {})}
+    if bronce_extraccion.startswith("s3://") and bronce_extraccion != BRONCE_CEDIDAS_ANTERIOR and tablas_cedidas:
+        propios = lotes_por_tabla(bronce_extraccion, sorted(tablas_cedidas))
+        varios = {t: l for t, l in propios.items() if len(l) > 1}
+        lotes_vistos = sorted({l for lista in propios.values() for l in lista})
+        if varios:
+            resultado(False, f"Bronce propio de Cedidas: {len(varios)} tablas con mas de un lote {dict(list(varios.items())[:5])}"
+                      " (la remediacion de Cedidas falla con Conflicting directory structures; reparar con: reparar lotes-propios-cedidas)")
+        elif propios:
+            aviso(f"Bronce propio de Cedidas: {len(propios)} tablas con un lote de una ejecucion anterior {lotes_vistos[:5]}; la proxima"
+                  " ejecucion reutiliza o agrega lotes y la remediacion puede fallar con Conflicting directory structures."
+                  " preparar lo respalda y lo quita antes de programar (reparar lotes-propios-cedidas)")
+        else:
+            resultado(True, f"Bronce propio de Cedidas: sin lotes de ejecuciones anteriores en {len(tablas_cedidas)} tablas ({bronce_extraccion})")
     for caso, carpeta in CASOS_EMISIONES.items():
         try:
             contrato_caso = json_s3(f"s3://{ASSETS}/{carpeta}/parametros_extraccion.json")
@@ -2019,6 +2098,61 @@ def lote_cedidas():
     print(f"Copiados y verificados en {base}; borrados {len(claves)} objetos de la ruta anterior")
 
 
+RESPALDO_LOTES_CEDIDAS = "respaldo_lotes_cedidas"
+
+
+def cedidas_en_ejecucion():
+    activas = []
+    for pagina in sfn.get_paginator("list_state_machines").paginate():
+        for maquina in pagina["stateMachines"]:
+            if "cedidas" in maquina["name"].lower():
+                ejecuciones = sfn.list_executions(stateMachineArn=maquina["stateMachineArn"], statusFilter="RUNNING", maxResults=20)["executions"]
+                activas += [f"{maquina['name']}/{e['name']}" for e in ejecuciones]
+    return activas
+
+
+def lotes_propios_cedidas():
+    base, tablas = base_y_tablas()
+    bucket, prefijo = partes(base + "/")
+    lotes = {}
+    for tabla in tablas:
+        for periodo in carpetas(bucket, f"{prefijo}{tabla}/"):
+            for lote in carpetas(bucket, periodo):
+                objetos = listar(bucket, lote)
+                if objetos:
+                    lotes[lote] = objetos
+                    print(f"  {lote[len(prefijo):]:90} {len(objetos):5} obj {sum(objetos.values()) / 1e6:10.1f} MB")
+    if not lotes:
+        print(f"No hay lotes de ejecuciones anteriores en {base}. Nada que reparar")
+        return
+    activas = cedidas_en_ejecucion()
+    if activas:
+        sys.exit(f"Hay ejecuciones de Cedidas en curso {activas}: esperar a que terminen. No se escribe nada")
+    objetos = {k: v for contenido in lotes.values() for k, v in contenido.items()}
+    destino = f"{RESPALDO_LOTES_CEDIDAS}/{marca}/"
+    if not APLICAR:
+        print(f"Simulacion: {len(lotes)} lotes ({len(objetos)} objetos, {sum(objetos.values()) / 1e6:.1f} MB) se copian a s3://{bucket}/{destino},"
+              f" se comparan por tamano y solo despues se borran de {base}. La proxima ejecucion de Cedidas extrae un lote nuevo. No se escribio nada")
+        return
+    with ThreadPoolExecutor(16) as hilos:
+        list(hilos.map(lambda k: s3.copy({"Bucket": bucket, "Key": k}, bucket, destino + k), objetos))
+    copiados = listar(bucket, destino)
+    distintos = [k for k, tam in objetos.items() if copiados.get(destino + k) != tam]
+    if distintos:
+        sys.exit(f"El respaldo no quedo igual en {len(distintos)} objetos {distintos[:5]}. No se borro nada")
+    inventario = {"base": base, "respaldo": f"s3://{bucket}/{destino}", "lotes": sorted(lotes), "objetos": objetos}
+    s3.put_object(Bucket=bucket, Key=destino + "inventario.json", Body=json.dumps(inventario, indent=1).encode("utf-8"), ContentType="application/json")
+    guardar_respaldo("lotes-propios-cedidas", inventario)
+    claves = list(objetos)
+    for inicio in range(0, len(claves), 1000):
+        respuesta = s3.delete_objects(Bucket=bucket, Delete={"Objects": [{"Key": k} for k in claves[inicio:inicio + 1000]], "Quiet": True})
+        if respuesta.get("Errors"):
+            sys.exit(f"Errores al borrar: {respuesta['Errors'][:3]}")
+    quedan = sum(len(listar(bucket, lote)) for lote in lotes)
+    print(f"Copiados y verificados en s3://{bucket}/{destino} ({len(objetos)} objetos); borrados de {base}; quedan {quedan}."
+          f" Para volver atras: copiar de vuelta lo listado en s3://{bucket}/{destino}inventario.json")
+
+
 def cambiar_rutas(nodo, vieja, nueva, cambios):
     if isinstance(nodo, dict):
         return {k: cambiar_rutas(v, vieja, nueva, cambios) for k, v in nodo.items()}
@@ -2322,6 +2456,8 @@ def contrato_cedidas():
 print(f"Reparar {ACCION} en {ENV}, modo {MODO}")
 if ACCION == "lote-cedidas":
     lote_cedidas()
+elif ACCION == "lotes-propios-cedidas":
+    lotes_propios_cedidas()
 elif ACCION == "parametros-cedidas":
     parametros_cedidas()
 elif ACCION == "contrato-emisiones":

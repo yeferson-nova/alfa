@@ -18,7 +18,7 @@ actualizado: 2026-12-21
 | Emisiones | `EMISIONES-202606-20261219T225836Z` (19-dic 12:58) | 2 h 51 min | 3 h 19 min | **3 h 27 min** | Gold cargado tras revisar el freno |
 | Emisiones QA | `EMISIONES-202606-20261221T160016Z` (21-dic 11:00) | 3 h 29 min (123 de 123, fin 14:29:49) | 3 h 55 min (14:55:11) | no llegó: Gold Satélites `FAILED` por `ESQUEMA_INCOMPATIBLE` (15:03), PCR Vida y Generales `STOPPED` | malla `FAILED` a las 4 h 03 min; ver §Emisiones en QA |
 | Emisiones QA, 2.ª | `EMISIONES-202606-20261221T213221Z` (21-dic 16:32:23), con los 3 Gold vacíos (primera carga) | 3 h 16 min (123 de 123, fin ~19:48) | 3 h 43 min (20:15:48) | **3 h 58 min** (fin 20:30:25), Gold `SUCCEEDED` en los 3 casos | malla `SUCCEEDED`; ver §Segunda ejecución en QA |
-| Primas Cedidas QA | `PRIMAS-CEDIDAS-202606-20261222015641` (21-dic 20:56:41) | **~26 h 01 min** (20:59 a ~23:01 del 22-dic; `07_CATALOGOS` 2 min 01 s) | — | — | malla `FAILED` en validación por permiso (23:10); se completa con copia temporal `cedidasTemporal` desde 23-dic 11:28 |
+| Primas Cedidas QA | `PRIMAS-CEDIDAS-202606-20261222015641` (21-dic 20:56:41) | **~26 h 01 min** (20:59 a ~23:01 del 22-dic; `07_CATALOGOS` 2 min 01 s) | — | Gold SCD `SUCCEEDED` 23-dic 12:49 (19 min 37 s) por la copia `cedidasTemporal` | malla `FAILED` en validación por permiso (23:10); completada con la copia temporal `cedidasTemporal` (ejecución `6e7586f9-5961-4ec4-b17a-155d7ca303d8`, 23-dic 11:50); notificación/certificación sin validar |
 | Primas Cedidas | `PRIMAS-CEDIDAS-202606-20261220034612` (19-dic 22:46) | **21 h 32 min** (fin 20-dic 20:18, `fecha_extraccion_fin`) | — | — | Gold cargado el 21-dic; la remediación original falló por Bronce compartido y se completó paso a paso |
 
 Cedidas el 21-dic (pasos manuales, no comparables como tiempo de malla): crawler de Bronce 3 min (11:39-11:42), remediación 4 min 15 s (12:07-12:12), Silver 23 min 28 s (12:15-12:39), crawler de Silver ~1 min 30 s (12:44-12:45), Gold SCD 19 min 29 s (12:45-13:05), crawler de Gold ~1 min (13:45-13:46). Después de la extracción, el resto suma ~53 min de proceso. Detalle en [[pendientes]] §Estado del flujo Emisiones + Cedidas.
@@ -155,6 +155,13 @@ Las 15 fases van en serie. Noviembre = línea base del lote `20261126000946` (c�
 | `04D`, `05A`, `05B`, `05C` | ~2 min cada una | ~2 min cada una |
 | `06A_COVERAGEDCO` | 1 h 23 min (12:10 a 13:34) | 1 h 22 min |
 | `06B_COBERTURA` | **9 h 19 min** (13:38 a 22:57) | sin dato en DEV (noviembre 5 h 51 min) |
+| Validación técnica (copia `cedidasTemporal`, 23-dic) | 1 min 36 s (11:55:04) | — |
+| Remediación | 4 min 23 s (11:56:51) | 4 min 15 s |
+| Silver | 23 min 35 s (12:01:48 a ~12:25:23) | 23 min 28 s |
+| Crawler de Silver | ~4 min 44 s (hasta el inicio de Gold) | ~1 min 30 s (paso manual) |
+| Gold SCD | 19 min 37 s (12:30:07 a ~12:49:44) | 19 min 29 s |
+
+- Del Bronce al Gold, QA y DEV tardan casi igual (~55 min en QA desde la validación). La diferencia de Cedidas está toda en la extracción.
 
 - QA llegó a `04C` 5 h 50 min después del inicio, ~30 min antes que DEV. `qa estado` 12:40: `06A` a las 15 h 14 min del inicio. Estimado (propuesta): `06A` hasta ~13:30; `06B` sin tiempo de DEV registrado; con noviembre (5 h 51 min) la extracción iría hasta ~19:30 y la malla hasta ~20:20 del 22-dic. `qa estado` 14:20: `06B` desde 13:38:45; con noviembre, hasta ~19:30.
 

@@ -1,5 +1,5 @@
 PASO A PRD - EMISIONES Y PRIMAS CEDIDAS
-Fecha del paquete: 2026-12-22. Ambiente: prd. Region: us-east-1.
+Fecha del paquete: 2026-12-23. Ambiente: prd. Region: us-east-1.
 Quedan programadas (hora de Bogota), las dos con periodo 202606:
   Emisiones        2026-12-23 22:00
   Primas Cedidas   2026-12-24 19:00
@@ -24,7 +24,7 @@ rm -f ~/preparar-despliegue-emisiones-cedidas.sh ~/verificar-despliegue-emisione
 ======================================================================
 PASO 2. COMPROBAR QUE SON LOS ARCHIVOS ENTREGADOS
 ======================================================================
-cd ~ && printf '%s  %s\n' f730cb8c372f7e385a156ee0c9ac510b2a1acc595f9e6ea2f2c56087ab6820c9 preparar-despliegue-emisiones-cedidas.sh 856a5fb43823789a9117446a53b320b3ea5b545fcd748e259a0f83b1cb442561 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c -
+cd ~ && printf '%s  %s\n' 501313c0492c2971bc59740d35ffa39548331cdc13b16128a4a27f60e053f623 preparar-despliegue-emisiones-cedidas.sh a8ac2cc52485c97adb13ad16069b5fea4f1707d37b910c608f3707c19301a862 verificar-despliegue-emisiones-cedidas.sh 67d516dbb3e3e1b88be36bb43df60435fcbec78c18f4df71449ed90adc67c34e cnf-mallas-prd.zip | sha256sum -c -
 
 Debe dar los 3 archivos en OK, exactamente:
 preparar-despliegue-emisiones-cedidas.sh: OK
