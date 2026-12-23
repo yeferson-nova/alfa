@@ -1,0 +1,712 @@
+Reunión "Alineación de entregas para PCR reaseguros y riesgo en curso", 2026-12-23 (desde las 03:12 p.m., hora de Bogotá; título tomado de la ventana de Teams, captura 5)
+Participantes: Manuel Francisco Machado, Javier Mauricio González Rodríguez, Julio Alberto Mesias Guzman, Andrés Mauricio Castañeda, Leidy Carolina Posada Ortegon y una sexta persona sin nombre visible (por confirmar si es el usuario)
+Nota: es transcripción automática de Teams; frases sueltas en inglés u otras sin sentido ("Name", "I love", "Sitting", "Syria", "You work up", "the good will then in Enrique") son ruido de ambiente o errores de reconocimiento, no contenido.
+
+--- Parte 1 ---
+Manuel Francisco Machado
+03:12 p.m.
+Listo, sí, señor, bueno, Javi, nada, empezando acá por primeramente las.
+La solicitud para las cifras de reaseguro y primas PCR. Creo que usted había respondido a Julio el correo sobre esa información ya estaba en los archivos que había enviado anteriormente.
+Si no me equivoco, sí.
+Javier Mauricio González Rodríguez
+03:12 p.m.
+Sí, pues sí, es que o sea, si se refieren a las primas, o sea, no, espera, espera, te hago el inicio. La información de reaseguros, en este caso de uso, corresponde a las primas cedidas y a las comisiones de reaseguro. Sí.
+Que Y eso ya lo habíamos validado en las pruebas, que fue lo que creo que dio bastante bien. O sea, la diferencia era súper pequeñita. Entonces, si se refieren a esa información, pues eso ya lo habíamos trabajado y en los correos que yo señalé ahí en el correo.
+O sea, eso ya está validado.
+Manuel Francisco Machado
+03:13 p.m.
+Name.
+Okay, bueno.
+Javier Mauricio González Rodríguez
+03:13 p.m.
+Pero no sé si es eso o es otra cosa.
+Manuel Francisco Machado
+03:13 p.m.
+Bueno, creo que me estaré equivocando de pronto. Es algo más, digamos, como se está trabajando los casos de uso de forma escalonada. Sí, primero, digamos, estamos extrayendo y preparando solamente emisiones, digamos emisiones. Después pasamos al frente de Primas Sevidas.
+Digamos en ese caso en específico y ahí pues ya se van agregando como nuevas tablas y nuevos totales, por decirlo así, y pues ahorita estamos ya o vamos a empezar a hacer la instalación y preparación de de reaseguros y ahí pues ya se agregan otras tablas y pues me imagino que hay nuevos totales de.
+De los productos como tal.
+Y pues el siguiente, que ya sería como el caso de uso final que PCR Primas PCR, que ya recoge, por decirlo así, toda toda la información consolidada de los 3. Como lo estamos trabajando de esta manera, pues digamos que estamos solicitando como la información por cada caso.
+O K, pero comprendo, creo yo, o me estaré equivocando, que la información que usted envía ya, digamos, está incluyendo como todo el flujo de PCR, si no me equivoco, la de Primas PCR.
+Javier Mauricio González Rodríguez
+03:14 p.m.
+Es que Es que yo creo que es verdad.
+Yo todavía no logro entenderte bien la solicitud, pero entonces permíteme, yo hago, yo explico una cosa primero.
+Manuel Francisco Machado
+03:14 p.m.
+Okay.
+Javier Mauricio González Rodríguez
+03:14 p.m.
+Que creo que puede ser clave para entender esto.
+Manuel Francisco Machado
+03:14 p.m.
+Listo.
+
+--- Parte 2 ---
+Javier Mauricio González Rodríguez
+03:14 p.m.
+Sí, de pronto estoy repitiendo algo que ya es obvio para ustedes, pues me dicen sí, pero yo creo que lo que voy a contar puede aclarar un poco las cosas. No es un segundito, busco el archivo.
+Manuel Francisco Machado
+03:15 p.m.
+Okay.
+Javier Mauricio González Rodríguez
+03:15 p.m.
+Sting, not this area.
+Y.
+Listo, sí, yo creo que este me sirve.
+Hoy voy a compartir pantalla.
+Me dicen cuando ya se vea mi pantalla, por favor.
+Manuel Francisco Machado
+03:16 p.m.
+Sí, I love.
+Javier Mauricio González Rodríguez
+03:16 p.m.
+O K, lo que voy a explicar es de nuevo como el esquema, o sea, o sea, cómo se compone toda la base que queremos armar en el caso de uso de esta extracción.
+Entonces.
+A ver, supongamos que estamos haciendo el cierre de abril, que es 202604.
+Manuel Francisco Machado
+03:16 p.m.
+Sí.
+Javier Mauricio González Rodríguez
+03:17 p.m.
+Entre esas columnas hay una columna que creo que se llama Mes Pro.
+Que se pidió que se extrajera. En realidad, esa mes pro significa como mes de producción, y esa ese campo lo que me dice en ni siquiera es ni siquiera es extraído propiamente, sino que esto lo que me esto es calculado a partir de otra columna que creo que se llama fecha de endoso.
+Sí, la fecha endoso sí extraída, sí es extraída, o sea, es un campo allá de la tabla primitiva o llamamos así de Excel y es fecha del 2. El mes pro es básicamente colóqueme los cuatro primeros dígitos, son el año y los 2 siguientes son el mes de esa fecha de endoso.
+Sí, y la fecha en 2 es la fecha en 2 es básicamente cuando se hizo esa emisión, cuando se emitió ese certificado o esa prima, entonces acá entonces. [línea tomada del panel de transcripción de Teams, captura 2]
+Manuel Francisco Machado
+03:18 p.m.
+Si
+Javier Mauricio González Rodríguez
+03:18 p.m.
+todo lo que me diga supongamos que estemos haciendo el cierre de abril de 2026 Entonces el mes pro sería 202604 nos subieron una gotica acá sería 202604
+Entonces, la base de capa oro.
+¿Y qué va a tener? Va a tener todo, o sea, todo, literalmente todos los movimientos de emisión que se hicieron en ese 202604 y esos y esos deben cuadrar.
+con el e1 sí que es el de emisión y con el doble uno que es el de las primas cedidas y comisiones de reaseguro eso ya lo hizo bueno eso ya lo hicimos y entonces pero prácticamente lo que estábamos mirando era como quien dice
+Manuel Francisco Machado
+03:19 p.m.
+Okay.
+Javier Mauricio González Rodríguez
+03:19 p.m.
+Espera, yo creo que esto va a tocar des des des.
+Colocarlo como por acá.
+El hombre por acá.
+Y nada.
+Bien.
+
+[Pantalla compartida por Javier, capturas captura-esquema-general-pcr-20261223.png y captura-esquema-general-pcr-20261223-2.png (la 2 muestra el panel de transcripción de Teams)]
+Libro "Homologación PCR Point - Acsele V1225" (Excel), hoja Esquema_general_pcr. Otras hojas: Ramos_contables, Campos_capa_oro, Ejemplo_base_capa_oro, Ejemplo_base_intermediarios, Estrateg_valida_capa_oro, Tabla_pcr_agr...
+Asistentes visibles: Andrés Mauricio Castañeda, Leidy Carolina Posada Ortegon, Manuel Francisco Machado, Javier Mauricio González Rodríguez, Julio Alberto Mesias Guzman.
+Recuadro: "POINT + ACSELE. Pólizas vigentes a la fecha. Es decir puede incluir pólizas emitidas mucho tiempo atrás."
+Columna MESPRO: 201806 ... 202601-202603 Anuales; 202604 Todo lo Mensual; 202604 Todo lo Anual; 202604 inicio 1 abril y fin cobertura 30/05/2026. Al lado, "Base de mayo": 202604, 202604, 202605 Todo lo de mayo, 202605, 202605 corte 30/05/2026.
+Texto de la hoja:
+"Supongamos que estamos haciendo el cierre de abril de 2026 (202604), entonces la base se conformaría de la siguiente forma:
+1. Incluye todos los movimientos de abril 2026
+2. De los meses anteriores traer los movimientos que tengan frecuencia de pago "Anual" y fin de cobertura > fecha corte de la reserva (mayor a 30/04/2026).
+la fecha corte de la reserva es un dato que entra la persona que pide la información (el actuario). Por ejemplo, en el caso de abril, seguramente el actuario va a digitar 30/04/2026, con esta fecha debe hacer los pasos 1 y 2.
+Hay dos frecuencias de pago en Acsele "Anual" y "Mensual".
+Las mensuales son pólizas que está vigentes solo durante el mes en que se emitió.
+Las anuales están vigentes hasta lo que diga el campo fecha fin cobertura."
+
+--- Parte 3 ---
+[Captura captura-esquema-general-pcr-20261223-3.png: misma hoja Esquema_general_pcr, celda I20 = 202603; panel de transcripción de Teams]
+Javier Mauricio González Rodríguez
+03:19 p.m.
+Y así, listo. Entonces lo que estábamos mirando nosotros prácticamente era, como quien dice, esta parte de la tabla de la tabla Capador. Sí, es como lo emitido en el último mes, sí, pero de aquí para atrás.
+Son las pólizas que fueron emitidas en el pasado, por decir en el mes pasado, sí, en el 2026 cero 3 o en el mes antepasado, o puede ser hace 3 años o hace 10 años, sí, siempre y cuando si la póliza está vigente.
+¿Y qué es estar vigente? ¿Qué es estar vigente? Que la fecha de que todavía le estoy prestando cobertura. Quiere decir que la fecha de cobertura es posterior a al 30/04/2026. ¿Me ibas a decir, Leidyman?
+Manuel Francisco Machado
+03:20 p.m.
+Sí.
+No, sí, digamos que ahí se está manejando mes y vigente, o sea, se están manejando las 12.
+Javier Mauricio González Rodríguez
+03:20 p.m.
+O K, entonces espera, cierro la idea. Entonces la base, si estuviéramos extrayendo extrayendo a corte de abril de 2026, la base no va a ser solamente esto de abril de 2026. Sí va a ser eso más y me tengo que ir aquí.
+A todo el pasado, a toda la historia.
+Y mirar.
+¿Qué pólizas que yo emití en el pasado siguen vigentes a al último día del mes del corte al 30 de abril en este caso? ¿Y qué es estar vigente? Que la fecha de cobertura sea superior al 30 de abril.
+Mhm.
+
+--- Parte 4 ---
+[Capturas captura-esquema-general-pcr-20261223-4.png a -6.png: hoja Esquema_general_pcr. Javier agrega encabezados en la fila 12: MESPRO | frecuencia de pago | prima alfa | comi recaudo | comi intermediario | prima cedida | comision reaseguro. Pinta en verde las filas 202604 (mes de corte) en esas columnas = lo ya validado. Arriba, bloques "POINT" (verde) y "ACSELE" (azul). En la celda K20 (202603 Anuales, prima alfa) escribe 1000 como ejemplo. Abajo a la izquierda escribe: "E1 - A1 Emisio Operaciones Emision" y "W1 - W2 Primas cedidas y comiison reaseguro". 6 personas en la llamada.]
+Javier Mauricio González Rodríguez
+03:21 p.m.
+Entonces, y obviamente por aquí, pero voy a, yo creo que esta parte, pero aquí tenemos esto.
+Esto de hay una columna que se llama frecuencia de pago.
+Frecuencia de pago que se pidió en la extracción, que esa está en excel y supongamos que por aquí voy a colocar las columnas principales que hemos estado trabajando, prima emitida o bueno, creo que se llama prima alfa.
+La comisión de recaudo.
+Sí, la comisión de intermediario.
+Sí, y los respectivos ibas, no escribirlas todas, pero la prima sería.
+¿Y la comisión?
+Te reaseguro.
+Y nosotros hemos, nos hemos enfocado aquí porque desde mi punto de vista es como la mejor forma de abordar el todo el caso de uso, es garantizando que estas primas nos coincidan. Entonces lo que hemos validado hasta el momento ha sido esto de o sea, hemos validado como quien dice esas columnas.
+Para el mes de corte que estamos haciendo, sí, y esto es donde las pruebas nos han dado, pues a lo que ya se le dio visto, bueno, pero pues sí, esto es lo que ya hemos validado.
+¿Es lo de del mes de corte?
+Entonces.
+¿Qué es lo que sigue, lo que sigue? Bueno, aquí sí, ya depende de cómo lo quiera uno hacer, pero.
+De aquí para atrás también tenemos que garantizar que las primas históricas que estemos extrayendo, históricas me refiero, es como a las del pasado, sí que están vigentes, también me debe cuadrar solamente que aquí ya esto ya no.
+validarlo es un poquito, ya no lo puedo validar contra los archivos de emisión de operaciones ni de reaseguros, porque porque el de emisión es el de uno, el de uno es el de emisión.
+Bueno, y esto tiene metido por ahí un a uno, que son las anulaciones a uno y de esto es esto es como lo de operaciones y todo lo que tiene que ver con la con la emisión que ustedes llaman emisión, operaciones, emisión y hay unos otros certificados que es el doble uno y doble u dos.
+Y esto es esto es.
+Como las primas cedidas, digámoslo así.
+primas cedidas y comisión de reaseguro Pero estos certificados solamente traen trae lo que se emitió en el mes completo Por ejemplo si miráramos E1 del 202603
+Ahí me puede decir, supongamos 1000 pesos, 1000 pesos emití en ese mes.
+Supongamos que fueran 10 pólizas o 1000 pólizas, supongamos, pero resulta que en la base de riesgo en curso no me puedo, no se trata de traerme todo lo emitido en el pasado, se trata de traerme de lo que emití acá.
+lo que todavía está vigente entonces puede ser que de las 1000 pólizas que emití solamente sigan vigentes 600 supongamos Por qué Porque porque las otras 400 se les acabó la cobertura O sea la póliza llegaba supongamos hasta el
+Hasta el 15 de abril.
+
+--- Parte 5 ---
+Javier Mauricio González Rodríguez
+03:20 p.m. [hora tal como llegó; por el orden va después de las 03:24 p.m.]
+Entonces, como es 15 de abril y yo estoy haciendo el corte, el cierre a 30 de abril, pues ya se pasó el periodo de cobertura. Ya Alfa no tiene por qué si algo le pasa entre el 15 y el 30 de abril, allá Alfa no le no le paga porque ya se está por fuera del periodo de cobertura.
+Entonces se trata es de eso, de traer las antiguas, pero que estén vigenes, pero esto se puede validar y eso se puede validar. ¿Con qué? Pues con la base de riesgo en curso de hoy en día.
+Con la que está en producción hoy en día.
+Entonces, yo qué digo, yo no sé si lo que ustedes se refiere y que les hace falta sería, es esto, es el pasado, es validar el pasado.
+Y creo que tal vez sospecho que es lo que me están solicitando ahorita.
+O no sé, o no sé si es otra cosa, ahí sí.
+Manuel Francisco Machado
+03:26 p.m.
+Yes.
+No pregunta, pregunta, Javi.
+Los valores o prácticamente las cifras, resultado que nos está enviando, ahí está incluyendo, o sea, los movimientos de emisiones primas seguidas y reaseguros, sí.
+Javier Mauricio González Rodríguez
+03:26 p.m.
+Tocaría mirar yo que les envié en su momento, vamos a ver yo que les envié.
+
+--- Parte 6 ---
+Javier Mauricio González Rodríguez
+03:26 p.m.
+Tocaría mirar yo que les envié en su momento, vamos a ver yo que les envié.
+Enviado.
+Es que es lo que yo le envié, yo les envié de ambas cosas, creo, y esto fue por aquí.
+Enviados el suelo acá, estos esos 3 correos.
+Inicialmente envié.
+Manuel Francisco Machado
+03:27 p.m.
+Es solamente resumen, ese primer correo es como las 2 tablitas, resumen.
+Javier Mauricio González Rodríguez
+03:27 p.m.
+Sí.
+Manuel Francisco Machado
+03:27 p.m.
+Ese sí o es el siguiente que estaba que le envía Julio y creo que tienes la información ya completa, creo.
+Yes.
+Javier Mauricio González Rodríguez
+03:27 p.m.
+Eso entonces mira que este de acá, este archivo es clave.
+Esos que dicen sí, bueno, sin contabilidad.
+Listo, acá ya abrió, este es el archivo.
+Sí, esa es la hoja que yo llamé extracción para que pues esa fue la que ustedes utilizarán para comparar.
+Entonces este archivo, yo acá en las tablas que les pasé.
+7400 y este era solamente el producto protección financiera y creo que aquí esto era la parte que hacía falta, que era una partecita que era vida, algo así, yo me acuerdo.
+Manuel Francisco Machado
+03:28 p.m.
+En esa todos los en ese archivo, ahí tenemos información de las cifras de reaseguros, sí.
+Javier Mauricio González Rodríguez
+03:28 p.m.
+Sí, pero es que ahí es donde hace falta un poquito de precisión en lo que me estás solicitando, porque ¿qué es de reaseguro? Pues yo te digo que sí, porque aquí hay una variable que se llama. Bueno, acá no la incluí en la tabla, pero.
+Pero que volvamos, que es de reaseguro.
+¿Qué cifra es de reaseguros? Yo ya lo he dicho varias veces.
+La prima cedida.
+Y la comisión de reaseguro.
+Estas 2 cantidades las pone el área de reseguros.
+Entonces yo te diría que sí, que esto trata esto, pero lo interesante de este archivo es que aquí tengo la súper variable mes de producción que les decía.
+Variable mes de producción, que es.
+Acá tengo mes de producción, entonces con esta variable puedo identificar en qué mes se se emitió o se hizo ese movimiento dentro de Axelín. Entonces fíjense que acá en el cuadrito.
+
+[Capturas captura-rrc-202606-20261223-7.png, -8.png y -10.png: libro "RRC SIN CONTABILIDAD ALFA 202606" (solo lectura), hoja Extraccion (otras: Result, TD, TD (2), CUADRO DARÍO, Hoja1, Hoja2, Data). Tabla dinámica filtrada por Mes Produccion = 202606, Compañía Seguros Alfa S.A.:
+Producto | Descripción | Prima emitida | Prima alfa | Comisión intermediario | IVA comisión intermediario | Comisión recaudo | IVA comisión recaudo | Prima cedida
+52897 | IncendioTerremotoDeudores | 6.003.596.569 | 6.003.596.569 | - | - | 3.335.746.463 | 633.791.830 | 2.564.128.917
+54959 | MiHogarSeguro | 6.253.495 | 6.253.495 | 327.565 | 304.419 | - | - | 5.261.279
+54979 | Mascotas | 2.485.598 | 2.485.598 | 306.066 | 116.304 | - | - | 1.070.945
+55059 | ProteccionFinanciera | 1.339.096.618 | 1.339.096.618 | - | - | 359.954.159 | 68.391.290 | 1.339.096.618
+55139 | Pymes | 56.404.533 | 56.404.533 | - | - | 11.280.902 | 2.143.371 | 33.371.483
+Total | | 7.407.836.813 | 7.407.836.813 | 633.631 | 420.723 | 3.706.981.524 | 704.326.492 | 3.942.929.242
+(la columna "Suma de Comisión [de reaseguro]" sale cortada a la derecha). Segunda tabla: ProteccionFinanciera por Acuerdo (BSFinanciera-7066, -7112, -7120) y Tomador (entidades financieras). Campos de la tabla dinámica: Fecha Desde Corte, Fecha Hasta Corte, Compania, Ramo, Nombre Ramo, Cod. Ramo Técnico, Nombre Ramo Técnico, Mes Produccion.]
+[Captura captura-esquema-general-pcr-20261223-9.png: hoja Esquema_general_pcr, K20 (202603 Anuales, prima alfa) cambiado a 600 (de 1000): las vigentes al corte.]
+
+--- Parte 7 ---
+[Captura captura-esquema-general-pcr-20261223-11.png: hoja Esquema_general_pcr; Javier marca en las filas 202604 las columnas prima cedida y comisión reaseguro.]
+Javier Mauricio González Rodríguez
+03:30 p.m.
+Si quiero el pasado, o sea, mira que.
+Todo esto.
+Aquí tengo filtrado solamente junio.
+Pero a corte de junio.
+tengo pólizas emitidas en mayo, en abril, en febrero, en enero, tengo del año 2025 hasta Julio del año 2025. Sí, y entonces todos estos meses, sí, hasta
+Está aquí sin qui quitando el 2026.
+Todos estos meses.
+¿O sea, en qué parte de la tabla estoy a lo que hago ese filtro?
+Estoy de aquí para arriba.
+Sí.
+E.
+Y es Y entonces, para esa parte también me toca validar la prima, la comisión, la comisión, la prima cedida y la comisión de reaseguro. ¿Y cuáles serían los valores?
+Que debería dar la extracción, pues deberían ser estos valores que estamos viendo acá.
+Entonces, entonces ahora sí, no sé, te escucho las preguntas o si eso resuelve tu duda.
+Manuel Francisco Machado
+03:31 p.m.
+Bueno, ahorita no sé si los demás tienen preguntas, pero digamos que lo que comprendo yo de la información del archivo con el sí que nos está mostrando actualmente es que, por ejemplo, si ya estamos, ya hemos validado, digamos, las cifras de los movimientos de emisiones, ya también se han validado los la los movimientos.
+De las cifras de primas heridas y ya para reaseguro, pues digamos que tendríamos que revisar.
+La información de esos 2 atributos, específicamente lo que nos mostró anteriormente, suma de primas seguidas y la otra, el otro atributo es comisión reaseguro. Correcto, o K, digamos, los otros atributos ya se han ido sumando o se han ido validando lo que es prima alfa.
+Javier Mauricio González Rodríguez
+03:32 p.m.
+Sí.
+Manuel Francisco Machado
+03:32 p.m.
+Prima emitida, comisión intermediario, etcétera, etcétera, sí.
+Javier Mauricio González Rodríguez
+03:32 p.m.
+Pero es que creo que ya hemos trabajado las 2 cosas, creo que por acá no.
+Manuel Francisco Machado
+03:33 p.m.
+No, sí, digamos que eso ya se ha trabajado y se ha ido validando, pero para validar específicamente, mire, el movimiento de reaseguros, tendríamos que validar esos totales, los primas cedidas y la comisión de reaseguro.
+Javier Mauricio González Rodríguez
+03:33 p.m.
+Correcto, que ya lo hicimos.
+Manuel Francisco Machado
+03:33 p.m.
+Okay.
+
+--- Parte 8 ---
+Julio Alberto Mesias Guzman
+03:33 p.m.
+Sí yo tenía una una Sí yo tengo una una preguntica ahí con respecto a eso Entonces estos dos Campos Esto sí está la información de estos dos Campos es solamente para generales ahora para vida y generales
+Javier Mauricio González Rodríguez
+03:34 p.m.
+Buena pregunta, Julio, estos campos, en realidad todos los campos aplican para ambas compañías.
+Julio Alberto Mesias Guzman
+03:34 p.m.
+O K.
+Javier Mauricio González Rodríguez
+03:34 p.m.
+Si es que de por sí, si imaginemos que esto todavía sigue siendo la capa oro, por aquí va a haber dentro de la capa oro hay una columna que se llama compañía, entonces imagínense que puede ser y acá este dos mil veintiséis cero cuatro. Bueno, debería haberlo hecho con dos mil veintiséis cero seis que pero entonces tomamos que este pedacito de la tabla.
+Julio Alberto Mesias Guzman
+03:34 p.m.
+Sitting.
+Sí.
+Yes.
+Javier Mauricio González Rodríguez
+03:34 p.m.
+Es vida.
+Este digamos que también es vida y este es generales.
+Julio Alberto Mesias Guzman
+03:34 p.m.
+Okay.
+Javier Mauricio González Rodríguez
+03:34 p.m.
+Entonces, las 2 las columnas son transversales con las compañías, o sea.
+Julio Alberto Mesias Guzman
+03:34 p.m.
+Para todas las compañías, para las 2 compañías.
+Javier Mauricio González Rodríguez
+03:34 p.m.
+Yes.
+Julio Alberto Mesias Guzman
+03:34 p.m.
+Okay.
+Javier Mauricio González Rodríguez
+03:34 p.m.
+Porque si mal no estoy, creo que nosotros.
+Sí, creo que eso ya se hizo. O sea, nosotros vimos primero estas 3, primero vimos estas 3.
+Que era la prima alfa, la comisión de recaudo con su IVA y la comisión intermediaria con su IVA para el mes de corte.
+Julio Alberto Mesias Guzman
+03:35 p.m.
+Yes.
+Javier Mauricio González Rodríguez
+03:35 p.m.
+Y lo vimos para las 2 compañías.
+Y ahí las diferencias eran poquitas y después pasamos a la prima cedida y comisión de reaseguro y lo mismo de bueno de esta parte y lo vimos para las 2 compañías.
+Julio Alberto Mesias Guzman
+03:35 p.m.
+No.
+¿Es que la Comisión reaseguró es lo mismo que la Comisión recaudó o es otra cosa?
+Javier Mauricio González Rodríguez
+03:35 p.m.
+Es otra cosa.
+Es otra cosa, digamos que bueno, pues no sé si.
+Sí.
+¿Cómo funciona? Ay, perdón, perdón.
+Julio Alberto Mesias Guzman
+03:35 p.m.
+Rico.
+Manuel Francisco Machado
+03:35 p.m.
+Son varios. Tenemos comisión recaudo y tenemos también comisión reasegura. O sea, los atributos que realizamos la vez anterior tenemos la suma de primas cedidas, la suma de comisión reaseguro, bueno, y otros atributos como valor depósito retenido, interés depósito. y.
+Javier Mauricio González Rodríguez
+03:36 p.m.
+A esos.
+Manuel Francisco Machado
+03:36 p.m.
+Y pretensión en la fuente.
+Javier Mauricio González Rodríguez
+03:36 p.m.
+Esos últimos, o sea, de la parte de Raseguros, claro, Raseguros tiene otras variables, pero esas otras variables no, realmente no las necesitamos para la extracción, que son las que tú decías, cómo es que era depósito o algo así.
+Manuel Francisco Machado
+03:36 p.m.
+Sí, valor depósito retenido.
+Y el valor interés, depósito y rete fuente, retención en la fuente.
+Javier Mauricio González Rodríguez
+03:36 p.m.
+Interés.
+Julio Alberto Mesias Guzman
+03:36 p.m.
+Y retención fuerte, sí.
+
+--- Parte 9 ---
+Julio Alberto Mesias Guzman
+03:36 p.m.
+Es que la Comisión reaseguro la validamos en la en la verificación que hicimos, Javi, de primaséridas.
+Manuel Francisco Machado
+03:36 p.m.
+No.
+¿Qué más ellos?
+Javier Mauricio González Rodríguez
+03:37 p.m.
+Sí.
+Julio Alberto Mesias Guzman
+03:37 p.m.
+O sea, prácticamente está está validado reaseguros en ese en ese sentido, sí.
+Javier Mauricio González Rodríguez
+03:37 p.m.
+Correcto, sí, porque eso está, eso está en la prueba.
+Manuel Francisco Machado
+03:37 p.m.
+No, the good will then in Enrique.
+Julio Alberto Mesias Guzman
+03:37 p.m.
+I said.
+Javier Mauricio González Rodríguez
+03:37 p.m.
+Uy, miramos el correo tuyo, o sea, ni 17.
+Julio Alberto Mesias Guzman
+03:37 p.m.
+Seguir igual.
+Javier Mauricio González Rodríguez
+03:37 p.m.
+Sí.
+Julio Alberto Mesias Guzman
+03:37 p.m.
+O sea.
+Ahí está la situación.
+Javier Mauricio González Rodríguez
+03:37 p.m.
+Este es prima sería, es este.
+Julio Alberto Mesias Guzman
+03:37 p.m.
+Y sí.
+Syria.
+Javier Mauricio González Rodríguez
+03:37 p.m.
+And then then.
+Julio Alberto Mesias Guzman
+03:37 p.m.
+You work up.
+Javier Mauricio González Rodríguez
+03:37 p.m.
+Y dice validación de cifras para generar esa vida de primacedia, porque en el nombre Word le pusiste primacedia, listo, no hay problema, pero vamos a ver los cuadritos, vamos a ver los cuadros que salieron.
+Julio Alberto Mesias Guzman
+03:37 p.m.
+Sí.
+Ajá, dentro, ajá, los campos está reaseguro.
+La Comisión Reaseguro.
+Es la segunda columna.
+Javier Mauricio González Rodríguez
+03:38 p.m.
+Es entonces acá está prima cedida y comisión de reaseguro y las diferencias eran cero y esto era en qué compañía esto era generales. o sea.
+Julio Alberto Mesias Guzman
+03:38 p.m.
+Mhm.
+Ajá, y en vida tenemos un una pequeña diferencia, pero eran los productos.
+Mhm.
+Ajá.
+
+[Captura captura-validacion-cedidas-vida-20261223-12.png: Word "Validación de cifras para Generales y Vida de Primas Cedidas" (documento de Julio, por el correo del 17). Punto 2: "Se realiza la validación de las cifras de Vida para Primas Cedidas, las cuales coinciden en un 99%".
+Negocio (total): prima cedida 34.270.901.120,13; comisión reaseguro 11.034.213.428,72; valor depósito retenido 5.759.887.763,50; valor interés depósito 38.073.257,67; retención fuente 287.994.450,08.
+Extracción (total): 34.270.655.306,53; 11.034.106.144,30; 5.759.838.600,78; 38.071.912,31; 287.991.992,02.
+Diferencia (total): 245.813,60; 107.284,42; 49.162,72; 1.345,36; 2.458,06. Concentrada en VIDA DEUDORES (prima cedida 129.570,20; comisión 25.914,04) y Vida y Accidentes Personales (prima cedida 116.243,40; comisión 81.370,38). Protección Salud, Protección Vida y SalvaFactura en 0.
+Porcentaje de diferencia: 0,0 % en prima cedida y comisión de reaseguro; 0,2 % en valor interés depósito de VIDA DEUDORES.]
+
+--- Parte 10 ---
+[Capturas captura-validacion-cedidas-vida-20261223-13.png y -14.png: mismo Word de validación de Cedidas (Vida); Javier señala las diferencias de VIDA DEUDORES y Vida y Accidentes Personales.]
+Julio Alberto Mesias Guzman
+03:38 p.m.
+Mhm.
+Ajá, y en vida tenemos un una pequeña diferencia, pero eran los productos.
+Javier Mauricio González Rodríguez
+03:38 p.m.
+Sí, y acá en vida, prima cedida, comisión de reaseguro de aquí para allá estas variables realmente para lo que estamos haciendo, ni siquiera las pedimos en la extracción. Sí, entonces siempre que vayamos a validar cosas de reaseguros, solamente que sean estas 2: prima cedida y comisión, reaseguro.
+Julio Alberto Mesias Guzman
+03:38 p.m.
+Mhm.
+Ajá.
+Okay.
+Lisa.
+Javier Mauricio González Rodríguez
+03:38 p.m.
+Entonces mira que ya eso, entonces mira que aquí ya están validadas las 2 primas heridas y comisión de reaseguro.
+Julio Alberto Mesias Guzman
+03:38 p.m.
+Mhm.
+Ah, ok, entonces es prácticamente confirmar que, por ejemplo, esas dos diferencias que teníamos en ese producto que para el reaseguro que ya estaba validado, que es primacida y comisión reaseguro para vida deudores y vida accidentes personales.
+¿Que era la de la diferencia?
+Yes.
+Javier Mauricio González Rodríguez
+03:39 p.m.
+¿Cómo murió? Perdón, no te entendí, es que se cortó una gotita.
+Julio Alberto Mesias Guzman
+03:39 p.m.
+H.
+O K, que no, que entonces para la validación de reaseguro sería es como quien dice confirmar. Si ves lo que yo resolté de vía deudores y vía accidentes personales, es como validar que se diferencia tan pues la tengamos corregida, que eso.
+Lo validamos en primas seguidas y pues confirmar que comisión de seguros y primas seguidas coincide igual como en como en primas seguidas.
+En la validación de reaseguro.
+Javier Mauricio González Rodríguez
+03:40 p.m.
+O K, o sea, pues sí, digamos que en algún punto, o sea, esto quedó una diferencia pequeñita con la tarea de averiguar por qué y de córner.
+Julio Alberto Mesias Guzman
+03:40 p.m.
+Mhm.
+Please.
+Uy, ya lo encontramos, es esto ya tiene que quedar corregido en esta en este punto.
+Mhm.
+Javier Mauricio González Rodríguez
+03:40 p.m.
+Okay, listo.
+Julio Alberto Mesias Guzman
+03:40 p.m.
+¿Eso aquí encontramos él, por qué?
+No.
+Javier Mauricio González Rodríguez
+03:40 p.m.
+Listo, entonces yo no sé.
+Julio Alberto Mesias Guzman
+03:40 p.m.
+Sí, dime.
+Javier Mauricio González Rodríguez
+03:40 p.m.
+No mentira, es que yo siento que me estoy como apresurando, pero.
+Pero entonces no sé, o sea, qué quieren que haga, o sea, o sea, o sea, o qué hacen, qué, cuál es el objetivo.
+Julio Alberto Mesias Guzman
+03:40 p.m.
+Pero no, ya sabemos.
+No, no, ya sabemos cuál es el objetivo y la información que deberíamos asegurar de reaseguros, porque nosotros lo lo incluimos aquí en primacedida, cierto, pero entonces, como para el para la evolución del desarrollo, se incluyan nuevas nuevas tablas por la información de reaseguro.
+Entonces, en la verificación que hagamos de reaseguros validaríamos prima emitida y comisión reaseguro, garantizando que no hayan diferencias.
+Manuel Francisco Machado
+03:41 p.m.
+Sí, digamos que ahorita con la extracción y preparación de reaseguro, lo que entiendo es que estos valores no deberían de cambiar, sino que la información que se extraiga y se prepare de reaseguro digamos que ya influye o involucra. Son otros atributos, pero no directamente la suma de prima seguida ni la pluma de ni la suma de.
+Julio Alberto Mesias Guzman
+03:41 p.m.
+Ms.
+Manuel Francisco Machado
+03:41 p.m.
+De comisión de reaseguro sería como que venga, hagamos la extracción, la preparación. Eso va a poblar como otra información, pero esta información, estas sumas totales de primas cedidas y prima comisión de reaseguro, pues no deberían cambiar, por decirlo así.
+Julio Alberto Mesias Guzman
+03:41 p.m.
+Excellent.
+Javier Mauricio González Rodríguez
+03:41 p.m.
+Hmm.
+Manuel Francisco Machado
+03:41 p.m.
+Sí, me explico.
+Javier Mauricio González Rodríguez
+03:41 p.m.
+Pues yo lo que es que no sé si entendí bien que están agregando como nuevas tablas pero no sé por qué eh Yo lo único que quiero que tengan claro es que las dos variables de interés son estas prima cedida y comisión de reaseguro de pronto por allá Yo no sé yo no sé de pronto
+En las tablas, sí, realmente hay una columna que se llama prima cedida y una vez que llame comisión de reaseguro.
+O a lo mejor lo que pasa es que esas primas heridas y comisiones de reaseguros se pueden dividir como en 3 categorías, creo.
+Como que la pri en una primacedida automática, en una primacedida facultativa.
+Javier Mauricio González Rodríguez
+03:42 p.m.
+Y en una prima cedida hay 1/3 categoría, pero no me acuerdo cómo es que se llama. Eso es un Eso es muy reciente.
+Manuel Francisco Machado
+03:42 p.m.
+No.
+Javier Mauricio González Rodríguez
+03:42 p.m.
+Entonces yo no sé internamente cómo estén Axel y si están. Yo sospecho que sí están divididas, o sea, tiene que estar ya primas automáticas, facultativas y la otra, y me imagino que esta que estamos viendo acá en la extracción es una suma de esas columnas.
+Manuel Francisco Machado
+03:43 p.m.
+sí.
+Sí, exacto.
+Javier Mauricio González Rodríguez
+03:43 p.m.
+Entonces yo lo, o sea, yo lo que.
+Yo no sé exactamente lo que lo del tema de que están agregando nuevas tablas. Yo lo único que digo es que, o sea, traten de.
+O sea, me da cosas que de pronto estén trayendo un montón de tablas.
+Porque les dijeron que ahí está algo de reaseguros.
+pero a lo mejor yo no sé si las se necesiten o no, entonces por eso lo claro aquí es que se debe tener la prima sería de la comisión de reaseguro. Si de pronto están trayendo las tablas por allá un montón de información, pero de allá no estoy trayendo, o sea, no tiene nada que ver con la prima sería de la comisión de reaseguro, pues
+Manuel Francisco Machado
+03:43 p.m.
+Claro, deja que mañana.
+Javier Mauricio González Rodríguez
+03:43 p.m.
+Creo que no sería necesario traer esas tardes.
+Manuel Francisco Machado
+03:44 p.m.
+O K Javier, eso bueno, creo que el lunes tendríamos como una sesión para mostrar nuevamente cifras, ya digamos de.
+Las ejecuciones, por decirlo así.
+
+--- Parte 11 ---
+[Captura captura-esquema-general-pcr-20261223-15.png: hoja Esquema_general_pcr con columna Compañía agregada: filas 202604 marcadas Vida, Vida, Generales; encabezados prima alfa, comi recaudo, comi intermed (naranja) y prima cedida, comisión reaseguro (azul).]
+[Captura captura-validacion-cedidas-vida-20261223-16.png: Word de validación de Cedidas (Vida), porcentaje de diferencia total: prima cedida 0,1 %, comisión reaseguro 0,1 %, valor depósito retenido 0,1 %, valor interés depósito 0,4 %, retención fuente 0,1 %.]
+Julio Alberto Mesias Guzman
+03:44 p.m.
+Yeah.
+Manuel Francisco Machado
+03:44 p.m.
+Hasta reaseguro nuevamente y creo que ahí pues podríamos nuevamente compartir las cifras.
+Pues validar que sí estén bien.
+Julio Alberto Mesias Guzman
+03:44 p.m.
+I did you.
+Javier Mauricio González Rodríguez
+03:44 p.m.
+Listo, el tema es que el tema es que si vamos a otra vez a mirar esta comparación que estamos haciendo para confirmar que esto está bien.
+Manuel Francisco Machado
+03:44 p.m.
+Sí.
+Javier Mauricio González Rodríguez
+03:44 p.m.
+Pues listo, está bien que vayamos corrigiendo, pero.
+Pero eso es un pedacito, o sea, me refiero, o sea, está es correcto, eso toca solucionarlo. Yo lo que digo es que, o sea, el todo el caso de uso.
+Es todo este, es todo este monstruo, digámoslo así, y nosotros estamos apenas atacando este pedacito que es lo actual. Sí, entonces listo, yo digo, listo, si ya lo encontraron, perfecto. [línea tomada del panel de Teams, captura 15]
+Manuel Francisco Machado
+03:45 p.m.
+No es PCR final.
+Yeah.
+Sí.
+No.
+Julio Alberto Mesias Guzman
+03:45 p.m.
+Claro, no, ese es el total. Las columnas te refieres a la base, pues que trae esta información, correcto.
+Javier Mauricio González Rodríguez
+03:45 p.m.
+Eso.
+A las columnas, A las columnas me refiero es que la capa oro tiene se pidieron como 50 columnas.
+Julio Alberto Mesias Guzman
+03:45 p.m.
+Mhm.
+So cuenta.
+Mhm.
+Javier Mauricio González Rodríguez
+03:46 p.m.
+Entonces, esas son las que tengo que ir metiendo.
+Julio Alberto Mesias Guzman
+03:46 p.m.
+Sí.
+Javier Mauricio González Rodríguez
+03:46 p.m.
+Tratando de que tratando no conservando el mismo número que ya que ya nos dio acá, que nos dio correcto.
+Julio Alberto Mesias Guzman
+03:46 p.m.
+Es.
+Pero.
+Manuel Francisco Machado
+03:46 p.m.
+Y.
+Javier Mauricio González Rodríguez
+03:46 p.m.
+No sé si me hago encender ahí.
+Manuel Francisco Machado
+03:46 p.m.
+Sí, hay listo. Entonces, bueno, no sé si hay más preguntas, yo digamos que ya compré una parte y ya pues la compartiría con el equipo para trabajar en base a eso. No sé si Andrés es más 2.
+Julio Alberto Mesias Guzman
+03:46 p.m.
+Thank you.
+Javier Mauricio González Rodríguez
+03:46 p.m.
+Sí, yo diría.
+Yo diría, perdón, yo diría que si la reunión es solamente para verificar que este pedacito ya cuadró, yo creo que no es necesario hacerla. O sea, simplemente ustedes garanticen que ya dio y yo, o sea, igual esto yo les creo porque en un mes siguiente, en un nuevo corte, cuando vamos a probar.
+Manuel Francisco Machado
+03:46 p.m.
+O.K., this is no, and this.
+Javier Mauricio González Rodríguez
+03:46 p.m.
+Digamos que a corte de agosto o septiembre, pues las diferencias deberían ser cero.
+Julio Alberto Mesias Guzman
+03:47 p.m.
+Skip.
+Mhm.
+Manuel Francisco Machado
+03:47 p.m.
+Sí, exacto.
+
+--- Parte 12 ---
+[Captura captura-esquema-general-pcr-20261223-17.png: hoja Esquema_general_pcr. Javier pinta de beige el bloque de meses anteriores (201806 a 202603, Anuales) en las 5 columnas y lo rotula "Primas de Riesgo"; debajo, en las filas 202604: "Emisiones" (verde: prima alfa, comi recaudo, comi intermed) y "Reaseguro Primas cedidas" (azul: prima cedida, comisión reaseguro).]
+Javier Mauricio González Rodríguez
+03:47 p.m.
+Sí, entonces yo entonces simplemente, si es para mirar que esta diferencia ya cuadró, yo pensaría que eso se los dejo a pues a ustedes y que ustedes mismos verifiquen que ya dio y que sepan que van bien, que está que lo hagas, que lo sea. [línea tomada del panel de Teams, captura 17]
+Manuel Francisco Machado
+03:47 p.m.
+Listo, no sé si me vas a preguntar.
+Javier Mauricio González Rodríguez
+03:47 p.m.
+Sí, y bueno, iba a decir es que creo que a esto de acá, a esto vamos a ponerle un color.
+Y.
+coloque moleste color beige
+Más o menos ustedes han venido entendiendo esto de la siguiente manera.
+Esto es lo que ustedes llaman emisiones, más o menos lo que yo emisiones. Esto es lo que se llaman o le han venido llamando como reaseguro o primas heridas, sí.
+Sí, yeah.
+Okay.
+Manuel Francisco Machado
+03:48 p.m.
+Misiones, prima seguidas, reaseguras.
+Javier Mauricio González Rodríguez
+03:48 p.m.
+Entonces ustedes lo que hicieron fue todo el caso de uso, lo dividieron en emisiones, que consiste en estas 3 variables y sus IVAs.
+Manuel Francisco Machado
+03:48 p.m.
+Sí.
+Javier Mauricio González Rodríguez
+03:48 p.m.
+reaseguro consiste en estas 2 variables y ya sí y creo que hay otro que usted le llaman primas de riesgo en curso y yo sospecho que pues lo sería si uno trata de como imaginarse eso sería como acá primas de riesgo
+Manuel Francisco Machado
+03:48 p.m.
+Sí.
+Exacto, sí, como la historia, por decirlo así.
+Javier Mauricio González Rodríguez
+03:49 p.m.
+Urso.
+Sí, entonces.
+
+--- Parte 13 ---
+[Captura captura-esquema-general-pcr-20261223-18.png: bloque beige rotulado "Primas de Riesgo en curso" sobre las 5 columnas de los meses anteriores; debajo "Emisiones" y "Reaseguro Primas cedidas" en el mes de corte.]
+Javier Mauricio González Rodríguez
+03:49 p.m.
+Urso.
+Sí, entonces.
+Manuel Francisco Machado
+03:49 p.m.
+O sea, una consolidación de los de todo, de emisiones, primas seguidas y reaseguros.
+Javier Mauricio González Rodríguez
+03:49 p.m.
+Exacto, entonces, pues para que vean cómo está el panorama, que o sea, se ha hecho esto.
+Pero solamente con 5 columnas, sí, falta esto.
+Manuel Francisco Machado
+03:49 p.m.
+Sí, exacto.
+Javier Mauricio González Rodríguez
+03:49 p.m.
+Y aparte de eso, o sea, aparte de esto que hace falta de primas de recién curso, hace falta meter las otras 50 columnas que se pidieron en la extracción.
+Manuel Francisco Machado
+03:49 p.m.
+Sí, exacto, todos los atributos sí.
+Javier Mauricio González Rodríguez
+03:49 p.m.
+Ahí, pues bueno, ahí ya ustedes definen, pues, cuál es la mejor forma de construirla.
+Sí, a mí a mí se me ocurre, o sea, es una opinión. Yo creo que espero que pues no la tomen como solamente es como una idea, pero no. Yo a mí me gusta mucho como la siempre, como irme al total.
+y obtener la cifra y cuando ya la cifra me cuadre entonces le empiezo a meter todas las columnas que me están pidiendo
+Julio Alberto Mesias Guzman
+03:50 p.m.
+Perfect.
+Javier Mauricio González Rodríguez
+03:50 p.m.
+Garantizando que obviamente si ya las los valores ya me cuadran, entonces empiezo a meterle las columnas, pero que no se me dañe el valor que ya obtuve, porque entonces ya no tendrían visto. Bueno, sí se me ocurre que esa puede ser una manera o la otra o la otra es venga, metamos todas las columnas.
+Manuel Francisco Machado
+03:50 p.m.
+Sí, exacto, exacto.
+I.
+Javier Mauricio González Rodríguez
+03:50 p.m.
+Pum, pun, metemos las 50 columnas y des y entonces ahora sí validemos.
+Que la cifra me cuadra, que la cifra de prima de comisión de cedida de seguro me cuadra.
+Manuel Francisco Machado
+03:50 p.m.
+It's all.

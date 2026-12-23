@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-18
+actualizado: 2026-12-23
 ---
 # Pedido único a DevOps: Emisiones y Cedidas
 
@@ -60,7 +60,7 @@ Abiertos por el usuario; sin fusionar al 2026-12-17. Rollback en DEV: botón "Re
 - [ ] Extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`, rama `feature/pcr-emisiones-optimizacion`): `1d0a592`, `967608f`, `3a86864` y el README `1bb49c6`. El `modulos.zip` debe llevar los archivos nuevos de `niif_glue_common` (`activity_watch`, `activity_watchdog`, `activity_events`, `oracle_session_probe`, `spark_jobs`).
 - [ ] Extracción, Silver de Cedidas, rmd-ext y configuradora (rama `feature/pcr-cedidas-modular`): `c42c9af` y `4e5e318` (misma librería común en las 4).
 - [ ] Configuración (`cfg-datalake-niif-config-s3`): `4dcaa5e` (sonda y vigilante en los 3 JSON de extracción de Emisiones) y `cd90b2c` (`max_sesiones_oracle` 9 en PCR Vida y Cedidas).
-- No es de DevOps, va aparte: permiso `SELECT` sobre `V_$SESSION`, `V_$SQL` y `V_$SESSION_LONGOPS` para el usuario de servicio (vía Andrés → DBA). Sin él, el vigilante se apaga solo y el job sigue.
+- No es de DevOps, va aparte: permiso `SELECT` sobre `V_$SESSION`, `V_$SQL` y `V_$SESSION_LONGOPS` para el usuario de servicio (vía Andrés → DBA). Sin él, el vigilante se apaga solo y el job sigue. **PRD: otorgado el 2026-12-23 16:05 (hora de Bogotá)** a `DATALAKE_ACSELE_PRD` (evidencia en pantalla del despliegue, los tres `Grant succeeded`). Sin validar que ese sea el usuario del secreto de la conexión de PRD; se confirma con la ausencia de `ADVERTENCIA_VIGILANCIA_ORACLE_DESACTIVADA` en la primera ejecución.
 
 ## Jobs de Glue de Cedidas
 - [ ] Rutas de los scripts: los jobs apuntan a `glue-resources/pcr-cedidas/jobs/extraccion_estandar_cedidas.py` y `.../jobs/reutilizables_emisiones.py`, pero el pipeline los sube sin `jobs/` (falla con `LAUNCH ERROR ... does not exist`, como Emisiones el 2026-12-09). Ajustar el job o el pipeline.

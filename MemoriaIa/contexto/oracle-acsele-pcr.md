@@ -1,14 +1,14 @@
 ---
 tipo: referencia
 estado: vigente
-actualizado: 2026-12-17
+actualizado: 2026-12-23
 ---
 # Oracle Acsel-e para las mallas PCR
 
 > Todo lo que sabemos de la Oracle de origen (Acsel-e, esquema `ACSELE_ALFA`) que comparten las mallas PCR (Emisiones, Primas Cedidas, Reaseguros, Primas PCR): conexión, reglas de uso, tamaños e índices de las 93 tablas consultadas, cómo se comporta con las consultas del job y qué está pendiente con el DBA. Documento humano completo: `Tareas\Modularizacion\PCR\01-emisiones\optimizaciones-oracle.md`.
 
 ## Conexión y reglas de uso
-- **Base:** Acsel-e, esquema `ACSELE_ALFA`, servicio `ACSSOP`. Glue Connection `datalake-{env}-acsele-sop-connection` (en la IaC del job: `${prefix}-${env}-acsele-sop-connection`). Credenciales por Secrets Manager (`SECRET_ID` de la conexión; en DEV el secreto `/datalake/dev/acsele-sop` y el usuario de servicio `DATALAKE_ACSELE_SOP`, leído el 2026-12-22; QA y PRD sin validar). **DEV y QA leen la misma Oracle** ([[inprod-pcr-emisiones-202606]]).
+- **Base:** Acsel-e, esquema `ACSELE_ALFA`, servicio `ACSSOP`. Glue Connection `datalake-{env}-acsele-sop-connection` (en la IaC del job: `${prefix}-${env}-acsele-sop-connection`). Credenciales por Secrets Manager (`SECRET_ID` de la conexión; en DEV el secreto `/datalake/dev/acsele-sop` y el usuario de servicio `DATALAKE_ACSELE_SOP`, leído el 2026-12-22; QA sin validar; en PRD la DBA otorgó el 2026-12-23 `SELECT` sobre `V_$SESSION`, `V_$SQL` y `V_$SESSION_LONGOPS` a `DATALAKE_ACSELE_PRD`, sin validar que sea el usuario del secreto). **DEV y QA leen la misma Oracle** ([[inprod-pcr-emisiones-202606]]).
 - **Solo lectura.** El usuario de servicio no puede crear tablas, índices ni vistas. Nada de DDL ni cambios en la Oracle: los índices y estadísticas se **recomiendan** al DBA por medio del líder técnico, que los lleva al arquitecto y a la célula dueña; AWR/ASH se piden por el mismo canal ([[reunion-extraccion-victor]], [[proceso-pcr]]).
 - **Una sola conexión de servicio** para todas las mallas PCR. Tope de sesiones a la vez fijado por nosotros: `max_sesiones_oracle` = 9 (una tabla partida en 4 usa 4).
 - **El job quita todas las indicaciones `/*+ ... */`** antes de enviar la SQL (`strip_oracle_hints` en `read_plan.py`; el job original igual, línea 550 de la referencia). Oracle nunca recibe `parallel(n)`; `oracle_parallel` no tiene efecto. Si Oracle usa paralelo, sale del grado de la tabla (`DBA_TABLES.DEGREE`) o de la base (*por confirmar*).
