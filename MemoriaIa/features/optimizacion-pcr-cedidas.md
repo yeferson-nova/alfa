@@ -7,7 +7,7 @@ actualizado: 2026-12-20
 
 > Contexto para el agente de Cedidas (paso de tiempo, meta 1,5 h contra 28,3 h). El cuello es leer tablas completas de Oracle y descartar ~99 % en Spark; filtrar más en Spark no ayuda. Lo que baja el tiempo es que Oracle envíe menos filas: rangos de llave, filtros simples en la consulta y leer `REINSURANCEOPERATION` una vez. Es cambio de código, no solo de JSON.
 
-Base medida en `Tareas\Modularizacion\PCR\02-primas-cedidas\README.md` (línea base y 2.ª medición) e ideas en `plan-repo-pcr-cedidas.md` (paso 5). Ficha: [[data-datalake-niif-pcr-cedidas-glue-job]]. Origen de la discusión: [[reunion-modularizacion-optimizacion-20261201]]. Tiempos medidos el 19-20 dic y propuestas nuevas en [[tiempos-flujo-pcr]].
+Base medida en `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\02-primas-cedidas\README.md` (línea base y 2.ª medición) e ideas en `plan-repo-pcr-cedidas.md` (paso 5). Ficha: [[data-datalake-niif-pcr-cedidas-glue-job]]. Origen de la discusión: [[reunion-modularizacion-optimizacion-20261201]]. Tiempos medidos el 19-20 dic y propuestas nuevas en [[tiempos-flujo-pcr]].
 
 ## Por qué filtrar en Spark no ahorra tiempo
 - Ya se filtra en Spark: con más de 5.000 llaves (`limite_in`) la fase hace lectura completa particionada y semi-join en Spark.

@@ -9,8 +9,8 @@ actualizado: 2026-11-30
 
 ## Cómo se registra (cada cambio)
 1. En CloudShell de DEV: `medir-tiempos-dev.sh` (y `medir-uso-glue-dev.sh` si cambia el uso del clúster). Lee corridas existentes; no lanza el job.
-2. Guardar la salida en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\`.
-3. En el equipo: `python consolidar-tiempos.py <salida.txt> --version "<versión>" --sesiones "<sesiones Oracle>"` (en `validaciones\scripts\`). Agrega o reemplaza las filas de esa medición en `Tareas\Modularizacion\PCR\01-emisiones\tiempos\registro-tiempos.csv` (niveles `job`, `caso` y `tabla`). Ese CSV es la fuente del gráfico.
+2. Guardar la salida en `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\01-emisiones\validaciones\salidas\`.
+3. En el equipo: `python consolidar-tiempos.py <salida.txt> --version "<versión>" --sesiones "<sesiones Oracle>"` (en `validaciones\scripts\`). Agrega o reemplaza las filas de esa medición en `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\01-emisiones\tiempos\registro-tiempos.csv` (niveles `job`, `caso` y `tabla`). Ese CSV es la fuente del gráfico.
 4. Agregar una fila a la tabla de abajo, con la versión y el cambio.
 
 ## Historial (DEV, mismo periodo 202606)

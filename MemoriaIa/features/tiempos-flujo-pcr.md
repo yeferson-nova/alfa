@@ -10,7 +10,7 @@ actualizado: 2026-12-21
 ## Cómo se registra
 - Fuente: `verificar-despliegue-emisiones-cedidas.sh dev estado` (CloudShell) y los eventos `niif17-log/1` de `/aws-glue/jobs/output`. Horas en Bogotá.
 - Tiempo "sin esperas": se descuenta lo manual (revisión del freno del 20 %, relanzamientos). Si los casos corren en paralelo, cuenta el más lento.
-- El detalle por tabla de la extracción de Emisiones sigue en [[tiempos-pcr-emisiones]]; la línea base de Cedidas en `Tareas\Modularizacion\PCR\02-primas-cedidas\README.md` (línea base) y [[optimizacion-pcr-cedidas]].
+- El detalle por tabla de la extracción de Emisiones sigue en [[tiempos-pcr-emisiones]]; la línea base de Cedidas en `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\02-primas-cedidas\README.md` (línea base) y [[optimizacion-pcr-cedidas]].
 
 ## Resumen por malla (DEV, periodo 202606, tope de 9 conexiones)
 | Malla | Ejecución | Extracción | Hasta Silver | Hasta Gold (sin esperas) | Estado |

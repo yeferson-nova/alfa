@@ -19,7 +19,7 @@ actualizado: 2026-12-19
 Ya conocidas que cierra el roadmap: ARQ-12, ARQ-26, ARQ-31, ARQ-32, ARQ-33, SEG-07, SEG-12, SEG-15. Plan: [[roadmap-observabilidad]].
 
 ## Comprobación en DEV de los 5 jobs de Emisiones (2026-12-19)
-Con Logs Insights sobre `/aws-glue/jobs/output`, filtro `esquema = "niif17-log/1"`. Ejecuciones `EMISIONES-202606-20261219T201404Z` (detenida por ORA-04036) y `EMISIONES-202606-20261219T225836Z` (completa, con Gold frenado y luego cargado). Resultados en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\log-analytics-results-2026-12-20*.json`.
+Con Logs Insights sobre `/aws-glue/jobs/output`, filtro `esquema = "niif17-log/1"`. Ejecuciones `EMISIONES-202606-20261219T201404Z` (detenida por ORA-04036) y `EMISIONES-202606-20261219T225836Z` (completa, con Gold frenado y luego cargado). Resultados en `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\01-emisiones\validaciones\salidas\log-analytics-results-2026-12-20*.json`.
 
 - **Funciona:** las dos fallas de datos salen en ERROR, clasificadas y con su job: `EXT-ORI-001` en `extraer_tabla` y `SCD-DAT-001` en `evaluar_freno_apagado` (Generales y Satélites). Cada falla se registra varias veces (error clasificado, fin del paso y, si el job cierra, fin del job): no contar ERROR como número de fallas. `request_id`, `etapa` y `mensaje` están en el 100 % de los eventos.
 - **Inicio y fin:** 16 jobs con inicio y 15 con fin en la completa. Un job detenido a mano o por otra rama no deja `COMPONENTE_FIN`; se ve en el estado del job de Glue.

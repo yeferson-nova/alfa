@@ -7,7 +7,7 @@ actualizado: 2026-12-23
 
 > Comandos listos para copiar del único script de validación del flujo PCR (Emisiones + Primas Cedidas), en DEV, QA o PRD. Sirve para verificar el despliegue y reparar lo que falló en DEV sin cambiar el script en PRD.
 
-Script: `Tareas\Modularizacion\PCR\01-emisiones\validaciones\scripts\verificar-despliegue-emisiones-cedidas.sh` (se sube a CloudShell del ambiente; en QA y PRD lo ejecuta DevOps). Salidas en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\`. Estado y contexto en [[pendientes]] §Estado del flujo Emisiones + Cedidas.
+Script: `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\01-emisiones\validaciones\scripts\verificar-despliegue-emisiones-cedidas.sh` (se sube a CloudShell del ambiente; en QA y PRD lo ejecuta DevOps). Salidas en `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\01-emisiones\validaciones\salidas\`. Estado y contexto en [[pendientes]] §Estado del flujo Emisiones + Cedidas.
 
 ## Encabezado de cada bloque en CloudShell
 ```bash
@@ -22,7 +22,7 @@ bash verificar-despliegue-emisiones-cedidas.sh prd reparar contrato-emisiones ap
 bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas datos                 # muestra la ejecucion y los argumentos
 bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas remediacion aplicar
 ```
-Para DEV o QA, cambiar `prd` por `dev` o `qa`. **Paso a paso completo para Caro (9 pasos, todos los comandos en una línea, con huellas del `.sh` y de `cnf-mallas-prd.zip`):** `Tareas\Modularizacion\PCR\comandos-prd-emisiones-cedidas.txt`. Si cambia el `.sh` o el zip, actualizar ahí sus `sha256`.
+Para DEV o QA, cambiar `prd` por `dev` o `qa`. **Paso a paso completo para Caro (9 pasos, todos los comandos en una línea, con huellas del `.sh` y de `cnf-mallas-prd.zip`):** `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\comandos-prd-emisiones-cedidas.txt`. Si cambia el `.sh` o el zip, actualizar ahí sus `sha256`.
 
 ## Modos de solo lectura
 - `verificar`: código desplegado (huellas de 11 paquetes, 12 scripts y la configuradora), Step Functions, `cnf-mallas` igual a lo entregado, timeout de extracción ≥ 2880, conexiones, horarios del manager, permisos, Bronce separado, contratos de Emisiones del mismo lote, Pymes.

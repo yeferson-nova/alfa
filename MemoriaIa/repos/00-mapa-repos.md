@@ -57,6 +57,7 @@ Estado: **vigente** = existe en Alfa; **nuevo** = repo que todavía no existe en
 | Repo | Paso / capa | Malla | Estado | Qué hace |
 |---|---|---|---|---|
 | [[cfg-datalake-niif-config-s3]] | 2 y 3 · Configuración de mallas, certificación y librerías de Glue | transversal | vigente | Repo de solo archivos: toda la configuración JSON de las mallas, los JSON de certificación y notificación, y las librerías de Glue. Jenkins lo sincroniza al bucket de assets. |
+| [[db-datalake-niif-upload-dynamo]] | 2 y 3 · Ítems de DynamoDB (cnf-mallas, prg-programaciones, prs-estructuras) | transversal | nuevo | Repo de solo JSON por dominio y número de cambio; Jenkins los carga bajo demanda (plan, aprobación y aplicación), por ajuste y sin borrar. Creado por DevOps el 2026-12-24. |
 | [[cfg-datalake-niif-params-s3-landing]] | 2 · Landing de archivos de carga (Previsional) | transversal | vigente | Esqueleto de carpetas del bucket landing para las cargas por archivo: crea las rutas IN, OUT, ERROR y METADATA de cada caso. |
 | [[tpl-datalake-niif-email-template-s3]] | 3 · Plantillas del correo de certificación | transversal | vigente | Plantillas HTML del correo de certificación (diseño nuevo, solo tablas y estilos en línea). Jenkins las despliega a la carpeta `email-template/` del bucket de assets. |
 
