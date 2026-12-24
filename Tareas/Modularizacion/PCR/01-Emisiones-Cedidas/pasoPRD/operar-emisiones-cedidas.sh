@@ -28,7 +28,9 @@ ACCION=$2
 shift 2
 case "$AMBIENTE" in dev|qa|prd) ;; *) uso ;; esac
 MARCA=$(date -u +%Y%m%dT%H%M%SZ)
-MASCARA='s/[0-9]{12}/************/g'
+CUENTA=$(aws sts get-caller-identity --query Account --output text 2>/dev/null)
+[[ "$CUENTA" =~ ^[0-9]{12}$ ]] || { echo "No se pudo leer la cuenta (credenciales de CloudShell): recargar la consola"; exit 1; }
+MASCARA="s/(^|[^0-9])${CUENTA}([^0-9]|$)/\\1************\\2/g"
 
 validar() {
   local desde=${1:-2026-12-23T18:00}
@@ -74,9 +76,33 @@ validar() {
     J=niif-$E-extraccion-estandar-emisiones
     R=$(aws glue get-job-runs --job-name $J --max-results 1 --query 'JobRuns[0].Id' --output text)
     F=$D/logs/extraccion-emisiones-$R.txt
-    for G in /aws-glue/jobs/output /aws-glue/jobs/logs-v2 /aws-glue/jobs/error; do
-      aws logs filter-log-events --log-group-name $G --log-stream-name-prefix "$R" --query 'events[].[timestamp,message]' --output text 2>/dev/null | sed "s|^|${G##*/} |"
-    done > "$F"
+    python3 - "$R" "$F" <<'EOF'
+import sys
+import boto3
+run, destino = sys.argv[1], sys.argv[2]
+logs = boto3.client("logs")
+with open(destino, "w", encoding="utf-8") as archivo:
+    for grupo in ("/aws-glue/jobs/logs-v2", "/aws-glue/jobs/output", "/aws-glue/jobs/error"):
+        try:
+            streams = [s["logStreamName"] for p in logs.get_paginator("describe_log_streams").paginate(logGroupName=grupo, logStreamNamePrefix=run) for s in p["logStreams"]]
+        except logs.exceptions.ResourceNotFoundException:
+            continue
+        print(f"{grupo}: {len(streams)} streams", file=sys.stderr, flush=True)
+        for stream in streams:
+            n, token = 0, None
+            while True:
+                pedido = dict(logGroupName=grupo, logStreamName=stream, startFromHead=True, limit=10000)
+                if token:
+                    pedido["nextToken"] = token
+                respuesta = logs.get_log_events(**pedido)
+                for evento in respuesta["events"]:
+                    archivo.write(f"{grupo.split('/')[-1]} {evento['timestamp']}\t{evento['message'].rstrip()}\n")
+                n += len(respuesta["events"])
+                if respuesta["nextForwardToken"] == token:
+                    break
+                token = respuesta["nextForwardToken"]
+            print(f"  {stream}: {n} lineas", file=sys.stderr, flush=True)
+EOF
     echo "run $R | lineas de log: $(wc -l < "$F")"
     echo "-- eventos por nombre"
     grep -oE '"evento": ?"[A-Z_]+"' "$F" | sort | uniq -c | sort -rn
