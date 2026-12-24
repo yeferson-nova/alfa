@@ -1,0 +1,10 @@
+Ambiente: PRD (CloudShell us-east-1). Fecha: 2026-12-23. Comando de solo lectura. Horas de S3 en UTC (23:26:30 UTC = 18:26:30 hora de Bogota).
+
+~ $ export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && \
+> for c in pcr-vida generales satelites; do echo "== $c"; aws s3 ls "s3://niif-prd-assets/$c/" | grep -i parametros; done
+== pcr-vida
+2026-12-23 23:26:30      80635 parametros_extraccion.json
+== generales
+2026-12-23 23:26:30      28259 parametros_extraccion_generales.json
+== satelites
+2026-12-23 23:26:30      36267 parametros_extraccion_satelites.json

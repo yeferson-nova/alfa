@@ -1,0 +1,101 @@
+Ambiente: PRD (CloudShell us-east-1). Ejecutado: bash preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold
+Marca del archivo en UTC: 20261224-000139 = 2026-12-23 19:01:39 hora de Bogota.
+Archivo completo en CloudShell: /home/cloudshell-user/preparar-despliegue-prd-preparar-20261224-000139.txt
+Zip con las salidas: /home/cloudshell-user/despliegue-prd-preparar-20261224-000139.zip
+Copia de lo pegado en el chat (la cabecera de la fase 1 llego cortada).
+
+======= 1. Archivos y huellas
+  OK     verificar-despliegue-emisiones-cedidas.sh igual al entregado
+  OK     cnf-mallas-prd.zip igual al entregado
+
+======== 2. Archivos de cnf-mallas del zip
+  == Resumen
+    todo OK
+
+======== 3. Despliegue completo (IaC, jobs, codigo, Step Functions, permisos, configuracion, tipos)
+  == Resumen
+    35 puntos por revisar | 20 avisos
+    FALTA  niif-prd-emisiones/PreparacionSilver_GENERALES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/generales/parametros_extraccion.json existe
+    FALTA  niif-prd-emisiones/Remediacion_GENERALES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/generales/parametros_extraccion.json existe
+    FALTA  niif-prd-emisiones/PreparacionSilver_SATELITES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/satelites/parametros_extraccion.json existe
+    FALTA  niif-prd-emisiones/Remediacion_SATELITES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/satelites/parametros_extraccion.json existe
+    FALTA  niif-prd-emisiones/GoldSCD_GENERALES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/generales/parametros_extraccion.json existe
+    FALTA  niif-prd-emisiones/GoldSCD_SATELITES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/satelites/parametros_extraccion.json existe
+    FALTA  niif-prd-primas-cedidas/PreparacionSilver: el rol de niif-prd-silver-primas-cedidas, rutas de su configuracion --RUTA_CONFIG (niif-prd-jobs-silver-emisiones) puede leer y escribir lo que recibe (5 rutas) | negado ['s3:GetObject s3://alfa-datalake-prd-bronce/niif/primas_cedidas/acsele_alfa', 's3:ListBucket s3://alfa-datalake-prd-bronce/niif/primas_cedidas/acsele_alfa'] (pedir el permiso en la IaC)
+    FALTA  cnf-mallas MALLA#GENERALES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['OPENITEM', 'OPENITEMREFERENCE', 'PROPERTY', 'STCA_DOCTYPE', 'STST_SYSTEMPROPERTY', 'UAADETAIL']
+    FALTA  cnf-mallas MALLA#SATELITES/CICLO#001: 6 tablas del IVA en fase 8 | faltan ['STCA_DOCTYPE', 'STST_SYSTEMPROPERTY']
+    FALTA  cnf-mallas MALLA#PCR_VIDA/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+    FALTA  cnf-mallas MALLA#GENERALES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+    FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: universo_vigente habilitado y con consulta (se carga despues de desplegar el job)
+    FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: consultas_vigentes por llave (se carga despues de desplegar el job)
+    FALTA  cnf-mallas MALLA#PCR_VIDA/EXTRACCION: igual a la configuracion entregada | distinto ['controlExtraccion']
+    FALTA  cnf-mallas MALLA#GENERALES/CICLO#001: igual a la configuracion entregada | distinto ['ciclos']
+    FALTA  cnf-mallas MALLA#GENERALES/EXTRACCION: igual a la configuracion entregada | distinto ['controlExtraccion']
+    FALTA  cnf-mallas MALLA#GENERALES/SCD: igual a la configuracion entregada | distinto ['columnasCambio']
+    FALTA  cnf-mallas MALLA#SATELITES/CICLO#001: igual a la configuracion entregada | distinto ['ciclos']
+    FALTA  cnf-mallas MALLA#SATELITES/EXTRACCION: igual a la configuracion entregada | distinto ['controlExtraccion']
+    FALTA  cnf-mallas MALLA#PRIMAS_CEDIDAS/EXTRACCION: igual a la configuracion entregada | distinto ['config']
+    FALTA  cnf-mallas MALLA#PRIMAS_CEDIDAS/PREPARACION_REUTILIZABLES: igual a la configuracion entregada | distinto ['config']
+    FALTA  cnf-mallas MALLA#PRIMAS_CEDIDAS/SILVER: igual a la configuracion entregada | distinto ['config']
+    FALTA  EXTRACCION: cnf-mallas tiene la version 4.0 (la configuradora publica lo de cnf-mallas)
+    FALTA  EXTRACCION: las claves publicadas en S3 son las de cnf-mallas
+    FALTA  PREPARACION_REUTILIZABLES: cnf-mallas tiene la version 2.0 (la configuradora publica lo de cnf-mallas)
+    FALTA  PREPARACION_REUTILIZABLES: las claves publicadas en S3 son las de cnf-mallas
+    FALTA  SILVER: cnf-mallas tiene la version 3.0 (la configuradora publica lo de cnf-mallas)
+    FALTA  SILVER: las claves publicadas en S3 son las de cnf-mallas
+    FALTA  conexion datalake-prd-acsele-sop-connection (configuracion de extraccion de Cedidas) no existe o no se pudo leer (EntityNotFoundException)
+    FALTA  s3://niif-prd-assets/generales/parametros_extraccion.json existe (lo deja la ultima ejecucion de Emisiones)
+    FALTA  s3://niif-prd-assets/satelites/parametros_extraccion.json existe (lo deja la ultima ejecucion de Emisiones)
+    FALTA  Bronce separado de generales: no se pudo leer su parametros_extraccion.json (NoSuchKey)
+    FALTA  Bronce separado de satelites: no se pudo leer su parametros_extraccion.json (NoSuchKey)
+    FALTA  los 3 contratos de Emisiones son de la misma ejecucion (si no, reutilizables de Cedidas lee lotes viejos; reparar con: reparar contrato-emisiones) | [('202606', '20261125200536', 'EMISIONES-202606-20261125T200536Z'), ('sin contrato', 'generales', ''), ('sin contrato', 'satelites', '')]
+    FALTA  Generales no pide Pymes (55139), que no entra en esta entrega
+    AVISO  niif-prd-emisiones/PreparacionSilver_PCR_VIDA: --S3_SLV_PREP_PATH = s3://alfa-datalake-prd-silver/niif/preparacion_emisiones/pcr_vida sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-emisiones/Remediacion_PCR_VIDA: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-prd-silver/niif/remediacion/pcr_vida/ sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-emisiones/Remediacion_PCR_VIDA: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-prd-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/ sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-emisiones/PreparacionSilver_GENERALES: --S3_SLV_PREP_PATH = s3://alfa-datalake-prd-silver/niif/preparacion_emisiones/generales sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-emisiones/Remediacion_GENERALES: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-prd-silver/niif/remediacion/generales/ sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-emisiones/Remediacion_GENERALES: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-prd-silver/niif/t_data_domain/generales/validacion_tecnica_generales/ sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-emisiones/PreparacionSilver_SATELITES: --S3_SLV_PREP_PATH = s3://alfa-datalake-prd-silver/niif/preparacion_emisiones/satelites sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-emisiones/Remediacion_SATELITES: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-prd-silver/niif/remediacion/satelites/ sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-emisiones/Remediacion_SATELITES: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-prd-silver/niif/t_data_domain/satelites/validacion_tecnica_satelites/ sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-primas-cedidas/Remediacion: --RUTA_DESTINO_REMEDIACION = s3://alfa-datalake-prd-silver/niif/remediacion/primas_cedidas/ sin datos todavia (se llena al ejecutar)
+    AVISO  niif-prd-primas-cedidas/Remediacion: --RUTA_ORIGEN_REMEDIACION = s3://alfa-datalake-prd-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas/ sin datos todavia (se llena al ejecutar)
+    AVISO  EXTRACCION: el JSON publicado en S3 no es igual a cnf-mallas en 9 valores ['/conexion', '/control_extraccion', '/estrategia_llaves/metodo_grandes', '/estrategia_llaves/num_partitions', '/fuente'] (la configuradora lo publica al ejecutar la malla; despues de ejecutar debe quedar igual)
+    AVISO  PREPARACION_REUTILIZABLES: el JSON publicado en S3 no es igual a cnf-mallas en 88 valores ['/catalogo', '/contrato_emisiones', '/entradas/agregatedpolicy/caso', '/entradas/agregatedpolicy/database', '/entradas/agregatedpolicy/tabla_relativa'] (la configuradora lo publica al ejecutar la malla; despues de ejecutar debe quedar igual)
+    AVISO  SILVER: el JSON publicado en S3 no es igual a cnf-mallas en 6 valores ['/bronze/ruta_base', '/reglas_negocio', '/salidas_intermedias/compresion', '/salidas_intermedias/formato', '/salidas_intermedias/modo'] (la configuradora lo publica al ejecutar la malla; despues de ejecutar debe quedar igual)
+    AVISO  configuradora: PutMetricData implicitDeny (las metricas NIIF17/Configuracion no se publican; no falla)
+    AVISO  s3://niif-prd-assets/pcr_vida/ todavia existe (carpeta vieja pcr_vida/; la buena es pcr-vida/; pedir a DevOps borrarla)
+    AVISO  la config de validacion tecnica no nombra s3://alfa-datalake-prd-bronce/niif/primas_cedidas/acsele_alfa; revisar de donde lee el Bronce
+    AVISO  el SCD no nombra s3://alfa-datalake-prd-silver/niif/t_data_domain/primas_cedidas/silver_preparado_primas_cedidas en su config; revisar de donde lee el Silver (puede venir de parametros_extraccion)
+    AVISO  EMISIONES: sin horario en niif-prd-programacion-configuradores (se crea al programar la malla)
+    AVISO  PRIMAS_CEDIDAS: sin horario en niif-prd-programacion-configuradores (se crea al programar la malla)
+
+  Clasificacion de lo marcado (lo que corrige este script y lo que no):
+    DESPLIEGUE  (los mismos 12 puntos de la seccion Resultado)
+    CNF         (los 21 puntos de cnf-mallas y de versiones de configuracion de arriba)
+    EJECUCION   los 3 contratos de Emisiones son de la misma ejecucion
+    PYMES       Generales no pide Pymes (55139), que no entra en esta entrega
+
+======== 3.1 Control de periodo de los Gold (freno del SCD)
+  OK     pcr_vida: sin control de periodo; el SCD hace primera carga
+  OK     generales: sin control de periodo; el SCD hace primera carga
+  OK     satelites: sin control de periodo; el SCD hace primera carga
+  OK     primas_cedidas: sin control de periodo; el SCD hace primera carga
+
+======== Resultado
+  EL DESPLIEGUE NO ES CORRECTO (IaC, jobs, codigo o permisos): lo corrige DevOps. No se escribio nada.
+  FALTA  niif-prd-emisiones/PreparacionSilver_GENERALES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/generales/parametros_extraccion.json existe
+  FALTA  niif-prd-emisiones/Remediacion_GENERALES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/generales/parametros_extraccion.json existe
+  FALTA  niif-prd-emisiones/PreparacionSilver_SATELITES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/satelites/parametros_extraccion.json existe
+  FALTA  niif-prd-emisiones/Remediacion_SATELITES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/satelites/parametros_extraccion.json existe
+  FALTA  niif-prd-emisiones/GoldSCD_GENERALES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/generales/parametros_extraccion.json existe
+  FALTA  niif-prd-emisiones/GoldSCD_SATELITES: --RUTA_PARAMETROS_EXTRACCION = s3://niif-prd-assets/satelites/parametros_extraccion.json existe
+  FALTA  niif-prd-primas-cedidas/PreparacionSilver: el rol de niif-prd-silver-primas-cedidas, rutas de su configuracion --RUTA_CONFIG (niif-prd-jobs-silver-emisiones) puede leer y escribir lo que recibe (5 rutas) | negado ['s3:GetObject s3://alfa-datalake-prd-bronce/niif/primas_cedidas/acsele_alfa', 's3:ListBucket s3://alfa-datalake-prd-bronce/niif/primas_cedidas/acsele_alfa'] (pedir el permiso en la IaC)
+  FALTA  conexion datalake-prd-acsele-sop-connection (configuracion de extraccion de Cedidas) no existe o no se pudo leer (EntityNotFoundException)
+  FALTA  s3://niif-prd-assets/generales/parametros_extraccion.json existe (lo deja la ultima ejecucion de Emisiones)
+  FALTA  s3://niif-prd-assets/satelites/parametros_extraccion.json existe (lo deja la ultima ejecucion de Emisiones)
+  FALTA  Bronce separado de generales: no se pudo leer su parametros_extraccion.json (NoSuchKey)
+  FALTA  Bronce separado de satelites: no se pudo leer su parametros_extraccion.json (NoSuchKey)
+Salida guardada en /home/cloudshell-user/preparar-despliegue-prd-preparar-20261224-000139.txt
+Salidas juntas en /home/cloudshell-user/despliegue-prd-preparar-20261224-000139.zip

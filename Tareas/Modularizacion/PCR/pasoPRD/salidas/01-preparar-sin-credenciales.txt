@@ -1,0 +1,6 @@
+Ambiente: PRD (CloudShell us-east-1). Fecha: 2026-12-23. Transcrito de la captura de pantalla.
+
+~ $ ls
+cnf-mallas-prd.zip  diagnostico_emisiones_prd.py  inventario_emisiones_prd_mR7EdA.txt  preparar-despliegue-emisiones-cedidas.sh  verificar-despliegue-emisiones-cedidas.sh
+~ $ export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~ && bash preparar-despliegue-emisiones-cedidas.sh prd preparar aplicar --vaciar-gold
+No existe niif-prd-extraccion-estandar-emisiones en esta cuenta: este CloudShell no es del ambiente prd

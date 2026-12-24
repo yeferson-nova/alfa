@@ -1,0 +1,20 @@
+Ambiente: PRD (CloudShell us-east-1). Fecha: 2026-12-23. Comando de solo lectura (rol, get-job, list-jobs, list-state-machines).
+
+aws: [ERROR]: Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 400 from container metadata: {
+        "Code": "CredentialsNotProvided",
+        "Message": "Credentials have not been provided to this session. Try again in a few seconds."
+}
+== get-job (error real)
+
+aws: [ERROR]: Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 400 from container metadata: {
+        "Code": "CredentialsNotProvided",
+        "Message": "Credentials have not been provided to this session. Try again in a few seconds."
+}
+== jobs con emisiones o cedidas
+aws: [ERROR]: Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 400 from container metadata: {
+== step functions
+
+aws: [ERROR]: Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 400 from container metadata: {
+        "Code": "CredentialsNotProvided",
+        "Message": "Credentials have not been provided to this session. Try again in a few seconds."
+}

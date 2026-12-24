@@ -1,0 +1,14 @@
+Ambiente: PRD (CloudShell us-east-1). Fecha: 2026-12-23, despues de recargar la consola. Comando de solo lectura.
+
+== rol
+arn:aws:sts::************:assumed-role/AWSReservedSSO_ALFA-PRD-DATALAKE-ADM_6457dbdc9a1e47ad
+== get-job (error real)
+niif-prd-extraccion-estandar-emisiones
+== jobs con emisiones o cedidas
+niif-prd-extraccion-estandar-emisiones
+niif-prd-extraccion-estandar-primas-cedidas
+niif-prd-preparacion-reutilizables-emisiones
+niif-prd-silver-primas-cedidas
+niif-prd-val-tecnica-emisiones
+== step functions
+niif-prd-emisiones      niif-prd-extraccion-primas-cedidas      niif-prd-primas-cedidas

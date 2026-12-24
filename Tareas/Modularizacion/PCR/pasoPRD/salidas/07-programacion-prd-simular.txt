@@ -1,0 +1,31 @@
+Ambiente: PRD (CloudShell us-east-1). 2026-12-23 20:19 hora de Bogota. Por fuera del txt, por decision del usuario.
+Comando: reparar lote-cedidas, lotes-propios-cedidas y pymes en modo simular (verificar entregado) y programacion del preparar entregado en modo simular.
+
+Verificacion ambiente prd, modo reparar. Hora UTC: 2026-12-24 01:19:34
+Reparar lote-cedidas en prd, modo simular
+No hay lotes de Cedidas (data/ventana_id=) en la ruta anterior. Nada que reparar
+Verificacion ambiente prd, modo reparar. Hora UTC: 2026-12-24 01:19:36
+Reparar lotes-propios-cedidas en prd, modo simular
+No hay lotes de ejecuciones anteriores en s3://alfa-datalake-prd-bronce/niif/primas_cedidas/acsele_alfa. Nada que reparar
+Verificacion ambiente prd, modo reparar. Hora UTC: 2026-12-24 01:19:38
+Reparar pymes en prd, modo simular
+  filtros.generales.productos: 6 productos | con 55139: False
+55139 no esta en la programacion. Nada que reparar
+  Hora actual en Bogota: 2026-12-23 20:19
+  OK     Emisiones 2026-12-23T22:00 y Cedidas 2026-12-24T19:00 (hora de Bogota) son futuras
+  OK     Cedidas arranca al menos 4 h despues de Emisiones (Emisiones tardo cerca de 4 h en QA)
+
+  EMISIONES: at(2026-12-23T22:00:00) America/Bogota | periodo 202606 | horario niif-prd-emisiones-202606-20261223-2200
+    scheduleExpression: "at(2026-12-15T22:00:00)" -> "at(2026-12-23T22:00:00)"
+    scheduleName: "niif-prd-emisiones-202608-20261120-163500" -> "niif-prd-emisiones-202606-20261223-2200"
+    scheduleEstado: PROGRAMADO
+  OK     EMISIONES: sin otro horario activo en niif-prd-programacion-configuradores (si existe, la malla se ejecutaria dos veces)
+
+  PRIMAS_CEDIDAS: at(2026-12-24T19:00:00) America/Bogota | periodo 202606 | horario niif-prd-primas-cedidas-202606-20261224-1900
+    periodoNegocio: "202605" -> "202606"
+    scheduleExpression: "at(2026-12-16T19:00:00)" -> "at(2026-12-24T19:00:00)"
+    scheduleName: "niif-prd-primas-cedidas-202606-20261204-080000" -> "niif-prd-primas-cedidas-202606-20261224-1900"
+    scheduleEstado: PROGRAMADO
+  OK     PRIMAS_CEDIDAS: sin otro horario activo en niif-prd-programacion-configuradores (si existe, la malla se ejecutaria dos veces)
+
+  Simulacion: no se escribio nada en la programacion

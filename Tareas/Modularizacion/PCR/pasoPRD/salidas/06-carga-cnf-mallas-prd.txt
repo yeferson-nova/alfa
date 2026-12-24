@@ -1,0 +1,83 @@
+Ambiente: PRD (CloudShell us-east-1). Ejecutado por fuera del txt, por decision del usuario, el 2026-12-23 cerca de las 20:14 hora de Bogota
+(respaldo 20261224T011420718663Z en UTC).
+Comando: cd ~ && sha256sum -c (3 archivos) && unzip -o -q cnf-mallas-prd.zip && cd ~/cnf-mallas-prd && python3 cargar-cnf-mallas.py aplicar todo
+
+preparar-despliegue-emisiones-cedidas.sh: OK
+verificar-despliegue-emisiones-cedidas.sh: OK
+cnf-mallas-prd.zip: OK
+MALLA#PCR_VIDA / CICLO#001: 0 diferencias
+MALLA#PCR_VIDA / EXTRACCION: 9 diferencias
+    agrega /controlExtraccion/intentos_conexion_oracle
+    agrega /controlExtraccion/max_sesiones_oracle
+    agrega /controlExtraccion/minutos_sin_datos_oracle
+    agrega /controlExtraccion/periodo_negocio
+    agrega /controlExtraccion/segundos_entre_sondas_oracle
+    agrega /controlExtraccion/segundos_inactividad_sonda_oracle
+    agrega /controlExtraccion/sondas_sin_respuesta_oracle
+    agrega /controlExtraccion/universo_vigente
+    y 1 mas
+MALLA#GENERALES / CICLO#001: 1 diferencias
+    cambia /ciclos[0]/segmentos[0]/tablas
+MALLA#GENERALES / EXTRACCION: 13 diferencias
+    agrega /controlExtraccion/casos_en_paralelo
+    agrega /controlExtraccion/intentos_conexion_oracle
+    agrega /controlExtraccion/max_concurrencia_jdbc
+    agrega /controlExtraccion/max_sesiones_oracle
+    agrega /controlExtraccion/minutos_sin_datos_oracle
+    agrega /controlExtraccion/modos_paralelos
+    agrega /controlExtraccion/nucleo_en_paralelo
+    agrega /controlExtraccion/periodo_negocio
+    y 5 mas
+MALLA#GENERALES / SCD: 1 diferencias
+    cambia /columnasCambio/normales
+MALLA#SATELITES / CICLO#001: 1 diferencias
+    cambia /ciclos[0]/segmentos[0]/tablas
+MALLA#SATELITES / EXTRACCION: 14 diferencias
+    agrega /controlExtraccion/casos_en_paralelo
+    agrega /controlExtraccion/consultas_vigentes
+    agrega /controlExtraccion/intentos_conexion_oracle
+    agrega /controlExtraccion/max_concurrencia_jdbc
+    agrega /controlExtraccion/max_sesiones_oracle
+    agrega /controlExtraccion/minutos_sin_datos_oracle
+    agrega /controlExtraccion/modos_paralelos
+    agrega /controlExtraccion/nucleo_en_paralelo
+    y 6 mas
+MALLA#PRIMAS_CEDIDAS / EXTRACCION: 9 diferencias
+    quita  /config/conexion
+    agrega /config/control_extraccion
+    quita  /config/estrategia_llaves/metodo_grandes
+    quita  /config/estrategia_llaves/num_partitions
+    agrega /config/fuente
+    cambia /config/salida/ruta_base
+    quita  /config/ventanas/expresion_oracle
+    quita  /config/ventanas/max_concurrentes
+    y 1 mas
+MALLA#PRIMAS_CEDIDAS / PREPARACION_REUTILIZABLES: 88 diferencias
+    quita  /config/catalogo
+    agrega /config/contrato_emisiones
+    agrega /config/entradas/agregatedpolicy/caso
+    quita  /config/entradas/agregatedpolicy/database
+    agrega /config/entradas/agregatedpolicy/tabla_relativa
+    quita  /config/entradas/agregatedpolicy/table
+    agrega /config/entradas/agregatedpolicy/tipo_lectura
+    agrega /config/entradas/cobertura/caso
+    y 80 mas
+MALLA#PRIMAS_CEDIDAS / SILVER: 6 diferencias
+    cambia /config/bronze/ruta_base
+    agrega /config/reglas_negocio
+    agrega /config/salidas_intermedias/compresion
+    agrega /config/salidas_intermedias/formato
+    agrega /config/salidas_intermedias/modo
+    cambia /config/version_contrato
+Respaldo: /home/cloudshell-user/respaldo-cnf-mallas-prd-20261224T011420718663Z
+OK    MALLA#PCR_VIDA / EXTRACCION
+OK    MALLA#GENERALES / CICLO#001
+OK    MALLA#GENERALES / EXTRACCION
+OK    MALLA#GENERALES / SCD
+OK    MALLA#SATELITES / CICLO#001
+OK    MALLA#SATELITES / EXTRACCION
+OK    MALLA#PRIMAS_CEDIDAS / EXTRACCION
+OK    MALLA#PRIMAS_CEDIDAS / PREPARACION_REUTILIZABLES
+OK    MALLA#PRIMAS_CEDIDAS / SILVER
+
+Listo. Para volver atras: python3 cargar-cnf-mallas.py revertir /home/cloudshell-user/respaldo-cnf-mallas-prd-20261224T011420718663Z
