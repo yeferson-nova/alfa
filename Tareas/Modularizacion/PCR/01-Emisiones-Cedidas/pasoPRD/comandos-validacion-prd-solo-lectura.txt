@@ -1,0 +1,162 @@
+Validacion de PRD de Emisiones y Cedidas. SOLO LECTURA.
+Cada bloque se pega completo en CloudShell de PRD (us-east-1). Ninguno escribe en AWS: solo get, list, describe,
+query, filter-log-events y copias de S3 hacia la carpeta ~/val-prd de CloudShell. Cada bloque guarda su salida en
+~/val-prd/<numero>-<tema>.txt. Las fechas que muestra AWS estan en UTC: restar 5 horas para la hora de Bogota.
+Al final, el bloque 9 junta todo en un zip para descargar (Actions > Download file).
+
+-------------------------------------------------------------------------------------------------------------
+BLOQUE 1. Por que fallo la ejecucion de Emisiones (Step Function y job de extraccion)
+-------------------------------------------------------------------------------------------------------------
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 E=prd D=~/val-prd && mkdir -p ~/val-prd && {
+J=niif-$E-extraccion-estandar-emisiones
+echo "== ejecuciones del job $J"
+aws glue get-job-runs --job-name $J --max-results 5 --query 'JobRuns[].[Id,JobRunState,StartedOn,CompletedOn,ExecutionTime,Attempt,WorkerType,NumberOfWorkers]' --output text
+echo "== mensaje de error de las ultimas ejecuciones"
+aws glue get-job-runs --job-name $J --max-results 3 --query 'JobRuns[].[Id,ErrorMessage]' --output text | cut -c1-3000
+echo "== argumentos de la ultima ejecucion"
+aws glue get-job-runs --job-name $J --max-results 1 --query 'JobRuns[0].Arguments' --output json | cut -c1-3000
+ARN=$(aws stepfunctions list-state-machines --query "stateMachines[?name=='niif-$E-emisiones'].stateMachineArn" --output text)
+echo "== ultimas ejecuciones de niif-$E-emisiones"
+aws stepfunctions list-executions --state-machine-arn $ARN --max-results 5 --query 'executions[].[name,status,startDate,stopDate]' --output text
+EX=$(aws stepfunctions list-executions --state-machine-arn $ARN --max-results 1 --query 'executions[0].executionArn' --output text)
+echo "== historia de la ultima ejecucion"
+aws stepfunctions get-execution-history --execution-arn $EX --query 'events[].[timestamp,type,stateEnteredEventDetails.name,taskFailedEventDetails.error,taskFailedEventDetails.cause]' --output text | cut -c1-4000
+} 2>&1 | sed -E 's/[0-9]{12}/************/g' | tee ~/val-prd/01-falla-emisiones.txt
+
+-------------------------------------------------------------------------------------------------------------
+BLOQUE 2. Observabilidad de la extraccion de Emisiones: Oracle, reintentos, vigilante (V$SESSION), sesiones, errores
+-------------------------------------------------------------------------------------------------------------
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 E=prd D=~/val-prd && mkdir -p ~/val-prd && {
+J=niif-$E-extraccion-estandar-emisiones
+R=$(aws glue get-job-runs --job-name $J --max-results 1 --query 'JobRuns[0].Id' --output text)
+echo "== run $R"
+for G in /aws-glue/jobs/output /aws-glue/jobs/logs-v2 /aws-glue/jobs/error; do
+  aws logs filter-log-events --log-group-name $G --log-stream-name-prefix $R --query 'events[].[timestamp,message]' --output text 2>/dev/null | sed "s|^|$G |"
+done > ~/val-prd/02-logs-completos-extraccion-emisiones.txt
+echo "== lineas de log: $(wc -l < ~/val-prd/02-logs-completos-extraccion-emisiones.txt)"
+echo "== eventos por nombre"
+grep -oE '"evento": ?"[A-Z_]+"' ~/val-prd/02-logs-completos-extraccion-emisiones.txt | sort | uniq -c | sort -rn
+echo "== conexion a Oracle, reintentos, vigilante, sesiones, concurrencia y advertencias"
+grep -E 'CONEXION_ORACLE|REINTENTO|ORACLE|SESION|VIGILAN|CONCURRENCIA|ADVERTENCIA|ERROR_|CASO_EXTRACCION_OK|EMISIONES_EXTRACCION_OK|TABLA_FIN|EJECUCION_ID_RESUELTO' ~/val-prd/02-logs-completos-extraccion-emisiones.txt | cut -c1-700 | head -200
+echo "== errores de Oracle, Spark y Python"
+grep -nE 'ORA-[0-9]+|Exception|Traceback|Caused by|AccessDenied|timed out|Timeout' ~/val-prd/02-logs-completos-extraccion-emisiones.txt | cut -c1-700 | head -80
+} 2>&1 | sed -E 's/[0-9]{12}/************/g' | tee ~/val-prd/02-observabilidad-extraccion-emisiones.txt
+
+-------------------------------------------------------------------------------------------------------------
+BLOQUE 3. Configuradora y programador: que publicaron y si hubo errores (desde 23-dic 18:00 Bogota)
+-------------------------------------------------------------------------------------------------------------
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 E=prd D=~/val-prd && mkdir -p ~/val-prd && {
+S=$(date -d '2026-12-23T23:00:00Z' +%s000)
+for F in niif-$E-configuration-general niif-$E-manager-configuration; do
+  echo "== $F"
+  aws lambda get-function-configuration --function-name $F --query '[LastModified,CodeSha256,Runtime,Timeout]' --output text
+  aws logs filter-log-events --log-group-name /aws/lambda/$F --start-time $S --query 'events[].[timestamp,message]' --output text > ~/val-prd/03-log-$F.txt 2>&1
+  echo "lineas: $(wc -l < ~/val-prd/03-log-$F.txt) | invocaciones: $(grep -c 'START RequestId' ~/val-prd/03-log-$F.txt)"
+  grep -nE 'ERROR|Error|Exception|Traceback|FALLA|fallo|Faltan|codigoMalla|periodo' ~/val-prd/03-log-$F.txt | cut -c1-600 | head -40
+done
+} 2>&1 | sed -E 's/[0-9]{12}/************/g' | tee ~/val-prd/03-configuradora-programador.txt
+
+-------------------------------------------------------------------------------------------------------------
+BLOQUE 4. Conexiones de Glue (solo nombres) y conexiones que adjuntan los jobs de extraccion
+-------------------------------------------------------------------------------------------------------------
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 E=prd D=~/val-prd && mkdir -p ~/val-prd && {
+echo "== conexiones que existen"
+aws glue get-connections --hide-password --query 'ConnectionList[].[Name,ConnectionType]' --output text
+for J in niif-$E-extraccion-estandar-emisiones niif-$E-extraccion-primas-cedidas niif-$E-extraccion-estandar-primas-cedidas; do
+  echo "== $J"
+  aws glue get-job --job-name $J --query 'Job.[Role,Connections.Connections,WorkerType,NumberOfWorkers,Timeout,GlueVersion]' --output text 2>&1 | head -5
+done
+} 2>&1 | sed -E 's/[0-9]{12}/************/g' | tee ~/val-prd/04-conexiones.txt
+
+-------------------------------------------------------------------------------------------------------------
+BLOQUE 5. cnf-mallas y programaciones COMPLETAS tal como estan en PRD (se guardan en JSON para comparar)
+-------------------------------------------------------------------------------------------------------------
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 E=prd D=~/val-prd && mkdir -p ~/val-prd/dynamo && {
+for M in PCR_VIDA GENERALES SATELITES PRIMAS_CEDIDAS; do
+  aws dynamodb query --table-name niif-$E-cnf-mallas --key-condition-expression 'PK = :p' --expression-attribute-values "{\":p\":{\"S\":\"MALLA#$M\"}}" --output json > ~/val-prd/dynamo/cnf-mallas-$M.json
+done
+for M in EMISIONES PRIMAS_CEDIDAS; do
+  aws dynamodb get-item --table-name niif-$E-prg-programaciones --key "{\"PK\":{\"S\":\"PROGRAMACION#$M\"},\"SK\":{\"S\":\"METADATA\"}}" --output json > ~/val-prd/dynamo/prg-programaciones-$M.json
+done
+python3 - <<'EOF'
+import json, glob, os
+from boto3.dynamodb.types import TypeDeserializer
+t = TypeDeserializer()
+def plano(i): return {k: t.deserialize(v) for k, v in i.items()}
+def conexion(i):
+    for ruta in (("fuente",), ("config", "fuente"), ("config", "conexion")):
+        n = i
+        for c in ruta: n = n.get(c, {}) if isinstance(n, dict) else {}
+        if isinstance(n, dict) and n.get("connection_name"): return ".".join(ruta) + "=" + n["connection_name"]
+    return "-"
+for f in sorted(glob.glob(os.path.expanduser("~/val-prd/dynamo/cnf-mallas-*.json"))):
+    items = [plano(i) for i in json.load(open(f))["Items"]]
+    print("==", os.path.basename(f), len(items), "filas")
+    for i in items:
+        cfg = i.get("config") or {}
+        ctl = i.get("controlExtraccion") or cfg.get("control_extraccion") or {}
+        print("  ", i["SK"], "| actualizado", i.get("fechaActualizacion", "-"), "| version", i.get("version", cfg.get("version", "-")), "|", conexion(i), "| max_sesiones_oracle", ctl.get("max_sesiones_oracle", "-") if ctl else "-")
+for f in sorted(glob.glob(os.path.expanduser("~/val-prd/dynamo/prg-programaciones-*.json"))):
+    i = plano(json.load(open(f)).get("Item", {}))
+    print("==", os.path.basename(f), {k: str(i.get(k)) for k in ("activo", "codigoMalla", "periodoNegocio", "scheduleName", "scheduleExpression", "scheduleTimezone", "scheduleEstado", "fechaActualizacion")})
+EOF
+echo "== horarios"
+for N in $(aws scheduler list-schedules --group-name niif-$E-programacion-configuradores --query 'Schedules[].Name' --output text); do
+  aws scheduler get-schedule --group-name niif-$E-programacion-configuradores --name $N --query '[Name,State,ScheduleExpression,ScheduleExpressionTimezone,Target.Input]' --output text
+done
+} 2>&1 | sed -E 's/[0-9]{12}/************/g' | tee ~/val-prd/05-cnf-mallas-programacion.txt
+
+-------------------------------------------------------------------------------------------------------------
+BLOQUE 6. Configuracion publicada en S3 y contratos parametros_extraccion (se copian a CloudShell para comparar)
+-------------------------------------------------------------------------------------------------------------
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 E=prd D=~/val-prd && mkdir -p ~/val-prd/s3 && {
+for C in pcr-vida generales satelites primas-cedidas; do
+  echo "== s3://niif-$E-assets/$C/"
+  aws s3 ls s3://niif-$E-assets/$C/ | grep '\.json'
+  aws s3 cp s3://niif-$E-assets/$C/ ~/val-prd/s3/$C/ --recursive --exclude '*' --include 'config_*.json' --include 'parametros_extraccion*.json' --only-show-errors
+done
+python3 - <<'EOF'
+import json, glob, os
+for f in sorted(glob.glob(os.path.expanduser("~/val-prd/s3/*/*.json"))):
+    try: d = json.load(open(f))
+    except Exception as e: print(f, "no es JSON", e); continue
+    nombre = f.split("/s3/")[1]
+    if "parametros_extraccion" in nombre:
+        print(nombre, "| estado", d.get("estado"), "| lote", d.get("lote_cargue_id"), "| id", d.get("id_ejecucion"), "| periodo", d.get("periodo_negocio"), "| tablas", len(d.get("datasets_extraidos") or []))
+    elif "config_extraccion" in nombre:
+        f2 = d.get("fuente") or d.get("conexion") or {}
+        print(nombre, "| conexion", f2.get("connection_name"), "| id", d.get("id_ejecucion"), "| periodo", d.get("periodo_negocio"), "| lote", d.get("lote_cargue_id"))
+EOF
+} 2>&1 | sed -E 's/[0-9]{12}/************/g' | tee ~/val-prd/06-s3-publicado.txt
+
+-------------------------------------------------------------------------------------------------------------
+BLOQUE 7. Lotes del periodo 202606 en Bronce (Emisiones y Bronce propio de Cedidas)
+-------------------------------------------------------------------------------------------------------------
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 E=prd D=~/val-prd && mkdir -p ~/val-prd && {
+for B in niif/ACSELE/acsele_alfa niif/primas_cedidas/acsele_alfa; do
+  echo "== s3://alfa-datalake-$E-bronce/$B/"
+  for T in $(aws s3 ls s3://alfa-datalake-$E-bronce/$B/ | awk '/PRE/{print $2}'); do
+    L=$(aws s3 ls s3://alfa-datalake-$E-bronce/$B/${T}periodo_negocio=202606/ 2>/dev/null | awk '/PRE/{print $2}' | tr '\n' ' ')
+    [ -n "$L" ] && echo "  $T $L"
+  done
+done
+} 2>&1 | sed -E 's/[0-9]{12}/************/g' | tee ~/val-prd/07-lotes-bronce.txt
+
+-------------------------------------------------------------------------------------------------------------
+BLOQUE 8. Cedidas: estado de su Step Function y de sus jobs (su horario es hoy 24-dic a las 19:00 Bogota)
+-------------------------------------------------------------------------------------------------------------
+export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 E=prd D=~/val-prd && mkdir -p ~/val-prd && {
+ARN=$(aws stepfunctions list-state-machines --query "stateMachines[?name=='niif-$E-primas-cedidas'].stateMachineArn" --output text)
+echo "== ultimas ejecuciones de niif-$E-primas-cedidas"
+aws stepfunctions list-executions --state-machine-arn $ARN --max-results 5 --query 'executions[].[name,status,startDate,stopDate]' --output text
+echo "== jobs de la Step Function de Cedidas y sus ultimas ejecuciones"
+for J in $(aws stepfunctions describe-state-machine --state-machine-arn $ARN --query definition --output text | grep -oE '"JobName" *: *"[^"]+"' | cut -d'"' -f4 | sort -u); do
+  echo "-- $J"
+  aws glue get-job-runs --job-name $J --max-results 2 --query 'JobRuns[].[Id,JobRunState,StartedOn,ExecutionTime,ErrorMessage]' --output text 2>&1 | cut -c1-800
+done
+} 2>&1 | sed -E 's/[0-9]{12}/************/g' | tee ~/val-prd/08-cedidas.txt
+
+-------------------------------------------------------------------------------------------------------------
+BLOQUE 9. Juntar todo para descargar
+-------------------------------------------------------------------------------------------------------------
+cd ~ && zip -qr val-prd-$(date +%Y%m%d-%H%M).zip val-prd && ls -la ~/val-prd-*.zip

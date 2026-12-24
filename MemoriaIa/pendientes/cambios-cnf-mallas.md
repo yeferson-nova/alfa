@@ -1,7 +1,7 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-19
+actualizado: 2026-12-24
 ---
 # Cambios acumulados de `cnf-mallas` y la configuradora
 
@@ -58,6 +58,9 @@ Decisión del usuario: los JSON los generamos y cargamos nosotros, sin depender 
 - Si no hay repo: paquete en `Tareas\...\01-emisiones\entregables\cnf-mallas\` con `README.md`, `cambios.json` (cambios puntuales por caso e ítem, no el ítem completo) y scripts `aplicar` (sin `--aplicar` respalda y muestra la diferencia; con `--aplicar` escribe y verifica) y `revertir`. Cambios puntuales porque QA y PRD pueden tener ítems distintos de DEV: `update-item SET` sobre `controlExtraccion.*` y `rutas.*`; `filtro_spark` ubicado por `tabla_relativa` y solo si la `consulta_sql` coincide con la usada para generar el bloque.
 - Dos entregas: **A** = puntos 1, 3 y 7 (sin código en la configuradora; puede ir con el PR de las fases 1–3). **B** = 7b y 6, después del PR de la configuradora. 4 y 5 esperan la decisión del núcleo común.
 - No toca `sc-datalake-niif-manager-configuration`: el programador solo lee `prg-programaciones`.
+- **Repo de DevOps desde 2026-12-24:** [[db-datalake-niif-upload-dynamo]] (carpetas `changes/<dominio>/<CHANGE_ID>/`, carga por ajuste). Nuestro alcance: solo entregar los JSON.
+- ***Propuesta* para llevar a Carolina (usuario la ve compleja, 2026-12-24):** un archivo por ítem con la versión vigente (`cnf-mallas/<MALLA>/<SK>.json`, `prs-estructuras/<ESTRUCTURA>/<SK>.json`; `PK` y `SK` dentro del JSON), editar y pasar por PR a `develop` → `quality` → `main`; el pipeline aplica solo los archivos del `git diff` (plan con deriva contra DynamoDB, aprobación, aplicación con respaldo del ítem anterior); el número de cambio en el título del PR o commit, no en carpetas (evita JSON repetidos y que un cambio viejo pise lo vigente); reemplazos por ambiente visibles en `ambientes/<env>.json` (ej. PRD `datalake-{env}-acsele-sop-connection` → `datalake-prd-acsele-prd-connection`). Carga inicial: script de solo lectura en DEV (`scan` de nuestras mallas, un archivo por ítem, claves ordenadas, `dev` → `{env}` solo en patrones `niif-dev-`, `datalake-dev-`, `alfa-datalake-dev-`, reporte de lo que quede con "dev", atributos volátiles aparte); el mismo script en QA y PRD sirve para comparar ambientes. Sin escribir aún.
+- **`prg-programaciones` NO va en el repo por PR** (es la orden de cuándo ejecutar, no configuración). El stream de la tabla dispara `niif-{env}-manager-configuration`, que solo actúa con `activo=true` y `scheduleEstado=PENDIENTE` (`scheduler_configurators.py:406-470`), exige `scheduleName`, `scheduleExpression`, `scheduleTimezone` y `periodoNegocio` (`:57-97`), crea o actualiza el horario y marca `PROGRAMADO`. Julio, en QA, edita la hora en la consola de DynamoDB: es lo mismo. Cada despliegue que tocara el archivo reprogramaría la malla y la hora envejece. Propuesta: DEV/QA como hoy (consola o nuestro script), PRD con el paso del script entregado; si DevOps la quiere en Git, solo con `activo=false` o `scheduleEstado=PROGRAMADO`. Sin validar: el manager de PRD puede ser otra versión (su `Input` no trae `periodoNegocio`).
 
 Relacionado, pero no es `cnf-mallas` (DevOps): Step Function `niif-snf-emisiones` con `ejecucionId` y `--EJECUCION_ID`, y el empaquetado del job ([[pendientes]]).
 
