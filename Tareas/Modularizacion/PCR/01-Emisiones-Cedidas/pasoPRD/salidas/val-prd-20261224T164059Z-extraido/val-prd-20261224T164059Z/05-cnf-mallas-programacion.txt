@@ -1,0 +1,34 @@
+== 5. cnf-mallas, programaciones y horarios tal como estan
+-- cnf-mallas-GENERALES.json 6 filas
+   CICLO#001 | actualizado 2026-12-24T01:14:21Z | version - | fuente=datalake-prd-acsele-prd-connection | max_sesiones_oracle - | vigilante "-"
+   EXTRACCION | actualizado 2026-12-24T03:00:12Z | version - | fuente=datalake-prd-acsele-prd-connection | max_sesiones_oracle 9 | vigilante {"habilitado": true, "minutos_aviso_sesion_larga": "80", "revisiones_entre_reportes": "5", "revisiones_sin_avance": "5", "segundos_entre_revisiones": "60", "vigilar_sesion_oracle": true, "vistas_globales_oracle": false}
+   GENERAL | actualizado 2026-11-06T04:25:25.506777+00:00 | version - | - | max_sesiones_oracle - | vigilante "-"
+   REMEDIACION | actualizado 2026-11-20T17:01:28Z | version - | - | max_sesiones_oracle - | vigilante "-"
+   SCD | actualizado 2026-12-24T01:14:21Z | version - | - | max_sesiones_oracle - | vigilante "-"
+   VALIDACION | actualizado 2026-11-20T17:00:17Z | version - | - | max_sesiones_oracle - | vigilante "-"
+-- cnf-mallas-PCR_VIDA.json 6 filas
+   CICLO#001 | actualizado 2026-11-16T04:37:37Z | version - | fuente=datalake-prd-acsele-prd-connection | max_sesiones_oracle - | vigilante "-"
+   EXTRACCION | actualizado 2026-12-24T03:00:12Z | version - | fuente=datalake-prd-acsele-prd-connection | max_sesiones_oracle 9 | vigilante {"habilitado": true, "minutos_aviso_sesion_larga": "80", "revisiones_entre_reportes": "5", "revisiones_sin_avance": "5", "segundos_entre_revisiones": "60", "vigilar_sesion_oracle": true, "vistas_globales_oracle": false}
+   GENERAL | actualizado - | version - | - | max_sesiones_oracle - | vigilante "-"
+   REMEDIACION | actualizado 2026-11-20T15:41:01Z | version - | - | max_sesiones_oracle - | vigilante "-"
+   SCD | actualizado 2026-11-20T17:22:34Z | version - | - | max_sesiones_oracle - | vigilante "-"
+   VALIDACION | actualizado 2026-11-20T17:22:06Z | version - | - | max_sesiones_oracle - | vigilante "-"
+-- cnf-mallas-PRIMAS_CEDIDAS.json 7 filas
+   EXTRACCION | actualizado 2026-12-24T01:14:22Z | version - | config.fuente=datalake-prd-acsele-sop-connection | max_sesiones_oracle 9 | vigilante {"habilitado": true, "minutos_aviso_sesion_larga": "80", "revisiones_entre_reportes": "5", "revisiones_sin_avance": "5", "segundos_entre_revisiones": "60", "vigilar_sesion_oracle": true, "vistas_globales_oracle": false}
+   GENERAL | actualizado - | version 1 | - | max_sesiones_oracle - | vigilante "-"
+   PREPARACION_REUTILIZABLES | actualizado 2026-12-24T01:14:23Z | version - | - | max_sesiones_oracle - | vigilante "-"
+   REMEDIACION | actualizado - | version - | - | max_sesiones_oracle - | vigilante "-"
+   SCD | actualizado - | version - | - | max_sesiones_oracle - | vigilante "-"
+   SILVER | actualizado 2026-12-24T01:14:23Z | version - | - | max_sesiones_oracle - | vigilante "-"
+   VALIDACION | actualizado - | version - | - | max_sesiones_oracle - | vigilante "-"
+-- cnf-mallas-SATELITES.json 6 filas
+   CICLO#001 | actualizado 2026-12-24T01:14:22Z | version - | fuente=datalake-prd-acsele-prd-connection | max_sesiones_oracle - | vigilante "-"
+   EXTRACCION | actualizado 2026-12-24T03:00:12Z | version - | fuente=datalake-prd-acsele-prd-connection | max_sesiones_oracle 9 | vigilante {"habilitado": true, "minutos_aviso_sesion_larga": "80", "revisiones_entre_reportes": "5", "revisiones_sin_avance": "5", "segundos_entre_revisiones": "60", "vigilar_sesion_oracle": true, "vistas_globales_oracle": false}
+   GENERAL | actualizado 2026-11-06T14:55:51.636230+00:00 | version - | - | max_sesiones_oracle - | vigilante "-"
+   REMEDIACION | actualizado 2026-11-20T17:04:25Z | version - | - | max_sesiones_oracle - | vigilante "-"
+   SCD | actualizado 2026-11-20T17:04:44Z | version - | - | max_sesiones_oracle - | vigilante "-"
+   VALIDACION | actualizado 2026-11-20T17:03:23Z | version - | - | max_sesiones_oracle - | vigilante "-"
+-- prg-programaciones-EMISIONES.json {'activo': 'True', 'codigoMalla': 'EMISIONES', 'periodoNegocio': '202606', 'scheduleName': 'niif-prd-emisiones-202606-20261223-2200', 'scheduleExpression': 'at(2026-12-23T22:00:00)', 'scheduleTimezone': 'America/Bogota', 'scheduleEstado': 'PROGRAMADO', 'fechaActualizacion': '2026-12-24T01:20:26Z'}
+-- prg-programaciones-PRIMAS_CEDIDAS.json {'activo': 'True', 'codigoMalla': 'PRIMAS_CEDIDAS', 'periodoNegocio': '202606', 'scheduleName': 'niif-prd-primas-cedidas-202606-20261224-1900', 'scheduleExpression': 'at(2026-12-24T19:00:00)', 'scheduleTimezone': 'America/Bogota', 'scheduleEstado': 'PROGRAMADO', 'fechaActualizacion': '2026-12-24T01:20:26Z'}
+-- horarios
+niif-prd-primas-cedidas-202606-20261224-1900	ENABLED	at(2026-12-24T19:00:00)	America/Bogota	{"codigoMalla": "PRIMAS_CEDIDAS", "publicar": true, "ejecutar": true, "origen": "PROGRAMACION_GESTOR"}

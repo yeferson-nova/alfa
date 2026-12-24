@@ -1,0 +1,27 @@
+== 1. Causa de la ultima ejecucion de Emisiones
+jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce	FAILED	2026-12-24T03:00:13.361000+00:00	2026-12-24T04:15:51.674000+00:00	4519	0	G.2X	10	90380.0
+-- mensaje de error
+jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce	An error occurred while calling o30275.save. Job 593 cancelled part of cancelled job group NIIF153E60E0C5F2
+-- argumentos de la ultima ejecucion
+{
+    "--EJECUCION_ID": "EMISIONES-202606-20261224T030009Z",
+    "--RUTAS_CONFIG_EXTRACCION": "[\"s3://niif-prd-assets/pcr-vida/config_extraccion_pcr_vida.json\",\"s3://niif-prd-assets/generales/config_extraccion_generales.json\",\"s3://niif-prd-assets/satelites/config_extraccion_satelites.json\"]"
+}
+-- ultimas ejecuciones de niif-prd-emisiones
+EMISIONES-202606-20261224T030009Z	FAILED	2026-12-24T03:00:11.292000+00:00	2026-12-24T04:19:41.950000+00:00
+-- historia de la ultima ejecucion
+2026-12-24T03:00:11.292000+00:00	ExecutionStarted	None	None	None
+2026-12-24T03:00:11.312000+00:00	TaskStateEntered	ConfigurarEmisiones	None	None
+2026-12-24T03:00:11.312000+00:00	TaskScheduled	None	None	None
+2026-12-24T03:00:11.360000+00:00	TaskStarted	None	None	None
+2026-12-24T03:00:13.136000+00:00	TaskSucceeded	None	None	None
+2026-12-24T03:00:13.151000+00:00	TaskStateExited	None	None	None
+2026-12-24T03:00:13.151000+00:00	TaskStateEntered	ExtraccionConsolidada	None	None
+2026-12-24T03:00:13.151000+00:00	TaskScheduled	None	None	None
+2026-12-24T03:00:13.203000+00:00	TaskStarted	None	None	None
+2026-12-24T03:00:13.402000+00:00	TaskSubmitted	None	None	None
+2026-12-24T04:19:41.874000+00:00	TaskFailed	None	States.TaskFailed	{"AllocatedCapacity":20,"Arguments":{"--RUTAS_CONFIG_EXTRACCION":"[\"s3://niif-prd-assets/pcr-vida/config_extraccion_pcr_vida.json\",\"s3://niif-prd-assets/generales/config_extraccion_generales.json\",\"s3://niif-prd-assets/satelites/config_extraccion_satelites.json\"]","--EJECUCION_ID":"EMISIONES-202606-20261224T030009Z"},"Attempt":0,"CompletedOn":1798085751674,"DPUSeconds":90380.0,"ErrorMessage":"An error occurred while calling o30275.save. Job 593 cancelled part of cancelled job group NIIF153E60E0C5F2","ExecutionTime":4519,"GlueVersion":"4.0","Id":"jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce","JobMode":"SCRIPT","JobName":"niif-prd-extraccion-estandar-emisiones","JobRunState":"FAILED","LastModifiedOn":1798085751674,"LogGroupName":"/aws-glue/jobs","MaxCapacity":20.0,"NumberOfWorkers":10,"PredecessorRuns":[],"StartedOn":1798081213361,"Timeout":2880,"WorkerType":"G.2X"}
+2026-12-24T04:19:41.905000+00:00	TaskStateExited	None	None	None
+2026-12-24T04:19:41.905000+00:00	FailStateEntered	FalloMalla	None	None
+2026-12-24T04:19:41.950000+00:00	ExecutionFailed	None	None	None
+-- log de la Step Function (/aws/vendedlogs/states/niif-prd): 14 lineas

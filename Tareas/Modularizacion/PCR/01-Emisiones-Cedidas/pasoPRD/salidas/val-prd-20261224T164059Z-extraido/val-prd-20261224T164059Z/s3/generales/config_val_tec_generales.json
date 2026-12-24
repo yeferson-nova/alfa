@@ -1,0 +1,5443 @@
+{
+  "nombre_caso": "generales",
+  "parametros_extraccion": {
+    "ruta": "s3://niif-prd-assets/generales/parametros_extraccion.json"
+  },
+  "salida": {
+    "ruta_base": "s3://alfa-datalake-prd-silver/niif/t_data_domain/generales/validacion_tecnica_generales/"
+  },
+  "datasets": [
+    {
+      "reglas": [
+        {
+          "columna": "ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ITEM",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "INITIAL_DATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "ENDING_DATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "USER_NAME",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOADMODE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "EVENTON",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CALCON",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ISEDITED",
+          "escala": 0,
+          "nulo": true,
+          "precision": 2,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "VALOVERRIDE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CLEANUP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "HASOPERATIONSAPPLIED",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PROCESSOPER",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "EFFECTIVE_DATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "VALIDATIONERROR",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/contextoperation"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "INITIALDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "FINISHDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "EVENT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IDDCOEVENT",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "SUB_STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 3,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "POD_AUTOMATICCOLLECTION",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "POD_VALIDITY",
+          "escala": 0,
+          "nulo": true,
+          "precision": 2,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/policydco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDPOLICYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PRODUCTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PRODUCTTYPE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TYPEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "VALIDITY",
+          "escala": 0,
+          "nulo": true,
+          "precision": 2,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "APO_PREVENTCOLLECTION",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/agregatedpolicy"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "NUMEROPOLIZAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPOLIZAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPOLIZAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEMISIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEMISIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEMISIONISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONEDAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONEDAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONEDAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OFICINAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OFICINAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OFICINAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDAUTRENOVACIONISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOMONEDAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOVIGENCIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOVIGENCIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOVIGENCIAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VIGENCIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VIGENCIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VIGENCIAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROXFACTURACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROXFACTURACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROXFACTURACIONISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CANALVENTAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CANALVENTAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CANALVENTAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROXIMAGENPRIMAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROXIMAGENPRIMAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROXIMAGENPRIMAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEVENTOANTERIORINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEVENTOANTERIORVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEVENTOANTERIORISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPOLIZAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPOLIZAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPOLIZAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPOLIZAASISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHASUSPCANCELISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FLAGSUSPCANCELISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODSUPERINTISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREARCHIVOTRAMAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMPLANINTERISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECINIPOLMATRIZISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECFINPOLMATRIZISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMCOMASEGURADOPOLISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMCOMBENEFICIARIOPOLISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "JOBSUPDAYSISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "JOBSUPDATEISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "JOBSUPINDISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMATRAMAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCOTIZACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCOTIZACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPROPUESTAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPROPUESTAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOMONEDAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOMONEDAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "POLIZAMAESTRAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "POLIZAMAESTRAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/prepolicy"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "EVENTTYPEID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "POLICYPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "IDDCOEVENT",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TRF_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "RISKUNITPK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "INSURANCEOBJECTPK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "COVERAGEPK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/eventdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "INITIALDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "FINISHDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "EVENT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IDDCOEVENT",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "RUD_ISINHERITEDEVENT",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "RUD_VALIDITY",
+          "escala": 0,
+          "nulo": true,
+          "precision": 2,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/riskunitdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "COMPANIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMPANIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMPANIAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOPRODUCTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOPRODUCTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOPRODUCTOISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCRIPCIONPRODUCTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCRIPCIONPRODUCTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCRIPCIONPRODUCTOISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAREGISTROISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROREGISTROISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDGENERARECIBOSISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODOPAGORECIBOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODOPAGORECIBOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODOPAGORECIBOISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDRENOVACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDRENOVACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDRENOVACIONISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDABRIRSTROPRIPENDINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDABRIRSTROPRIPENDVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDABRIRSTROPRIPENDISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDPAGASTROPRIPENDINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDPAGASTROPRIPENDVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDPAGASTROPRIPENDISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODOPRESENTACSTROISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODOGRACIASTROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODOGRACIASTROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODOGRACIASTROISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDAUTRENOVACIONISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRODUCTMOBILISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOSBSISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NIVELAPROBACIONSINISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RAMOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RAMOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RAMOISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUBRAMOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUBRAMOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUBRAMOISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOPRODUCTOASISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/preproduct"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PRODUCTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PRODUCTTYPE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "COTRISKUNITID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRO_PUBLISHEDDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "PRO_CLOSEDDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "PRO_VERSIONID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PRO_DCOID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PRO_PARENTID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PRO_RUHIERARCHYSTATE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PRO_HIERARCHYSTATE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PRO_ISACTIVE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PRO_ISCOMMERCIAL",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PRO_ISVISIBLE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/product"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "RSA_AST_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "RSA_POLICYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stps_relationagreementpolicy"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDRISKUNITID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPOLICYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TYPEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/agregatedriskunit"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "NUMUNIDRIESGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMUNIDRIESGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMUNIDRIESGOISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/preriskunits"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "EVENTTYPEID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "LIFECYCLEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CATEGORY",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATEFROMID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATETOID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "EVENTFORMTYPEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "OPERATIONTYPEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "SPECIALEVAL",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "REINSURE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "COINSURE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "AUTOMATICDATE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ETT_ISACTIVE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_ISAUTOMATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_LEVEL",
+          "escala": 0,
+          "nulo": true,
+          "precision": 3,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ETT_FLOWTABLE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_GENERATEGVT",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_EDITABLEDATE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_SENDTOUAA",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "EFFECTIVEDATE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ETT_EDITABLEEFFECTIVEDATE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_GENERATENUMBER",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_FINANCIALPLAN",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_DATEOPERATION",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_PREMIUMREDISTRIBUTION",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_COLLECTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ETT_COMMISSION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ETT_SIMULATION",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_AUTOMATICEVENTID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ETT_CURRENTVALIDCONTRACT",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/eventtype"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AST_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AST_NUMEROACU",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "AST_NOMBREACU",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "AST_DESCACU",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "AST_CODID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stps_agreementstaticdat"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PLANID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "STATEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "INITIALDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "FINISHDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "EVENT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IDDCOEVENT",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "IOD_ISINHERITEDEVENT",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/insuranceobjectdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGV_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "AST_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AST_FECINI",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AST_FECFIN",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AST_NUMVERSION",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "AGV_CANCELPOLICIES",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stag_agreementversion"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TYPEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "THIRDPARTYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ROL_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_policyparticipation"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PAYMENTMODETEMPLATENAME",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PAYMENTMODEDCOPK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ADDRESSBOOKID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ADDRESSBOOKMAILID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "CNW_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CTOB_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CTO_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "FIRSTPAYMENTMODETEMPLATE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FIRSTPAYMENTMODEDCOK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_policyparticipationdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DCOID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PAYMENTMODETEMPLATENAME",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PAYMENTMODEDCOPK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ADDRESSBOOKID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ADDRESSBOOKMAILID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CNW_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "FIRSTPAYMENTMODETEMPLATE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FIRSTPAYMENTMODEDCOK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_ruparticipationdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TYPEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "THIRDPARTYID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ROL_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_ruparticipation"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PAYMENTMODETEMPLATENAME",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PAYMENTMODEDCOPK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ADDRESSBOOKID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ADDRESSBOOKMAILID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "CNW_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "FIRSTPAYMENTMODETEMPLATE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FIRSTPAYMENTMODEDCOK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_insobjparticipationdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TYPEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "THIRDPARTYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ROL_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_insobjparticipation"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "POLICYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "THIRDPARTY",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ROL_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DESCPROPERTY",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CONCEPT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "AMMOUNT",
+          "escala": 10,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "DATEOPERATION",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "DATEUSERECIPENT",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "DUEDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ISMANUAL",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "POST",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "IDMOVEMENTPARENT",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TMP_TYPE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PGC_CATEGORY",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ISVISIBLE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 10,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TMP_VISIBILITYINDOCUMENTS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/thirdpartymovementpolicy"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "ROL_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ROL_DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stts_role"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "NOMBREPREDETERMINADOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREPREDETERMINADOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOIDENTIFICADORINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOIDENTIFICADORVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAINCLUSIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAINCLUSIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EMAILINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EMAILVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LLAVEIDENTIDADCOMPLETAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LLAVEIDENTIDADCOMPLETAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPODOCUMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPODOCUMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DOCUMENTOIDENTIDADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DOCUMENTOIDENTIDADVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EMAILDOSINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EMAILDOSVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDICATIVOOFICINAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDICATIVOOFICINAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TELEFONOOFICINAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TELEFONOOFICINAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EXTENSIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EXTENSIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TELEFONOOFICINACOMPLETINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TELEFONOOFICINACOMPLETVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/prethirdparty"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "TPT_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TPT_STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TPT_ISSYSTEM",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "COT_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "IDDCO",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "HPL_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stte_thirdparty"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "TAB_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TPT_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "COT_ID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "IDDCO",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TAB_TYPE",
+          "escala": 0,
+          "nulo": true,
+          "precision": 2,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TAB_STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 1,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "ISDEFAULTADDRESS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 3,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stte_thirdpartyaddressbook"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TIPODIRECCIONTERCEROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPODIRECCIONTERCEROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPODIRECCIONTERCEROISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EMAILISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "USERLOGINISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SYSTEMIDISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IDDIRECCIONORIGENISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOVIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOVIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMERONOMBREVIAPPALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMERONOMBREVIAPPALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PREFIJOVIAPRINCIPALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PREFIJOVIAPRINCIPALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUADRANTEVIAPRINCIPALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUADRANTEVIAPRINCIPALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROVIAGENERADORAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROVIAGENERADORAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUFIJOVIAGENERADORAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUFIJOVIAGENERADORAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUADRANTEVIAGENERADORAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUADRANTEVIAGENERADORAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPLACAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPLACAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PAISINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PAISVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMENCLATURAVIAPPALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMENCLATURAVIAPPALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMPLEMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMPLEMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "BARRIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "BARRIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREBARRIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREBARRIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "URBANIZACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "URBANIZACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREURBANIZACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREURBANIZACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MANZANAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MANZANAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREMANZANAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREMANZANAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPREDIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPREDIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREPREDIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREPREDIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMPLEMENTOADICIONALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMPLEMENTOADICIONALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LETRANUMEROPREFIJOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LETRANUMEROPREFIJOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LETRANUMEROVIAGENERADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LETRANUMEROVIAGENERADVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LETRANUMEROSUFIJOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LETRANUMEROSUFIJOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOTIPOVIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOTIPOVIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOCOMPLEMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOCOMPLEMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOURBANIZACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOURBANIZACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOMANZANAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOMANZANAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOTIPOPREDIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOTIPOPREDIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCRIPCIONCOMPLEMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCRIPCIONCOMPLEMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOBARRIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOBARRIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOCOMPLEMENTOADIINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOCOMPLEMENTOADIVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/direccion"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDINSURANCEOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDRISKUNITID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TYPEID",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/agregatedinsuranceobject"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PRODUCTOSACUERDOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRODUCTOSACUERDOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "UNIDADNEGOCIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "UNIDADNEGOCIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CANALVENTAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CANALVENTAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LINEACREDITOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LINEACREDITOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOCREDITOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOCREDITOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPOLIZAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPOLIZAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OFICINAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OFICINAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "AGRUPACCINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "AGRUPACCVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/preagreement"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "NIVELAGRUPREASEGINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NIVELAGRUPREASEGVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "HORAINICIOFINEMISIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "HORAINICIOFINEMISIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODODEGRACIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODODEGRACIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONSUCURSALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONSUCURSALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADDPTOSUCURSALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADDPTOSUCURSALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDORIGENINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDORIGENVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IDEMPLEADORINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IDEMPLEADORVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EMPLEADORINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EMPLEADORVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERACIONMIHOGARSEGUROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERACIONMIHOGARSEGUROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMERORENOVACIONESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMERORENOVACIONESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRODKEYINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRODKEYVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRODKEYNOMINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRODKEYNOMVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/pomihogarseguro"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "PERIODODEGRACIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODODEGRACIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "HORAINICIOFINEMISIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "HORAINICIOFINEMISIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NIVELAGRUPREASEGINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NIVELAGRUPREASEGVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERMITEPROVISIONALESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERMITEPROVISIONALESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MESPROVISIONALESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MESPROVISIONALESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ANOPROVISIONALESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ANOPROVISIONALESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUMATORIAURINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUMATORIAURVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ANOPOLIZAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ANOPOLIZAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MESPOLIZAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MESPOLIZAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDORIGENINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDORIGENVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONSUCURSALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONSUCURSALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADDPTOSUCURSALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADDPTOSUCURSALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/povdeudores"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "INDORIGENINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDORIGENVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODODEGRACIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODODEGRACIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NIVELAGRUPREASEGINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NIVELAGRUPREASEGVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHALIMITEPAGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHALIMITEPAGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRODUCTOCARDIFINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRODUCTOCARDIFVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODMOVIMIENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODMOVIMIENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREMOVIMIENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREMOVIMIENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VIGENCIATECNICAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VIGENCIATECNICAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RAMOBANCASEGUROSINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RAMOBANCASEGUROSVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LLAVEINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LLAVEVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/poproteccionfinanciera"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "FECHAMOVIMIENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAMOVIMIENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEFECTIVAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEFECTIVAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROMESESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROMESESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MOTIVOANULACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MOTIVOANULACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OBSERVACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OBSERVACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/cancelarhogar"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "FECHASISTEMAISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAMOVIMIENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAMOVIMIENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAMOVIMIENTOISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MOTIVOANULACIONPTISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "GASTOSADMINISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHASOLANULACIONISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OBSERVACIONANULACIONISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CANCELREASONBANISMANUAL",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MOTIVOANULACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MOTIVOANULACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OBSERVACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OBSERVACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEFECTIVAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAEFECTIVAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROMESESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROMESESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/anular"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "NUMEROCREDITOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCREDITOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOASEGURADOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOASEGURADOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORSEGUROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORSEGUROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHADESEMBOLSOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHADESEMBOLSOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTODESEMBOLSOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTODESEMBOLSOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUOTASPACTADASINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUOTASPACTADASVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SALDOCAPITALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SALDOCAPITALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ESTADOCREDITOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ESTADOCREDITOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUOTASMORAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUOTASMORAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROCESOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROCESOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPAGOBANCOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPAGOBANCOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCUOTAPAGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCUOTAPAGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAMORAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAMORAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PORCENTAJEFACULTATIVOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PORCENTAJEFACULTATIVOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAINIPROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAINIPROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDPRIMACEROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDPRIMACEROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODENTIDADFINANCIERAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODENTIDADFINANCIERAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FUENTECOMERCIALIZACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FUENTECOMERCIALIZACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOPROVISIONALESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOPROVISIONALESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMISIONPROVISIONALESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMISIONPROVISIONALESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/urvdeudores"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "NUMEROCREDITOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCREDITOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUMATORIAIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUMATORIAIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOASEGURADOGENERALESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOASEGURADOGENERALESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODENTIDADFINANCIERAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODENTIDADFINANCIERAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FUENTECOMERCIALIZACIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FUENTECOMERCIALIZACIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINCTERRBANCOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINCTERRBANCOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTODESEMBOLSOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTODESEMBOLSOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SALDOCAPITALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SALDOCAPITALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHADESEMBOLSOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHADESEMBOLSOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUOTASPACTADASINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUOTASPACTADASVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCUOTAPAGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCUOTAPAGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPAGOBANCOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPAGOBANCOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUOTASMORAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CUOTASMORAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAMORAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAMORAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROCESOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHAPROCESOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PORCENTAJEFACULTATIVOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PORCENTAJEFACULTATIVOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDPRIMACEROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDPRIMACEROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBRECOMPLETOASEGINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBRECOMPLETOASEGVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONASEGURADOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONASEGURADOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINCTERRBANSINIVAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINCTERRBANSINIVAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOPROVISIONALESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOPROVISIONALESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMISIONPROVISIONALESINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMISIONPROVISIONALESVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/urincterrdeudores"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "INDPRIMACEROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INDPRIMACEROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBRECOMPLETOASEGINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBRECOMPLETOASEGVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBRECOMPLETOBENEFINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBRECOMPLETOBENEFVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PLANMIHOGARSEGUROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PLANMIHOGARSEGUROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CLIENTEVIPINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CLIENTEVIPVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCUENTOCLIENTEVIPINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCUENTOCLIENTEVIPVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONINMUEBLEINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONINMUEBLEVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOZONASISMICAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOZONASISMICAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LATITUDINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LATITUDVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LONGITUDINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LONGITUDVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INTERIORAPTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "INTERIORAPTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREEDIFICIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREEDIFICIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPISOSINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPISOSVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ANOCONSTRUCCIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ANOCONSTRUCCIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOCONJUNTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOCONJUNTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RANGOCONSTRUCCIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RANGOCONSTRUCCIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "USORIESGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "USORIESGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOESTRUCTURALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOESTRUCTURALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IRREGULARIDADPLANTAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IRREGULARIDADPLANTAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IRREGULARIDADALTURAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IRREGULARIDADALTURAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DANOSPREVIOSINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DANOSPREVIOSVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "REPARADOSINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "REPARADOSVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ESTRUCTURAREFORZADAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ESTRUCTURAREFORZADAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ASISCOMERCIALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ASISCOMERCIALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ASISPROVEEDORINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ASISPROVEEDORVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ASISCOSTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ASISCOSTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/urmihogarseguro"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TIPOBIENINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOBIENVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURABLEINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURABLEVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURADOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURADOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONINMUEBLEINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONINMUEBLEVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOZONASISMICAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOZONASISMICAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OBJETOASEGURADOLIDERINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OBJETOASEGURADOLIDERVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LATITUDINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LATITUDVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LONGITUDINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LONGITUDVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPISOSINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPISOSVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RANGOCONSTRUCCIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RANGOCONSTRUCCIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "USORIESGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "USORIESGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOESTRUCTURALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOESTRUCTURALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IRREGULARIDADPLANTAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IRREGULARIDADPLANTAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IRREGULARIDADALTURAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "IRREGULARIDADALTURAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DANOSPREVIOSINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DANOSPREVIOSVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "REPARADOSINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "REPARADOSVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ESTRUCTURAREFORZADAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ESTRUCTURAREFORZADAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/oaincterrdeudores"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "PK",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATIC",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "STATUS",
+          "escala": 0,
+          "nulo": true,
+          "precision": 19,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "TIPOBIENMIHOGARSEGUROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOBIENMIHOGARSEGUROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURABLEINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURABLEVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURADOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURADOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURADOEEYEINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORASEGURADOEEYEVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FACTORRCINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FACTORRCVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAANEGAVALDERRDESLINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAANEGAVALDERRDESLVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAANEGAVALDERRDESLINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAANEGAVALDERRDESLVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAASISTENCIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAASISTENCIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SACOBADICIONALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SACOBADICIONALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMACOBADICIONALINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMACOBADICIONALVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAEQUIELECTRIELECTROGASINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAEQUIELECTRIELECTROGASVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAEQUIELECTRIELECTROGASINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAEQUIELECTRIELECTROGASVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAGTOSADICIOCASSTROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAGTOSADICIOCASSTROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAGTOSADICIOCASSTROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAGTOSADICIOCASSTROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAHMACCOPAMITTERRORISMOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAHMACCOPAMITTERRORISMOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAHMACCOPAMITTERRORISMOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAHMACCOPAMITTERRORISMOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAINCEPELIALIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAINCEPELIALIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINCEPELIALIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINCEPELIALIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAINDIVARIAINCEINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAINDIVARIAINCEVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINDIVARIAINCEINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINDIVARIAINCEVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAINDIVARIATERRINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAINDIVARIATERRVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINDIVARIATERRINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAINDIVARIATERRVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAPERDINGARRENINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SAPERDINGARRENVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAPERDINGARRENINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMAPERDINGARRENVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SARESPCIVILEXTRAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SARESPCIVILEXTRAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMARESPCIVILEXTRAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMARESPCIVILEXTRAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SASUSTCONSINVIOLENINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SASUSTCONSINVIOLENVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMASUSTCONSINVIOLENINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMASUSTCONSINVIOLENVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SASUSTTRINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SASUSTTRVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMASUSTTRINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMASUSTTRVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SATERRTEMBERUPVOLCINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SATERRTEMBERUPVOLCVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMATERRTEMBERUPVOLCINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRIMATERRTEMBERUPVOLCVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CASO_USO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/oamihogarseguro"
+    }
+  ],
+  "datasets_no_disponibles": [
+    {
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+      "tabla_relativa": "acsele_alfa/pomascotas"
+    },
+    {
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+      "tabla_relativa": "acsele_alfa/podecenal"
+    },
+    {
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+      "tabla_relativa": "acsele_alfa/urmascotas"
+    },
+    {
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+      "tabla_relativa": "acsele_alfa/urdecenal"
+    },
+    {
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+      "tabla_relativa": "acsele_alfa/urproteccionfinanciera"
+    },
+    {
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+      "tabla_relativa": "acsele_alfa/oamascotas"
+    }
+  ],
+  "politica_datasets_no_disponibles": "OMITIR_Y_DOCUMENTAR",
+  "origen_esquema_reglas": "PARQUET_BRONZE_HISTORICO_202606",
+  "regla_nulabilidad_generada": "LOTE_CARGUE_ID_OBLIGATORIO;RESTANTES_PERMITEN_NULO",
+  "reglas_compartidas_reutilizadas_desde": "CONFIG_VALIDACION_PCR_VIDA",
+  "total_datasets_parametros": 45,
+  "total_datasets_validables": 39,
+  "total_datasets_no_disponibles": 6
+}

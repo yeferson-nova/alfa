@@ -76,15 +76,16 @@ validar() {
     J=niif-$E-extraccion-estandar-emisiones
     R=$(aws glue get-job-runs --job-name $J --max-results 1 --query 'JobRuns[0].Id' --output text)
     F=$D/logs/extraccion-emisiones-$R.txt
-    python3 - "$R" "$F" <<'EOF'
+    python3 - "$R" "$F" "$J" <<'EOF'
 import sys
 import boto3
-run, destino = sys.argv[1], sys.argv[2]
+run, destino, job = sys.argv[1], sys.argv[2], sys.argv[3]
 logs = boto3.client("logs")
+prefijos = {"/aws-glue/jobs/output": [f"eventos/EMISIONES/{job}/{run}", run], "/aws-glue/jobs/logs-v2": [run], "/aws-glue/jobs/error": [run]}
 with open(destino, "w", encoding="utf-8") as archivo:
-    for grupo in ("/aws-glue/jobs/logs-v2", "/aws-glue/jobs/output", "/aws-glue/jobs/error"):
+    for grupo, lista in prefijos.items():
         try:
-            streams = [s["logStreamName"] for p in logs.get_paginator("describe_log_streams").paginate(logGroupName=grupo, logStreamNamePrefix=run) for s in p["logStreams"]]
+            streams = [s["logStreamName"] for prefijo in lista for p in logs.get_paginator("describe_log_streams").paginate(logGroupName=grupo, logStreamNamePrefix=prefijo) for s in p["logStreams"]]
         except logs.exceptions.ResourceNotFoundException:
             continue
         print(f"{grupo}: {len(streams)} streams", file=sys.stderr, flush=True)

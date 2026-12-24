@@ -1,0 +1,131 @@
+{
+  "nombre_caso": "primas_cedidas",
+  "salida": {
+    "ruta_gold": "s3://alfa-datalake-prd-gold/niif/scd_primas_cedidas/"
+  },
+  "llaves": {
+    "primaria": [
+      "OPERACION",
+      "COD_COMPONENTE",
+      "NUM_DOCUMENTO_TERCERO",
+      "COD_RAMO_CONTABLE"
+    ],
+    "apertura": [
+      "POLIZA_MATRIZ",
+      "COD_CONTRATO"
+    ]
+  },
+  "columnas_cambio": {
+    "alerta": [
+      "COD_COMPANIA",
+      "COD_RAMO_TECNICO",
+      "COD_RAMO_CONTABLE",
+      "COD_SUCURSAL",
+      "COD_ACUERDO",
+      "COD_PRODUCTO",
+      "TIPO_CONTRATO",
+      "FE_OPERACION",
+      "FE_INICIO_ACUERDO",
+      "FE_FIN_ACUERDO"
+    ],
+    "normales": [
+      "NOM_COMPANIA",
+      "NOM_RAMO_TECNICO",
+      "NOM_RAMO_CONTABLE",
+      "NOM_SUCURSAL",
+      "COD_TIPO_POLIZA",
+      "DES_TIPO_POLIZA",
+      "COD_FRECUENCIA_PAGO",
+      "DES_FRECUENCIA_PAGO",
+      "DES_ACUERDO",
+      "NOM_PRODUCTO",
+      "DES_CONTRATO",
+      "TIPO_DOCUMENTO_TERCERO",
+      "NOM_TERCERO",
+      "COD_CLASE_REASEGURADOR",
+      "DES_CLASE_REASEGURADOR",
+      "PORCENTAJE_PARTICIPACION",
+      "PR_OPERACION",
+      "COD_TIPO_PRODUCCION",
+      "DES_TIPO_PRODUCCION",
+      "COD_UNIDAD_NEGOCIO",
+      "DES_UNIDAD_NEGOCIO",
+      "COD_LINEA_CREDITO",
+      "DES_LINEA_CREDITO",
+      "COD_MONEDA",
+      "DES_MONEDA",
+      "UNIVERSO",
+      "PRIMA_CEDIDA",
+      "COMISION_REASEGURO",
+      "VALOR_DEPOSITO_RETENIDO",
+      "VALOR_DEPOSITO_INTERES",
+      "RETENCION_FUENTE",
+      "LIBRE_PRIMA_CEDIDA",
+      "PRIMA_CEDIDA_CP",
+      "PRIMA_CEDIDA_FC",
+      "PRIMA_CEDIDA_EX",
+      "COMISION_REASEGURO_CP",
+      "COMISION_REASEGURO_FC",
+      "COMISION_REASEGURO_EX",
+      "VALOR_DEPOSITO_RETENIDO_CP",
+      "VALOR_DEPOSITO_RETENIDO_FC",
+      "VALOR_DEPOSITO_RETENIDO_EX",
+      "VALOR_DEPOSITO_INTERES_CP",
+      "VALOR_DEPOSITO_INTERES_FC",
+      "VALOR_DEPOSITO_INTERES_EX",
+      "RETENCION_FUENTE_CP",
+      "RETENCION_FUENTE_FC",
+      "RETENCION_FUENTE_EX",
+      "LIBRE_PRIMA_CEDIDA_CP",
+      "LIBRE_PRIMA_CEDIDA_FC",
+      "LIBRE_PRIMA_CEDIDA_EX",
+      "VALOR_ASEGURADO_CP",
+      "VALOR_ASEGURADO_FC",
+      "VALOR_ASEGURADO_EX",
+      "VALOR_ASEGURADO_RE"
+    ]
+  },
+  "columnas_fijas": [
+    "PERIODO_NEGOCIO",
+    "LOTE_CARGUE_ID",
+    "ID_EJECUCION",
+    "FECHA_PREPARACION"
+  ],
+  "columnas_administrativas": [
+    "FEC_INI_VIG_REG",
+    "FEC_FIN_VIG_REG",
+    "VRS_REG",
+    "ACT_REG"
+  ],
+  "metadatos": {
+    "capa": "gold",
+    "dominio": "niif17",
+    "tipo": "scd_tipo_2"
+  },
+  "estructura_gold_ref": "ESTRUCTURA#PRIMAS_CEDIDAS",
+  "umbral_apagado_pct": 20,
+  "tipo_scd": "SCD_TIPO_2",
+  "modo_escritura": "OVERWRITE_CONTROLADO",
+  "entrada": {
+    "origen": "PARAMETROS_EXTRACCION.RUTA_SILVER_PREPARADA",
+    "requiere_foto_completa": true
+  },
+  "politica_validacion": {
+    "acepta_estado_failed_con_hallazgos": true,
+    "acepta_estado_success": true,
+    "requiere_disponibilizacion_silver_success": true,
+    "requiere_preparacion_silver_success": true,
+    "requiere_remediacion_success": true
+  },
+  "politica_apagado": {
+    "argumento_excepcion": "PERMITIR_APAGADO_MASIVO",
+    "permitir_apagado_masivo_por_defecto": false,
+    "umbral_porcentaje": 20
+  },
+  "argumentos_job": {
+    "configuracion": "RUTA_CONFIG_SCD",
+    "parametros_extraccion": "RUTA_PARAMETROS_EXTRACCION",
+    "permitir_apagado_masivo": "PERMITIR_APAGADO_MASIVO",
+    "umbral_apagado_pct": "UMBRAL_APAGADO_PCT"
+  }
+}

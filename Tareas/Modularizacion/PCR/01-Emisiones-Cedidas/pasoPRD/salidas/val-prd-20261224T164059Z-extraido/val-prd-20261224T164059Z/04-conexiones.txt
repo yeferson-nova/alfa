@@ -1,0 +1,18 @@
+== 4. Conexiones de Glue (solo nombres) y las que adjuntan los jobs
+Jdbc connection	JDBC
+Jdbc connection 2	JDBC
+datalake-prd-acsele-con-connection	JDBC
+datalake-prd-acsele-prd-connection	JDBC
+datalake-prd-alfaprd-prd-connection	JDBC
+datalake-prd-clientes-goldengate	JDBC
+datalake-prd-sipren-plus-connection	JDBC
+sipren_test_prd	JDBC
+-- niif-prd-extraccion-estandar-emisiones
+arn:aws:iam::************:role/niif-prd-extraccion-estandar-optimized	G.2X	10	2880	4.0
+datalake-prd-acsele-prd-connection
+-- niif-prd-extraccion-primas-cedidas
+
+aws: [ERROR]: An error occurred (EntityNotFoundException) when calling the GetJob operation: Job not found.
+-- niif-prd-extraccion-estandar-primas-cedidas
+arn:aws:iam::************:role/niif-prd-extraccion-estandar-optimized	G.2X	10	2880	4.0
+datalake-prd-acsele-prd-connection

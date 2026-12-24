@@ -1,0 +1,30 @@
+{
+    "JobRuns": [
+        {
+            "Id": "jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce",
+            "Attempt": 0,
+            "JobName": "niif-prd-extraccion-estandar-emisiones",
+            "JobMode": "SCRIPT",
+            "JobRunQueuingEnabled": false,
+            "StartedOn": "2026-12-24T03:00:13.361000+00:00",
+            "LastModifiedOn": "2026-12-24T04:15:51.674000+00:00",
+            "CompletedOn": "2026-12-24T04:15:51.674000+00:00",
+            "JobRunState": "FAILED",
+            "Arguments": {
+                "--EJECUCION_ID": "EMISIONES-202606-20261224T030009Z",
+                "--RUTAS_CONFIG_EXTRACCION": "[\"s3://niif-prd-assets/pcr-vida/config_extraccion_pcr_vida.json\",\"s3://niif-prd-assets/generales/config_extraccion_generales.json\",\"s3://niif-prd-assets/satelites/config_extraccion_satelites.json\"]"
+            },
+            "ErrorMessage": "An error occurred while calling o30275.save. Job 593 cancelled part of cancelled job group NIIF153E60E0C5F2",
+            "PredecessorRuns": [],
+            "AllocatedCapacity": 20,
+            "ExecutionTime": 4519,
+            "Timeout": 2880,
+            "MaxCapacity": 20.0,
+            "WorkerType": "G.2X",
+            "NumberOfWorkers": 10,
+            "LogGroupName": "/aws-glue/jobs",
+            "GlueVersion": "4.0",
+            "DPUSeconds": 90380.0
+        }
+    ]
+}

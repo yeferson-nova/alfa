@@ -1,0 +1,14 @@
+== 8. Cedidas: Step Function y jobs
+-- niif-prd-certification
+jr_bfd84dda16d9af0109fcff7b9fe98f5ebfca2ad079c9a9290403d9671be33539	SUCCEEDED	2026-11-05T08:30:06.741000+00:00	42	None
+jr_43a885df6fa445c080711fc0eabfa589509ca6b8a02417f0f9b794d483e571fc	SUCCEEDED	2026-11-05T06:55:49.110000+00:00	45	None
+-- niif-prd-preparacion-reutilizables-emisiones
+jr_7ba5fea1d8e2f939afdbb552b94391e14e32c81f7ba4aa1a7c375c8031605ed8	FAILED	2026-12-17T00:00:32.189000+00:00	41	An error occurred while calling o100.getCatalogSource. Entity Not Found (Service: AWSGlue; Status Code: 400; Error Code: EntityNotFoundException; Request ID: 66c924a2-e949-460a-bfb9-167b36f65908; Proxy: null)
+-- niif-prd-remediacion-estandar
+jr_99d2b3e7ef8ce9de5d54ae8a1dc07e704d177af41ad99a4eab14232835b0d8b4	SUCCEEDED	2026-11-05T08:17:09.490000+00:00	139	None
+jr_e699f58b210ef23ce41fc4a8f8132502145fa9410ce3f3724db8e28cf8064255	SUCCEEDED	2026-11-05T06:37:57.775000+00:00	227	None
+-- niif-prd-scd
+jr_620797548501fb66484fb0e0ba665d19bb5cec3ff9ab4144c05470c3500482cc	SUCCEEDED	2026-11-05T08:25:07.170000+00:00	95	None
+jr_70719e3ba5fd8204e79c401636a6e3fdedb62334e58986d639a1a7a9e4c22e21	SUCCEEDED	2026-11-05T06:48:49.917000+00:00	202	None
+-- niif-prd-silver-primas-cedidas
+-- niif-prd-val-tecnica-emisiones

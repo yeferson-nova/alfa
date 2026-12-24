@@ -1,0 +1,17 @@
+{
+    "executionArn": "arn:aws:states:us-east-1:************:execution:niif-prd-emisiones:EMISIONES-202606-20261224T030009Z",
+    "stateMachineArn": "arn:aws:states:us-east-1:************:stateMachine:niif-prd-emisiones",
+    "name": "EMISIONES-202606-20261224T030009Z",
+    "status": "FAILED",
+    "startDate": "2026-12-24T03:00:11.292000+00:00",
+    "stopDate": "2026-12-24T04:19:41.950000+00:00",
+    "input": "{\"codigoMalla\": \"EMISIONES\", \"alcance\": \"COMPLETO\", \"periodoNegocio\": \"202606\", \"idEjecucion\": \"EMISIONES-202606-20261224T030009Z\", \"loteCargueId\": 20261224030009, \"modoEjecucion\": \"NORMAL\", \"fechaInicio\": \"2026-06-01 00:00:00\", \"fechaFin\": \"2026-07-01 00:00:00\", \"status\": [2], \"casosActivos\": {\"generales\": true, \"pcr_vida\": true, \"satelites\": true}, \"rutasConfigExtraccion\": [\"s3://niif-prd-assets/pcr-vida/config_extraccion_pcr_vida.json\", \"s3://niif-prd-assets/generales/config_extraccion_generales.json\", \"s3://niif-prd-assets/satelites/config_extraccion_satelites.json\"], \"origen\": \"PROGRAMACION_GESTOR\"}",
+    "inputDetails": {
+        "included": true
+    },
+    "traceHeader": "Root=1-6b2c8ab8-1e351f2570a16b143bcf1b84;Parent=3548820c0773c04e;Sampled=0",
+    "error": "FalloMallaEmisiones",
+    "cause": "La malla consolidada de Emisiones fallo",
+    "redriveCount": 0,
+    "redriveStatus": "REDRIVABLE"
+}

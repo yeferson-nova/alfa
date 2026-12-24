@@ -1,0 +1,1348 @@
+{
+  "nombre_caso": "generales",
+  "id_ejecucion": "EMISIONES-202606-20261224T030009Z",
+  "periodo_negocio": "202606",
+  "lote_cargue_id": 20261224030009,
+  "modo_ejecucion": "NORMAL",
+  "ventana_extraccion": {
+    "fecha_inicio": "2026-06-01 00:00:00",
+    "fecha_fin": "2026-07-01 00:00:00",
+    "fecha_fin_exclusiva": true
+  },
+  "fuente": {
+    "connection_name": "datalake-prd-acsele-prd-connection",
+    "fetchsize": 20000,
+    "schema": "ACSELE_ALFA",
+    "sistema": "ACSELE",
+    "tipo": "oracle"
+  },
+  "rutas": {
+    "ruta_parametros_extraccion": "s3://niif-prd-assets/generales/parametros_extraccion.json",
+    "s3_bronze_base": "s3://alfa-datalake-prd-bronce/niif/ACSELE",
+    "s3_bronze_comun": "s3://alfa-datalake-prd-bronce/niif/ACSELE"
+  },
+  "control_extraccion": {
+    "casos_en_paralelo": true,
+    "contar_registros": true,
+    "intentos_conexion_oracle": 3,
+    "max_concurrencia_jdbc": 3,
+    "max_sesiones_oracle": 9,
+    "minutos_sin_datos_oracle": 0,
+    "modos_paralelos": [
+      "PARALELO",
+      "PARALLEL",
+      "CASCADA_POR_FASE"
+    ],
+    "nucleo_en_paralelo": true,
+    "period_source": "PRG",
+    "periodo_negocio": "202606",
+    "permitir_reanudacion": true,
+    "persistir_dataframe": true,
+    "segundos_entre_sondas_oracle": 60,
+    "segundos_inactividad_sonda_oracle": 300,
+    "sondas_sin_respuesta_oracle": 5,
+    "universo_vigente": {
+      "consulta_sql": "SELECT DISTINCT CO.ID AS OPERATIONPK, AP.PRODUCTID, PR.DESCRIPTION, PD.AGREGATEDOBJECTID AS POLICY_ID, PD.DCOID AS POLICY_DCOID, PD.IDDCOEVENT, RA.DCOID AS RISK_DCOID FROM {SCHEMA}.RISKUNITDCO RU JOIN {SCHEMA}.STPS_RELATIONAGREEMENTPOLICY RAP ON RAP.RSA_POLICYID = RU.AGREGATEDPARENTID JOIN {SCHEMA}.STAG_AGREEMENTVERSION AV ON AV.AST_ID = RAP.RSA_AST_ID AND RU.INITIALDATE >= AV.AST_FECINI AND RU.INITIALDATE <= AV.AST_FECFIN JOIN {SCHEMA}.PREAGREEMENT PA ON PA.PK = AV.DCOID JOIN {SCHEMA}.CONTEXTOPERATION CO ON CO.ID = RU.OPERATIONPK JOIN {SCHEMA}.POLICYDCO PD ON PD.OPERATIONPK = CO.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID JOIN {SCHEMA}.RISKUNITDCO RA ON RA.OPERATIONPK = CO.ID WHERE RU.FINISHDATE >= DATE '{END_DATE}' - INTERVAL '1' SECOND AND CO.TIME_STAMP < DATE '{START_DATE}' AND CO.STATUS IN (2) AND PA.FRECUENCIAPAGOINPUT <> 'Mensual'",
+      "habilitado": true,
+      "operaciones_por_lote": 5000
+    },
+    "vigilante_actividad": {
+      "habilitado": true,
+      "minutos_aviso_sesion_larga": 80,
+      "revisiones_entre_reportes": 5,
+      "revisiones_sin_avance": 5,
+      "segundos_entre_revisiones": 60,
+      "vigilar_sesion_oracle": true,
+      "vistas_globales_oracle": false
+    }
+  },
+  "salida_runtime": {
+    "estructura_dataset": {
+      "agregar_campos_auditoria": true,
+      "compresion": "snappy",
+      "formato": "parquet",
+      "modo_escritura": "overwrite"
+    },
+    "generar_parametros_extraccion": true
+  },
+  "clasificacion_caso": {
+    "compania": {
+      "columna": "COMPANIAINPUT",
+      "tabla": "acsele_alfa/preproduct"
+    },
+    "companias": [
+      "Seguros Alfa S.A."
+    ],
+    "producto": {
+      "columna": "PRODUCTID",
+      "tabla": "acsele_alfa/agregatedpolicy"
+    },
+    "productos": [
+      "55059",
+      "54999",
+      "54959",
+      "52897",
+      "54979",
+      "55099",
+      "55139"
+    ],
+    "productos_tipo": "CODIGO"
+  },
+  "reglas_arquitectura": {
+    "agregaciones_en_extraccion": false,
+    "preparacion_en_silver": true,
+    "solo_tablas_fisicas": true
+  },
+  "filtros_efectivos": {
+    "status": [
+      2
+    ],
+    "aplicar_status": true,
+    "productos": [
+      "55059",
+      "54999",
+      "54959",
+      "52897",
+      "54979",
+      "55099"
+    ],
+    "aplicar_productos": true,
+    "companias": [
+      "Seguros Alfa S.A."
+    ],
+    "aplicar_companias": true,
+    "origen": "PRG"
+  },
+  "nucleo_comun": {
+    "fases": [
+      {
+        "fase": 1,
+        "modo": "CASCADA",
+        "nombre": "PIVOTE_COMUN",
+        "tablas": [
+          {
+            "alcance": "COMUN",
+            "columnas": [
+              "AUDITDATE",
+              "ID",
+              "STATUS",
+              "TIME_STAMP"
+            ],
+            "consulta_sql": "SELECT CTX.* FROM {SCHEMA}.CONTEXTOPERATION CTX WHERE CTX.STATUS IN (2) AND CTX.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')",
+            "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+            "fase": 1,
+            "lectura_paralela": {
+              "habilitada": false,
+              "numero_particiones": "1"
+            },
+            "modo_fase": "CASCADA",
+            "orden": 1,
+            "schema": "ACSELE_ALFA",
+            "segmentacion_horizontal": {
+              "habilitada": true,
+              "id_negocio": "emisiones",
+              "llaves_segmentacion": [
+                "ID"
+              ],
+              "modo": "EXCLUIR_EXTRAIDOS",
+              "periodo_negocio": "202606",
+              "requiere_preparacion_con_lotes_segmento": true,
+              "segmento_id": "niif17_202606_acsele_contextoperation_emisiones"
+            },
+            "tabla": "CONTEXTOPERATION",
+            "tabla_relativa": "acsele_alfa/contextoperation",
+            "tipo_tabla": "PIVOTE",
+            "where": "{ALIAS}.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND {ALIAS}.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND {ALIAS}.STATUS IN (2)"
+          }
+        ]
+      },
+      {
+        "fase": 2,
+        "modo": "CASCADA",
+        "nombre": "POLIZA_DEL_PIVOTE",
+        "tablas": [
+          {
+            "alcance": "COMUN",
+            "columnas": [
+              "AGREGATEDOBJECTID",
+              "AGREGATEDPARENTID",
+              "AUDITDATE",
+              "DCOID",
+              "EVENT",
+              "FINISHDATE",
+              "IDDCOEVENT",
+              "INITIALDATE",
+              "OPERATIONPK",
+              "STATUS",
+              "TIME_STAMP"
+            ],
+            "consulta_sql": "SELECT DISTINCT PD.* FROM {SCHEMA}.POLICYDCO PD WHERE EXISTS (SELECT 1 FROM {SCHEMA}.CONTEXTOPERATION CTX WHERE CTX.ID = PD.OPERATIONPK AND CTX.STATUS IN (2) AND CTX.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS'))",
+            "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+            "fase": 2,
+            "lectura_paralela": {
+              "habilitada": false,
+              "numero_particiones": "1"
+            },
+            "modo_fase": "CASCADA",
+            "orden": 1,
+            "schema": "ACSELE_ALFA",
+            "segmentacion_horizontal": {
+              "habilitada": false
+            },
+            "tabla": "POLICYDCO",
+            "tabla_relativa": "acsele_alfa/policydco",
+            "tipo_tabla": "DEPENDENCIA"
+          }
+        ]
+      },
+      {
+        "fase": 3,
+        "modo": "PARALELO",
+        "nombre": "NUCLEO_PRODUCTO",
+        "tablas": [
+          {
+            "alcance": "COMUN",
+            "columnas": [
+              "AGREGATEDPOLICYID",
+              "DESCRIPTION",
+              "OPERATIONPK",
+              "PRODUCTID",
+              "TIME_STAMP"
+            ],
+            "consulta_sql": "SELECT DISTINCT AP.* FROM {SCHEMA}.AGREGATEDPOLICY AP LEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID WHERE (AP.PRODUCTID IN (48897,55059,54999,55139,54959,52897,54979,55099) OR PR.DESCRIPTION IN ('Practiseguro','VidaAp','SalvaFactura','Exequias','PetLover','ProteccionVida','ProteccionSalud','ExequiasTradicional')) AND EXISTS (SELECT 1 FROM {SCHEMA}.POLICYDCO PD JOIN {SCHEMA}.CONTEXTOPERATION CTX ON CTX.ID = PD.OPERATIONPK WHERE PD.AGREGATEDOBJECTID = AP.AGREGATEDPOLICYID AND CTX.STATUS IN (2) AND CTX.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS'))",
+            "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+            "fase": 3,
+            "lectura_paralela": {
+              "habilitada": false,
+              "numero_particiones": "1"
+            },
+            "modo_fase": "PARALELO",
+            "orden": 1,
+            "schema": "ACSELE_ALFA",
+            "segmentacion_horizontal": {
+              "habilitada": false
+            },
+            "tabla": "AGREGATEDPOLICY",
+            "tabla_relativa": "acsele_alfa/agregatedpolicy",
+            "tipo_tabla": "DEPENDENCIA"
+          },
+          {
+            "alcance": "COMUN",
+            "columnas": [
+              "CANALVENTAINPUT",
+              "CANALVENTAVALUE",
+              "FRECUENCIAPAGOINPUT",
+              "FRECUENCIAPAGOVALUE",
+              "MONEDAINPUT",
+              "MONEDAVALUE",
+              "NUMEROPOLIZAINPUT",
+              "NUMEROPOLIZAVALUE",
+              "OFICINAINPUT",
+              "OFICINAVALUE",
+              "PK",
+              "STATIC",
+              "STATUS",
+              "TIPOPOLIZAINPUT",
+              "TIPOPOLIZAVALUE",
+              "TIPOPRODUCCIONINPUT",
+              "TIPOPRODUCCIONVALUE"
+            ],
+            "consulta_sql": "SELECT DISTINCT PP.* FROM {SCHEMA}.PREPOLICY PP WHERE EXISTS (SELECT 1 FROM {SCHEMA}.POLICYDCO PD JOIN {SCHEMA}.CONTEXTOPERATION CTX ON CTX.ID = PD.OPERATIONPK JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID LEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID WHERE PD.DCOID = PP.PK AND CTX.STATUS IN (2) AND CTX.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND (AP.PRODUCTID IN (48897,55059,54999,55139,54959,52897,54979,55099) OR PR.DESCRIPTION IN ('Practiseguro','VidaAp','SalvaFactura','Exequias','PetLover','ProteccionVida','ProteccionSalud','ExequiasTradicional')))",
+            "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+            "fase": 3,
+            "lectura_paralela": {
+              "habilitada": false,
+              "numero_particiones": "1"
+            },
+            "modo_fase": "PARALELO",
+            "orden": 2,
+            "schema": "ACSELE_ALFA",
+            "segmentacion_horizontal": {
+              "habilitada": false
+            },
+            "tabla": "PREPOLICY",
+            "tabla_relativa": "acsele_alfa/prepolicy",
+            "tipo_tabla": "DEPENDENCIA"
+          },
+          {
+            "alcance": "COMUN",
+            "columnas": [
+              "EVENTTYPEID",
+              "IDDCOEVENT",
+              "OPERATIONPK",
+              "POLICYPK"
+            ],
+            "consulta_sql": "SELECT DISTINCT EVT.* FROM {SCHEMA}.EVENTDCO EVT WHERE EXISTS (SELECT 1 FROM {SCHEMA}.POLICYDCO PD JOIN {SCHEMA}.CONTEXTOPERATION CTX ON CTX.ID = PD.OPERATIONPK JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID LEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID WHERE PD.OPERATIONPK = EVT.OPERATIONPK AND PD.IDDCOEVENT = EVT.IDDCOEVENT AND CTX.STATUS IN (2) AND CTX.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND (AP.PRODUCTID IN (48897,55059,54999,55139,54959,52897,54979,55099) OR PR.DESCRIPTION IN ('Practiseguro','VidaAp','SalvaFactura','Exequias','PetLover','ProteccionVida','ProteccionSalud','ExequiasTradicional')))",
+            "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+            "fase": 3,
+            "lectura_paralela": {
+              "habilitada": false
+            },
+            "modo_fase": "PARALELO",
+            "orden": 3,
+            "schema": "ACSELE_ALFA",
+            "segmentacion_horizontal": {
+              "habilitada": false
+            },
+            "tabla": "EVENTDCO",
+            "tabla_relativa": "acsele_alfa/eventdco",
+            "tipo_tabla": "DEPENDENCIA"
+          },
+          {
+            "alcance": "COMUN",
+            "columnas": [
+              "AGREGATEDOBJECTID",
+              "AGREGATEDPARENTID",
+              "AUDITDATE",
+              "DCOID",
+              "EVENT",
+              "FINISHDATE",
+              "IDDCOEVENT",
+              "INITIALDATE",
+              "OPERATIONPK",
+              "STATUS",
+              "TIME_STAMP"
+            ],
+            "consulta_sql": "SELECT DISTINCT RU.* FROM {SCHEMA}.RISKUNITDCO RU WHERE EXISTS (SELECT 1 FROM {SCHEMA}.POLICYDCO PD JOIN {SCHEMA}.CONTEXTOPERATION CTX ON CTX.ID = PD.OPERATIONPK JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID LEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID WHERE PD.OPERATIONPK = RU.OPERATIONPK AND CTX.STATUS IN (2) AND CTX.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND CTX.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND (AP.PRODUCTID IN (48897,55059,54999,55139,54959,52897,54979,55099) OR PR.DESCRIPTION IN ('Practiseguro','VidaAp','SalvaFactura','Exequias','PetLover','ProteccionVida','ProteccionSalud','ExequiasTradicional')))",
+            "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+            "fase": 3,
+            "lectura_paralela": {
+              "habilitada": false,
+              "numero_particiones": "1"
+            },
+            "modo_fase": "PARALELO",
+            "orden": 4,
+            "schema": "ACSELE_ALFA",
+            "segmentacion_horizontal": {
+              "habilitada": false
+            },
+            "tabla": "RISKUNITDCO",
+            "tabla_relativa": "acsele_alfa/riskunitdco",
+            "tipo_tabla": "DEPENDENCIA"
+          },
+          {
+            "alcance": "COMUN",
+            "columnas": [
+              "DESCRIPTION",
+              "PRODUCTID"
+            ],
+            "consulta_sql": "SELECT DISTINCT PR.* FROM {SCHEMA}.PRODUCT PR WHERE PR.PRODUCTID IN (48897,55059,54999,55139,54959,52897,54979,55099) OR PR.DESCRIPTION IN ('Practiseguro','VidaAp','SalvaFactura','Exequias','PetLover','ProteccionVida','ProteccionSalud','ExequiasTradicional')",
+            "estrategia_lectura": "SQL_CONFIGURADA_UNA_TABLA",
+            "fase": 3,
+            "lectura_paralela": {
+              "habilitada": false
+            },
+            "modo_fase": "PARALELO",
+            "orden": 5,
+            "schema": "ACSELE_ALFA",
+            "segmentacion_horizontal": {
+              "habilitada": false
+            },
+            "tabla": "PRODUCT",
+            "tabla_relativa": "acsele_alfa/product",
+            "tipo_tabla": "DEPENDENCIA"
+          }
+        ]
+      }
+    ],
+    "requerido": true
+  },
+  "ciclos": [
+    {
+      "nombre": "rama_particular_generales",
+      "orden": 1,
+      "segmentos": [
+        {
+          "forma": "CASCADA_POR_FASE",
+          "nombre": "fuentes_particulares_generales",
+          "orden": 1,
+          "tablas": [
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.PREPRODUCT T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.OPERATIONPK RISK_OPERATIONPK,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE T.STATIC=U.PRODUCTID)",
+              "deduplicar_por": [
+                "STATIC"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 4,
+              "fetchsize": 20000,
+              "orden": 1,
+              "schema": "ACSELE_ALFA",
+              "tabla": "PREPRODUCT",
+              "tabla_relativa": "preproduct",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.STPS_RELATIONAGREEMENTPOLICY T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.OPERATIONPK RISK_OPERATIONPK,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE T.RSA_POLICYID=U.AGREGATEDPOLICYID)",
+              "deduplicar_por": [
+                "RSA_POLICYID",
+                "RSA_AST_ID"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 4,
+              "fetchsize": 20000,
+              "orden": 2,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STPS_RELATIONAGREEMENTPOLICY",
+              "tabla_relativa": "stps_relationagreementpolicy",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.AGREGATEDRISKUNIT T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.OPERATIONPK RISK_OPERATIONPK,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE T.AGREGATEDPOLICYID=U.AGREGATEDPOLICYID AND T.AGREGATEDRISKUNITID=U.RISK_ID)",
+              "deduplicar_por": [
+                "AGREGATEDPOLICYID",
+                "AGREGATEDRISKUNITID"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 4,
+              "fetchsize": 20000,
+              "orden": 3,
+              "schema": "ACSELE_ALFA",
+              "tabla": "AGREGATEDRISKUNIT",
+              "tabla_relativa": "agregatedriskunit",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.PRERISKUNITS T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.OPERATIONPK RISK_OPERATIONPK,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE T.PK=U.RISK_DCOID)",
+              "deduplicar_por": [
+                "PK"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 4,
+              "fetchsize": 20000,
+              "orden": 4,
+              "schema": "ACSELE_ALFA",
+              "tabla": "PRERISKUNITS",
+              "tabla_relativa": "preriskunits",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.EVENTTYPE T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.OPERATIONPK RISK_OPERATIONPK,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE T.EVENTTYPEID=U.EVENTTYPEID AND T.DESCRIPTION<>'ActualizarGeoreferenciacion')",
+              "deduplicar_por": [
+                "EVENTTYPEID"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 4,
+              "fetchsize": 20000,
+              "orden": 5,
+              "schema": "ACSELE_ALFA",
+              "tabla": "EVENTTYPE",
+              "tabla_relativa": "eventtype",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.STPS_AGREEMENTSTATICDAT T WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT R.RSA_AST_ID FROM {SCHEMA}.STPS_RELATIONAGREEMENTPOLICY R WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.OPERATIONPK RISK_OPERATIONPK,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE R.RSA_POLICYID=U.AGREGATEDPOLICYID)) X WHERE X.RSA_AST_ID=T.AST_ID)",
+              "deduplicar_por": [
+                "AST_ID"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 5,
+              "fetchsize": 20000,
+              "orden": 6,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STPS_AGREEMENTSTATICDAT",
+              "tabla_relativa": "stps_agreementstaticdat",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT /*+ parallel(3) */ T.*\nFROM {SCHEMA}.INSURANCEOBJECTDCO T\nJOIN (\n SELECT I.OPERATIONPK,I.AGREGATEDPARENTID,MIN(I.AGREGATEDOBJECTID) AGREGATEDOBJECTID\n FROM {SCHEMA}.INSURANCEOBJECTDCO I\n JOIN (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2)\nAND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U ON U.OPERATIONPK=I.OPERATIONPK AND U.RISK_ID=I.AGREGATEDPARENTID\n GROUP BY I.OPERATIONPK,I.AGREGATEDPARENTID\n) M ON M.OPERATIONPK=T.OPERATIONPK AND M.AGREGATEDPARENTID=T.AGREGATEDPARENTID AND M.AGREGATEDOBJECTID=T.AGREGATEDOBJECTID\nWHERE T.STATUS=1",
+              "deduplicar_por": [
+                "OPERATIONPK",
+                "AGREGATEDPARENTID",
+                "AGREGATEDOBJECTID"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 5,
+              "fetchsize": 20000,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": 1
+              },
+              "oracle_parallel": 3,
+              "orden": 7,
+              "schema": "ACSELE_ALFA",
+              "tabla": "INSURANCEOBJECTDCO",
+              "tabla_relativa": "insuranceobjectdco",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.STAG_AGREEMENTVERSION T WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT R.RSA_AST_ID FROM {SCHEMA}.STPS_RELATIONAGREEMENTPOLICY R WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.OPERATIONPK RISK_OPERATIONPK,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE R.RSA_POLICYID=U.AGREGATEDPOLICYID)) X WHERE X.RSA_AST_ID=T.AST_ID)",
+              "deduplicar_por": [
+                "AST_ID",
+                "DCOID",
+                "AST_FECINI",
+                "AST_FECFIN"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 6,
+              "fetchsize": 20000,
+              "orden": 8,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STAG_AGREEMENTVERSION",
+              "tabla_relativa": "stag_agreementversion",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT /*+ parallel(3) */ T.* FROM {SCHEMA}.STPO_POLICYPARTICIPATION T WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2)\nAND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U WHERE U.AGREGATEDPOLICYID=T.AGREGATEDPARENTID)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 7,
+              "fetchsize": 20000,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": 1
+              },
+              "oracle_parallel": 3,
+              "orden": 9,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STPO_POLICYPARTICIPATION",
+              "tabla_relativa": "stpo_policyparticipation",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT /*+ parallel(3) */ T.* FROM {SCHEMA}.STPO_POLICYPARTICIPATIONDCO T\nWHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_POLICYPARTICIPATION P JOIN (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2)\nAND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U ON U.AGREGATEDPOLICYID=P.AGREGATEDPARENTID WHERE P.AGREGATEDOBJECTID=T.AGREGATEDOBJECTID)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 7,
+              "fetchsize": 20000,
+              "lectura_paralela": {
+                "columna_particion": "DCOID",
+                "habilitada": true,
+                "limite_inferior": "47371898044",
+                "limite_superior": "65268227147",
+                "numero_particiones": "4"
+              },
+              "oracle_parallel": 3,
+              "orden": 10,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STPO_POLICYPARTICIPATIONDCO",
+              "tabla_relativa": "stpo_policyparticipationdco",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT D.* FROM {SCHEMA}.STPO_RUPARTICIPATIONDCO D WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT U.OPERATIONPK,U.POLICY_ID,U.PRODUCTID,U.RISK_ID,U.RISK_DCOID FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.OPERATIONPK RISK_OPERATIONPK,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U) X WHERE X.OPERATIONPK=D.OPERATIONPK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 7,
+              "fetchsize": 20000,
+              "orden": 11,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STPO_RUPARTICIPATIONDCO",
+              "tabla_relativa": "stpo_ruparticipationdco",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.STPO_RUPARTICIPATION T WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT U.OPERATIONPK,U.POLICY_ID,U.PRODUCTID,U.RISK_ID,U.RISK_DCOID FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.OPERATIONPK RISK_OPERATIONPK,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U) X WHERE X.RISK_ID=T.AGREGATEDPARENTID)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 7,
+              "fetchsize": 20000,
+              "orden": 12,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STPO_RUPARTICIPATION",
+              "tabla_relativa": "stpo_ruparticipation",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT /*+ parallel(3) */ T.* FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO T WHERE T.STATUS=1 AND EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2)\nAND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U WHERE U.OPERATIONPK=T.OPERATIONPK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 7,
+              "fetchsize": 20000,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": 1
+              },
+              "oracle_parallel": 3,
+              "orden": 13,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STPO_INSOBJPARTICIPATIONDCO",
+              "tabla_relativa": "stpo_insobjparticipationdco",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT /*+ parallel(3) */ T.* FROM {SCHEMA}.STPO_INSOBJPARTICIPATION T\nWHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO D JOIN (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2)\nAND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U ON U.OPERATIONPK=D.OPERATIONPK WHERE D.STATUS=1 AND D.AGREGATEDOBJECTID=T.AGREGATEDOBJECTID)\nAND EXISTS (SELECT 1 FROM {SCHEMA}.AGREGATEDINSURANCEOBJECT A WHERE A.AGREGATEDINSURANCEOBJECTID=T.AGREGATEDPARENTID)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 7,
+              "fetchsize": 20000,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": 1
+              },
+              "oracle_parallel": 3,
+              "orden": 14,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STPO_INSOBJPARTICIPATION",
+              "tabla_relativa": "stpo_insobjparticipation",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT /*+ parallel(3) */ T.* FROM {SCHEMA}.THIRDPARTYMOVEMENTPOLICY T WHERE T.AMMOUNT <> 0 AND EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, P.DCOID POLICY_DCOID, P.AGREGATEDOBJECTID POLICY_ID, P.IDDCOEVENT, AP.AGREGATEDPOLICYID, AP.PRODUCTID, R.DCOID RISK_DCOID, R.AGREGATEDOBJECTID RISK_ID, R.INITIALDATE RISK_INITIALDATE\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID\nJOIN {SCHEMA}.PREPOLICY PPL ON PPL.PK=P.DCOID\nJOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT\nJOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2)\nAND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\nAND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U WHERE U.OPERATIONPK=T.OPERATIONPK AND U.POLICY_ID=T.POLICYID)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 8,
+              "fetchsize": 20000,
+              "lectura_paralela": {
+                "habilitada": false,
+                "numero_particiones": 1
+              },
+              "oracle_parallel": 3,
+              "orden": 15,
+              "schema": "ACSELE_ALFA",
+              "tabla": "THIRDPARTYMOVEMENTPOLICY",
+              "tabla_relativa": "thirdpartymovementpolicy",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.STTS_ROLE T WHERE EXISTS (SELECT 1 FROM (SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_POLICYPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.AGREGATEDPOLICYID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_RUPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_ID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_INSOBJPARTICIPATION P WHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO D JOIN (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U ON U.OPERATIONPK=D.OPERATIONPK WHERE D.AGREGATEDOBJECTID=P.AGREGATEDOBJECTID))) P WHERE P.ROL_ID=T.ROL_ID)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 16,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STTS_ROLE",
+              "tabla_relativa": "stts_role",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.PRETHIRDPARTY T WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT THIRDPartyID FROM (SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_POLICYPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.AGREGATEDPOLICYID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_RUPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_ID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_INSOBJPARTICIPATION P WHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO D JOIN (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U ON U.OPERATIONPK=D.OPERATIONPK WHERE D.AGREGATEDOBJECTID=P.AGREGATEDOBJECTID)))) P WHERE P.THIRDPARTYID=T.STATIC)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 17,
+              "schema": "ACSELE_ALFA",
+              "tabla": "PRETHIRDPARTY",
+              "tabla_relativa": "prethirdparty",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.STTE_THIRDPARTY T WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT THIRDPartyID FROM (SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_POLICYPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.AGREGATEDPOLICYID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_RUPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_ID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_INSOBJPARTICIPATION P WHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO D JOIN (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U ON U.OPERATIONPK=D.OPERATIONPK WHERE D.AGREGATEDOBJECTID=P.AGREGATEDOBJECTID)))) P WHERE P.THIRDPARTYID=T.TPT_ID)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 18,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STTE_THIRDPARTY",
+              "tabla_relativa": "stte_thirdparty",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT A.* FROM {SCHEMA}.STTE_THIRDPARTYADDRESSBOOK A WHERE A.ISDEFAULTADDRESS=1 AND EXISTS (SELECT 1 FROM (SELECT DISTINCT THIRDPartyID FROM (SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_POLICYPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.AGREGATEDPOLICYID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_RUPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_ID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_INSOBJPARTICIPATION P WHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO D JOIN (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U ON U.OPERATIONPK=D.OPERATIONPK WHERE D.AGREGATEDOBJECTID=P.AGREGATEDOBJECTID)))) P WHERE P.THIRDPARTYID=A.TPT_ID)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 19,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STTE_THIRDPARTYADDRESSBOOK",
+              "tabla_relativa": "stte_thirdpartyaddressbook",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT D.* FROM {SCHEMA}.DIRECCION D WHERE EXISTS (SELECT 1 FROM {SCHEMA}.STTE_THIRDPARTYADDRESSBOOK A JOIN (SELECT DISTINCT THIRDPartyID FROM (SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_POLICYPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.AGREGATEDPOLICYID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_RUPARTICIPATION P WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_ID=P.AGREGATEDPARENTID)) UNION ALL SELECT * FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_INSOBJPARTICIPATION P WHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO D JOIN (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U ON U.OPERATIONPK=D.OPERATIONPK WHERE D.AGREGATEDOBJECTID=P.AGREGATEDOBJECTID)))) P ON P.THIRDPARTYID=A.TPT_ID WHERE A.ISDEFAULTADDRESS=1 AND A.IDDCO=D.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 20,
+              "schema": "ACSELE_ALFA",
+              "tabla": "DIRECCION",
+              "tabla_relativa": "direccion",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT A.* FROM {SCHEMA}.AGREGATEDINSURANCEOBJECT A WHERE EXISTS (SELECT 1 FROM (SELECT P.ROL_ID,P.THIRDPARTYID,P.AGREGATEDOBJECTID,P.AGREGATEDPARENTID FROM {SCHEMA}.STPO_INSOBJPARTICIPATION P WHERE EXISTS (SELECT 1 FROM {SCHEMA}.STPO_INSOBJPARTICIPATIONDCO D JOIN (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U ON U.OPERATIONPK=D.OPERATIONPK WHERE D.AGREGATEDOBJECTID=P.AGREGATEDOBJECTID)) P WHERE P.AGREGATEDPARENTID=A.AGREGATEDINSURANCEOBJECTID)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 21,
+              "schema": "ACSELE_ALFA",
+              "tabla": "AGREGATEDINSURANCEOBJECT",
+              "tabla_relativa": "agregatedinsuranceobject",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.PREAGREEMENT T WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT V.DCOID FROM {SCHEMA}.STAG_AGREEMENTVERSION V WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT R.RSA_AST_ID FROM {SCHEMA}.STPS_RELATIONAGREEMENTPOLICY R WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE R.RSA_POLICYID=U.AGREGATEDPOLICYID)) X WHERE X.RSA_AST_ID=V.AST_ID)) X WHERE X.DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 22,
+              "schema": "ACSELE_ALFA",
+              "tabla": "PREAGREEMENT",
+              "tabla_relativa": "preagreement",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.POMIHOGARSEGURO T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.POLICY_DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 23,
+              "schema": "ACSELE_ALFA",
+              "tabla": "POMIHOGARSEGURO",
+              "tabla_relativa": "pomihogarseguro",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.POVDEUDORES T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.POLICY_ID=T.STATIC)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 24,
+              "schema": "ACSELE_ALFA",
+              "tabla": "POVDEUDORES",
+              "tabla_relativa": "povdeudores",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.POMASCOTAS T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.POLICY_ID=T.STATIC)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [
+                  "ORA-00942"
+                ],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+                "obligatoria": false
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 25,
+              "schema": "ACSELE_ALFA",
+              "tabla": "POMASCOTAS",
+              "tabla_relativa": "pomascotas",
+              "tipo_tabla": "OPCIONAL"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.PODECENAL T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.POLICY_ID=T.STATIC)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [
+                  "ORA-00942"
+                ],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+                "obligatoria": false
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 26,
+              "schema": "ACSELE_ALFA",
+              "tabla": "PODECENAL",
+              "tabla_relativa": "podecenal",
+              "tipo_tabla": "OPCIONAL"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.POPROTECCIONFINANCIERA T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.POLICY_DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 27,
+              "schema": "ACSELE_ALFA",
+              "tabla": "POPROTECCIONFINANCIERA",
+              "tabla_relativa": "poproteccionfinanciera",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.CANCELARHOGAR T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.IDDCOEVENT=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 28,
+              "schema": "ACSELE_ALFA",
+              "tabla": "CANCELARHOGAR",
+              "tabla_relativa": "cancelarhogar",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.ANULAR T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.IDDCOEVENT=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 29,
+              "schema": "ACSELE_ALFA",
+              "tabla": "ANULAR",
+              "tabla_relativa": "anular",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.URVDEUDORES T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 30,
+              "schema": "ACSELE_ALFA",
+              "tabla": "URVDEUDORES",
+              "tabla_relativa": "urvdeudores",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.URINCTERRDEUDORES T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 31,
+              "schema": "ACSELE_ALFA",
+              "tabla": "URINCTERRDEUDORES",
+              "tabla_relativa": "urincterrdeudores",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.URMIHOGARSEGURO T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 32,
+              "schema": "ACSELE_ALFA",
+              "tabla": "URMIHOGARSEGURO",
+              "tabla_relativa": "urmihogarseguro",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.URMASCOTAS T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [
+                  "ORA-00942"
+                ],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+                "obligatoria": false
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 33,
+              "schema": "ACSELE_ALFA",
+              "tabla": "URMASCOTAS",
+              "tabla_relativa": "urmascotas",
+              "tipo_tabla": "OPCIONAL"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.URDECENAL T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [
+                  "ORA-00942"
+                ],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+                "obligatoria": false
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 34,
+              "schema": "ACSELE_ALFA",
+              "tabla": "URDECENAL",
+              "tabla_relativa": "urdecenal",
+              "tipo_tabla": "OPCIONAL"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.URPROTECCIONFINANCIERA T WHERE EXISTS (SELECT 1 FROM (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U WHERE U.RISK_DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [
+                  "ORA-00942"
+                ],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+                "obligatoria": false
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 35,
+              "schema": "ACSELE_ALFA",
+              "tabla": "URPROTECCIONFINANCIERA",
+              "tabla_relativa": "urproteccionfinanciera",
+              "tipo_tabla": "OPCIONAL"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.OAINCTERRDEUDORES T WHERE EXISTS (SELECT 1 FROM {SCHEMA}.INSURANCEOBJECTDCO I JOIN (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U ON U.OPERATIONPK=I.OPERATIONPK AND U.RISK_ID=I.AGREGATEDPARENTID WHERE I.DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 36,
+              "schema": "ACSELE_ALFA",
+              "tabla": "OAINCTERRDEUDORES",
+              "tabla_relativa": "oaincterrdeudores",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.OAMIHOGARSEGURO T WHERE T.TIPOBIENMIHOGARSEGUROVALUE='1.0' AND EXISTS (SELECT 1 FROM {SCHEMA}.INSURANCEOBJECTDCO I JOIN (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U ON U.OPERATIONPK=I.OPERATIONPK AND U.RISK_ID=I.AGREGATEDPARENTID WHERE I.DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 37,
+              "schema": "ACSELE_ALFA",
+              "tabla": "OAMIHOGARSEGURO",
+              "tabla_relativa": "oamihogarseguro",
+              "tipo_tabla": "DEPENDIENTE"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT T.* FROM {SCHEMA}.OAMASCOTAS T WHERE EXISTS (SELECT 1 FROM {SCHEMA}.INSURANCEOBJECTDCO I JOIN (SELECT C.ID OPERATIONPK,P.DCOID POLICY_DCOID,P.AGREGATEDOBJECTID POLICY_ID,P.IDDCOEVENT,AP.AGREGATEDPOLICYID,AP.PRODUCTID,R.DCOID RISK_DCOID,R.AGREGATEDOBJECTID RISK_ID,E.EVENTTYPEID\nFROM {SCHEMA}.CONTEXTOPERATION C JOIN {SCHEMA}.POLICYDCO P ON P.OPERATIONPK=C.ID JOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID=P.AGREGATEDOBJECTID JOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC=AP.PRODUCTID AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.') JOIN {SCHEMA}.EVENTDCO E ON E.OPERATIONPK=P.OPERATIONPK AND E.IDDCOEVENT=P.IDDCOEVENT JOIN {SCHEMA}.RISKUNITDCO R ON R.OPERATIONPK=P.OPERATIONPK\nWHERE C.STATUS IN (2) AND C.TIME_STAMP>=TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND C.TIME_STAMP<TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS') AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099)) U ON U.OPERATIONPK=I.OPERATIONPK AND U.RISK_ID=I.AGREGATEDPARENTID WHERE I.DCOID=T.PK)",
+              "deduplicar_por": [],
+              "disponibilidad": {
+                "errores_permitidos": [
+                  "ORA-00942"
+                ],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "Objeto no accesible para DATALAKE_ACSELE_SOP",
+                "obligatoria": false
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 9,
+              "fetchsize": 20000,
+              "orden": 38,
+              "schema": "ACSELE_ALFA",
+              "tabla": "OAMASCOTAS",
+              "tabla_relativa": "oamascotas",
+              "tipo_tabla": "OPCIONAL"
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT O.* FROM {SCHEMA}.OPENITEM O\nWHERE O.OPM_SUBSTATUS <> 'notApplied'\n  AND EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, PD.AGREGATEDOBJECTID POLICY_ID\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO PD ON PD.OPERATIONPK = C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC = AP.PRODUCTID\nWHERE C.STATUS IN (2)\n  AND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U WHERE U.OPERATIONPK = O.OPERATIONPK)",
+              "deduplicar_por": [
+                "OPENITEMID"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 8,
+              "fetchsize": 20000,
+              "orden": 1,
+              "requiere_disponibilizacion_silver": true,
+              "schema": "ACSELE_ALFA",
+              "tabla": "OPENITEM",
+              "tabla_relativa": "openitem",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT R.* FROM {SCHEMA}.OPENITEMREFERENCE R\nJOIN {SCHEMA}.OPENITEM O ON O.OPENITEMID = R.OPENITEMID\nWHERE O.OPM_SUBSTATUS <> 'notApplied'\n  AND EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, PD.AGREGATEDOBJECTID POLICY_ID\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO PD ON PD.OPERATIONPK = C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC = AP.PRODUCTID\nWHERE C.STATUS IN (2)\n  AND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U WHERE U.OPERATIONPK = O.OPERATIONPK AND U.POLICY_ID = R.POLICYID)",
+              "deduplicar_por": [
+                "OPENITEMID",
+                "POLICYID"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 8,
+              "fetchsize": 20000,
+              "orden": 2,
+              "requiere_disponibilizacion_silver": true,
+              "schema": "ACSELE_ALFA",
+              "tabla": "OPENITEMREFERENCE",
+              "tabla_relativa": "openitemreference",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT D.* FROM {SCHEMA}.UAADETAIL D\nJOIN {SCHEMA}.OPENITEM O ON O.OPENITEMID = D.OPENITEMID\nJOIN {SCHEMA}.PROPERTY P ON P.PROPERTYID = D.PROPERTY\nWHERE O.OPM_SUBSTATUS <> 'notApplied'\n  AND UPPER(TRIM(P.SIMBOLO)) = 'IVACOMISION'\n  AND EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, PD.AGREGATEDOBJECTID POLICY_ID\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO PD ON PD.OPERATIONPK = C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC = AP.PRODUCTID\nWHERE C.STATUS IN (2)\n  AND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U WHERE U.OPERATIONPK = O.OPERATIONPK)",
+              "deduplicar_por": [
+                "OPENITEMID",
+                "PROPERTY",
+                "VALUE"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 8,
+              "fetchsize": 20000,
+              "orden": 3,
+              "requiere_disponibilizacion_silver": true,
+              "schema": "ACSELE_ALFA",
+              "tabla": "UAADETAIL",
+              "tabla_relativa": "uaadetail",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT DISTINCT P.* FROM {SCHEMA}.PROPERTY P\nWHERE UPPER(TRIM(P.SIMBOLO)) = 'IVACOMISION'\n  AND EXISTS (\n      SELECT 1 FROM {SCHEMA}.UAADETAIL D\n      JOIN {SCHEMA}.OPENITEM O ON O.OPENITEMID = D.OPENITEMID\n      WHERE D.PROPERTY = P.PROPERTYID\n        AND O.OPM_SUBSTATUS <> 'notApplied'\n        AND EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, PD.AGREGATEDOBJECTID POLICY_ID\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO PD ON PD.OPERATIONPK = C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC = AP.PRODUCTID\nWHERE C.STATUS IN (2)\n  AND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U WHERE U.OPERATIONPK = O.OPERATIONPK)\n  )",
+              "deduplicar_por": [
+                "PROPERTYID"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 8,
+              "fetchsize": 20000,
+              "orden": 4,
+              "requiere_disponibilizacion_silver": true,
+              "schema": "ACSELE_ALFA",
+              "tabla": "PROPERTY",
+              "tabla_relativa": "property",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT DISTINCT DT.* FROM {SCHEMA}.STCA_DOCTYPE DT\nWHERE EXISTS (\n    SELECT 1 FROM {SCHEMA}.OPENITEM O\n    WHERE O.DTY_ID = DT.DTY_ID\n      AND O.OPM_SUBSTATUS <> 'notApplied'\n      AND EXISTS (SELECT 1 FROM (SELECT DISTINCT C.ID OPERATIONPK, PD.AGREGATEDOBJECTID POLICY_ID\nFROM {SCHEMA}.CONTEXTOPERATION C\nJOIN {SCHEMA}.POLICYDCO PD ON PD.OPERATIONPK = C.ID\nJOIN {SCHEMA}.AGREGATEDPOLICY AP ON AP.AGREGATEDPOLICYID = PD.AGREGATEDOBJECTID\nLEFT JOIN {SCHEMA}.PRODUCT PR ON PR.PRODUCTID = AP.PRODUCTID\nJOIN {SCHEMA}.PREPRODUCT PP ON PP.STATIC = AP.PRODUCTID\nWHERE C.STATUS IN (2)\n  AND C.TIME_STAMP >= TO_DATE('2026-06-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND C.TIME_STAMP < TO_DATE('2026-07-01 00:00:00','YYYY-MM-DD HH24:MI:SS')\n  AND AP.PRODUCTID IN (55059,54999,54959,52897,54979,55099) AND PP.COMPANIAINPUT IN ('Seguros Alfa S.A.')) U WHERE U.OPERATIONPK = O.OPERATIONPK)\n)",
+              "deduplicar_por": [
+                "DTY_ID"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 8,
+              "fetchsize": 20000,
+              "orden": 5,
+              "requiere_disponibilizacion_silver": true,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STCA_DOCTYPE",
+              "tabla_relativa": "stca_doctype",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            },
+            {
+              "alcance": "PARTICULAR",
+              "caso_uso": "generales",
+              "consulta_sql": "SELECT SP.* FROM {SCHEMA}.STST_SYSTEMPROPERTY SP\nWHERE UPPER(TRIM(SP.SYP_PROPERTY)) = UPPER('RRC.commisionIntermediary')",
+              "deduplicar_por": [
+                "SYP_PROPERTY"
+              ],
+              "disponibilidad": {
+                "errores_permitidos": [],
+                "estado_si_no_disponible": "SKIPPED_NOT_AVAILABLE",
+                "motivo": "",
+                "obligatoria": true
+              },
+              "estrategia_lectura": "SQL_CONFIGURADA",
+              "fase": 8,
+              "fetchsize": 20000,
+              "orden": 6,
+              "requiere_disponibilizacion_silver": true,
+              "schema": "ACSELE_ALFA",
+              "tabla": "STST_SYSTEMPROPERTY",
+              "tabla_relativa": "stst_systemproperty",
+              "tipo_tabla": "DEPENDIENTE",
+              "usar_distinct": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "archivo_activo_uri": "s3://niif-prd-assets/generales/config_extraccion_generales.json",
+  "version_modelo": "EMISIONES_EXTRACCION_V1"
+}

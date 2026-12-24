@@ -1,0 +1,39 @@
+== 6. Configuracion publicada en S3 y contratos parametros_extraccion
+-- s3://niif-prd-assets/pcr-vida/
+2026-12-24 03:00:13      57338 config_extraccion_pcr_vida.json
+2026-12-24 03:00:13        727 config_remediacion_pcr_vida.json
+2026-12-24 03:00:13       2661 config_scd_pcr_vida.json
+2026-12-23 23:26:30       4152 config_silver_pcr_vida.json
+2026-12-24 03:00:13      27786 config_val_tec_pcr_vida.json
+2026-12-23 23:26:30      80635 parametros_extraccion.json
+-- s3://niif-prd-assets/generales/
+2026-12-24 03:00:13     105046 config_extraccion_generales.json
+2026-12-24 03:00:13        732 config_remediacion_generales.json
+2026-12-24 03:00:13       4649 config_scd_generales.json
+2026-12-23 23:26:30      19983 config_silver_generales.json
+2026-12-24 03:00:13     123733 config_val_tec_generales.json
+2026-12-23 23:26:30      28259 parametros_extraccion_generales.json
+-- s3://niif-prd-assets/satelites/
+2026-12-24 03:00:13     132384 config_extraccion_satelites.json
+2026-12-24 03:00:13        732 config_remediacion_satelites.json
+2026-12-24 03:00:14       4512 config_scd_satelites.json
+2026-12-23 23:26:30       7970 config_silver_satelites.json
+2026-12-24 03:00:13     204589 config_val_tec_satelites.json
+2026-12-23 23:26:30      36267 parametros_extraccion_satelites.json
+-- s3://niif-prd-assets/primas-cedidas/
+2026-12-23 23:26:30       8400 config_extraccion_primas_cedidas.json
+2026-12-23 23:26:30       4253 config_preparacion_reutilizables_emisiones.json
+2026-12-17 00:00:32        756 config_remediacion_primas_cedidas.json
+2026-12-23 23:26:30       3402 config_scd_primas_cedidas.json
+2026-12-23 23:26:30       3106 config_silver_primas_cedidas.json
+2026-12-23 23:26:30      15814 config_val_tec_primas_cedidas.json
+2026-12-17 00:00:32        498 parametros_extraccion.json
+2026-12-23 23:26:30      21164 primas_cedidas.json
+generales/config_extraccion_generales.json | conexion datalake-prd-acsele-prd-connection | id EMISIONES-202606-20261224T030009Z | periodo 202606 | lote 20261224030009 | vigilante {"habilitado": true, "minutos_aviso_sesion_larga": 80, "revisiones_entre_reportes": 5, "revisiones_sin_avance": 5, "segundos_entre_revisiones": 60, "vigilar_sesion_oracle": true, "vistas_globales_oracle": false}
+generales/parametros_extraccion_generales.json | estado None | lote 1794327441 | id None | periodo 202606 | tablas 45
+pcr-vida/config_extraccion_pcr_vida.json | conexion datalake-prd-acsele-prd-connection | id EMISIONES-202606-20261224T030009Z | periodo 202606 | lote 20261224030009 | vigilante {"habilitado": true, "minutos_aviso_sesion_larga": 80, "revisiones_entre_reportes": 5, "revisiones_sin_avance": 5, "segundos_entre_revisiones": 60, "vigilar_sesion_oracle": true, "vistas_globales_oracle": false}
+pcr-vida/parametros_extraccion.json | estado None | lote 20261125200536 | id EMISIONES-202606-20261125T200536Z | periodo 202606 | tablas 25
+primas-cedidas/config_extraccion_primas_cedidas.json | conexion datalake-prd-acsele-sop-connection | id None | periodo None | lote None | vigilante {"habilitado": true, "segundos_entre_revisiones": 60, "revisiones_sin_avance": 5, "minutos_aviso_sesion_larga": 80, "revisiones_entre_reportes": 5, "vigilar_sesion_oracle": true, "vistas_globales_oracle": false}
+primas-cedidas/parametros_extraccion.json | estado None | lote 20261217000030 | id PRIMAS-CEDIDAS-202605-20261217000030 | periodo 202605 | tablas 0
+satelites/config_extraccion_satelites.json | conexion datalake-prd-acsele-prd-connection | id EMISIONES-202606-20261224T030009Z | periodo 202606 | lote 20261224030009 | vigilante {"habilitado": true, "minutos_aviso_sesion_larga": 80, "revisiones_entre_reportes": 5, "revisiones_sin_avance": 5, "segundos_entre_revisiones": 60, "vigilar_sesion_oracle": true, "vistas_globales_oracle": false}
+satelites/parametros_extraccion_satelites.json | estado None | lote 1794327441 | id None | periodo 202606 | tablas 59

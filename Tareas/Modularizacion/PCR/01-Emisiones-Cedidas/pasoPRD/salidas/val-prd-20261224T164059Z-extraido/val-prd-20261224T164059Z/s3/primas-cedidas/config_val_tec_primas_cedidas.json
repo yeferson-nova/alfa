@@ -1,0 +1,719 @@
+{
+  "nombre_caso": "primas_cedidas",
+  "parametros_extraccion": {
+    "ruta": "s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json"
+  },
+  "salida": {
+    "ruta_base": "s3://alfa-datalake-prd-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas/"
+  },
+  "datasets": [
+    {
+      "tabla_relativa": "acsele_alfa/preproduct",
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "COMPANIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMPANIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RAMOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RAMOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOPRODUCTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCRIPCIONPRODUCTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/reinsuranceoperation",
+      "reglas": [
+        {
+          "columna": "COR_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPOLICYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDRISKUNITID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "POLICYEVENT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TOTALPREMIUM",
+          "nulo": true,
+          "tipo": "DECIMAL",
+          "precision": 38,
+          "escala": 10
+        },
+        {
+          "columna": "RO_DATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/reinsuranceoperationgroupinfo",
+      "reglas": [
+        {
+          "columna": "OPERATIONID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "REINSURANCEGROUPINFOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "GROUPID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PREMIUMAMOUNT",
+          "nulo": true,
+          "tipo": "DECIMAL",
+          "precision": 38,
+          "escala": 10
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/reinsuranceoperationcomponent",
+      "reglas": [
+        {
+          "columna": "REINSURANCEGROUPINFOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "REINOPERCOMPONENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "CONTRACTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "CONTRACTTYPE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TOTALPREMIUM",
+          "nulo": true,
+          "tipo": "DECIMAL",
+          "precision": 38,
+          "escala": 10
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/reinsuranceoperationdetail",
+      "reglas": [
+        {
+          "columna": "REINOPERCOMPONENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "REINSURANCEOPERATIONDETAILID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PARTICIPATIONID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "THIRDPARTYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "THIRDPARTYNAME",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "SUMASSURED",
+          "nulo": true,
+          "tipo": "DECIMAL",
+          "precision": 38,
+          "escala": 10
+        },
+        {
+          "columna": "ROD_PRORATEDPREMIUM",
+          "nulo": true,
+          "tipo": "DECIMAL",
+          "precision": 38,
+          "escala": 10
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/ri_participation",
+      "reglas": [
+        {
+          "columna": "PARTICIPATIONID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PERCENTAGE",
+          "nulo": true,
+          "tipo": "DECIMAL",
+          "precision": 38,
+          "escala": 10
+        },
+        {
+          "columna": "THIRDPARTYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/thirdpartyrole",
+      "reglas": [
+        {
+          "columna": "THIRDPARTYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ROL_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "IDDCOROLE",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/reinsuranceoperationproperty",
+      "reglas": [
+        {
+          "columna": "ROD_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ROPP_NAME",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ROPP_VALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/prethirdparty",
+      "reglas": [
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIPODOCUMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DOCUMENTOIDENTIDADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stps_agreementstaticdat",
+      "reglas": [
+        {
+          "columna": "AST_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AST_NUMEROACU",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "AST_NOMBREACU",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stag_agreementversion",
+      "reglas": [
+        {
+          "columna": "AST_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AST_FECINI",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AST_FECFIN",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/preagreement",
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIPOPRODUCCIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "UNIDADNEGOCIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "UNIDADNEGOCIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LINEACREDITOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LINEACREDITOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/coveragedco",
+      "reglas": [
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/cobertura",
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "COBRAMOCONTABLEVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/ri_reinsurancecontract",
+      "reglas": [
+        {
+          "columna": "RCID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/reasegurador",
+      "reglas": [
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "CLASEREASEGUROINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CLASEREASEGUROVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOREASEGURADORINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stri_reinsurancekind",
+      "reglas": [
+        {
+          "columna": "REK_CODE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "REK_DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PERIODO_NEGOCIO",
+          "nulo": false,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ID_EJECUCION",
+          "nulo": false,
+          "tipo": "STRING"
+        }
+      ]
+    }
+  ],
+  "lectura_recursiva_lotes": false
+}

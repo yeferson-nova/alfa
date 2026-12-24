@@ -1,0 +1,93 @@
+== 2. Observabilidad de la extraccion de Emisiones (Oracle, reintentos, vigilante, V$, sesiones, errores)
+/aws-glue/jobs/logs-v2: 12 streams
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-1: 7320 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-2: 6822 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-3: 4812 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-4: 4979 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-5: 5328 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-6: 15060 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-7: 14188 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-8: 7183 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-9: 12389 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-driver: 29552 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-job-insights-rca-driver: 16 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce-progress-bar: 95 lineas
+/aws-glue/jobs/output: 0 streams
+/aws-glue/jobs/error: 10 streams
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce: 29306 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce_g-17397a555d3574917910aeacaebf64893b5c50cb_cell3: 14645 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce_g-305548ad1f908055ef83603fdc24d0917e63139f_cell3: 4487 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce_g-354d4550ae3af8b62a9f94a4019eaddb5878d554_cell3: 4417 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce_g-5d020d8529e635d668f3f3f68b56b63d456aefa4_cell3: 11983 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce_g-8cafa813d2af00ec1067b5479bf274a17ec025ac_cell3: 6883 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce_g-ba891ee564fa4db1cbf0d15c82f9ba5182f6c7ee_cell3: 4956 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce_g-df34cb05179f21bf5e08d5cd21b4e522acf42f9e_cell3: 6434 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce_g-e07457113db6fe8859cb28547e7cdb852ad70c1a_cell3: 6750 lineas
+  jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce_g-ebca3c4a55f73a487b2cb0aeea9f0970182c0740_cell3: 13760 lineas
+run jr_d86396171c4604ca0f22f94e284e430a3fbd71113f0e3e0a405c82f751f9e8ce | lineas de log: 372017
+-- eventos por nombre
+-- tablas canceladas por el vigilante
+-- Oracle, reintentos, vigilante, sesiones y concurrencia
+-- tablas terminadas por caso
+-- ultimos 25 eventos
+-- errores de Oracle, Spark y Python
+15190:logs-v2 1798085701991	26/12/24 04:15:01 INFO Executor: Executor is trying to kill task 1.0 in stage 1063.0 (TID 2600), reason: Stage cancelled
+15191:logs-v2 1798085701991	26/12/24 04:15:01 INFO Executor: Executor is trying to kill task 0.0 in stage 1060.0 (TID 2596), reason: Stage cancelled
+15192:logs-v2 1798085701994	26/12/24 04:15:01 WARN JDBCRDD: Exception closing statement
+15193:java.sql.SQLRecoverableException: Closed Connection
+15217:logs-v2 1798085702002	26/12/24 04:15:02 INFO Executor: Executor interrupted and killed task 0.0 in stage 1060.0 (TID 2596), reason: Stage cancelled
+15218:logs-v2 1798085702052	26/12/24 04:15:02 WARN JDBCRDD: Exception closing statement
+15219:java.sql.SQLRecoverableException: Closed Connection
+15243:logs-v2 1798085702053	26/12/24 04:15:02 INFO Executor: Executor interrupted and killed task 1.0 in stage 1063.0 (TID 2600), reason: Stage cancelled
+42819:logs-v2 1798085701993	26/12/24 04:15:01 INFO Executor: Executor is trying to kill task 0.0 in stage 331.0 (TID 1027), reason: Stage cancelled
+42820:logs-v2 1798085702056	26/12/24 04:15:02 WARN JDBCRDD: Exception closing statement
+42821:java.sql.SQLRecoverableException: Closed Connection
+42845:logs-v2 1798085702066	26/12/24 04:15:02 INFO Executor: Executor interrupted and killed task 0.0 in stage 331.0 (TID 1027), reason: Stage cancelled
+56131:logs-v2 1798085701992	26/12/24 04:15:01 INFO Executor: Executor is trying to kill task 0.0 in stage 1063.0 (TID 2599), reason: Stage cancelled
+56132:logs-v2 1798085702062	26/12/24 04:15:02 WARN JDBCRDD: Exception closing statement
+56133:java.sql.SQLRecoverableException: Closed Connection
+56157:logs-v2 1798085702072	26/12/24 04:15:02 INFO Executor: Executor interrupted and killed task 0.0 in stage 1063.0 (TID 2599), reason: Stage cancelled
+69863:logs-v2 1798085701989	26/12/24 04:15:01 INFO Executor: Executor is trying to kill task 0.0 in stage 1006.0 (TID 2304), reason: Stage cancelled
+69864:logs-v2 1798085702053	26/12/24 04:15:02 WARN JDBCRDD: Exception closing resultset
+69865:java.sql.SQLRecoverableException: Closed Connection
+69888:logs-v2 1798085702061	26/12/24 04:15:02 WARN JDBCRDD: Exception closing statement
+69889:java.sql.SQLRecoverableException: Closed Connection
+69913:logs-v2 1798085702063	26/12/24 04:15:02 INFO Executor: Executor interrupted and killed task 0.0 in stage 1006.0 (TID 2304), reason: Stage cancelled
+90747:logs-v2 1798084590292	26/12/24 03:56:30 INFO Executor: Executor is trying to kill task 0.0 in stage 867.0 (TID 1788), reason: Stage cancelled
+90753:org.apache.spark.TaskKilledException: null
+90786:java.io.IOException: can not write FileMetaData(version:1, schema:[SchemaElement(name:spark_schema, num_children:69), SchemaElement(type:FIXED_LEN_BYTE_ARRAY, type_length:16, repetition_type:OPTIONAL, name:PK, converted_type:DECIMAL, scale:0, precision:38, logicalType:<LogicalType DECIMAL:DecimalType(scale:0, precision:38)>), SchemaElement(type:FIXED_LEN_BYTE_ARRAY, type_length:16, repetition_type:OPTIONAL, name:STATIC, converted_type:DECIMAL, scale:0, precision:38, logicalType:<LogicalType DECIMAL:DecimalType(scale:0, precision:38)>), SchemaElement(type:FIXED_LEN_BYTE_ARRAY, type_length:16, repetition_type:OPTIONAL, name:STATUS, converted_type:DECIMAL, scale:0, precision:38, logicalTy
+90810:Caused by: shaded.parquet.org.apache.thrift.transport.TTransportException: java.nio.channels.ClosedByInterruptException
+90823:Caused by: java.nio.channels.ClosedByInterruptException
+90849:logs-v2 1798084590345	26/12/24 03:56:30 INFO Executor: Executor interrupted and killed task 0.0 in stage 867.0 (TID 1788), reason: Stage cancelled
+118016:logs-v2 1798085701703	26/12/24 04:15:01 INFO Executor: Executor is trying to kill task 0.0 in stage 984.0 (TID 2233), reason: Stage cancelled
+118018:org.apache.spark.TaskKilledException: null
+118051:java.io.IOException: can not write FileMetaData(version:1, schema:[SchemaElement(name:spark_schema, num_children:69), SchemaElement(type:FIXED_LEN_BYTE_ARRAY, type_length:16, repetition_type:OPTIONAL, name:PK, converted_type:DECIMAL, scale:0, precision:38, logicalType:<LogicalType DECIMAL:DecimalType(scale:0, precision:38)>), SchemaElement(type:FIXED_LEN_BYTE_ARRAY, type_length:16, repetition_type:OPTIONAL, name:STATIC, converted_type:DECIMAL, scale:0, precision:38, logicalType:<LogicalType DECIMAL:DecimalType(scale:0, precision:38)>), SchemaElement(type:FIXED_LEN_BYTE_ARRAY, type_length:16, repetition_type:OPTIONAL, name:STATUS, converted_type:DECIMAL, scale:0, precision:38, logicalT
+118075:Caused by: shaded.parquet.org.apache.thrift.transport.TTransportException: java.nio.channels.ClosedByInterruptException
+118088:Caused by: java.nio.channels.ClosedByInterruptException
+118114:logs-v2 1798085701743	26/12/24 04:15:01 INFO Executor: Executor interrupted and killed task 0.0 in stage 984.0 (TID 2233), reason: Stage cancelled
+132984:logs-v2 1798085701991	26/12/24 04:15:01 INFO Executor: Executor is trying to kill task 2.0 in stage 1063.0 (TID 2601), reason: Stage cancelled
+132985:logs-v2 1798085702054	26/12/24 04:15:02 WARN JDBCRDD: Exception closing statement
+132986:java.sql.SQLRecoverableException: Closed Connection
+133010:logs-v2 1798085702065	26/12/24 04:15:02 INFO Executor: Executor interrupted and killed task 2.0 in stage 1063.0 (TID 2601), reason: Stage cancelled
+148660:logs-v2 1798083602942	26/12/24 03:40:02 INFO Executor: Executor is trying to kill task 0.0 in stage 529.0 (TID 1195), reason: Stage cancelled
+148662:org.apache.spark.TaskKilledException: null
+148695:java.io.IOException: can not write FileMetaData(version:1, schema:[SchemaElement(name:spark_schema, num_children:69), SchemaElement(type:FIXED_LEN_BYTE_ARRAY, type_length:16, repetition_type:OPTIONAL, name:PK, converted_type:DECIMAL, scale:0, precision:38, logicalType:<LogicalType DECIMAL:DecimalType(scale:0, precision:38)>), SchemaElement(type:FIXED_LEN_BYTE_ARRAY, type_length:16, repetition_type:OPTIONAL, name:STATIC, converted_type:DECIMAL, scale:0, precision:38, logicalType:<LogicalType DECIMAL:DecimalType(scale:0, precision:38)>), SchemaElement(type:FIXED_LEN_BYTE_ARRAY, type_length:16, repetition_type:OPTIONAL, name:STATUS, converted_type:DECIMAL, scale:0, precision:38, logicalT
+148719:Caused by: shaded.parquet.org.apache.thrift.transport.TTransportException: java.nio.channels.ClosedByInterruptException
+148732:Caused by: java.nio.channels.ClosedByInterruptException
+148758:logs-v2 1798083602972	26/12/24 03:40:02 INFO Executor: Executor interrupted and killed task 0.0 in stage 529.0 (TID 1195), reason: Stage cancelled
+155260:logs-v2 1798081251440	26/12/24 03:00:51 INFO AnalyzerLogHelper$: java.lang.NullPointerException: null
+155272:logs-v2 1798081252027	26/12/24 03:00:52 INFO AnalyzerLogHelper$: 03:00:52.027 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Arithmetic_Exception_in_Glue_job.drl
+155273:logs-v2 1798081252028	26/12/24 03:00:52 INFO AnalyzerLogHelper$: 03:00:52.027 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Analysis_Exception_Cannot_Resolve.drl
+155333:logs-v2 1798081256344	26/12/24 03:00:56 INFO SparkContext: Registered listener com.amazonaws.services.glueexceptionanalysis.GlueExceptionAnalysisListener
+172292:logs-v2 1798083602933	26/12/24 03:40:02 INFO TaskSchedulerImpl: Killing all running tasks in stage 529: Stage cancelled
+172293:logs-v2 1798083602938	26/12/24 03:40:02 INFO TaskSchedulerImpl: Stage 529 was cancelled
+172294:logs-v2 1798083602939	26/12/24 03:40:02 INFO DAGScheduler: ResultStage 529 (save at <unknown>:0) failed in 377.937 s due to Job 322 cancelled part of cancelled job group NIIF153E60E0C5F2
+172297:org.apache.spark.SparkException: Job 322 cancelled part of cancelled job group NIIF153E60E0C5F2
+172357:logs-v2 1798083602946	26/12/24 03:40:02 ERROR GlueExceptionAnalysisListener: [Glue Exception Analysis] {"Event":"GlueExceptionAnalysisStageFailed","Timestamp":1798083602938,"Failure Reason":"Job 322 cancelled part of cancelled job group NIIF153E60E0C5F2","Stack Trace":[],"Stage ID":529,"Stage Attempt ID":0,"Number of Tasks":1}
+172359:logs-v2 1798083602987	26/12/24 03:40:02 WARN TaskSetManager: Lost task 0.0 in stage 529.0 (TID 1195) (10.156.196.63 executor 9): TaskKilled (Stage cancelled)
+172361:logs-v2 1798083603039	26/12/24 03:40:03 ERROR GlueExceptionAnalysisListener: [Glue Exception Analysis] {"Event":"GlueExceptionAnalysisJobFailed","Timestamp":1798083603036,"Failure Reason":"org.apache.spark.SparkException: Job 322 cancelled part of cancelled job group NIIF153E60E0C5F2","Stack Trace":[{"Declaring Class":"org.apache.spark.SparkException: Job 322 cancelled part of cancelled job group NIIF153E60E0C5F2)","Method Name":"TopLevelFailedReason","File Name":"TopLevelFailedReason","Line Number":-1}],"Job Id":322,"Job Result":"JobFailed","Failed Stage Id":-1}
+178982:logs-v2 1798084590287	26/12/24 03:56:30 INFO TaskSchedulerImpl: Killing all running tasks in stage 867: Stage cancelled
+178983:logs-v2 1798084590287	26/12/24 03:56:30 INFO TaskSchedulerImpl: Stage 867 was cancelled
+178984:logs-v2 1798084590287	26/12/24 03:56:30 INFO DAGScheduler: ResultStage 867 (save at <unknown>:0) failed in 364.798 s due to Job 525 cancelled part of cancelled job group NIIF153E60E0C5F2
+178985:logs-v2 1798084590287	26/12/24 03:56:30 ERROR GlueExceptionAnalysisListener: [Glue Exception Analysis] {"Event":"GlueExceptionAnalysisStageFailed","Timestamp":1798084590287,"Failure Reason":"Job 525 cancelled part of cancelled job group NIIF153E60E0C5F2","Stack Trace":[],"Stage ID":867,"Stage Attempt ID":0,"Number of Tasks":1}
+178988:org.apache.spark.SparkException: Job 525 cancelled part of cancelled job group NIIF153E60E0C5F2

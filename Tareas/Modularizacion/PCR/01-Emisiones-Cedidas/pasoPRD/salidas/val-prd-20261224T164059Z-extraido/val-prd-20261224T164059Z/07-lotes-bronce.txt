@@ -1,0 +1,15 @@
+== 7. Lotes del periodo 202606 en Bronce
+-- s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/
+  agregatedpolicy/ lote_cargue_id=20261224030009/ 
+  agregatedriskunit/ lote_cargue_id=20261224030009/ 
+  contextoperation/ lote_cargue_id=20261224030009/ 
+  eventdco/ lote_cargue_id=20261224030009/ 
+  policydco/ lote_cargue_id=20261224030009/ 
+  prepolicy/ lote_cargue_id=20261224030009/ 
+  preproduct/ lote_cargue_id=20261224030009/ 
+  product/ lote_cargue_id=20261224030009/ 
+  riskunitdco/ lote_cargue_id=20261224030009/ 
+  stps_agreementstaticdat/ lote_cargue_id=20261224030009/ 
+  stps_relationagreementpolicy/ lote_cargue_id=20261224030009/ 
+  urvdeudores/ lote_cargue_id=20261224030009/ 
+-- s3://alfa-datalake-prd-bronce/niif/primas_cedidas/acsele_alfa/

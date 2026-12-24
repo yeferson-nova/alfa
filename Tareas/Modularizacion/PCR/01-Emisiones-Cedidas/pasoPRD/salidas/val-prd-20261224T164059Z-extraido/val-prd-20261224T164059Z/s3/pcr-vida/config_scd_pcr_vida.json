@@ -1,0 +1,111 @@
+{
+  "nombre_caso": "pcr_vida",
+  "salida": {
+    "ruta_gold": "s3://alfa-datalake-prd-gold/niif/scd_pcr_vida/"
+  },
+  "llaves": {
+    "apertura": [
+      "NRO_POLIZA"
+    ],
+    "primaria": [
+      "NRO_OPERACION"
+    ]
+  },
+  "columnas_cambio": {
+    "alerta": [
+      "CODIGO_PRODUCTO",
+      "CODIGO_COMPANIA",
+      "CODIGO_RAMO",
+      "CODIGO_SUCURSAL",
+      "IDACUERDO",
+      "ACUERDO",
+      "FECHA_EMISION",
+      "FECHA_INCIAL_POL",
+      "FECHA_FINAL_POL",
+      "FECHA_INICIAL_UR",
+      "FECHA_FINAL_UR",
+      "NUMERO_CREDITO",
+      "FECHA_DESEMBOLSO"
+    ],
+    "normales": [
+      "IDPRODUCTO",
+      "COMPANIA",
+      "PRODUCTO",
+      "RAMO",
+      "SUCURSAL",
+      "IDENTIFICACION_TOMADOR",
+      "TOMADOR",
+      "PAGADOR_MAESTRO",
+      "PRODUCTO_DEL_ACUERDO",
+      "TIPO_POLIZA",
+      "PERIODO_OPERACION",
+      "TIPO_PRODUCCION",
+      "UNIDAD_NEGOCIO",
+      "CODIGO_UNIDAD_NEGOCIO",
+      "ESTADO_POLIZA",
+      "LINEA_CREDITO",
+      "LINEA_CREDITO_NEGO",
+      "DESCRIPCION_EVENTO",
+      "MONEDA_ACUERDO",
+      "AGENTE",
+      "PNOMASEG",
+      "PIDENTASEG",
+      "PTIPIDENTASEG",
+      "FRECUENCIA_PAGO",
+      "EDAD_ASEGUADO",
+      "FECHA_NACER_ASEGURADO",
+      "DIRECCION_ASEGUADO",
+      "DESC_DEPARTAMENTO",
+      "COD_DEPARTAMENTO",
+      "DESC_CIUDAD",
+      "COD_CIUDAD",
+      "FACTOR_VIDA",
+      "CODIGO_DIVIPOLA_MUNICIPIO",
+      "PRIMA",
+      "COSTO_RECAUDO",
+      "IVA_COSTO_RECAUDO",
+      "COMISION",
+      "VALOR_ASEGURADO"
+    ]
+  },
+  "columnas_fijas": [
+    "LOTE_CARGUE_ID"
+  ],
+  "columnas_administrativas": [
+    "FEC_INI_VIG_REG",
+    "FEC_FIN_VIG_REG",
+    "VRS_REG",
+    "ACT_REG"
+  ],
+  "metadatos": {
+    "capa": "gold",
+    "dominio": "niif17",
+    "tipo": "scd_tipo_2"
+  },
+  "estructura_gold_ref": "ESTRUCTURA#PCR_VIDA",
+  "umbral_apagado_pct": 20,
+  "tipo_scd": "SCD_TIPO_2",
+  "modo_escritura": "OVERWRITE_CONTROLADO",
+  "entrada": {
+    "origen": "PARAMETROS_EXTRACCION.RUTA_SILVER_PREPARADA",
+    "requiere_foto_completa": true
+  },
+  "politica_validacion": {
+    "acepta_estado_failed_con_hallazgos": true,
+    "acepta_estado_success": true,
+    "requiere_disponibilizacion_silver_success": true,
+    "requiere_preparacion_silver_success": true,
+    "requiere_remediacion_success": true
+  },
+  "politica_apagado": {
+    "argumento_excepcion": "PERMITIR_APAGADO_MASIVO",
+    "permitir_apagado_masivo_por_defecto": false,
+    "umbral_porcentaje": 20
+  },
+  "argumentos_job": {
+    "configuracion": "RUTA_CONFIG_SCD",
+    "parametros_extraccion": "RUTA_PARAMETROS_EXTRACCION",
+    "permitir_apagado_masivo": "PERMITIR_APAGADO_MASIVO",
+    "umbral_apagado_pct": "UMBRAL_APAGADO_PCT"
+  }
+}

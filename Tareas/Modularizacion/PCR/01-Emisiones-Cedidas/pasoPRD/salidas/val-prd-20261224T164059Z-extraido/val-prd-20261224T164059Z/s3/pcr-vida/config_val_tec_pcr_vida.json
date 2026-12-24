@@ -1,0 +1,1279 @@
+{
+  "nombre_caso": "pcr_vida",
+  "parametros_extraccion": {
+    "ruta": "s3://niif-prd-assets/pcr-vida/parametros_extraccion.json"
+  },
+  "salida": {
+    "ruta_base": "s3://alfa-datalake-prd-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/"
+  },
+  "datasets": [
+    {
+      "reglas": [
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/contextoperation"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "EVENT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FINISHDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "IDDCOEVENT",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "INITIALDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/policydco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "CANALVENTAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CANALVENTAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONEDAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONEDAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPOLIZAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROPOLIZAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OFICINAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OFICINAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIPOPOLIZAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPOLIZAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/prepolicy"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDPOLICYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PRODUCTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/agregatedpolicy"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "CODIGOPRODUCTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CODIGOPRODUCTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMPANIAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "COMPANIAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCRIPCIONPRODUCTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCRIPCIONPRODUCTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "RAMOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "RAMOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/preproduct"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PRODUCTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/product"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "EVENT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FINISHDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "IDDCOEVENT",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "INITIALDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/riskunitdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDPOLICYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDRISKUNITID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/agregatedriskunit"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "FECHADESEMBOLSOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHADESEMBOLSOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCREDITOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NUMEROCREDITOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/urvdeudores"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EVENT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FINISHDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "IDDCOEVENT",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "INITIALDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/insuranceobjectdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDINSURANCEOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDRISKUNITID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/agregatedinsuranceobject"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "CIUDADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CIUDADVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DEPARTAMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONASEGURADOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DIRECCIONASEGURADOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DOCUMENTOIDENTIDADASEGINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DOCUMENTOIDENTIDADASEGVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EDADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EDADVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FACTORVIDAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FACTORVIDAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHANACIMIENTOASEGINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FECHANACIMIENTOASEGVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOASEGURADOOAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "MONTOASEGURADOOAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TELEFONOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TELEFONOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORSEGUROOAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "VALORSEGUROOAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/oavdeudores"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "RSA_AST_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "RSA_POLICYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stps_relationagreementpolicy"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AST_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AST_NOMBREACU",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "AST_NUMEROACU",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stps_agreementstaticdat"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AST_FECFIN",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AST_FECINI",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "AST_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stag_agreementversion"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "CANALVENTAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "CANALVENTAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "FRECUENCIAPAGOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LINEACREDITOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LINEACREDITOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OFICINAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OFICINAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIPOPOLIZAINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPOLIZAVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPOPRODUCCIONVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "UNIDADNEGOCIOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "UNIDADNEGOCIOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/preagreement"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "EVENTTYPEID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "IDDCOEVENT",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "POLICYPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/eventdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EVENTTYPEID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/eventtype"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ROL_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "THIRDPARTYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_policyparticipation"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "ADDRESSBOOKID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ADDRESSBOOKMAILID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_policyparticipationdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "ADDRESSBOOKID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ADDRESSBOOKMAILID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AUDITDATE",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "DCOID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_insobjparticipationdco"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AGREGATEDOBJECTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "AGREGATEDPARENTID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ROL_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "THIRDPARTYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TIME_STAMP",
+          "nulo": true,
+          "tipo": "DATE"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stpo_insobjparticipation"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "AMMOUNT",
+          "escala": 10,
+          "nulo": true,
+          "precision": 38,
+          "tipo": "DECIMAL"
+        },
+        {
+          "columna": "CONCEPT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DESCPROPERTY",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "OPERATIONPK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "POLICYID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "ROL_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "THIRDPARTY",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/thirdpartymovementpolicy"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "DOCUMENTOIDENTIDADINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "DOCUMENTOIDENTIDADVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EMAILINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "EMAILVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREPREDETERMINADOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "NOMBREPREDETERMINADOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "PK",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATIC",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "STATUS",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "TELEFONOOFICINACOMPLETINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TELEFONOOFICINACOMPLETVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPODOCUMENTOINPUT",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "TIPODOCUMENTOVALUE",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/prethirdparty"
+    },
+    {
+      "reglas": [
+        {
+          "columna": "ROL_DESCRIPTION",
+          "nulo": true,
+          "tipo": "STRING"
+        },
+        {
+          "columna": "ROL_ID",
+          "nulo": true,
+          "tipo": "INTEGER"
+        },
+        {
+          "columna": "LOTE_CARGUE_ID",
+          "nulo": false,
+          "tipo": "INTEGER"
+        }
+      ],
+      "tabla_relativa": "acsele_alfa/stts_role"
+    }
+  ],
+  "lectura_recursiva_lotes": true
+}

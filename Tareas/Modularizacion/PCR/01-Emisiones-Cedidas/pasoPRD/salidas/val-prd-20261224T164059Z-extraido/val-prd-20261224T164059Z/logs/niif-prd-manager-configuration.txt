@@ -1,0 +1,12 @@
+1798075225994	INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+
+1798075226425	[INFO]	2026-12-24T01:20:26.425Z		Found credentials in environment variables.
+
+1798075226543	START RequestId: 017667a1-d33e-4c81-9806-2741f65a8545 Version: $LATEST
+
+1798075226788	[INFO]	2026-12-24T01:20:26.788Z	017667a1-d33e-4c81-9806-2741f65a8545	Resultado Stream: {"estado": "PROCESADO_STREAM", "registrosRecibidos": 2, "resultados": [{"estado": "PROGRAMADO", "codigoMalla": "EMISIONES", "operacion": "CREADO", "scheduleName": "niif-prd-emisiones-202606-20261223-2200"}, {"estado": "PROGRAMADO", "codigoMalla": "PRIMAS_CEDIDAS", "operacion": "CREADO", "scheduleName": "niif-prd-primas-cedidas-202606-20261224-1900"}]}
+
+1798075226790	END RequestId: 017667a1-d33e-4c81-9806-2741f65a8545
+
+1798075226790	REPORT RequestId: 017667a1-d33e-4c81-9806-2741f65a8545	Duration: 246.84 ms	Billed Duration: 792 ms	Memory Size: 512 MB	Max Memory Used: 93 MB	Init Duration: 545.08 ms	
+
