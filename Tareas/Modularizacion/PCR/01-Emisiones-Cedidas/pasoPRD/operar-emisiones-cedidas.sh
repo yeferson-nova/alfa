@@ -8,9 +8,8 @@ uso() {
 Uso (hora de Bogota en todas las fechas):
   bash operar-emisiones-cedidas.sh <dev|qa|prd> validar [desde AAAA-MM-DDTHH:MM]
       Solo lectura. Revisa la ultima ejecucion de Emisiones y Cedidas y junta todo en un zip.
-  bash operar-emisiones-cedidas.sh <dev|qa|prd> logemisiones <AAAA-MM-DDTHH:MM> [simular|aplicar] [periodo]
-      Primero baja todo el log de la ultima ejecucion de Emisiones (lo mismo que validar, con zip) y despues
-      reprograma Emisiones para esa fecha y hora. Si no queda el zip, no reprograma. Por defecto simula.
+  bash operar-emisiones-cedidas.sh <dev|qa|prd> logemisiones
+      Solo lectura. Baja todo el log de la ultima ejecucion de Emisiones y lo deja en un zip. No programa nada.
   bash operar-emisiones-cedidas.sh <dev|qa|prd> reprogramar <EMISIONES|PRIMAS_CEDIDAS> <AAAA-MM-DDTHH:MM> [simular|aplicar] [periodo]
       Escribe PROGRAMACION#<malla> para que el manager cree un horario nuevo. Por defecto simula.
   bash operar-emisiones-cedidas.sh <dev|qa|prd> vigilante <estado|N|apagado> [simular|aplicar]
@@ -205,19 +204,18 @@ EOF
 }
 
 logemisiones() {
-  [ $# -ge 1 ] || uso
-  local fecha=$1 modo=${2:-simular} periodo=${3:-202606}
-  echo "######## Paso 1 de 2: bajar todo el log de la ultima ejecucion de Emisiones (solo lectura)"
+  if [ $# -gt 0 ]; then
+    echo "logemisiones no recibe fecha: solo baja los logs. Para programar: bash operar-emisiones-cedidas.sh $AMBIENTE reprogramar EMISIONES <AAAA-MM-DDTHH:MM>"
+    exit 1
+  fi
+  echo "######## Bajar todo el log de la ultima ejecucion de Emisiones (solo lectura; no programa nada)"
   ULTIMO_ZIP=""
   validar
   if [ -z "$ULTIMO_ZIP" ] || [ ! -s "$ULTIMO_ZIP" ]; then
-    echo "  FALTA  no quedo el zip con los logs: no se reprograma"
+    echo "  FALTA  no quedo el zip con los logs"
     exit 1
   fi
-  echo "  OK     logs guardados en $ULTIMO_ZIP ($(du -h "$ULTIMO_ZIP" | cut -f1)). Descargarlo antes de seguir."
-  echo
-  echo "######## Paso 2 de 2: reprogramar Emisiones para $fecha (hora de Bogota), modo $modo"
-  reprogramar EMISIONES "$fecha" "$modo" "$periodo"
+  echo "  OK     logs guardados en $ULTIMO_ZIP ($(du -h "$ULTIMO_ZIP" | cut -f1)). Descargarlo (Actions > Download file)."
 }
 
 reprogramar() {
