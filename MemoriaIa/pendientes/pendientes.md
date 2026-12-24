@@ -1,13 +1,14 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-21
+actualizado: 2026-12-23
 ---
 # Pendientes
 
 > **PAUSA DE LA MIGRACIÓN (2026-11-11, decisión del usuario).** Se detiene la migración de la cadena de notificación y certificación. No se avanza con el roadmap ni se lanza nada en DEV hasta que el usuario lo reanude. El estado congelado y la forma de retomar están en [[traspaso-sesion]] §Pausa.
 
 ## Estado del flujo Emisiones + Cedidas (2026-12-21, horas en Bogotá)
+- [ ] **Cifras de Cedidas 202606 no cuadran con lo certificado (Julio, 2026-12-23).** Investigación y plan en `Tareas\Modularizacion\PCR\Cifras\cifras-certificadas-primas-cedidas-202606.md` (Gold de DEV, lote `20261220034612`). Causas comprobadas: (A) entran operaciones de reaseguro de periodos anteriores; con solo `pr_operacion` = periodo cuadran SalvaFactura, Vida y AP y VIDA DEUDORES; (B) `cod_ramo_contable` se asigna por operación y no por contrato (×3 en `BSVida-7106` y `BSFinanciera-7066`, ×2 en 7112/7120/7121); es literal del paso 8 de M2 (`pc_8`, `transformations.py:318`); falta la regla del SP para el ramo por contrato; (C) `universo` siempre `VIGENTE` porque `--FECHA_INICIO` es la hora de la ejecución (`ceded.py:56`), defecto que ya traía el original; (D) VIDA DEUDORES −129.570,20 el 2026-06-25, contrato 383884; (E) MI HOGAR SEGURO y Pymes no llegan al Gold. PRD 23/24-dic es despliegue para pruebas de usuarios, no salida al aire (usuario, 2026-12-23). Esperando a Julio: origen del primer bloque del Excel, corte por `RO_DATE` y regla del ramo.
 > Foco: cerrar el flujo completo hasta Gold, sin entregas parciales. Validación única: `Tareas\Modularizacion\PCR\01-emisiones\validaciones\scripts\verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> <verificar|estado|flujo>` (sin commit). Salidas en `Tareas\Modularizacion\PCR\01-emisiones\validaciones\salidas\<ambiente>\` (QA: `qa\verificar-qa-20261221-1802.txt`).
 - **Bronce propio de Cedidas (opción A, aprobada):** Emisiones y Cedidas escribían en `niif/ACSELE/acsele_alfa/<tabla>` y la remediación fallaba con `Conflicting directory structures`. Cedidas pasa a `s3://alfa-datalake-{env}-bronce/niif/primas_cedidas/acsele_alfa` (commit `eaa5501` en `alfa-repos` `feature/pcr-optimizacion`: `config_extraccion_primas_cedidas.json` `salida.ruta_base` y `config_silver_primas_cedidas.json` `bronze.ruta_base`; sin cambio de código Glue). Filas `cnf-mallas` en `Tareas\Modularizacion\PCR\cnf-mallas-dev\` y `cnf-mallas-qa\` (sin commit).
 - **Permisos de Caro (mínimo privilegio, IaC `stacks/analytics/glue_jobs/data.tf`):** `remediacion_estandar_job_policy` y `silver_primas_cedidas_job_policy` sobre las 17 tablas de la base nueva. Desplegados; en DEV los 4 roles quedan OK por tabla. QA: confirmar con el `.sh` corregido.

@@ -1,7 +1,7 @@
 ---
 tipo: preferencia
 estado: vigente
-actualizado: 2026-12-17
+actualizado: 2026-12-23
 ---
 # Preferencias del usuario
 
@@ -49,6 +49,7 @@ actualizado: 2026-12-17
 - **Orden explícita:** "aprobado, ejecuta los cambios" cuenta como orden para escribir código. Aprobar una recomendación (por ejemplo, O-2) no da permiso para crear recursos en AWS: lo de Terraform se pide a DevOps.
 - **Terminología (2026-11-20):** no decir "extractor". Decir "proceso de extracción estándar" (6 mallas ALFAPRD) y "proceso de extracción de Emisiones" (Acsel-e), en entregables y en la memoria. Los nombres técnicos (`extraccion-estandar-emisiones`, políticas `...-extractor-...`) se escriben tal cual.
 - **IaC y DevOps (2026-11-20):** nuestra tarea no es de DevOps. Los repos `iac-*` son de solo lectura para nosotros: los leemos para entender contratos y permisos, y lo que falte se le pregunta o se le pide a DevOps. No suponer de dónde sale un recurso que no está en nuestros repos: puede venir de un repo de DevOps que no tenemos. **Excepción (2026-12-17):** las definiciones de las Step Functions (`iac-analytics-datalake-niif-operations-manager/stacks/app-integration/step_functions/`) sí las podemos tocar nosotros, en una rama propia. El resto de la IaC (jobs, roles, tablas) sigue siendo de solo lectura y se le pide a DevOps. **Pedidos a DevOps (2026-12-17):** no se envían sueltos; se acumulan en [[pedido-devops-emisiones-cedidas]] y salen en un solo pedido cuando el usuario lo ordene.
+- **Permisos solo por IaC (2026-12-23):** un fallo de permisos en una ejecución de DEV o QA nunca se arregla por consola ni CLI (ni temporalmente). Se para y se avisa con una **ALERTA grande en texto** (ambiente, job, ejecución, rol, acción, recurso y archivo y línea de la IaC donde falta). El permiso se corrige en la IaC y lo despliega Carolina (Leidy Carolina Posada, DevOps) por la IaC, para que llegue a DEV, QA y PRD; luego se confirma con la simulación de permisos del script de verificación. **Por qué:** lo asignado a mano no viaja a los otros ambientes y PRD falla después (antecedente: permisos de Cedidas en QA, 2026-12-21 y 2026-12-23). Formato de la alerta en la skill (principio 9).
 - **Sesiones remotas:** todo lo necesario debe quedar en el repo (`MemoriaIa\`, `CLAUDE.md` y la skill), porque la memoria local de Claude no viaja. Al cerrar un bloque de trabajo, actualizar [[traspaso-sesion]].
 - **Siglas (2026-11-12):** siempre que se escriba SCD, poner entre paréntesis lo que significa: *(Slowly Changing Dimension, dimensión de cambio lento: guarda el historial de cada registro sin sobrescribirlo)*. Aplica también a otras siglas técnicas poco conocidas si el usuario lo pide.
 - **Entregables (2026-11-13):** **nunca publicar como URL** (artifact ni enlace externo); todo entregable es un `.md` local en el repo. Los fixes van en `Tareas\Fixs\<nombre-del-fix>\`, una carpeta por fix, con el informe técnico, las auditorías, las pruebas y demás elementos (ejemplo: `Tareas\Fixs\primasARL\`).
