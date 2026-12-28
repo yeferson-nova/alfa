@@ -319,6 +319,39 @@ Mismo lote (`20261220034612`), solo `pr_operacion = 202606`. "Sin repetir" es la
 28. **Junio desde el Bronce cuadra al centavo con el certificado (DEV, lote `20261220034612`, 28-dic, `sumar-junio-cedidas.py`).** INCENDIO 2.564.128.969,39 (4.422.328 detalles), Protección Financiera 1.339.096.617,72 (299) y Proteccion Vida 411.502.130,99 (88), los tres con diferencia 0,00. Queda probado que sumar cada `reinsuranceoperationdetailid` una sola vez, sin cruzar el ramo, corrige B, E y F. El dato extraído está completo; el fallo está en el Silver.
 
 Falta: el motivo de los −129.570,20 de VIDA DEUDORES; y probar con datos la regla del ramo por grupo.
+29. **Comparativo del Silver de DEV por fecha (28-dic, `comparar-ejecuciones-cedidas.py`).** Precisa los puntos anteriores sobre el origen de las causas B, E y F.
+
+    | Ejecución (Bogotá) | Prima cedida total | Contra el certificado sin Pymes |
+    |---|---:|---:|
+    | 2026-12-02 23:45 | 43.627.777.288,09 | +5.447.318.356,65 |
+    | 2026-12-03 00:54 | 43.892.363.326,57 | +5.711.904.395,13 |
+    | 2026-12-04 08:43 (`VAP`) | 43.892.479.569,97 | +5.712.020.638,53 |
+    | 2026-12-21 12:38 | 48.006.105.479,05 | +9.825.646.547,61 |
+
+    - **B (prima repetida por ramo)** ya estaba el 2026-12-01, con los mismos valores por ramo; no la causó la modularización ni el cambio de entradas del 16-dic.
+    - **F** estuvo corregida en DEV el 3 y 4 de diciembre: con el mismo `pc_13` (14.330.078 filas), la salida pasó de 74.795.890 a 88.297.323 filas e Incendio quedó en 2.564.128.969,39, igual al certificado. El script de DEV se reemplazó el 2026-12-07, antes de la modularización, y la versión del repositorio no trae ese arreglo.
+    - **E:** Mi Hogar Seguro salía con 5.261.279,01 desde el 2026-12-02 07:53 (`AJUSTE-HOGAR-02`, `pc_8` con 95 filas más) y hoy no sale. Sin validar si el ajuste fue en el código o en los datos.
+    - Cuadre exacto: 5.712.020.638,53 − 5.261.279,01 (Hogar) − 264.586.038,48 (F en Incendio y Terremoto) + 4.383.473.226,57 (meses anteriores, desde el 19-dic) = 9.825.646.547,61.
+    - La diferencia de 116.243,40 en Vida y Accidentes Personales es exactamente lo que agregó la ejecución `VAP`; la validación del Excel corresponde a una ejecución anterior a ella.
+30. **Origen de E y F, comprobado con las versiones del script en S3 de DEV (28-dic).** Precisa el punto 29: el ajuste de Hogar fue en el código.
+    - **Hogar (2-dic 07:30, Bogotá):** agregaba a mano el ramo 25 `Hogar` a `STRI_REINSURANCEKIND` si faltaba. Su comentario decía que era una prueba y que el catálogo extraído de ACSSOP no trae el ramo 25, que sí existe en ACSDES.
+    - **Incendio (3-dic 00:33):** la salida final quitaba repetidos incluyendo `reinsuranceoperationdetailid`, y así no borraba primas de igual valor.
+    - **7-dic 10:23:** se publicó otra versión sin los dos ajustes (20.861 bytes, MD5 `fde8a1f2d66a5f1c776b6bd6b8541052`), idéntica a la del repositorio en `quality` el 16-dic. La primera publicación modular fue el 18-dic 10:23.
+    - Ninguno de los dos ajustes corregía la prima repetida por ramo (B).
+31. **Los ajustes de Hogar e Incendio no están en Git (historial de `data-datalake-niif-cedidas-glue-job`, 28-dic).** No aparecen en ninguna rama descargada de los repositorios de Glue.
+    - El Silver solo tuvo dos versiones antes de la modular: `0f7a7a2` (28-nov, 20.385 bytes) y `0ec8a84` (30-nov 16:41, 20.861 bytes), esta última anterior a los ajustes.
+    - `0ec8a84` entró a `develop` el 7-dic 10:22:21 (PR #3, `29f02b4`) y DEV se publicó a las 10:23:02: esa publicación pisó los ajustes hechos en S3. A `quality` pasó a las 10:23:58 (PR #4, `3daff31`).
+    - El repositorio se clonó el 16-dic 15:27 y la versión modular partió de `3daff31`, lo último de `quality`. CloudTrail: el usuario `mmachado` lanzó el Silver 19 segundos después de subir el ajuste de Hogar y 10 segundos después de subir el de Incendio; indica quién lanzó el job, no prueba quién subió el archivo.
+32. **VIDA DEUDORES, −129.570,20, contrastado con Oracle (`ACSELE_SOPORTE`, 28-dic).** El 2026-06-25, contrato 383884, Oracle da lo mismo que el Gold; el certificado es el distinto.
+
+    | Póliza | Certificado | Oracle | Diferencia |
+    |---|---:|---:|---:|
+    | `GRD-487C` | 73.131.541,58 | 72.998.998,78 | −132.542,80 |
+    | `GRD-487M` | 16.544.350,12 | 16.547.322,72 | +2.972,60 |
+
+    - Todas las operaciones están en `STATUS` 2, son de junio y no tienen `AUDITDATE` desde el 2026-07-03 (el Excel de Vida se creó ese día).
+    - `PREMIUM` del detalle da lo mismo que la prima cedida registrada, y los 19 detalles sin prima registrada valen 0: no falta prima en Oracle.
+    - El motivo no se puede determinar con la base actual ni con el Excel, que solo trae el total por póliza; haría falta el detalle por operación con que se generó el certificado. Descarta la pista de las operaciones sin prima (punto 24).
 
 ## 6. Plan para cerrar (propuesta, sin aprobar)
 

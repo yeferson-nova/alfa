@@ -120,6 +120,109 @@ EOF
   } 2>&1 | sed -E "$MASCARA" | tee "$D/02-observabilidad-extraccion.txt"
 
   {
+    echo "== 2b. Ejecuciones de Emisiones y Cedidas desde $desde: pasos, fallos y log completo de cada job"
+    python3 - "$E" "$S" "$D" <<'EOF'
+import json, re, sys
+from datetime import datetime, timezone
+import boto3
+E, desde_ms, D = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+sfn, glue, logs = boto3.client("stepfunctions"), boto3.client("glue"), boto3.client("logs")
+desde = datetime.fromtimestamp(desde_ms / 1000, timezone.utc)
+MALLAS = {"emisiones": "EMISIONES", "primas-cedidas": "PRIMAS_CEDIDAS"}
+
+def bajar_stream(archivo, grupo, stream):
+    n, token = 0, None
+    while True:
+        pedido = dict(logGroupName=grupo, logStreamName=stream, startFromHead=True, limit=10000)
+        if token:
+            pedido["nextToken"] = token
+        r = logs.get_log_events(**pedido)
+        for e in r["events"]:
+            archivo.write(f"{grupo.split('/')[-1]} {e['timestamp']}\t{e['message'].rstrip()}\n")
+        n += len(r["events"])
+        if r["nextForwardToken"] == token:
+            return n
+        token = r["nextForwardToken"]
+
+def streams(grupo, prefijo):
+    try:
+        return [s["logStreamName"] for p in logs.get_paginator("describe_log_streams").paginate(logGroupName=grupo, logStreamNamePrefix=prefijo) for s in p["logStreams"]]
+    except logs.exceptions.ResourceNotFoundException:
+        return []
+
+for corto, malla in MALLAS.items():
+    nombre = f"niif-{E}-{corto}"
+    arns = [m["stateMachineArn"] for p in sfn.get_paginator("list_state_machines").paginate() for m in p["stateMachines"] if m["name"] == nombre]
+    print(f"\n######## {nombre}")
+    if not arns:
+        print("  FALTA  no existe la Step Function")
+        continue
+    ejecuciones = []
+    for p in sfn.get_paginator("list_executions").paginate(stateMachineArn=arns[0]):
+        for x in p["executions"]:
+            if x["startDate"] >= desde:
+                ejecuciones.append(x)
+        if p["executions"] and p["executions"][-1]["startDate"] < desde:
+            break
+    if not ejecuciones:
+        print(f"  SIN EJECUCIONES desde {desde:%Y-%m-%dT%H:%M}Z")
+    for x in reversed(ejecuciones):
+        print(f"\n-- ejecucion {x['name']} | {x['status']} | inicio {x['startDate']:%Y-%m-%d %H:%M:%S} UTC | fin {x.get('stopDate') or '-'}")
+        detalle = sfn.describe_execution(executionArn=x["executionArn"])
+        historia = [e for p in sfn.get_paginator("get_execution_history").paginate(executionArn=x["executionArn"]) for e in p["events"]]
+        with open(f"{D}/logs/{corto}-{x['name']}-historia.json", "w", encoding="utf-8") as f:
+            json.dump({"ejecucion": detalle, "historia": historia}, f, default=str, indent=1)
+        if detalle.get("error") or detalle.get("cause"):
+            print(f"   error: {detalle.get('error')} | causa: {str(detalle.get('cause'))[:3000]}")
+        for e in historia:
+            tipo = e["type"]
+            if tipo.endswith("StateEntered"):
+                print(f"   {e['timestamp']:%H:%M:%S} entra  {e['stateEnteredEventDetails']['name']}")
+            elif tipo.endswith("Failed") or tipo.endswith("TimedOut") or tipo.endswith("Aborted"):
+                det = next((v for k, v in e.items() if k.endswith("EventDetails")), {}) or {}
+                print(f"   {e['timestamp']:%H:%M:%S} {tipo} | {det.get('error')} | {str(det.get('cause'))[:2500]}")
+        texto = json.dumps(historia, default=str)
+        ids = set(re.findall(r"jr_[0-9a-f]{64}", texto))
+        jobs = set()
+        for e in historia:
+            par = (e.get("taskScheduledEventDetails") or {}).get("parameters")
+            if par:
+                jobs.update(re.findall(r'"JobName"\s*:\s*"([^"]+)"', par))
+        print(f"   jobs lanzados: {', '.join(sorted(jobs)) or '-'} | runs: {len(ids)}")
+        for job in sorted(jobs):
+            runs = [r for p in glue.get_paginator("get_job_runs").paginate(JobName=job, PaginationConfig={"MaxItems": 50}) for r in p["JobRuns"] if r["Id"] in ids]
+            for r in runs:
+                run = r["Id"]
+                print(f"   ---- {job} {run[:16]} | {r['JobRunState']} | {r.get('StartedOn')} | {r.get('ExecutionTime')} s | {r.get('WorkerType')} x{r.get('NumberOfWorkers')} | DPUSeconds {r.get('DPUSeconds')}")
+                if r.get("ErrorMessage"):
+                    print(f"        error: {r['ErrorMessage'][:3000]}")
+                with open(f"{D}/logs/{corto}-{job}-{run[:16]}-run.json", "w", encoding="utf-8") as f:
+                    json.dump(r, f, default=str, indent=1)
+                destino = f"{D}/logs/{corto}-{job}-{run[:16]}.txt"
+                total = 0
+                with open(destino, "w", encoding="utf-8") as archivo:
+                    for grupo, prefijo in (("/aws-glue/jobs/output", f"eventos/{malla}/{job}/{run}"), ("/aws-glue/jobs/output", run), ("/aws-glue/jobs/error", run), ("/aws-glue/jobs/logs-v2", run)):
+                        for s in streams(grupo, prefijo):
+                            total += bajar_stream(archivo, grupo, s)
+                print(f"        log: {total} lineas en {destino.split('/')[-1]}", flush=True)
+                eventos, errores = {}, []
+                with open(destino, encoding="utf-8") as archivo:
+                    for linea in archivo:
+                        m = re.search(r'"evento": ?"([A-Z_]+)"', linea)
+                        if m:
+                            eventos[m.group(1)] = eventos.get(m.group(1), 0) + 1
+                            if re.search(r'ERROR|ADVERTENCIA|CANCELADA|REINTENTO|AGOTADOS|SIN_SESION|NO_UBICADA', m.group(1)):
+                                errores.append(linea[:900].rstrip())
+                        elif re.search(r'ORA-[0-9]+|Traceback|Caused by|AccessDenied|EntityNotFound|cancelled', linea) and len(errores) < 80:
+                            errores.append(linea[:700].rstrip())
+                if eventos:
+                    print("        eventos: " + ", ".join(f"{k} {v}" for k, v in sorted(eventos.items(), key=lambda i: -i[1])))
+                for linea in errores[:60]:
+                    print(f"        ! {linea}")
+EOF
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/02b-ejecuciones-y-jobs.txt"
+
+  {
     echo "== 3. Configuradora y programador desde $desde"
     for F in niif-$E-configuration-general niif-$E-manager-configuration; do
       echo "-- $F"
