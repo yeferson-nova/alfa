@@ -49,7 +49,7 @@ Valores en pesos. Salen del resumen `Negocio` de cada Excel, y cuadran con la su
 | Protección Financiera | 1.339.096.617,72 | 562.898.652,72 | 0,00 | 0,00 | 0,00 |
 | **Total** | **3.909.557.811,31** | **1.525.257.952,18** | **514.092.243,22** | **23.221.007,56** | **23.115.121,74** |
 
-El resumen se llama "Con Pymes", pero no trae la fila de Pymes. El detalle certificado sí la tiene: 150 filas, prima cedida 33.371.483,37, todas con fecha 2026-06-30. Hay que aclararlo con Julio.
+El resumen se llama "Con Pymes", pero no trae la fila de Pymes. El detalle certificado sí la tiene: 150 filas, prima cedida 33.371.483,37, todas con fecha 2026-06-30. Comprobado el 28-dic: la tabla dinámica de `Hoja1` (`A3:F8`) tiene Pymes desmarcado en el filtro de producto; el título no corresponde a lo que muestra. Con Pymes, el total de Generales es 3.942.929.294,68 (celda Y1159 del detalle).
 
 ### 2.2 Vida (Seguros de Vida Alfa S.A.)
 
@@ -261,6 +261,55 @@ Con un solo ramo, la prima de `BSVida-7106` es 411.502.130,99, exactamente lo ce
 | C | La marca `universo` sale siempre `VIGENTE`, porque `--FECHA_INICIO` es la hora de la ejecución | Todos (solo la etiqueta) | Sí, en el código | Pasar el primer día del periodo |
 | D | VIDA DEUDORES, 2026-06-25, contrato 383884: faltan 129.570,20 | VIDA DEUDORES | Sí (fecha y monto) | Ubicar la póliza matriz |
 | E | MI HOGAR SEGURO (204 filas) y Pymes (150) no llegan al Gold | Generales | Sí | Revisar si están en el universo de Emisiones de DEV |
+
+### 5.5 Consultas del 28-dic en el Gold de DEV: Incendio y Vida Deudores
+
+Mismo lote (`20261220034612`), solo `pr_operacion = 202606`. "Sin repetir" es la prima de cada operación dividida por su número de ramos.
+
+| Producto | Certificado | DEV sin repetir | Diferencia |
+|---|---:|---:|---:|
+| Proteccion Vida, Protección Financiera, Proteccion Salud, Mascotas, SalvaFactura, Vida y Accidentes Personales | — | — | 0,00 en los seis |
+| VIDA DEUDORES | 33.630.075.833,62 | 33.629.946.263,42 | −129.570,20 |
+| INCENDIO Y TERREMOTO DEUDORES | 2.564.128.969,39 | 2.431.835.950,15 | −132.293.019,24 |
+| MI HOGAR SEGURO | 5.261.279,01 | no aparece | −5.261.279,01 |
+
+1. **La causa B también está en INCENDIO.** Cada operación sale 2 o 3 veces, una por ramo, y eso infla 2.623.839.997,02.
+2. **Causa F, nueva: el Silver borra primas legítimas de igual valor.** Compensaba en parte a la causa B.
+   - `ceded_premiums` (`data-datalake-niif-cedidas-glue-job`, `src/ceded_silver/transformations.py:362-381`) no conserva `reinsuranceoperationdetailid` y aplica `distinct`. Dos detalles con el mismo valor quedan en uno. El paso 14 de M2 hace lo mismo con su `group by`.
+   - De 99 combinaciones de póliza matriz, fecha y contrato, 82 coinciden con el Excel (tolerancia de 5 centavos). Las otras 17 son de los contratos 383843 y 383405 (Incendio y Aliadas Deudores).
+   - En esas pólizas, la prima de las filas con un solo valor es igual a lo que falta, con diferencias de centavos. Ejemplo: `INC-25334`, 93.801.109,22.
+3. **Causa D ubicada.** Son dos pólizas matriz del 2026-06-25, contrato 383884: `GRD-487C` (−132.542,80) y `GRD-487M` (+2.972,60). Que sea la causa F está **sin validar**.
+4. **"Un ramo por contrato" no es la regla.** En el detalle certificado, el contrato 383822 tiene ramo 5 en INCENDIO y 25 en MI HOGAR SEGURO, y el 383842 tiene cinco ramos en Pymes.
+5. **Pista para la regla del ramo (hipótesis).** En `Docs\05-arquitectura\ddl-db\DDL_ACSELE_ALFA.sql`:
+   - `V_PRIMAS_CEDIDAS` (línea 10409) filtra `CONTEXTOPERATION` por rango de fechas y `STATUS = 2`, sin vigentes anteriores, y no cruza con coberturas;
+   - otras vistas (por ejemplo, líneas 8906 y 10914) sacan el ramo del grupo de reaseguro: `REINSURANCEOPERATIONGROUPINFO.GROUPID` → `RI_REINSURANCEGROUP.REKIND_ID` → `STRI_REINSURANCEKIND`. `GROUPID` ya se extrae; faltan `RI_REINSURANCEGROUP` y `REKIND_ID`.
+
+**B y F se corrigen juntas.** Con solo B, INCENDIO queda 132.293.019,24 por debajo de lo certificado. La llave del Gold (`config_scd_primas_cedidas.json`) tampoco tiene el ID del detalle y hay que revisarla. Propuesta, sin aprobar.
+
+6. **QA da igual que DEV en junio (28-dic).** La consulta por producto y número de ramos sobre `niif-qa-gold-catalog-db.scd_primas_cedidas` da las mismas 10 filas, al centavo. Los periodos anteriores también son iguales: 4.383.473.226,57 (356.585 filas en QA). Total del Gold de QA: 48.006.105.479,05, el mismo de DEV. La causa A queda confirmada en los dos ambientes.
+7. **MI HOGAR SEGURO se pierde en Cedidas, no en Emisiones.** En `scd_generales` de DEV están `HGR-001M`, `HGR-003M` y `HGR-004M` con 6.253.494,50 de prima, igual al RRC (6.253.495). Comprobado con el rastreo en DEV (28-dic, lote `20261220034612`, producto 54959): llega completo hasta `pc_6` (150 operaciones, 1.512 filas, todas con contrato) y queda en 0 filas en `pc_8`. Sus coberturas tienen ramo 25 y el catálogo `STRI_REINSURANCEKIND` del Bronce (17 ramos) no tiene el 25; el cruce es obligatorio (`transformations.py:255`) y descarta la operación. El SQL original `M2_PRIMAS_CEDIDAS.sql` (paso `pc_8`, línea 795) hace el mismo cruce.
+
+8. **Los periodos anteriores no son un error según el propio M2.** `M2_PRIMAS_CEDIDAS.sql`, validación 2 (líneas 1405 y 1406): "El SP solo toma operaciones del periodo: comparar contra universo = MES; lo VIGENTE es adicional". La diferencia comparable es la de junio: 43.622.632.252,48 − 38.180.458.931,44 = **5.442.173.321,04**. Como `universo` sale siempre `VIGENTE` (causa C), hoy se separa con `pr_operacion = '202606'`. Falta que negocio confirme que los Excel salen del SP.
+9. **Las causas B, E y F están en el M2.** El `group by` final de `primas_cedidas` tampoco incluye `reinsuranceoperationdetailid` (causa F). El encabezado dice "Misma logica del SP sp_prima_cedida_alfa", pero no da la cifra certificada.
+10. **Origen de los Excel (usuario, 28-dic):** los entregan Javier y Jorge (apellido por confirmar), que también usan los SQL M1 a M4.
+
+11. **La regla del ramo por contrato está en `M3_REASEGUROS.sql`, paso 3C (líneas 511 a 530).** Usa el grupo de reaseguro: `pc_6.groupid` → `RI_REINSURANCEGROUP.REKIND_ID` → `STRI_REINSURANCEKIND`. Cada componente tiene un grupo, así que daría un solo ramo y no repetiría la prima. Es coherente con el Excel en Protección Financiera (383903 ramo 18, 383907 ramo 24, 383909 ramo 12) y Protección Vida (383902 ramo 18, 383906 ramo 30, 383910 ramo 20). Falta probarla con datos.
+12. **El ramo del Excel es el técnico (`COD_RAMO_TEC`), no el contable.** En INCENDIO es 5 y en MI HOGAR SEGURO 25 para todos los contratos; en los productos Cardif cambia por contrato.
+13. **Decisión del usuario (28-dic):** no se envían preguntas a Javier, Jorge ni Julio; ya entregaron los SQL y las cifras. Se resuelve con ese material.
+
+14. **Corte, respondido por Javier (reunión del 23-dic, `transcripcion-alineacion-entregas-pcr-20261223.txt`, líneas 103, 121 a 125, 145 a 148 y 240 a 244).** La base final lleva todo el mes de corte más los movimientos de meses anteriores con frecuencia de pago Anual y fin de cobertura posterior al corte. Los certificados solo traen el mes; lo anterior se valida contra el RRC.
+15. **Los periodos anteriores tampoco cuadran en INCENDIO.** El RRC de 202606 (hoja `Data`, solo Seguros Alfa S.A., meses 202507 a 202605, todo Anual) da 185.843.357,73 y el Gold 346.398.011,64: sobran 160.554.653,91, causa sin validar. En el RRC, MI HOGAR SEGURO tiene 20.068.051,21 de meses anteriores que tampoco están en el Gold, y Pymes 69.356.419,81. No tenemos el RRC de Vida, donde están 4.037.075.214,93 de los 4.383.473.226,57.
+16. **Emisiones de MI HOGAR SEGURO cuadra al centavo con el RRC, junio y meses anteriores (DEV).** Prima: `HGR-001M` 1.297.561,59, `HGR-003M` 61.501,52, `HGR-004M` 4.894.431,39 (junio, Mensual) y `HGR-001A` 22.852.940,04 (202507 a 202605, Anual). Para este producto, el universo de vigentes de Emisiones cumple la regla de Javier. A Cedidas le faltan 5.261.279,01 de junio y 20.068.051,21 de anteriores.
+17. **Los periodos anteriores no traen pólizas marcadas como Mensual (DEV, 28-dic).** INCENDIO (202508 a 202602), SalvaFactura (202108 a 202605) y Vida y Accidentes Personales (202507 a 202605) son Anual. VIDA DEUDORES (2.971.921.691,57, 9.831 filas) tiene `des_frecuencia_pago` vacía. Esa columna sale de la póliza (`PREPOLICY`), pero el filtro de vigentes usa la frecuencia del acuerdo (`PREAGREEMENT`, `M1_EMISIONES.sql:103`; `reusables_preparation/transformations.py:46`), así que su acuerdo no es Mensual.
+18. **INCENDIO anterior en el RRC es una sola póliza matriz, `INC-25336`:** 202508 113.124.560,77; 202511 73.457.996,64; 202602 −739.199,68. El Gold cubre el mismo rango de meses. Comprobado en DEV (28-dic): cada operación sale con 2 ramos (causa B, +173.199.005,82). Sin repetir, el Gold da 173.199.005,82 y faltan 12.644.351,91 contra el RRC (202508 −7.244.191,86; 202511 −5.422.297,90; 202602 +22.137,85); mismo patrón de la causa F, sin validar en estos meses. SalvaFactura, VIDA DEUDORES y Vida y Accidentes Personales tienen un solo ramo por operación: no se repiten.
+
+19. **Total esperado del Gold tras corregir (sin Pymes): 42.423.445.555,31.** Certificado de junio 38.180.458.931,44 + INCENDIO anterior 185.843.357,73 + MI HOGAR SEGURO anterior 20.068.051,21 + Vida anterior 4.037.075.214,93 (este último es lo que da el Gold hoy, sin comparar). Sobran hoy 5.582.659.923,74.
+
+20. **Vida de periodos anteriores: las operaciones cumplen la regla de Javier (DEV, 28-dic).** Cruce del Gold de Cedidas con el de Emisiones: el 100 % de las operaciones está en Emisiones y su unidad de riesgo termina después del 2026-06-30. SalvaFactura 40.366 operaciones, VIDA DEUDORES 1.517, Vida y Accidentes Personales 29; suman 4.037.075.214,93. Falta comprobar el monto contra el Bronce.
+21. **La prima emitida de INCENDIO anterior en Emisiones es 204.776.073,68, igual al RRC al centavo.** La cedida del Gold (346.398.011,64) es mayor que la emitida, lo que confirma la repetición.
+22. **Por revisar: 42.165 operaciones vigentes de SalvaFactura (prima emitida 10.691.238.555,00) no tienen prima cedida.** Por mes de emisión: de 202108 a 202506 no falta ninguna; las que faltan empiezan en 202507 (65) y siguen todos los meses. En junio también hay 6.503 sin cedida y aun así SalvaFactura cuadra al centavo con el certificado, así que no es una pérdida del flujo; es coherente con que las pólizas nuevas ya no se cedan desde finales de julio de 2025 (el certificado solo trae contratos hasta 2024-2025). PetLover y Practiseguro tampoco tienen cedida, y no están en el certificado de junio.
+
+Falta: comprobar el monto de Vida de periodos anteriores contra el Bronce (no hay RRC de Vida); la causa de los −129.570,20 de VIDA DEUDORES y probar con datos la regla del ramo por grupo.
 
 ## 6. Plan para cerrar (propuesta, sin aprobar)
 
