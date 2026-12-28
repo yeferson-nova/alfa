@@ -1,0 +1,28 @@
+{
+ "Id": "jr_f37fcfff1bc9ed434ae233585ab99590580e05286ab1cac3a8e388f3d6487c7d",
+ "Attempt": 0,
+ "JobName": "niif-prd-remediacion-estandar",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": true,
+ "StartedOn": "2026-12-24 21:09:34.140000+00:00",
+ "LastModifiedOn": "2026-12-24 21:15:46.116000+00:00",
+ "CompletedOn": "2026-12-24 21:15:46.116000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--RUTA_ORIGEN_REMEDIACION": "s3://alfa-datalake-prd-silver/niif/t_data_domain/satelites/validacion_tecnica_satelites/",
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-prd-assets/satelites/parametros_extraccion.json",
+  "--RUTA_DESTINO_REMEDIACION": "s3://alfa-datalake-prd-silver/niif/remediacion/satelites/",
+  "--RUTA_CONFIG_REMEDIACION": "s3://niif-prd-assets/satelites/config_remediacion_satelites.json"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 4,
+ "ExecutionTime": 365,
+ "Timeout": 2880,
+ "MaxCapacity": 4.0,
+ "WorkerType": "G.1X",
+ "NumberOfWorkers": 4,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 1460.0
+}

@@ -1,0 +1,61 @@
+{
+    "Item": {
+        "PK": {
+            "S": "PROGRAMACION#PRIMAS_CEDIDAS"
+        },
+        "activo": {
+            "BOOL": true
+        },
+        "codigoMalla": {
+            "S": "PRIMAS_CEDIDAS"
+        },
+        "descripcion": {
+            "S": "Configuracion base lista para programacion. Definir periodo y fecha/hora antes de activar."
+        },
+        "estado": {
+            "S": "PENDIENTE"
+        },
+        "estadoProgramacion": {
+            "S": "ACTIVA"
+        },
+        "fechaActualizacion": {
+            "S": "2026-12-24T01:20:26Z"
+        },
+        "fechaEjecucion": {
+            "S": "2026-12-16T19:00:00"
+        },
+        "modoEjecucion": {
+            "S": "NORMAL"
+        },
+        "periodicidad": {
+            "S": "UNA_VEZ"
+        },
+        "periodoNegocio": {
+            "S": "202606"
+        },
+        "programado": {
+            "BOOL": true
+        },
+        "scheduleEstado": {
+            "S": "PROGRAMADO"
+        },
+        "scheduleExpression": {
+            "S": "at(2026-12-24T19:00:00)"
+        },
+        "scheduleName": {
+            "S": "niif-prd-primas-cedidas-202606-20261224-1900"
+        },
+        "scheduleState": {
+            "S": "ENABLED"
+        },
+        "scheduleTimezone": {
+            "S": "America/Bogota"
+        },
+        "tipoRegistro": {
+            "S": "PRG_PROGRAMACION"
+        },
+        "SK": {
+            "S": "METADATA"
+        }
+    }
+}

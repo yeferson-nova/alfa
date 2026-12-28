@@ -1,0 +1,17 @@
+{
+  "codigo_malla": "PCR_VIDA",
+  "job_name": "niif-prd-remediacion-estandar",
+  "modo": "DISPONIBILIZACION_Y_TRAZABILIDAD",
+  "consume_config_en_runtime": false,
+  "ruta_parametros_extraccion": "s3://niif-prd-assets/pcr-vida/parametros_extraccion.json",
+  "ruta_origen_remediacion": "s3://alfa-datalake-prd-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/",
+  "ruta_destino_remediacion": "s3://alfa-datalake-prd-silver/niif/remediacion/pcr_vida/",
+  "reglas_transformativas": [],
+  "requiere_reglas_transformativas": false,
+  "funciones": [
+    "DISPONIBILIZACION_BRONZE_A_SILVER",
+    "RECUPERACION_CONTROLADA_DE_LOTES",
+    "TRAZABILIDAD_HALLAZGOS_VALIDACION",
+    "ACTUALIZACION_PARAMETROS_EXTRACCION"
+  ]
+}

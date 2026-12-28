@@ -1,0 +1,28 @@
+{
+ "Id": "jr_c235d3581bd87de2778e90a70a35e7084cd99ff95d1367142cce76da823e4ecc",
+ "Attempt": 0,
+ "JobName": "niif-prd-silver-satelites",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": false,
+ "StartedOn": "2026-12-24 21:16:28.301000+00:00",
+ "LastModifiedOn": "2026-12-24 21:26:46.384000+00:00",
+ "CompletedOn": "2026-12-24 21:26:46.384000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-prd-assets/satelites/parametros_extraccion.json",
+  "--CAPA_ENTRADA": "SILVER",
+  "--RUTA_CONFIG_SILVER": "s3://niif-prd-assets/satelites/config_silver_satelites.json",
+  "--S3_SLV_PREP_PATH": "s3://alfa-datalake-prd-silver/niif/preparacion_emisiones/satelites"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 20,
+ "ExecutionTime": 610,
+ "Timeout": 2880,
+ "MaxCapacity": 20.0,
+ "WorkerType": "G.2X",
+ "NumberOfWorkers": 10,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 12200.0
+}

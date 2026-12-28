@@ -1,0 +1,28 @@
+{
+ "Id": "jr_100006fb03f475bdc36f67649ae1f4b7ebe93984a5c7d1572c47ddd37fecd0c5",
+ "Attempt": 0,
+ "JobName": "niif-prd-remediacion-estandar",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": true,
+ "StartedOn": "2026-12-24 21:09:23.840000+00:00",
+ "LastModifiedOn": "2026-12-24 21:16:33.610000+00:00",
+ "CompletedOn": "2026-12-24 21:16:33.610000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--RUTA_ORIGEN_REMEDIACION": "s3://alfa-datalake-prd-silver/niif/t_data_domain/generales/validacion_tecnica_generales/",
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-prd-assets/generales/parametros_extraccion.json",
+  "--RUTA_DESTINO_REMEDIACION": "s3://alfa-datalake-prd-silver/niif/remediacion/generales/",
+  "--RUTA_CONFIG_REMEDIACION": "s3://niif-prd-assets/generales/config_remediacion_generales.json"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 4,
+ "ExecutionTime": 423,
+ "Timeout": 2880,
+ "MaxCapacity": 4.0,
+ "WorkerType": "G.1X",
+ "NumberOfWorkers": 4,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 1692.0
+}

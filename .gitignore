@@ -29,3 +29,8 @@ dist/
 # Evidencia sacada de AWS, dev y prod (ARN, cuenta, correos, ids de Cognito): no versionar; solo el LEEME
 EvidenciasAws/
 
+
+# Logs de PRD que superan 50 MB (GitHub rechaza más de 100 MB); quedan en disco y dentro del .zip
+Tareas/Modularizacion/PCR/01-Emisiones-Cedidas/pasoPRD/salidas/val-prd-20261228T210459Z-extraido/val-prd-20261228T210459Z/logs/emisiones-niif-prd-extraccion-estandar-emisiones-jr_da738b10e43b8.txt
+Tareas/Modularizacion/PCR/01-Emisiones-Cedidas/pasoPRD/salidas/val-prd-20261228T210459Z-extraido/val-prd-20261228T210459Z/logs/extraccion-emisiones-jr_da738b10e43b819bf0d815c8255d299f8c1fc0b4c193a4ba2268973b2ebe44b8.txt
+Tareas/Modularizacion/PCR/01-Emisiones-Cedidas/pasoPRD/salidas/val-prd-20261228T210459Z-extraido/val-prd-20261228T210459Z/logs/emisiones-niif-prd-silver-satelites-jr_c235d3581bd87.txt

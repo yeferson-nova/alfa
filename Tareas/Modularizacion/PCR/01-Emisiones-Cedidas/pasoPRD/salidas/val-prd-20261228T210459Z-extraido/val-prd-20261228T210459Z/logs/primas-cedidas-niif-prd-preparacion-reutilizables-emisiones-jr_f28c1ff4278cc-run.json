@@ -1,0 +1,28 @@
+{
+ "Id": "jr_f28c1ff4278cc95c9545361902f3253e535bc639a02090c7b9571092723918f5",
+ "Attempt": 0,
+ "JobName": "niif-prd-preparacion-reutilizables-emisiones",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": false,
+ "StartedOn": "2026-12-25 00:00:38.224000+00:00",
+ "LastModifiedOn": "2026-12-25 00:03:30.889000+00:00",
+ "CompletedOn": "2026-12-25 00:03:30.889000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--EJECUCION_ID": "PRIMAS-CEDIDAS-202606-20261225000037",
+  "--RUTA_CONFIG": "s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json",
+  "--LOTE_CARGUE_ID": "20261225000037",
+  "--PERIODO_NEGOCIO": "202606",
+  "--ID_EJECUCION": "PRIMAS-CEDIDAS-202606-20261225000037"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 20,
+ "ExecutionTime": 160,
+ "Timeout": 120,
+ "MaxCapacity": 20.0,
+ "WorkerType": "G.2X",
+ "NumberOfWorkers": 10,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 3200.0
+}

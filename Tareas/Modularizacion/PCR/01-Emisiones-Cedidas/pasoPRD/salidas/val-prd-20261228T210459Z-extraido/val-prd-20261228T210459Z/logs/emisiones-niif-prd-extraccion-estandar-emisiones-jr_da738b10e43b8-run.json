@@ -1,0 +1,25 @@
+{
+ "Id": "jr_da738b10e43b819bf0d815c8255d299f8c1fc0b4c193a4ba2268973b2ebe44b8",
+ "Attempt": 0,
+ "JobName": "niif-prd-extraccion-estandar-emisiones",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": false,
+ "StartedOn": "2026-12-24 18:00:07.702000+00:00",
+ "LastModifiedOn": "2026-12-24 21:01:08.426000+00:00",
+ "CompletedOn": "2026-12-24 21:01:08.426000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--RUTAS_CONFIG_EXTRACCION": "[\"s3://niif-prd-assets/pcr-vida/config_extraccion_pcr_vida.json\",\"s3://niif-prd-assets/generales/config_extraccion_generales.json\",\"s3://niif-prd-assets/satelites/config_extraccion_satelites.json\"]"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 20,
+ "ExecutionTime": 10837,
+ "Timeout": 2880,
+ "MaxCapacity": 20.0,
+ "WorkerType": "G.2X",
+ "NumberOfWorkers": 10,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 216740.0
+}

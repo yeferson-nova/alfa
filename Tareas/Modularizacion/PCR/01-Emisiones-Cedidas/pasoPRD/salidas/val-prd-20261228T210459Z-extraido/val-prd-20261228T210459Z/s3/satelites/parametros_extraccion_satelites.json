@@ -1,0 +1,607 @@
+{
+  "execution_id": "jr_f1005c7af8df2ef4e150362c20929f92c65c7e2beba8eed59267975472b17e27",
+  "nombre_caso": "satelites",
+  "sistema_origen": "ACSELE",
+  "periodo_negocio": "202606",
+  "modo_ejecucion": "INICIAL",
+  "estado_extraccion": "SUCCESS",
+  "ruta_origen_base": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/",
+  "ruta_destino_base": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/",
+  "ruta_config_extraccion": "s3://niif-prd-assets/satelites/config_extraccion_satelites_v3.json",
+  "datasets_extraidos": [
+    {
+      "tabla_relativa": "acsele_alfa/contextoperation",
+      "estado": "COMPLETE",
+      "filas": 21695,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/contextoperation/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/contextoperation/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_contextoperation/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/policydco",
+      "estado": "COMPLETE",
+      "filas": 21695,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/policydco/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/policydco/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_policydco/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/agregatedpolicy",
+      "estado": "COMPLETE",
+      "filas": 21283,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/agregatedpolicy/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/agregatedpolicy/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_agregatedpolicy/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/prepolicy",
+      "estado": "COMPLETE",
+      "filas": 21695,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/prepolicy/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/prepolicy/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_prepolicy/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/eventdco",
+      "estado": "COMPLETE",
+      "filas": 21695,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/eventdco/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/eventdco/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_eventdco/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/riskunitdco",
+      "estado": "COMPLETE",
+      "filas": 21695,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/riskunitdco/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/riskunitdco/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_riskunitdco/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/product",
+      "estado": "COMPLETE",
+      "filas": 7,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/product/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/product/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_product/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/preproduct",
+      "estado": "COMPLETE",
+      "filas": 7,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/preproduct/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/preproduct/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_preproduct/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stps_relationagreementpolicy",
+      "estado": "COMPLETE",
+      "filas": 21283,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stps_relationagreementpolicy/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stps_relationagreementpolicy/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stps_relationagreementpolicy/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/eventtype",
+      "estado": "COMPLETE",
+      "filas": 910,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/eventtype/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/eventtype/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_eventtype/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stps_agreementstaticdat",
+      "estado": "COMPLETE",
+      "filas": 43,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stps_agreementstaticdat/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stps_agreementstaticdat/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stps_agreementstaticdat/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/insuranceobjectdco",
+      "estado": "COMPLETE",
+      "filas": 22850,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/insuranceobjectdco/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/insuranceobjectdco/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_insuranceobjectdco/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stag_agreementversion",
+      "estado": "COMPLETE",
+      "filas": 154,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stag_agreementversion/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stag_agreementversion/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stag_agreementversion/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stpo_policyparticipation",
+      "estado": "COMPLETE",
+      "filas": 63534,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stpo_policyparticipation/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stpo_policyparticipation/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stpo_policyparticipation/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stpo_policyparticipationdco",
+      "estado": "COMPLETE",
+      "filas": 64765,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stpo_policyparticipationdco/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stpo_policyparticipationdco/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stpo_policyparticipationdco/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stpo_insobjparticipationdco",
+      "estado": "COMPLETE",
+      "filas": 22679,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stpo_insobjparticipationdco/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stpo_insobjparticipationdco/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stpo_insobjparticipationdco/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stpo_insobjparticipation",
+      "estado": "COMPLETE",
+      "filas": 22416,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stpo_insobjparticipation/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stpo_insobjparticipation/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stpo_insobjparticipation/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stts_role",
+      "estado": "COMPLETE",
+      "filas": 21,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stts_role/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stts_role/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stts_role/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/prethirdparty",
+      "estado": "COMPLETE",
+      "filas": 21699,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/prethirdparty/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/prethirdparty/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_prethirdparty/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/thirdpartyrole",
+      "estado": "COMPLETE",
+      "filas": 24328,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/thirdpartyrole/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/thirdpartyrole/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_thirdpartyrole/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/aseguradovida",
+      "estado": "COMPLETE",
+      "filas": 21672,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/aseguradovida/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/aseguradovida/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_aseguradovida/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/agregatedinsuranceobject",
+      "estado": "COMPLETE",
+      "filas": 22416,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/agregatedinsuranceobject/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/agregatedinsuranceobject/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_agregatedinsuranceobject/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/personanatural",
+      "estado": "COMPLETE",
+      "filas": 21674,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/personanatural/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/personanatural/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_personanatural/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stte_thirdparty",
+      "estado": "COMPLETE",
+      "filas": 21699,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stte_thirdparty/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stte_thirdparty/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stte_thirdparty/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stte_thirdpartyaddressbook",
+      "estado": "COMPLETE",
+      "filas": 21697,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stte_thirdpartyaddressbook/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stte_thirdpartyaddressbook/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stte_thirdpartyaddressbook/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/direccion",
+      "estado": "COMPLETE",
+      "filas": 21697,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/direccion/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/direccion/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_direccion/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/coveragedco",
+      "estado": "COMPLETE",
+      "filas": 45425,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/coveragedco/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/coveragedco/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_coveragedco/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/cobertura",
+      "estado": "COMPLETE",
+      "filas": 45425,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/cobertura/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/cobertura/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_cobertura/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/stri_reinsurancekind",
+      "estado": "COMPLETE",
+      "filas": 17,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stri_reinsurancekind/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/stri_reinsurancekind/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_stri_reinsurancekind/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/openitem",
+      "estado": "COMPLETE",
+      "filas": 83047,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/openitem/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/openitem/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_openitem/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/openitemreference",
+      "estado": "COMPLETE",
+      "filas": 83047,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/openitemreference/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/openitemreference/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_openitemreference/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/uaadetail",
+      "estado": "COMPLETE",
+      "filas": 212290,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/uaadetail/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/uaadetail/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_uaadetail/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/property",
+      "estado": "COMPLETE",
+      "filas": 25,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/property/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/property/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_property/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/participacionintermediarios",
+      "estado": "COMPLETE",
+      "filas": 20954,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/participacionintermediarios/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/participacionintermediarios/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_participacionintermediarios/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/thirdpartymovementpolicy",
+      "estado": "COMPLETE",
+      "filas": 176585,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/thirdpartymovementpolicy/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/thirdpartymovementpolicy/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_thirdpartymovementpolicy/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/preagreement",
+      "estado": "COMPLETE",
+      "filas": 154,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/preagreement/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/preagreement/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_preagreement/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/cancelarvidaap",
+      "estado": "COMPLETE",
+      "filas": 66,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/cancelarvidaap/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/cancelarvidaap/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_cancelarvidaap/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/cancelarpys",
+      "estado": "COMPLETE",
+      "filas": 3726,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/cancelarpys/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/cancelarpys/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_cancelarpys/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/anular",
+      "estado": "COMPLETE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/anular/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/anular/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_anular/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/popractiseguro",
+      "estado": "COMPLETE",
+      "filas": 10568,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/popractiseguro/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/popractiseguro/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_popractiseguro/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/poaccpersonales",
+      "estado": "COMPLETE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/poaccpersonales/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/poaccpersonales/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_poaccpersonales/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/povidaap",
+      "estado": "COMPLETE",
+      "filas": 560,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/povidaap/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/povidaap/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_povidaap/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/popetlover",
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/popetlover/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": null,
+      "ruta_dataset_destino": null,
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/poproteccionsalud",
+      "estado": "COMPLETE",
+      "filas": 60,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/poproteccionsalud/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/poproteccionsalud/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_poproteccionsalud/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/poproteccionvida",
+      "estado": "COMPLETE",
+      "filas": 111,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/poproteccionvida/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/poproteccionvida/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_poproteccionvida/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/urvdeudores",
+      "estado": "COMPLETE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/urvdeudores/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/urvdeudores/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_urvdeudores/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/urpractiseguro",
+      "estado": "COMPLETE",
+      "filas": 10776,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/urpractiseguro/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/urpractiseguro/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_urpractiseguro/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/ursalvafactura",
+      "estado": "COMPLETE",
+      "filas": 6908,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/ursalvafactura/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/ursalvafactura/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_ursalvafactura/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/urpetlover",
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/urpetlover/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": null,
+      "ruta_dataset_destino": null,
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/urexequiastradicional",
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/urexequiastradicional/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": null,
+      "ruta_dataset_destino": null,
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/urproteccionsalud",
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/urproteccionsalud/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": null,
+      "ruta_dataset_destino": null,
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/urproteccionvida",
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/urproteccionvida/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": null,
+      "ruta_dataset_destino": null,
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/oapractiseguro",
+      "estado": "COMPLETE",
+      "filas": 9216,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oapractiseguro/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oapractiseguro/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_oapractiseguro/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/oapractiseguroplus",
+      "estado": "COMPLETE",
+      "filas": 315,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oapractiseguroplus/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oapractiseguroplus/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_oapractiseguroplus/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/oafuturoprotegido",
+      "estado": "COMPLETE",
+      "filas": 1246,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oafuturoprotegido/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oafuturoprotegido/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_oafuturoprotegido/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/oavidaap",
+      "estado": "COMPLETE",
+      "filas": 563,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oavidaap/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oavidaap/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_oavidaap/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/oasalvafactura",
+      "estado": "COMPLETE",
+      "filas": 6910,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oasalvafactura/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oasalvafactura/caso_uso=satelites/periodo_negocio=202606/data/",
+      "ruta_dataset_destino": "s3://alfa-datalake-prd-silver/niif/ACSELE/acsele_alfa/acsele_acsele_alfa_oasalvafactura/"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/oapetlover",
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oapetlover/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": null,
+      "ruta_dataset_destino": null,
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP"
+    },
+    {
+      "tabla_relativa": "acsele_alfa/oaexequiastradicional",
+      "estado": "SKIPPED_NOT_AVAILABLE",
+      "filas": 0,
+      "control": "s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/oaexequiastradicional/caso_uso=satelites/periodo_negocio=202606/_control/_SUCCESS.json",
+      "lotes_preparacion_silver": [],
+      "ruta_dataset_origen": null,
+      "ruta_dataset_destino": null,
+      "razon": "Objeto no accesible para DATALAKE_ACSELE_SOP"
+    }
+  ],
+  "total_datasets": 59,
+  "datasets_disponibles": 52,
+  "datasets_no_disponibles": [
+    "popetlover",
+    "urpetlover",
+    "urexequiastradicional",
+    "urproteccionsalud",
+    "urproteccionvida",
+    "oapetlover",
+    "oaexequiastradicional"
+  ],
+  "filas_totales_fuentes_disponibles": 1243303,
+  "calidad_fuentes": "INCOMPLETA",
+  "fecha_runtime": "2026-11-10T11:39:26.861856+00:00",
+  "ruta_silver_preparada": "s3://alfa-datalake-prd-silver/niif/t_data_domain/satelites/silver_preparado_gold/lote_cargue_id=1794327441/",
+  "estado_disponibilizacion_silver": "SUCCESS",
+  "estado_preparacion_silver": "SUCCESS",
+  "lote_cargue_id": 1794327441,
+  "estado_validacion": "FAILED",
+  "estado_hallazgos_validacion": "PENDIENTE_FUENTES_INCOMPLETAS",
+  "requiere_revision_analitica": true,
+  "estado_remediacion": "SUCCESS",
+  "modo_publicacion_gold": "DEV_BYPASS_CONTROLADO",
+  "motivo_validacion": "Fuentes no disponibles; preparación completada con calidad INCOMPLETA.",
+  "motivo_remediacion": "Sin reglas de remediación ejecutadas; habilitación controlada para prueba Gold DEV.",
+  "lote_tipo": "EJECUCION_EMISIONES_DEV",
+  "fecha_actualizacion_gold": "2026-11-10T16:17:25.938149+00:00",
+  "silver_snapshot_inmutable": true,
+  "estado_gold_scd": "SUCCESS",
+  "estado_consolidacion_gold": "SUCCESS",
+  "ruta_gold_scd": "s3://alfa-datalake-prd-gold/niif/scd_satelites/",
+  "modo_escritura_gold_scd": "overwrite_controlado",
+  "gold_scd_historico": true,
+  "fecha_consolidacion_gold": "2026-11-10T16:34:44",
+  "gold_scd": {
+    "estado": "SUCCESS",
+    "nombre_caso": "satelites",
+    "ruta_gold": "s3://alfa-datalake-prd-gold/niif/scd_satelites/",
+    "modo_escritura": "overwrite_controlado",
+    "historico_scd": true,
+    "lote_cargue_id": 1794327441,
+    "estado_validacion": "FAILED",
+    "estado_hallazgos_validacion": "PENDIENTE_FUENTES_INCOMPLETAS",
+    "requiere_revision_analitica": true,
+    "fecha_consolidacion": "2026-11-10T16:34:44"
+  },
+  "metricas_gold_scd": {
+    "total_entrada_silver_preparada": 21665,
+    "total_gold_anterior": 0,
+    "total_gold_final": 21665,
+    "total_insertados_nuevos": 21665,
+    "total_registros_sin_cambio": 0,
+    "total_registros_apagados_por_ausencia": 0,
+    "total_versiones_cerradas_por_cambio": 0,
+    "total_nuevas_versiones_por_cambio": 0
+  }
+}

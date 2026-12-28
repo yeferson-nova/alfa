@@ -1,0 +1,29 @@
+{
+ "Id": "jr_e4fda2f045e2ef8b3bd7af9d71906046df35c914e0921d09b36f84219fa9046a",
+ "Attempt": 0,
+ "JobName": "niif-prd-silver-generales",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": false,
+ "StartedOn": "2026-12-24 21:17:02.264000+00:00",
+ "LastModifiedOn": "2026-12-24 21:22:13.825000+00:00",
+ "CompletedOn": "2026-12-24 21:22:13.825000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-prd-assets/generales/parametros_extraccion.json",
+  "--CAPA_ENTRADA": "SILVER",
+  "--RUTA_CONFIG_SILVER": "s3://niif-prd-assets/generales/config_silver_generales.json",
+  "--RUTA_CONFIG_SCD": "s3://niif-prd-assets/generales/config_scd_generales.json",
+  "--S3_SLV_PREP_PATH": "s3://alfa-datalake-prd-silver/niif/preparacion_emisiones/generales"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 20,
+ "ExecutionTime": 299,
+ "Timeout": 2880,
+ "MaxCapacity": 20.0,
+ "WorkerType": "G.2X",
+ "NumberOfWorkers": 10,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 5980.0
+}

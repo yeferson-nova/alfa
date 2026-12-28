@@ -10,9 +10,9 @@ Rutas base:
 
 | Qué | Ruta |
 |---|---|
-| Carpeta de los Excel certificados (y de este documento) | `C:\Users\rdpuser\Git\alfa\Tareas\Modularizacion\PCR\Cifras\` |
-| Excel de Generales | `C:\Users\rdpuser\Git\alfa\Tareas\Modularizacion\PCR\Cifras\RPT_ACS_PRIMAS_CEDIDAS_AGRUPADO_POLMATRIZ_001Grles 1 1.xlsx` |
-| Excel de Vida | `C:\Users\rdpuser\Git\alfa\Tareas\Modularizacion\PCR\Cifras\RPT_ACS_PRIMAS_CEDIDAS_AGRUPADO_POLMATRIZ_001Vida 1 (version 1).xlsx` |
+| Carpeta de los Excel certificados (y de este documento) | `C:\Users\rdpuser\Git\alfa\Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\Cifras\` |
+| Excel de Generales | `C:\Users\rdpuser\Git\alfa\Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\Cifras\RPT_ACS_PRIMAS_CEDIDAS_AGRUPADO_POLMATRIZ_001Grles 1 1.xlsx` |
+| Excel de Vida | `C:\Users\rdpuser\Git\alfa\Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\Cifras\RPT_ACS_PRIMAS_CEDIDAS_AGRUPADO_POLMATRIZ_001Vida 1 (version 1).xlsx` |
 | Gold de Cedidas en S3 (`{env}` = `dev`, `qa` o `prd`) | `s3://alfa-datalake-{env}-gold/niif/scd_primas_cedidas/` |
 | Gold de Cedidas en Athena | `"niif-{env}-gold-catalog-db"."scd_primas_cedidas"` (filtro `periodo_negocio = '202606'` y `act_reg = 1`) |
 | Silver de Cedidas en S3 | `s3://alfa-datalake-{env}-silver/niif/t_data_domain/primas_cedidas/silver_preparado_primas_cedidas/periodo_negocio=202606/lote_cargue_id=<lote>/` |
@@ -352,6 +352,9 @@ Falta: el motivo de los −129.570,20 de VIDA DEUDORES; y probar con datos la re
     - Todas las operaciones están en `STATUS` 2, son de junio y no tienen `AUDITDATE` desde el 2026-07-03 (el Excel de Vida se creó ese día).
     - `PREMIUM` del detalle da lo mismo que la prima cedida registrada, y los 19 detalles sin prima registrada valen 0: no falta prima en Oracle.
     - El motivo no se puede determinar con la base actual ni con el Excel, que solo trae el total por póliza; haría falta el detalle por operación con que se generó el certificado. Descarta la pista de las operaciones sin prima (punto 24).
+
+33. **Ramo por grupo de reaseguro: catálogo comprobado en Oracle (28-dic, `1 1.xlsx`).** Los 45 grupos tienen ramo. Ninguno tiene el 25: los grupos de Hogar van a 03, 05, 10, 12 y 13. El 25 del certificado es el ramo técnico del producto. Falta comprobar con montos que la regla por grupo da los valores certificados por ramo (Protección Financiera y Proteccion Vida tienen tres ramos cada uno).
+34. **Ajuste del total esperado (precisa el punto 26):** con los −129.570,20 de VIDA DEUDORES, el Gold corregido sin Pymes debe dar 42.423.294.849,49 (junio 38.180.329.361,24 y anteriores 4.242.965.488,25).
 
 ## 6. Plan para cerrar (propuesta, sin aprobar)
 

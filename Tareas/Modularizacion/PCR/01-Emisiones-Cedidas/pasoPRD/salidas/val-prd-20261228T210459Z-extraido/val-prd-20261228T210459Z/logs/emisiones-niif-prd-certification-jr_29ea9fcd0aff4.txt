@@ -1,0 +1,1008 @@
+error 1798148324791	Preparing ...
+error 1798148324798	Thu Dec 24 21:38:44 UTC 2026
+error 1798148324809	/usr/bin/java -cp /tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar com.amazonaws.services.glue.PrepareLaunch --conf spark.dynamicAllocation.enabled=true --conf spark.shuffle.service.enabled=true --conf spark.dynamicAllocation.minExecutors=1 --conf spark.dynamicAllocation.maxExecutors=3 --conf spark.executor.memory=10g --conf spark.driver.memory=10g --conf spark.network.timeout=600  --EJECUCION_ID EMISIONES-202606-20261224T180003Z  --JOB_ID j_ad696962b9275bbe84038522ce85f014a02b75d3df2f0b6d58aaa962268513c1 --spark-event-logs-path s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/  --enable-continuous-cloudwatch-log true --CONFIG_KEY emisiones/emisiones.json --LOG_LEVEL INFO  --JOB_NAME niif-prd-certification --PERIOD 202606  --CONFIG_BUCKET niif-prd-assets --ENVIRONMENT prd  --enable-glue-datacatalog true --job-bookmark-option job-bookmark-disable --TempDir s3://aws-glue-assets-************-us-east-1/temporary/ --GLOBAL_CONFIG_KEY configs/certification/json_global_notif_cert.json --enable-spark-ui true --enable-metrics true --extra-py-files s3://niif-prd-assets/glue-resources/libraries/commons.zip,s3://niif-prd-assets/glue-resources/wheelhouse/openpyxl-3.0.10-py2.py3-none-any.whl,s3://niif-prd-assets/glue-resources/wheelhouse/pyxlsb-1.0.8-py2.py3-none-any.whl,s3://niif-prd-assets/glue-resources/wheelhouse/et_xmlfile-2.0.0-py3-none-any.whl --enable-job-insights true  --JOB_RUN_ID jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd --conf spark.eventLog.rolling.enabled=true --conf spark.sql.catalog.glue_catalog.glue.skip-name-validation=true --scriptLocation s3://niif-prd-assets/glue-resources/certification/niif_certification.py --LOTE_CARGUE_ID 20261224180003 --job-language python
+error 1798148324900	openjdk version "1.8.0_472"
+error 1798148324900	
+OpenJDK Runtime Environment Corretto-8.472.08.1
+error 1798148324901	 (build 1.8.0_472-b08)
+OpenJDK 64-Bit Server VM Corretto-8.472.08.1 (build 25.472-b08, mixed mode)
+error 1798148324901	
+error 1798148325718	1798148325716
+error 1798148326393	SLF4J: Class path contains multiple SLF4J bindings.
+error 1798148326394	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148326404	SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148326404	SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+error 1798148326476	SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+error 1798148326989	INFO	2026-12-24T21:38:46,987	2041	com.amazonaws.services.glue.PrepareLaunch	[main]	Get job script: niif_certification.py.
+error 1798148328059	INFO	2026-12-24T21:38:48,059	3113	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	AWSClientUtils: create aws log client with conf: proxy host null, proxy port -1
+error 1798148329115	INFO	2026-12-24T21:38:49,115	4169	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	AWSClientUtils: getGlueClient. proxy host: null , port: -1
+error 1798148329932	INFO	2026-12-24T21:38:49,931	4985	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	AWSClientUtils: create aws sts client with conf: proxy host null, proxy port -1
+error 1798148329969	INFO	2026-12-24T21:38:49,968	5022	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	Created STS client in region us-east-1
+error 1798148330055	GlueTelemetry: Current region us-east-1
+error 1798148330058	GlueTelemetry: Glue Endpoint https://glue.us-east-1.amazonaws.com
+error 1798148330061	GlueTelemetry: Prod env...false
+GlueTelemetry: is disabled
+error 1798148330088	INFO	2026-12-24T21:38:50,088	5142	com.amazonaws.services.glue.PrepareLaunch	[main]	Glue Connectors: attached connection types: ListBuffer()
+error 1798148330091	successfully created /opt/aws_glue_connectors/selected/redshift
+successfully created /opt/aws_glue_connectors/selected/datalake
+successfully created /opt/aws_glue_connectors/selected/native
+error 1798148330091	successfully created /opt/aws_glue_connectors/selected/marketplace
+successfully created /opt/aws_glue_connectors/selected/downloaded
+error 1798148330094	INFO	2026-12-24T21:38:50,094	5148	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: redshift connector jar dir -> new
+error 1798148330094	INFO	2026-12-24T21:38:50,094	5148	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: copying jars and metadata for Redshift
+error 1798148330109	INFO	2026-12-24T21:38:50,109	5163	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148330109	INFO	2026-12-24T21:38:50,109	5163	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148330116	INFO	2026-12-24T21:38:50,116	5170	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/spark-redshift_2.12-6.1.3-spark_3.3.jar to /opt/aws_glue_connectors/selected/redshift/spark-redshift_2.12-6.1.3-spark_3.3.jar
+INFO	2026-12-24T21:38:50,116	5170	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148330116	INFO	2026-12-24T21:38:50,116	5170	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148330119	INFO	2026-12-24T21:38:50,118	5172	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/spark-avro_2.12-3.3.0-amzn-1.jar to /opt/aws_glue_connectors/selected/redshift/spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148330119	INFO	2026-12-24T21:38:50,118	5172	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is redshift-jdbc42-2.1.0.16.jar
+error 1798148330119	INFO	2026-12-24T21:38:50,119	5173	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/redshift-jdbc42-2.1.0.16.jar
+error 1798148330129	INFO	2026-12-24T21:38:50,128	5182	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/redshift-jdbc42-2.1.0.16.jar to /opt/aws_glue_connectors/selected/redshift/redshift-jdbc42-2.1.0.16.jar
+INFO	2026-12-24T21:38:50,128	5182	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy is finished
+error 1798148330286	Glue ETL Marketplace - Start ETL connector activation process...
+Glue ETL Marketplace - no connections are attached to job niif-prd-certification, no need to download custom connector jar for it.
+Glue ETL Marketplace - Retrieved no ETL connector jars, this may be due to no marketplace/custom connection attached to the job or failure of downloading them, please scroll back to the previous logs to find out the root cause. Container setup continues.
+Glue ETL Marketplace - ETL connector activation process finished, container setup continues...
+error 1798148330290	Download bucket: niif-prd-assets key: glue-resources/libraries/commons.zip with usingProxy: false
+error 1798148330601	Download bucket: niif-prd-assets key: glue-resources/wheelhouse/openpyxl-3.0.10-py2.py3-none-any.whl with usingProxy: false
+error 1798148330717	Download bucket: niif-prd-assets key: glue-resources/wheelhouse/pyxlsb-1.0.8-py2.py3-none-any.whl with usingProxy: false
+error 1798148330784	Download bucket: niif-prd-assets key: glue-resources/wheelhouse/et_xmlfile-2.0.0-py3-none-any.whl with usingProxy: false
+error 1798148330838	Download bucket: niif-prd-assets key: glue-resources/certification/niif_certification.py with usingProxy: false
+error 1798148331019	Launching ...
+error 1798148331020	Thu Dec 24 21:38:51 UTC 2026
+error 1798148331024	/usr/bin/java -cp /tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar:/opt/aws_glue_connectors/selected/redshift/*:/opt/aws_glue_connectors/selected/datalake/*::/opt/aws_glue_connectors/selected/marketplace/*:/opt/aws_glue_connectors/selected/downloaded/*:/tmp/* -Dlog4j.configurationFile=/tmp/log4j2.properties -server -Xmx10g -XX:+UseG1GC -XX:MaxHeapFreeRatio=70 -XX:InitiatingHeapOccupancyPercent=45 -XX:OnOutOfMemoryError=/opt/exception_catch/onOOMError.sh %p jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd niif-prd-certification true false -XX:+UseCompressedOops -Djavax.net.ssl.trustStore=/opt/amazon/certs/InternalAndExternalAndAWSTrustStore.jks -Djavax.net.ssl.trustStoreType=JKS -Djavax.net.ssl.trustStorePassword=amazon -DRDS_ROOT_CERT_PATH=/opt/amazon/certs/rds-combined-ca-bundle.pem -DREDSHIFT_ROOT_CERT_PATH=/opt/amazon/certs/redshift-ssl-ca-cert.pem -DRDS_TRUSTSTORE_URL=file:/opt/amazon/certs/RDSTrustStore.jks -Dspark.network.timeout=600 -Dspark.metrics.conf.*.source.jvm.class=org.apache.spark.metrics.source.JvmSource -Dspark.eventLog.enabled=true -Dspark.driver.cores=4  -Dspark.metrics.conf.*.source.system.class=org.apache.spark.metrics.source.SystemMetricsSource -Dspark.files=commons.zip,openpyxl-3.0.10-py2.py3-none-any.whl,pyxlsb-1.0.8-py2.py3-none-any.whl,et_xmlfile-2.0.0-py3-none-any.whl -Dspark.sql.parquet.output.committer.class=com.amazon.emr.committer.EmrOptimizedSparkSqlParquetOutputCommitter -Dspark.glue.enable-job-insights=true -Dspark.metrics.conf.*.source.AWSDILyra.class=org.apache.spark.metrics.source.AWSDILyraSource -Dspark.metrics.conf.*.sink.GlueCloudwatch.glueVersion=4.0 -Dspark.app.name=nativespark-niif-prd-certification-jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.hadoop.aws.glue.endpoint=https://glue.us-east-1.amazonaws.com -Dspark.glueExceptionAnalysisEventLog.dir=/tmp/glue-exception-analysis-logs/ -Dspark.glue.GLUE_VERSION=4.0 -Dspark.hadoop.mapred.output.direct.EmrFileSystem=true -Dspark.glueJobInsights.enabled=true -Dspark.glue.USE_PROXY=false -Dspark.eventLog.dir=/tmp/spark-event-logs/ -Dspark.hadoop.fs.s3.impl=com.amazon.ws.emr.hadoop.fs.EmrFileSystem -Dspark.hadoop.hive.metastore.warehouse.dir=/tmp/spark-warehouse -Dspark.hadoop.fs.s3a.connection.maximum=500 -Dspark.extraListeners=com.amazonaws.services.glueexceptionanalysis.GlueExceptionAnalysisListener,com.amazonaws.services.gluedi.sensei.autodebugging.AutoDebuggingListener -Dspark.glue.nativeconnectors= -Dspark.hadoop.mapred.output.direct.NativeS3FileSystem=true -Dspark.pyspark.python=/usr/bin/python3 -Dspark.hadoop.hive.metastore.client.factory.class=com.amazonaws.glue.catalog.metastore.AWSGlueDataCatalogHiveClientFactory -Dspark.cloudwatch.logging.ui.showConsoleProgress=true -Dspark.hadoop.mapreduce.fileoutputcommitter.algorithm.version=2 -Dspark.cloudwatch.logging.conf.jobRunId=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.hadoop.glue.michiganCredentialsProviderProxy=com.amazonaws.services.glue.remote.LakeformationCredentialsProvider -Dspark.metrics.conf.driver.source.aggregate.class=org.apache.spark.metrics.source.AggregateMetricsSource -Dspark.glue.enable-continuous-cloudwatch-log=true -Dspark.sql.catalog.glue_catalog.glue.skip-name-validation=true -Dspark.glue.endpoint=https://glue-jes-prod.us-east-1.amazonaws.com -Dspark.sql.catalogImplementation=hive -Dspark.ui.enabled=false -Dspark.glue.GLUE_TASK_GROUP_ID=tg-0051cf59951b46c6912b16949bfa69cc5959de43_cell2 -Dspark.driver.extraClassPath=/tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar -Dspark.glue.JOB_NAME=niif-prd-certification -Dspark.authenticate=true -Dspark.dynamicAllocation.enabled=false -Dspark.shuffle.service.enabled=false -Dspark.glue.scriptName=niif_certification.py -Dspark.executor.instances=3 -Dspark.hadoop.mapred.output.committer.class=org.apache.hadoop.mapred.DirectOutputCommitter -Dspark.default.parallelism=12 -Dspark.executor.extraClassPath=/tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar -Dspark.datasource.redshift.community.trace_id=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.driver.host=10.11.117.72  -Dspark.sql.shuffle.partitions=12 -Dspark.hadoop.lakeformation.credentials.url=http://localhost:9998/lakeformationcredentials -Dspark.executor.cores=4 -Dspark.metrics.conf.*.sink.GlueCloudwatch.legacyMetrics=true -Dspark.dynamicAllocation.maxExecutors=3 -Dspark.hadoop.fs.s3.maxConnections=500 -Dspark.eventLog.rolling.enabled=true -Dspark.sql.parquet.fs.optimized.committer.optimization-enabled=true -Dspark.rpc.askTimeout=600 -Dspark.metrics.conf.*.source.s3.class=org.apache.spark.metrics.source.S3FileSystemSource -Dspark.metrics.conf.*.sink.GlueCloudwatch.jobRunId=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.metrics.conf.*.sink.AWSDILyra.class=org.apache.spark.metrics.sink.AWSDILyraSink -Dspark.pyFiles=commons.zip,openpyxl-3.0.10-py2.py3-none-any.whl,pyxlsb-1.0.8-py2.py3-none-any.whl,et_xmlfile-2.0.0-py3-none-any.whl  -Dspark.metrics.conf.*.sink.GlueCloudwatch.namespace=Glue -Dspark.executor.memory=10g -Dspark.metrics.conf.*.sink.GlueCloudwatch.class=org.apache.spark.metrics.sink.GlueCloudwatchSink -Dspark.driver.memory=10g -Dspark.glue.JOB_RUN_ID=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.hadoop.fs.s3.buffer.dir=/tmp/hadoop-spark/s3 -Dspark.glue.GLUE_COMMAND_CRITERIA=glueetl -Dspark.master=jes -Dspark.hadoop.mapreduce.fileoutputcommitter.marksuccessfuljobs=false -Dspark.unsafe.sorter.spill.read.ahead.enabled=false -Dspark.hadoop.parquet.enable.summary-metadata=false -Dspark.script.location=s3://niif-prd-assets/glue-resources/certification/niif_certification.py -Dspark.glueAppInsightsLog.dir=/tmp/glue-app-insights-logs/ -Dspark.authenticate.secret=<HIDDEN> -Dspark.glue.jobLanguage=python -Dspark.files.overwrite=true -Dspark.metrics.conf.*.sink.GlueCloudwatch.jobName=niif-prd-certification  com.amazonaws.services.glue.ProcessLauncher --launch-class org.apache.spark.deploy.PythonRunner /opt/amazon/bin/runscript.py /tmp/commons.zip,/tmp/openpyxl-3.0.10-py2.py3-none-any.whl,/tmp/pyxlsb-1.0.8-py2.py3-none-any.whl,/tmp/et_xmlfile-2.0.0-py3-none-any.whl /tmp/niif_certification.py --EJECUCION_ID EMISIONES-202606-20261224T180003Z --JOB_ID j_ad696962b9275bbe84038522ce85f014a02b75d3df2f0b6d58aaa962268513c1 --spark-event-logs-path s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/ --CONFIG_KEY emisiones/emisiones.json --LOG_LEVEL INFO --JOB_NAME niif-prd-certification --PERIOD 202606 --CONFIG_BUCKET niif-prd-assets --ENVIRONMENT prd true --job-bookmark-option job-bookmark-disable --GLOBAL_CONFIG_KEY configs/certification/json_global_notif_cert.json --enable-spark-ui true true --JOB_RUN_ID jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd --LOTE_CARGUE_ID 20261224180003 --enable-spark-ui-legacy-path true --TempDir s3://aws-glue-assets-************-us-east-1/temporary/
+error 1798148332447	SLF4J: Class path contains multiple SLF4J bindings.
+error 1798148332448	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148332448	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148332448	SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148332448	SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+error 1798148332541	SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+error 1798148333112	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream , flushInterval(sec) 5, maxRetries 5
+error 1798148334301	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-job-insights-rca, flushInterval(sec) 5, maxRetries 5
+error 1798148334312	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-job-insights-rule, flushInterval(sec) 5, maxRetries 5
+error 1798148334313	
+error 1798148334323	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-progress-bar, flushInterval(sec) 5, maxRetries 5
+error 1798148334943	2026-12-24 21:38:54,922 INFO [main] glue.SparkUICleaner (Logging.scala:logInfo(61)): SparkUILogFileCleanerThread started
+error 1798148334953	2026-12-24 21:38:54,952 INFO [main] glue.LogPusher (Logging.scala:logInfo(61)): standardLogging: true - logs will be written with job run ID or session ID
+error 1798148334954	2026-12-24 21:38:54,954 INFO [main] glue.LogPusher (Logging.scala:logInfo(61)): legacyLogging: true - logs will be written with spark application ID
+error 1798148335806	2026-12-24 21:38:55,805 INFO [main] util.PlatformInfo (PlatformInfo.java:getJobFlowId(56)): Unable to read clusterId from http://localhost:8321/configuration, trying extra instance data file: /var/lib/instance-controller/extraInstanceData.json
+error 1798148335868	2026-12-24 21:38:55,868 INFO [main] util.PlatformInfo (PlatformInfo.java:getJobFlowId(63)): Unable to read clusterId from /var/lib/instance-controller/extraInstanceData.json, trying EMR job-flow data file: /var/lib/info/job-flow.json
+error 1798148335869	2026-12-24 21:38:55,868 INFO [main] util.PlatformInfo (PlatformInfo.java:getJobFlowId(71)): Unable to read clusterId from /var/lib/info/job-flow.json, out of places to look
+error 1798148338030	2026-12-24 21:38:58,029 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): SLF4J: Class path contains multiple SLF4J bindings.
+error 1798148338031	2026-12-24 21:38:58,030 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148338032	2026-12-24 21:38:58,031 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148338032	2026-12-24 21:38:58,032 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148338038	2026-12-24 21:38:58,038 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148338039	2026-12-24 21:38:58,039 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+error 1798148338099	2026-12-24 21:38:58,098 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+error 1798148339295	2026-12-24 21:38:59,295 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:38:59.292 [main] INFO  [] com.amazonaws.gluejob.app.LogFileWriter - Started file writer for com.amazonaws.gluejob.app.LogFileWriter
+error 1798148339511	2026-12-24 21:38:59,510 INFO [main] glue.SafeLogging (Logging.scala:logInfo(61)): Initializing logging subsystem
+error 1798148339864	2026-12-24 21:38:59,863 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): ==== Netty Server Started ====
+error 1798148339865	2026-12-24 21:38:59,865 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:38:59.864 [main] INFO  [] com.amazonaws.gluejob.app.GlueJobEventsInputHandler - Initialized events handler
+error 1798148339868	2026-12-24 21:38:59,867 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): input rulesFilePath=/tmp/glue_app_analyzer_rules
+error 1798148339878	2026-12-24 21:38:59,878 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:38:59.872 [pool-3-thread-1] ERROR [] com.amazonaws.gluejob.utils.FileUtils - Error getting file with getResourceAsStream
+error 1798148339879	2026-12-24 21:38:59,878 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): java.lang.NullPointerException: null
+2026-12-24 21:38:59,879 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 	at java.io.Reader.<init>(Reader.java:78) ~[?:1.8.0_472]
+error 1798148339879	2026-12-24 21:38:59,879 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 	at java.io.InputStreamReader.<init>(InputStreamReader.java:97) ~[?:1.8.0_472]
+error 1798148339879	2026-12-24 21:38:59,879 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 	at com.amazonaws.gluejob.utils.FileUtils.readCsvFile(FileUtils.java:25) ~[AWSGlueJobLogsAnalysisLib.jar:?]
+error 1798148339880	2026-12-24 21:38:59,880 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 	at com.amazonaws.gluejob.utils.rules_generator.DroolsRuleGenerator.readCsvToGenerateDrools(DroolsRuleGenerator.java:34) ~[AWSGlueJobLogsAnalysisLib.jar:?]
+error 1798148339880	2026-12-24 21:38:59,880 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 	at com.amazonaws.gluejob.app.GlueJobEventsInputHandler.run(GlueJobEventsInputHandler.scala:36) ~[AWSGlueJobLogsAnalysisLib.jar:?]
+error 1798148339881	2026-12-24 21:38:59,880 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+error 1798148339881	2026-12-24 21:38:59,881 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+error 1798148339882	2026-12-24 21:38:59,881 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+error 1798148339882	2026-12-24 21:38:59,882 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:38:59.878 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.utils.FileUtils - Reading file using thread context class loader FailureAnalysisRules.csv
+error 1798148340018	2026-12-24 21:39:00,018 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.017 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.RulesEngineConfig - Loaded Drools Files : [com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@543adca4, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@1fab3bd1, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@29331d06, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@4a5bf647, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@4886cc54, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@eb51326, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@3f5ff4db, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@2aa3c4b9, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@54b959d5, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@72b35c47, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@320a87e6]
+error 1798148340713	2026-12-24 21:39:00,712 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.712 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Module_Not_Found_Error.drl
+error 1798148340719	2026-12-24 21:39:00,719 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.718 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Arithmetic_Exception_in_Glue_job.drl
+error 1798148340721	2026-12-24 21:39:00,720 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Analysis_Exception_Cannot_Resolve.drl
+error 1798148340721	2026-12-24 21:39:00,721 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/JDBC_connection_failed.drl
+error 1798148340722	2026-12-24 21:39:00,721 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Data_with_invalid_value.drl
+error 1798148340724	2026-12-24 21:39:00,724 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/OOM_on_driver_no_heap_space_with_G2X.drl
+error 1798148340726	2026-12-24 21:39:00,725 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/OOM_on_driver_no_heap_space_non_G2X.drl
+error 1798148340750	2026-12-24 21:39:00,731 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.720 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Missing_required_glue_argument.drl
+error 1798148340750	2026-12-24 21:39:00,733 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.720 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Missing_optional_dependency_XLRD.drl
+error 1798148340750	2026-12-24 21:39:00,734 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.720 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Type_error_on_endpoint_config.drl
+error 1798148340750	2026-12-24 21:39:00,734 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:00.720 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Name_error_in_glue_app.drl
+error 1798148347262	2026-12-24 21:39:07,262 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:07.262 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.GlueJobEventReplayListener - Initialized rule engine session
+error 1798148347268	2026-12-24 21:39:07,267 INFO [Thread-10] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): 21:39:07.262 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.app.GlueJobEventsInputHandler - GlueJobEventReplayListener initialized
+error 1798148347771	2026-12-24 21:39:07,771 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Running Spark version 3.3.0-amzn-1
+error 1798148347814	2026-12-24 21:39:07,813 INFO [Thread-16] resource.ResourceUtils (Logging.scala:logInfo(61)): ==============================================================
+error 1798148347815	2026-12-24 21:39:07,814 INFO [Thread-16] resource.ResourceUtils (Logging.scala:logInfo(61)): No custom resources configured for spark.driver.
+error 1798148347816	2026-12-24 21:39:07,816 INFO [Thread-16] resource.ResourceUtils (Logging.scala:logInfo(61)): ==============================================================
+error 1798148347817	2026-12-24 21:39:07,817 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Submitted application: nativespark-niif-prd-certification-jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+error 1798148347851	2026-12-24 21:39:07,850 INFO [Thread-16] resource.ResourceProfile (Logging.scala:logInfo(61)): Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 4, script: , vendor: , memory -> name: memory, amount: 10240, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+error 1798148347878	2026-12-24 21:39:07,877 INFO [Thread-16] resource.ResourceProfile (Logging.scala:logInfo(61)): Limiting resource is cpus at 4 tasks per executor
+error 1798148347881	2026-12-24 21:39:07,881 INFO [Thread-16] resource.ResourceProfileManager (Logging.scala:logInfo(61)): Added ResourceProfile id: 0
+error 1798148347943	2026-12-24 21:39:07,943 INFO [Thread-16] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls to: spark
+error 1798148347944	2026-12-24 21:39:07,943 INFO [Thread-16] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls to: spark
+error 1798148347944	2026-12-24 21:39:07,944 INFO [Thread-16] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls groups to:
+error 1798148347945	2026-12-24 21:39:07,945 INFO [Thread-16] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls groups to:
+error 1798148347946	2026-12-24 21:39:07,945 INFO [Thread-16] spark.SecurityManager (Logging.scala:logInfo(61)): SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+error 1798148348305	2026-12-24 21:39:08,304 INFO [Thread-16] util.Utils (Logging.scala:logInfo(61)): Successfully started service 'sparkDriver' on port 42423.
+error 1798148348341	2026-12-24 21:39:08,340 INFO [Thread-16] spark.SparkEnv (Logging.scala:logInfo(61)): Registering MapOutputTracker
+error 1798148348382	2026-12-24 21:39:08,381 INFO [Thread-16] spark.SparkEnv (Logging.scala:logInfo(61)): Registering BlockManagerMaster
+error 1798148348410	2026-12-24 21:39:08,410 INFO [Thread-16] storage.BlockManagerMasterEndpoint (Logging.scala:logInfo(61)): Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+error 1798148348411	2026-12-24 21:39:08,410 INFO [Thread-16] storage.BlockManagerMasterEndpoint (Logging.scala:logInfo(61)): BlockManagerMasterEndpoint up
+error 1798148348415	2026-12-24 21:39:08,414 INFO [Thread-16] spark.SparkEnv (Logging.scala:logInfo(61)): Registering BlockManagerMasterHeartbeat
+error 1798148348432	2026-12-24 21:39:08,431 INFO [Thread-16] storage.DiskBlockManager (Logging.scala:logInfo(61)): Created local directory at /tmp/blockmgr-c74454aa-cd45-4b14-bba4-a20a4640e2a4
+error 1798148348452	2026-12-24 21:39:08,452 INFO [Thread-16] memory.MemoryStore (Logging.scala:logInfo(61)): MemoryStore started with capacity 5.8 GiB
+error 1798148348470	2026-12-24 21:39:08,469 INFO [Thread-16] spark.SparkEnv (Logging.scala:logInfo(61)): Registering OutputCommitCoordinator
+error 1798148348474	2026-12-24 21:39:08,474 INFO [Thread-16] subresultcache.SubResultCacheManager (Logging.scala:logInfo(61)): Sub-result caches are disabled.
+error 1798148349002	2026-12-24 21:39:08,502 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Added file commons.zip at spark://10.11.117.72:42423/files/commons.zip with timestamp 1798148347763
+error 1798148349005	2026-12-24 21:39:09,004 INFO [Thread-16] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/commons.zip to /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795/userFiles-e7378bd0-f753-49f1-98eb-b3ae646ab19f/commons.zip
+error 1798148349051	2026-12-24 21:39:09,051 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Added file openpyxl-3.0.10-py2.py3-none-any.whl at spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl with timestamp 1798148347763
+error 1798148349052	2026-12-24 21:39:09,051 INFO [Thread-16] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/openpyxl-3.0.10-py2.py3-none-any.whl to /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795/userFiles-e7378bd0-f753-49f1-98eb-b3ae646ab19f/openpyxl-3.0.10-py2.py3-none-any.whl
+error 1798148349058	2026-12-24 21:39:09,057 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Added file pyxlsb-1.0.8-py2.py3-none-any.whl at spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl with timestamp 1798148347763
+error 1798148349058	2026-12-24 21:39:09,058 INFO [Thread-16] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/pyxlsb-1.0.8-py2.py3-none-any.whl to /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795/userFiles-e7378bd0-f753-49f1-98eb-b3ae646ab19f/pyxlsb-1.0.8-py2.py3-none-any.whl
+error 1798148349064	2026-12-24 21:39:09,064 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Added file et_xmlfile-2.0.0-py3-none-any.whl at spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl with timestamp 1798148347763
+error 1798148349065	2026-12-24 21:39:09,064 INFO [Thread-16] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/et_xmlfile-2.0.0-py3-none-any.whl to /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795/userFiles-e7378bd0-f753-49f1-98eb-b3ae646ab19f/et_xmlfile-2.0.0-py3-none-any.whl
+error 1798148349134	2026-12-24 21:39:09,133 INFO [Thread-16] scheduler.JESSchedulerBackend$JESAsSchedulerBackendEndpoint (Logging.scala:logInfo(61)): JESAsSchedulerBackendEndpoint
+error 1798148349136	2026-12-24 21:39:09,135 INFO [Thread-16] scheduler.JESSchedulerBackend (Logging.scala:logInfo(61)): JESSchedulerBackend
+error 1798148349148	2026-12-24 21:39:09,147 INFO [Thread-16] scheduler.JESSchedulerBackend (JESClusterManager.scala:<init>(231)): JESClusterManager: Initializing JES client with proxy: host: null, port: -1
+error 1798148349395	2026-12-24 21:39:09,395 INFO [allocator] glue.TaskGroupInterface (Logging.scala:logInfo(61)): creating executor task for executor 1; clientToken gr_tg-0051cf59951b46c6912b16949bfa69cc5959de43_cell2_e_1_a_spark-application-1798148349127
+error 1798148349428	2026-12-24 21:39:09,427 INFO [Thread-16] util.Utils (Logging.scala:logInfo(61)): Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 43079.
+error 1798148349428	2026-12-24 21:39:09,428 INFO [Thread-16] netty.NettyBlockTransferService (NettyBlockTransferService.scala:init(82)): Server created on 10.11.117.72:43079
+error 1798148349430	2026-12-24 21:39:09,430 INFO [Thread-16] storage.BlockManager (Logging.scala:logInfo(61)): Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+error 1798148349441	2026-12-24 21:39:09,441 INFO [Thread-16] storage.BlockManagerMaster (Logging.scala:logInfo(61)): Registering BlockManager BlockManagerId(driver, 10.11.117.72, 43079, None)
+error 1798148349461	2026-12-24 21:39:09,460 INFO [dispatcher-BlockManagerMaster] storage.BlockManagerMasterEndpoint (Logging.scala:logInfo(61)): Registering block manager 10.11.117.72:43079 with 5.8 GiB RAM, BlockManagerId(driver, 10.11.117.72, 43079, None)
+error 1798148349467	2026-12-24 21:39:09,467 INFO [Thread-16] storage.BlockManagerMaster (Logging.scala:logInfo(61)): Registered BlockManager BlockManagerId(driver, 10.11.117.72, 43079, None)
+error 1798148349468	2026-12-24 21:39:09,468 INFO [Thread-16] storage.BlockManager (Logging.scala:logInfo(61)): Initialized BlockManager: BlockManagerId(driver, 10.11.117.72, 43079, None)
+error 1798148349521	2026-12-24 21:39:09,520 INFO [Thread-16] sink.GlueCloudwatchSink (GlueCloudwatchSink.scala:<init>(57)): GlueCloudwatchSink: get cloudwatch client using proxy: host null, port -1
+error 1798148349526	2026-12-24 21:39:09,526 INFO [Thread-16] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: Obtained credentials from the Instance Profile
+error 1798148349568	2026-12-24 21:39:09,568 INFO [Thread-16] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: jobName: niif-prd-certification jobRunId: jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+error 1798148349646	2026-12-24 21:39:09,646 INFO [Thread-16] history.RollingEventLogFilesWriter (Logging.scala:logInfo(61)): Logging events to file:/tmp/spark-event-logs/eventlog_v2_spark-application-1798148349127/events_1_spark-application-1798148349127
+error 1798148349696	2026-12-24 21:39:09,695 INFO [allocator] glue.TaskGroupInterface (Logging.scala:logInfo(61)): createChildTask API response code 200
+error 1798148349698	2026-12-24 21:39:09,697 INFO [allocator] glue.ExecutorTaskManagement (Logging.scala:logInfo(61)): executor task g-9fae7d1bab308266fd863b5f77b4ba4ca04d6a60_cell2 created for executor 1
+error 1798148349700	2026-12-24 21:39:09,699 INFO [allocator] glue.TaskGroupInterface (Logging.scala:logInfo(61)): creating executor task for executor 2; clientToken gr_tg-0051cf59951b46c6912b16949bfa69cc5959de43_cell2_e_2_a_spark-application-1798148349127
+error 1798148349860	2026-12-24 21:39:09,860 INFO [Thread-16] glueexceptionanalysis.EventLogFileWriter (FileWriter.scala:start(51)): Started file writer for com.amazonaws.services.glueexceptionanalysis.EventLogFileWriter
+error 1798148349878	2026-12-24 21:39:09,877 INFO [Thread-16] glueexceptionanalysis.EventLogSocketWriter (SocketWriter.scala:start(34)): Socket client for com.amazonaws.services.glueexceptionanalysis.EventLogSocketWriter started correctly
+error 1798148349908	2026-12-24 21:39:09,907 INFO [allocator] glue.TaskGroupInterface (Logging.scala:logInfo(61)): createChildTask API response code 200
+error 1798148349915	2026-12-24 21:39:09,914 INFO [allocator] glue.ExecutorTaskManagement (Logging.scala:logInfo(61)): executor task g-b1090fff1fb43cf8906b3892ec62c4b1e62b681d_cell2 created for executor 2
+error 1798148349916	2026-12-24 21:39:09,915 INFO [allocator] glue.TaskGroupInterface (Logging.scala:logInfo(61)): creating executor task for executor 3; clientToken gr_tg-0051cf59951b46c6912b16949bfa69cc5959de43_cell2_e_3_a_spark-application-1798148349127
+error 1798148349932	2026-12-24 21:39:09,930 INFO [Thread-16] autodebugging.AutoDebuggingEventLogFileWriter (AutoDebuggingEventLogFileWriter.scala:start(62)): Started file writer.
+error 1798148349972	2026-12-24 21:39:09,971 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Registered listener com.amazonaws.services.glueexceptionanalysis.GlueExceptionAnalysisListener
+error 1798148349973	2026-12-24 21:39:09,972 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Registered listener com.amazonaws.services.gluedi.sensei.autodebugging.AutoDebuggingListener
+error 1798148349990	2026-12-24 21:39:09,989 INFO [Thread-16] scheduler.JESSchedulerBackend (Logging.scala:logInfo(61)): getDriverLogUrls Map()
+error 1798148350145	2026-12-24 21:39:10,144 INFO [allocator] glue.TaskGroupInterface (Logging.scala:logInfo(61)): createChildTask API response code 200
+error 1798148350146	2026-12-24 21:39:10,145 INFO [allocator] glue.ExecutorTaskManagement (Logging.scala:logInfo(61)): executor task g-fdf74c082079eefd19a0c6762158a48b1c8bdaa2_cell2 created for executor 3
+error 1798148350172	2026-12-24 21:39:10,171 INFO [Thread-16] util.log (Log.java:initialized(170)): Logging initialized @19140ms to org.sparkproject.jetty.util.log.Slf4jLog
+error 1798148350227	2026-12-24 21:39:10,226 INFO [Thread-16] scheduler.JESSchedulerBackend (Logging.scala:logInfo(61)): SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+error 1798148350633	2026-12-24 21:39:10,632 INFO [Thread-16] glue.GlueContext (GlueContext.scala:<init>(123)): GlueMetrics configured and enabled
+error 1798148350634	2026-12-24 21:39:10,633 INFO [Thread-16] glue.GlueContext (GlueContext.scala:<init>(133)): ObservabilityMetrics not configured
+error 1798148350664	2026-12-24 21:39:10,663 INFO [Thread-16] lzo.GPLNativeCodeLoader (GPLNativeCodeLoader.java:<clinit>(34)): Loaded native gpl library
+error 1798148350700	2026-12-24 21:39:10,700 INFO [Thread-16] lzo.LzoCodec (LzoCodec.java:<clinit>(76)): Successfully loaded & initialized native-lzo library [hadoop-lzo rev 049362b7cf53ff5f739d6b1532457f2c6cd495e8]
+error 1798148350721	2026-12-24 21:39:10,720 INFO [Thread-16] util.Job$ (Job.scala:runId(97)): runId Method is Invoked
+error 1798148350721	2026-12-24 21:39:10,721 INFO [Thread-16] util.Job$ (Job.scala:runId(106)): Job run ID under runId method is jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+error 1798148350756	2026-12-24 21:39:10,755 INFO [Thread-16] util.FileListPersistence (FileListPersistence.scala:<init>(34)): create FileListPersistence with conf: fs.s3.serverSideEncryption.kms.keyId: None
+error 1798148350785	2026-12-24 21:39:10,785 INFO [Thread-16] util.AvroReaderUtil$ (AvroReaderUtil.scala:getFieldParser(245)): Creating default Avro field parser for version 1.7.
+error 1798148350973	2026-12-24 21:39:10,972 INFO [Thread-16] memory.MemoryStore (Logging.scala:logInfo(61)): Block broadcast_0 stored as values in memory (estimated size 362.0 KiB, free 5.8 GiB)
+error 1798148351037	2026-12-24 21:39:11,036 INFO [Thread-16] memory.MemoryStore (Logging.scala:logInfo(61)): Block broadcast_0_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 5.8 GiB)
+error 1798148351040	2026-12-24 21:39:11,039 INFO [dispatcher-BlockManagerMaster] storage.BlockManagerInfo (Logging.scala:logInfo(61)): Added broadcast_0_piece0 in memory on 10.11.117.72:43079 (size: 33.7 KiB, free: 5.8 GiB)
+error 1798148351046	2026-12-24 21:39:11,046 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Created broadcast 0 from broadcast at DynamoConnection.scala:52
+error 1798148351059	2026-12-24 21:39:11,058 INFO [Thread-16] memory.MemoryStore (Logging.scala:logInfo(61)): Block broadcast_1 stored as values in memory (estimated size 362.0 KiB, free 5.8 GiB)
+error 1798148351073	2026-12-24 21:39:11,073 INFO [Thread-16] memory.MemoryStore (Logging.scala:logInfo(61)): Block broadcast_1_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 5.8 GiB)
+error 1798148351074	2026-12-24 21:39:11,074 INFO [dispatcher-BlockManagerMaster] storage.BlockManagerInfo (Logging.scala:logInfo(61)): Added broadcast_1_piece0 in memory on 10.11.117.72:43079 (size: 33.7 KiB, free: 5.8 GiB)
+error 1798148351075	2026-12-24 21:39:11,075 INFO [Thread-16] spark.SparkContext (Logging.scala:logInfo(61)): Created broadcast 1 from broadcast at DynamoConnection.scala:52
+error 1798148351078	2026-12-24 21:39:11,078 INFO [Thread-16] util.JobBookmark$ (JobBookmarkUtils.scala:configure(66)): jobbookmark is not enabled, do not init AWSGlueJobBookMarkService
+error 1798148367384	2026-12-24 21:39:27,317 INFO [pool-5-thread-1] glue.LogPusher (Logging.scala:logInfo(61)): uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+error 1798148367611	2026-12-24 21:39:27,611 INFO [dispatcher-CoarseGrainedScheduler] scheduler.JESSchedulerBackend$JESAsSchedulerBackendEndpoint (Logging.scala:logInfo(61)): Registered executor NettyRpcEndpointRef(spark-client://Executor) (10.12.184.255:55926) with ID 1,  ResourceProfileId 0
+error 1798148367615	2026-12-24 21:39:27,614 INFO [spark-listener-group-shared] scheduler.ExecutorEventListener (Logging.scala:logInfo(61)): Got executor added event for 1 @ 1798148367613
+error 1798148367615	2026-12-24 21:39:27,615 INFO [spark-listener-group-shared] glue.ExecutorTaskManagement (Logging.scala:logInfo(61)): connected executor 1
+error 1798148367637	2026-12-24 21:39:27,636 INFO [dispatcher-BlockManagerMaster] storage.BlockManagerInfo (Logging.scala:logInfo(61)): Removed broadcast_1_piece0 on 10.11.117.72:43079 in memory (size: 33.7 KiB, free: 5.8 GiB)
+error 1798148367677	2026-12-24 21:39:27,676 INFO [dispatcher-BlockManagerMaster] storage.BlockManagerInfo (Logging.scala:logInfo(61)): Removed broadcast_0_piece0 on 10.11.117.72:43079 in memory (size: 33.7 KiB, free: 5.8 GiB)
+error 1798148367738	2026-12-24 21:39:27,737 INFO [dispatcher-BlockManagerMaster] storage.BlockManagerMasterEndpoint (Logging.scala:logInfo(61)): Registering block manager 10.12.184.255:41019 with 5.8 GiB RAM, BlockManagerId(1, 10.12.184.255, 41019, None)
+error 1798148367771	2026-12-24 21:39:27,770 INFO [dispatcher-CoarseGrainedScheduler] scheduler.JESSchedulerBackend$JESAsSchedulerBackendEndpoint (Logging.scala:logInfo(61)): Registered executor NettyRpcEndpointRef(spark-client://Executor) (10.9.13.104:41120) with ID 2,  ResourceProfileId 0
+error 1798148367771	2026-12-24 21:39:27,771 INFO [spark-listener-group-shared] scheduler.ExecutorEventListener (Logging.scala:logInfo(61)): Got executor added event for 2 @ 1798148367770
+error 1798148367771	2026-12-24 21:39:27,771 INFO [spark-listener-group-shared] glue.ExecutorTaskManagement (Logging.scala:logInfo(61)): connected executor 2
+error 1798148367862	2026-12-24 21:39:27,862 INFO [dispatcher-BlockManagerMaster] storage.BlockManagerMasterEndpoint (Logging.scala:logInfo(61)): Registering block manager 10.9.13.104:45623 with 5.8 GiB RAM, BlockManagerId(2, 10.9.13.104, 45623, None)
+error 1798148368784	2026-12-24 21:39:28,783 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+error 1798148368986	2026-12-24 21:39:28,986 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+error 1798148369068	2026-12-24 21:39:29,067 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+error 1798148369198	2026-12-24 21:39:29,197 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+error 1798148381698	2026-12-24 21:39:41,649 INFO [dispatcher-CoarseGrainedScheduler] scheduler.JESSchedulerBackend$JESAsSchedulerBackendEndpoint (Logging.scala:logInfo(61)): Registered executor NettyRpcEndpointRef(spark-client://Executor) (10.11.68.121:39750) with ID 3,  ResourceProfileId 0
+error 1798148381699	2026-12-24 21:39:41,699 INFO [spark-listener-group-shared] scheduler.ExecutorEventListener (Logging.scala:logInfo(61)): Got executor added event for 3 @ 1798148381698
+error 1798148381700	2026-12-24 21:39:41,700 INFO [spark-listener-group-shared] glue.ExecutorTaskManagement (Logging.scala:logInfo(61)): connected executor 3
+error 1798148381864	2026-12-24 21:39:41,863 INFO [dispatcher-BlockManagerMaster] storage.BlockManagerMasterEndpoint (Logging.scala:logInfo(61)): Registering block manager 10.11.68.121:35677 with 5.8 GiB RAM, BlockManagerId(3, 10.11.68.121, 35677, None)
+error 1798148397365	2026-12-24 21:39:57,316 INFO [pool-5-thread-1] glue.LogPusher (Logging.scala:logInfo(61)): uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+error 1798148397422	2026-12-24 21:39:57,421 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+error 1798148397466	2026-12-24 21:39:57,465 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+error 1798148397510	2026-12-24 21:39:57,510 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+error 1798148397568	2026-12-24 21:39:57,568 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+error 1798148409432	2026-12-24 21:40:09,389 INFO [status-poller] scheduler.JESSchedulerBackend (Logging.scala:logInfo(61)): polling for JES task status
+error 1798148409435	2026-12-24 21:40:09,432 INFO [status-poller] glue.ExecutorTaskManagement (Logging.scala:logInfo(61)): polling for executor task status
+error 1798148427358	2026-12-24 21:40:27,316 INFO [pool-5-thread-1] glue.LogPusher (Logging.scala:logInfo(61)): uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+error 1798148427403	2026-12-24 21:40:27,403 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+error 1798148427444	2026-12-24 21:40:27,444 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+error 1798148427487	2026-12-24 21:40:27,486 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+error 1798148427555	2026-12-24 21:40:27,554 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+error 1798148457386	2026-12-24 21:40:57,316 INFO [pool-5-thread-1] glue.LogPusher (Logging.scala:logInfo(61)): uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+error 1798148457440	2026-12-24 21:40:57,440 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+error 1798148457487	2026-12-24 21:40:57,486 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+error 1798148457535	2026-12-24 21:40:57,535 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+error 1798148457587	2026-12-24 21:40:57,586 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+error 1798148469490	2026-12-24 21:41:09,437 INFO [status-poller] scheduler.JESSchedulerBackend (Logging.scala:logInfo(61)): polling for JES task status
+error 1798148469491	2026-12-24 21:41:09,490 INFO [status-poller] glue.ExecutorTaskManagement (Logging.scala:logInfo(61)): polling for executor task status
+error 1798148487355	2026-12-24 21:41:27,316 INFO [pool-5-thread-1] glue.LogPusher (Logging.scala:logInfo(61)): uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+error 1798148487400	2026-12-24 21:41:27,400 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+error 1798148487473	2026-12-24 21:41:27,473 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+error 1798148487515	2026-12-24 21:41:27,514 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+error 1798148487565	2026-12-24 21:41:27,565 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+error 1798148517352	2026-12-24 21:41:57,316 INFO [pool-5-thread-1] glue.LogPusher (Logging.scala:logInfo(61)): uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+error 1798148517403	2026-12-24 21:41:57,402 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+error 1798148517447	2026-12-24 21:41:57,447 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+error 1798148517490	2026-12-24 21:41:57,489 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+error 1798148517544	2026-12-24 21:41:57,544 INFO [pool-5-thread-1] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+error 1798148529527	2026-12-24 21:42:09,490 INFO [status-poller] scheduler.JESSchedulerBackend (Logging.scala:logInfo(61)): polling for JES task status
+error 1798148529534	2026-12-24 21:42:09,527 INFO [status-poller] glue.ExecutorTaskManagement (Logging.scala:logInfo(61)): polling for executor task status
+error 1798148543558	2026-12-24 21:42:23,525 INFO [main] glue.ProcessLauncher (Logging.scala:logInfo(61)): postprocessing
+error 1798148543559	2026-12-24 21:42:23,559 INFO [main] glue.AnalyzerLogHelper$ (Logging.scala:logInfo(24)): Analyzer stopped
+error 1798148543572	2026-12-24 21:42:23,572 INFO [main] glue.LogPusher (Logging.scala:logInfo(61)): stopping
+error 1798148543575	2026-12-24 21:42:23,575 INFO [main] glue.ProcessLauncher (Logging.scala:logInfo(61)): postprocessing finished
+error 1798148543576	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543576	
+error 1798148543582	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543588	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543590	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543597	2026-12-24 21:42:23,592 INFO [shutdown-hook-0] spark.SparkContext (Logging.scala:logInfo(61)): Invoking stop() from shutdown hook
+error 1798148543604	2026-12-24 21:42:23,603 INFO [spark-listener-group-shared] glueexceptionanalysis.EventLogFileWriter (FileWriter.scala:stop(70)): Logs, events processed and insights are written to file /tmp/glue-exception-analysis-logs/spark-application-1798148349127
+error 1798148543604	2026-12-24 21:42:23,604 INFO [shutdown-hook-0] scheduler.JESSchedulerBackend (Logging.scala:logInfo(61)): Shutting down all executors
+error 1798148543605	2026-12-24 21:42:23,605 INFO [dispatcher-CoarseGrainedScheduler] scheduler.JESSchedulerBackend$JESAsSchedulerBackendEndpoint (Logging.scala:logInfo(61)): Asking each executor to shut down
+error 1798148544179	2026-12-24 21:42:24,179 INFO [dispatcher-event-loop-0] spark.MapOutputTrackerMasterEndpoint (Logging.scala:logInfo(61)): MapOutputTrackerMasterEndpoint stopped!
+error 1798148544191	2026-12-24 21:42:24,190 INFO [shutdown-hook-0] memory.MemoryStore (Logging.scala:logInfo(61)): MemoryStore cleared
+error 1798148544191	2026-12-24 21:42:24,191 INFO [shutdown-hook-0] storage.BlockManager (Logging.scala:logInfo(61)): BlockManager stopped
+error 1798148544194	2026-12-24 21:42:24,194 INFO [shutdown-hook-0] storage.BlockManagerMaster (Logging.scala:logInfo(61)): BlockManagerMaster stopped
+error 1798148544245	2026-12-24 21:42:24,245 INFO [dispatcher-event-loop-3] scheduler.OutputCommitCoordinator$OutputCommitCoordinatorEndpoint (Logging.scala:logInfo(61)): OutputCommitCoordinator stopped!
+error 1798148544253	2026-12-24 21:42:24,253 INFO [shutdown-hook-0] spark.SparkContext (Logging.scala:logInfo(61)): Successfully stopped SparkContext
+error 1798148544254	2026-12-24 21:42:24,254 INFO [shutdown-hook-0] glue.LogPusher (Logging.scala:logInfo(61)): uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+error 1798148544362	2026-12-24 21:42:24,362 INFO [shutdown-hook-0] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+error 1798148544412	2026-12-24 21:42:24,411 INFO [shutdown-hook-0] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+error 1798148544488	2026-12-24 21:42:24,487 INFO [shutdown-hook-0] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus
+error 1798148544563	2026-12-24 21:42:24,563 INFO [shutdown-hook-0] s3n.MultipartUploadOutputStream (MultipartUploadOutputStream.java:close(421)): close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127
+error 1798148544585	2026-12-24 21:42:24,584 INFO [shutdown-hook-0] util.ShutdownHookManager (Logging.scala:logInfo(61)): Shutdown hook called
+error 1798148544586	2026-12-24 21:42:24,586 INFO [shutdown-hook-0] util.ShutdownHookManager (Logging.scala:logInfo(61)): Deleting directory /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795
+error 1798148544592	2026-12-24 21:42:24,591 INFO [shutdown-hook-0] util.ShutdownHookManager (Logging.scala:logInfo(61)): Deleting directory /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795/pyspark-a352f646-1de0-4e04-9957-d8f7979ea55e
+error 1798148357760	Preparing ...
+error 1798148357763	Thu Dec 24 21:39:17 UTC 2026
+error 1798148357765	/usr/bin/java -cp /tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar com.amazonaws.services.glue.PrepareLaunch --conf spark.dynamicAllocation.enabled=true --conf spark.shuffle.service.enabled=true --conf spark.dynamicAllocation.minExecutors=1 --conf spark.dynamicAllocation.maxExecutors=-1 --conf spark.executor.memory=10g --conf spark.driver.memory=10g --conf spark.network.timeout=600 --driver-url spark://CoarseGrainedScheduler@10.11.117.72:42423 --executor-id 1 --app-id spark-application-1798148349127 --cores 4
+error 1798148357807	openjdk version "1.8.0_472"
+OpenJDK Runtime Environment Corretto-8.472.08.1
+error 1798148357807	 (build 1.8.0_472-b08
+error 1798148357807	)
+error 1798148357808	OpenJDK 64-Bit Server VM Corretto-8.472.08.1 (build 25.472-b08, mixed mode)
+error 1798148358471	1798148358469
+error 1798148359066	SLF4J: Class path contains multiple SLF4J bindings.
+error 1798148359066	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148359066	SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+error 1798148359154	SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+error 1798148359154	
+error 1798148360856	INFO	2026-12-24T21:39:20,853	3014	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	AWSClientUtils: create aws sts client with conf: proxy host null, proxy port -1
+error 1798148361400	INFO	2026-12-24T21:39:21,400	3561	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	Created STS client in region us-east-1
+error 1798148361744	GlueTelemetry: Current region us-east-1
+error 1798148361877	GlueTelemetry: Glue Endpoint https://glue.us-east-1.amazonaws.com
+error 1798148361880	GlueTelemetry: Prod env...false
+GlueTelemetry: is disabled
+error 1798148361913	INFO	2026-12-24T21:39:21,913	4074	com.amazonaws.services.glue.PrepareLaunch	[main]	Glue Connectors: attached connection types: ListBuffer()
+error 1798148361916	successfully created /opt/aws_glue_connectors/selected/redshift
+successfully created /opt/aws_glue_connectors/selected/datalake
+successfully created /opt/aws_glue_connectors/selected/native
+error 1798148361916	successfully created /opt/aws_glue_connectors/selected/marketplace
+successfully created /opt/aws_glue_connectors/selected/downloaded
+error 1798148361936	INFO	2026-12-24T21:39:21,936	4097	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: redshift connector jar dir -> new
+error 1798148361936	INFO	2026-12-24T21:39:21,936	4097	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: copying jars and metadata for Redshift
+error 1798148361955	INFO	2026-12-24T21:39:21,954	4115	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148361955	INFO	2026-12-24T21:39:21,954	4115	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148361962	INFO	2026-12-24T21:39:21,962	4123	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/spark-redshift_2.12-6.1.3-spark_3.3.jar to /opt/aws_glue_connectors/selected/redshift/spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148361963	INFO	2026-12-24T21:39:21,962	4123	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148361963	INFO	2026-12-24T21:39:21,962	4123	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148361965	INFO	2026-12-24T21:39:21,965	4126	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/spark-avro_2.12-3.3.0-amzn-1.jar to /opt/aws_glue_connectors/selected/redshift/spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148361968	INFO	2026-12-24T21:39:21,968	4129	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is redshift-jdbc42-2.1.0.16.jar
+error 1798148361969	INFO	2026-12-24T21:39:21,968	4129	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/redshift-jdbc42-2.1.0.16.jar
+error 1798148361979	INFO	2026-12-24T21:39:21,978	4139	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/redshift-jdbc42-2.1.0.16.jar to /opt/aws_glue_connectors/selected/redshift/redshift-jdbc42-2.1.0.16.jar
+error 1798148361979	INFO	2026-12-24T21:39:21,978	4139	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy is finished
+error 1798148362167	Glue ETL Marketplace - Start ETL connector activation process...
+Glue ETL Marketplace - no connections are attached to job niif-prd-certification, no need to download custom connector jar for it.
+Glue ETL Marketplace - Retrieved no ETL connector jars, this may be due to no marketplace/custom connection attached to the job or failure of downloading them, please scroll back to the previous logs to find out the root cause. Container setup continues.
+error 1798148362167	Glue ETL Marketplace - ETL connector activation process finished, container setup continues...
+error 1798148362270	Launching ...
+error 1798148362271	Thu Dec 24 21:39:22 UTC 2026
+error 1798148362274	/usr/bin/java -cp /tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar:/opt/aws_glue_connectors/selected/redshift/*:/opt/aws_glue_connectors/selected/datalake/*::/opt/aws_glue_connectors/selected/marketplace/*:/opt/aws_glue_connectors/selected/downloaded/*:/tmp/* -Dlog4j.configurationFile=/tmp/log4j2.properties -server -Xmx10g -XX:+UseG1GC -XX:MaxHeapFreeRatio=70 -XX:InitiatingHeapOccupancyPercent=45 -XX:OnOutOfMemoryError=/opt/exception_catch/onOOMError.sh %p jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd niif-prd-certification false false -XX:+UseCompressedOops -Djavax.net.ssl.trustStore=/opt/amazon/certs/InternalAndExternalAndAWSTrustStore.jks -Djavax.net.ssl.trustStoreType=JKS -Djavax.net.ssl.trustStorePassword=amazon -DRDS_ROOT_CERT_PATH=/opt/amazon/certs/rds-combined-ca-bundle.pem -DREDSHIFT_ROOT_CERT_PATH=/opt/amazon/certs/redshift-ssl-ca-cert.pem -DRDS_TRUSTSTORE_URL=file:/opt/amazon/certs/RDSTrustStore.jks  -Dspark.hadoop.mapred.output.committer.class=org.apache.hadoop.mapred.DirectOutputCommitter -Dspark.datasource.redshift.community.trace_id=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.executor.extraClassPath=/tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar -Dspark.sql.parquet.output.committer.class=com.amazon.emr.committer.EmrOptimizedSparkSqlParquetOutputCommitter  -Dspark.script.location=N/A -Dspark.glue.enable-job-insights=true -Dspark.hadoop.lakeformation.credentials.url=http://localhost:9998/lakeformationcredentials -Dspark.glueExceptionAnalysisEventLog.dir=/tmp/glue-exception-analysis-logs/ -Dspark.hadoop.mapred.output.direct.EmrFileSystem=true -Dspark.glueJobInsights.enabled=true -Dspark.glue.USE_PROXY=false -Dspark.eventLog.dir=/tmp/spark-event-logs/ -Dspark.hadoop.fs.s3.maxConnections=500 -Dspark.sql.parquet.fs.optimized.committer.optimization-enabled=true -Dspark.rpc.askTimeout=600 -Dspark.hadoop.fs.s3.impl=com.amazon.ws.emr.hadoop.fs.EmrFileSystem -Dspark.hadoop.hive.metastore.warehouse.dir=/tmp/spark-warehouse -Dspark.hadoop.fs.s3a.connection.maximum=500 -Dspark.glue.nativeconnectors= -Dspark.hadoop.mapred.output.direct.NativeS3FileSystem=true -Dspark.glue.JOB_RUN_ID=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.hadoop.fs.s3.buffer.dir=/tmp/hadoop-spark/s3 -Dspark.master=jes -Dspark.cloudwatch.logging.ui.showConsoleProgress=true -Dspark.hadoop.mapreduce.fileoutputcommitter.algorithm.version=2 -Dspark.hadoop.mapreduce.fileoutputcommitter.marksuccessfuljobs=false -Dspark.cloudwatch.logging.conf.jobRunId=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.unsafe.sorter.spill.read.ahead.enabled=false -Dspark.hadoop.parquet.enable.summary-metadata=false -Dspark.hadoop.glue.michiganCredentialsProviderProxy=com.amazonaws.services.glue.remote.LakeformationCredentialsProvider -Dspark.glueAppInsightsLog.dir=/tmp/glue-app-insights-logs/ -Dspark.glue.enable-continuous-cloudwatch-log=true -Dspark.authenticate.secret=<HIDDEN> -Dspark.glue.endpoint=https://glue-jes-prod.us-east-1.amazonaws.com -Dspark.glue.jobLanguage=python -Dspark.ui.enabled=false -Dspark.driver.extraClassPath=/tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar -Dspark.glue.JOB_NAME=niif-prd-certification -Dspark.files.overwrite=true  -Dspark.authenticate=true com.amazonaws.services.glue.ProcessLauncher --launch-class org.apache.spark.executor.CoarseGrainedExecutorBackendWrapper --hostname 10.12.184.255 --driver-url spark://CoarseGrainedScheduler@10.11.117.72:42423 --executor-id 1 --app-id spark-application-1798148349127 --cores 4
+error 1798148363669	SLF4J: Class path contains multiple SLF4J bindings.
+error 1798148363670	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148363672	
+SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+error 1798148363747	SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+error 1798148364311	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream , flushInterval(sec) 5, maxRetries 5
+error 1798148365313	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-job-insights-rca, flushInterval(sec) 5, maxRetries 5
+error 1798148365322	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-job-insights-rule, flushInterval(sec) 5, maxRetries 5
+error 1798148365330	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-progress-bar, flushInterval(sec) 5, maxRetries 5
+error 1798148365746	2026-12-24 21:39:25,732 INFO [main] glue.SafeLogging (Logging.scala:logInfo(61)): Initializing logging subsystem
+error 1798148365779	2026-12-24 21:39:25,779 INFO [main] executor.CoarseGrainedExecutorBackend (Utils.scala:initDaemon(2869)): Started daemon with process name: 7@ip-10-12-184-255.ec2.internal
+error 1798148365783	2026-12-24 21:39:25,783 INFO [main] util.SignalUtils (Logging.scala:logInfo(61)): Registering signal handler for TERM
+error 1798148365784	2026-12-24 21:39:25,784 INFO [main] util.SignalUtils (Logging.scala:logInfo(61)): Registering signal handler for HUP
+error 1798148365784	2026-12-24 21:39:25,784 INFO [main] util.SignalUtils (Logging.scala:logInfo(61)): Registering signal handler for INT
+error 1798148365953	2026-12-24 21:39:25,952 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls to: spark
+error 1798148365954	2026-12-24 21:39:25,953 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls to: spark
+error 1798148365954	2026-12-24 21:39:25,954 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls groups to:
+error 1798148365955	2026-12-24 21:39:25,955 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls groups to:
+error 1798148365956	2026-12-24 21:39:25,956 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+error 1798148366379	2026-12-24 21:39:26,378 INFO [netty-rpc-connection-0] client.TransportClientFactory (TransportClientFactory.java:createClient(310)): Successfully created connection to /10.11.117.72:42423 after 165 ms (90 ms spent in bootstraps)
+error 1798148366569	2026-12-24 21:39:26,569 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls to: spark
+error 1798148366570	2026-12-24 21:39:26,569 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls to: spark
+error 1798148366570	2026-12-24 21:39:26,570 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls groups to:
+error 1798148366571	2026-12-24 21:39:26,570 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls groups to:
+error 1798148366571	2026-12-24 21:39:26,571 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+error 1798148366647	2026-12-24 21:39:26,647 INFO [netty-rpc-connection-0] client.TransportClientFactory (TransportClientFactory.java:createClient(310)): Successfully created connection to /10.11.117.72:42423 after 11 ms (8 ms spent in bootstraps)
+error 1798148366769	2026-12-24 21:39:26,768 INFO [main] storage.DiskBlockManager (Logging.scala:logInfo(61)): Created local directory at /tmp/blockmgr-daa3f5b0-a2b9-409a-acd4-53cc0c70c3f5
+error 1798148366797	2026-12-24 21:39:26,797 INFO [main] memory.MemoryStore (Logging.scala:logInfo(61)): MemoryStore started with capacity 5.8 GiB
+error 1798148366879	2026-12-24 21:39:26,879 INFO [main] sink.GlueCloudwatchSink (GlueCloudwatchSink.scala:<init>(57)): GlueCloudwatchSink: get cloudwatch client using proxy: host null, port -1
+error 1798148366961	2026-12-24 21:39:26,960 INFO [main] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: Obtained credentials from the Instance Profile
+error 1798148367006	2026-12-24 21:39:27,005 INFO [main] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: jobName: niif-prd-certification jobRunId: jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+error 1798148367074	2026-12-24 21:39:27,073 INFO [main] subresultcache.SubResultCacheManager (Logging.scala:logInfo(61)): Sub-result caches are disabled.
+error 1798148367544	2026-12-24 21:39:27,092 INFO [dispatcher-Executor] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): Connecting to driver: spark://CoarseGrainedScheduler@10.11.117.72:42423
+error 1798148367554	2026-12-24 21:39:27,554 INFO [dispatcher-Executor] resource.ResourceUtils (Logging.scala:logInfo(61)): ==============================================================
+error 1798148367555	2026-12-24 21:39:27,554 INFO [dispatcher-Executor] resource.ResourceUtils (Logging.scala:logInfo(61)): No custom resources configured for spark.executor.
+error 1798148367556	2026-12-24 21:39:27,555 INFO [dispatcher-Executor] resource.ResourceUtils (Logging.scala:logInfo(61)): ==============================================================
+error 1798148367625	2026-12-24 21:39:27,624 INFO [dispatcher-Executor] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): Successfully registered with driver
+error 1798148367633	2026-12-24 21:39:27,633 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Starting executor ID 1 on host 10.12.184.255
+error 1798148367711	2026-12-24 21:39:27,710 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41019.
+error 1798148367711	2026-12-24 21:39:27,711 INFO [dispatcher-Executor] netty.NettyBlockTransferService (NettyBlockTransferService.scala:init(82)): Server created on 10.12.184.255:41019
+error 1798148367714	2026-12-24 21:39:27,713 INFO [dispatcher-Executor] storage.BlockManager (Logging.scala:logInfo(61)): Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+error 1798148367726	2026-12-24 21:39:27,725 INFO [dispatcher-Executor] storage.BlockManagerMaster (Logging.scala:logInfo(61)): Registering BlockManager BlockManagerId(1, 10.12.184.255, 41019, None)
+error 1798148367743	2026-12-24 21:39:27,742 INFO [dispatcher-Executor] storage.BlockManagerMaster (Logging.scala:logInfo(61)): Registered BlockManager BlockManagerId(1, 10.12.184.255, 41019, None)
+error 1798148367747	2026-12-24 21:39:27,746 INFO [dispatcher-Executor] storage.BlockManager (Logging.scala:logInfo(61)): Initialized BlockManager: BlockManagerId(1, 10.12.184.255, 41019, None)
+error 1798148367756	2026-12-24 21:39:27,756 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Starting executor with user classpath (userClassPathFirst = false): ''
+error 1798148367775	2026-12-24 21:39:27,774 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl with timestamp 1798148347763
+error 1798148367844	2026-12-24 21:39:27,843 INFO [dispatcher-Executor] client.TransportClientFactory (TransportClientFactory.java:createClient(310)): Successfully created connection to /10.11.117.72:42423 after 9 ms (7 ms spent in bootstraps)
+error 1798148367847	2026-12-24 21:39:27,847 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl to /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/fetchFileTemp3165501972619979960.tmp
+error 1798148367856	2026-12-24 21:39:27,855 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/-19788924791798148347763_cache to /tmp/./pyxlsb-1.0.8-py2.py3-none-any.whl
+error 1798148367897	2026-12-24 21:39:27,897 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl with timestamp 1798148347763
+error 1798148367898	2026-12-24 21:39:27,898 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl to /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/fetchFileTemp2794644714510873693.tmp
+error 1798148367901	2026-12-24 21:39:27,901 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/-11286891611798148347763_cache to /tmp/./openpyxl-3.0.10-py2.py3-none-any.whl
+error 1798148367914	2026-12-24 21:39:27,914 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl with timestamp 1798148347763
+error 1798148367931	2026-12-24 21:39:27,915 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl to /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/fetchFileTemp974387182954617663.tmp
+error 1798148367931	2026-12-24 21:39:27,917 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/-6511096841798148347763_cache to /tmp/./et_xmlfile-2.0.0-py3-none-any.whl
+error 1798148367931	2026-12-24 21:39:27,923 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/commons.zip with timestamp 1798148347763
+error 1798148367931	2026-12-24 21:39:27,924 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/commons.zip to /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/fetchFileTemp8526485206800858345.tmp
+error 1798148367931	2026-12-24 21:39:27,925 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/-20432148811798148347763_cache to /tmp/./commons.zip
+error 1798148368264	2026-12-24 21:39:28,263 INFO [pool-13-thread-3] util.PlatformInfo (PlatformInfo.java:getJobFlowId(56)): Unable to read clusterId from http://localhost:8321/configuration, trying extra instance data file: /var/lib/instance-controller/extraInstanceData.json
+error 1798148368325	2026-12-24 21:39:28,325 INFO [pool-13-thread-3] util.PlatformInfo (PlatformInfo.java:getJobFlowId(63)): Unable to read clusterId from /var/lib/instance-controller/extraInstanceData.json, trying EMR job-flow data file: /var/lib/info/job-flow.json
+error 1798148368326	2026-12-24 21:39:28,325 INFO [pool-13-thread-3] util.PlatformInfo (PlatformInfo.java:getJobFlowId(71)): Unable to read clusterId from /var/lib/info/job-flow.json, out of places to look
+error 1798148369668	2026-12-24 21:39:29,667 INFO [pool-13-thread-3] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): eagerFSInit: Eagerly initialized FileSystem at s3://does/not/exist in 2485 ms
+error 1798148543664	2026-12-24 21:42:23,624 INFO [dispatcher-Executor] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): Driver commanded a shutdown
+error 1798148543667	2026-12-24 21:42:23,666 INFO [CoarseGrainedExecutorBackend-stop-executor] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: SparkContext stopped - not reporting metrics now.
+error 1798148543667	2026-12-24 21:42:23,666 INFO [CoarseGrainedExecutorBackend-stop-executor] sink.AWSDILyraSink (AWSDILyraSink.scala:logInfo(16)): AWSDILyraSink: SparkContext stopped - not reporting metrics now.
+error 1798148543700	2026-12-24 21:42:23,700 INFO [CoarseGrainedExecutorBackend-stop-executor] memory.MemoryStore (Logging.scala:logInfo(61)): MemoryStore cleared
+error 1798148543701	2026-12-24 21:42:23,701 INFO [CoarseGrainedExecutorBackend-stop-executor] storage.BlockManager (Logging.scala:logInfo(61)): BlockManager stopped
+error 1798148543762	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543763	
+error 1798148543766	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543767	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543767	
+error 1798148543770	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543789	2026-12-24 21:42:23,781 INFO [shutdown-hook-0] util.ShutdownHookManager (Logging.scala:logInfo(61)): Shutdown hook called
+error 1798148543791	2026-12-24 21:42:23,790 INFO [shutdown-hook-0] util.ShutdownHookManager (Logging.scala:logInfo(61)): Deleting directory /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2
+error 1798148357960	Preparing ...
+error 1798148357963	Thu Dec 24 21:39:17 UTC 2026
+error 1798148357965	/usr/bin/java -cp /tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar com.amazonaws.services.glue.PrepareLaunch --conf spark.dynamicAllocation.enabled=true --conf spark.shuffle.service.enabled=true --conf spark.dynamicAllocation.minExecutors=1 --conf spark.dynamicAllocation.maxExecutors=-1 --conf spark.executor.memory=10g --conf spark.driver.memory=10g --conf spark.network.timeout=600 --driver-url spark://CoarseGrainedScheduler@10.11.117.72:42423 --executor-id 2 --app-id spark-application-1798148349127 --cores 4
+error 1798148358006	openjdk version "1.8.0_472"
+error 1798148358007	
+OpenJDK Runtime Environment Corretto-8.472.08.1 (build 1.8.0_472-b08)
+error 1798148358007	OpenJDK 64-Bit Server VM Corretto-8.472.08.1 (build 25.472-b08, mixed mode)
+error 1798148358676	1798148358674
+error 1798148359270	SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148359270	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+error 1798148359359	SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+error 1798148361114	INFO	2026-12-24T21:39:21,111	3073	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	AWSClientUtils: create aws sts client with conf: proxy host null, proxy port -1
+error 1798148361673	INFO	2026-12-24T21:39:21,673	3635	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	Created STS client in region us-east-1
+error 1798148362037	GlueTelemetry: Current region us-east-1
+error 1798148362140	GlueTelemetry: Glue Endpoint https://glue.us-east-1.amazonaws.com
+error 1798148362142	GlueTelemetry: Prod env...false
+GlueTelemetry: is disabled
+error 1798148362176	INFO	2026-12-24T21:39:22,176	4138	com.amazonaws.services.glue.PrepareLaunch	[main]	Glue Connectors: attached connection types: ListBuffer()
+error 1798148362178	successfully created /opt/aws_glue_connectors/selected/redshift
+successfully created /opt/aws_glue_connectors/selected/datalake
+successfully created /opt/aws_glue_connectors/selected/native
+error 1798148362178	successfully created /opt/aws_glue_connectors/selected/marketplace
+error 1798148362178	
+successfully created /opt/aws_glue_connectors/selected/downloaded
+error 1798148362178	
+error 1798148362196	INFO	2026-12-24T21:39:22,195	4157	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: redshift connector jar dir -> new
+INFO	2026-12-24T21:39:22,196	4158	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: copying jars and metadata for Redshift
+error 1798148362209	INFO	2026-12-24T21:39:22,209	4171	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148362210	INFO	2026-12-24T21:39:22,209	4171	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148362215	INFO	2026-12-24T21:39:22,215	4177	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/spark-redshift_2.12-6.1.3-spark_3.3.jar to /opt/aws_glue_connectors/selected/redshift/spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148362215	INFO	2026-12-24T21:39:22,215	4177	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148362216	INFO	2026-12-24T21:39:22,215	4177	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148362218	INFO	2026-12-24T21:39:22,217	4179	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/spark-avro_2.12-3.3.0-amzn-1.jar to /opt/aws_glue_connectors/selected/redshift/spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148362220	INFO	2026-12-24T21:39:22,220	4182	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is redshift-jdbc42-2.1.0.16.jar
+error 1798148362221	INFO	2026-12-24T21:39:22,220	4182	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/redshift-jdbc42-2.1.0.16.jar
+error 1798148362230	INFO	2026-12-24T21:39:22,230	4192	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/redshift-jdbc42-2.1.0.16.jar to /opt/aws_glue_connectors/selected/redshift/redshift-jdbc42-2.1.0.16.jar
+error 1798148362230	INFO	2026-12-24T21:39:22,230	4192	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy is finished
+error 1798148362371	Glue ETL Marketplace - Start ETL connector activation process...
+Glue ETL Marketplace - no connections are attached to job niif-prd-certification, no need to download custom connector jar for it.
+error 1798148362371	Glue ETL Marketplace - Retrieved no ETL connector jars, this may be due to no marketplace/custom connection attached to the job or failure of downloading them, please scroll back to the previous logs to find out the root cause. Container setup continues.
+error 1798148362372	Glue ETL Marketplace - ETL connector activation process finished, container setup continues...
+error 1798148362456	Launching ...
+error 1798148362457	Thu Dec 24 21:39:22 UTC 2026
+error 1798148362461	/usr/bin/java -cp /tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar:/opt/aws_glue_connectors/selected/redshift/*:/opt/aws_glue_connectors/selected/datalake/*::/opt/aws_glue_connectors/selected/marketplace/*:/opt/aws_glue_connectors/selected/downloaded/*:/tmp/* -Dlog4j.configurationFile=/tmp/log4j2.properties -server -Xmx10g -XX:+UseG1GC -XX:MaxHeapFreeRatio=70 -XX:InitiatingHeapOccupancyPercent=45 -XX:OnOutOfMemoryError=/opt/exception_catch/onOOMError.sh %p jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd niif-prd-certification false false -XX:+UseCompressedOops -Djavax.net.ssl.trustStore=/opt/amazon/certs/InternalAndExternalAndAWSTrustStore.jks -Djavax.net.ssl.trustStoreType=JKS -Djavax.net.ssl.trustStorePassword=amazon -DRDS_ROOT_CERT_PATH=/opt/amazon/certs/rds-combined-ca-bundle.pem -DREDSHIFT_ROOT_CERT_PATH=/opt/amazon/certs/redshift-ssl-ca-cert.pem -DRDS_TRUSTSTORE_URL=file:/opt/amazon/certs/RDSTrustStore.jks  -Dspark.hadoop.mapred.output.committer.class=org.apache.hadoop.mapred.DirectOutputCommitter -Dspark.datasource.redshift.community.trace_id=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.executor.extraClassPath=/tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar -Dspark.sql.parquet.output.committer.class=com.amazon.emr.committer.EmrOptimizedSparkSqlParquetOutputCommitter  -Dspark.script.location=N/A -Dspark.glue.enable-job-insights=true -Dspark.hadoop.lakeformation.credentials.url=http://localhost:9998/lakeformationcredentials -Dspark.glueExceptionAnalysisEventLog.dir=/tmp/glue-exception-analysis-logs/ -Dspark.hadoop.mapred.output.direct.EmrFileSystem=true -Dspark.glueJobInsights.enabled=true -Dspark.glue.USE_PROXY=false -Dspark.eventLog.dir=/tmp/spark-event-logs/ -Dspark.hadoop.fs.s3.maxConnections=500 -Dspark.sql.parquet.fs.optimized.committer.optimization-enabled=true -Dspark.rpc.askTimeout=600 -Dspark.hadoop.fs.s3.impl=com.amazon.ws.emr.hadoop.fs.EmrFileSystem -Dspark.hadoop.hive.metastore.warehouse.dir=/tmp/spark-warehouse -Dspark.hadoop.fs.s3a.connection.maximum=500 -Dspark.glue.nativeconnectors= -Dspark.hadoop.mapred.output.direct.NativeS3FileSystem=true -Dspark.glue.JOB_RUN_ID=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.hadoop.fs.s3.buffer.dir=/tmp/hadoop-spark/s3 -Dspark.master=jes -Dspark.cloudwatch.logging.ui.showConsoleProgress=true -Dspark.hadoop.mapreduce.fileoutputcommitter.algorithm.version=2 -Dspark.hadoop.mapreduce.fileoutputcommitter.marksuccessfuljobs=false -Dspark.cloudwatch.logging.conf.jobRunId=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.unsafe.sorter.spill.read.ahead.enabled=false -Dspark.hadoop.parquet.enable.summary-metadata=false -Dspark.hadoop.glue.michiganCredentialsProviderProxy=com.amazonaws.services.glue.remote.LakeformationCredentialsProvider -Dspark.glueAppInsightsLog.dir=/tmp/glue-app-insights-logs/ -Dspark.glue.enable-continuous-cloudwatch-log=true -Dspark.authenticate.secret=<HIDDEN> -Dspark.glue.endpoint=https://glue-jes-prod.us-east-1.amazonaws.com -Dspark.glue.jobLanguage=python -Dspark.ui.enabled=false -Dspark.driver.extraClassPath=/tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar -Dspark.glue.JOB_NAME=niif-prd-certification -Dspark.files.overwrite=true  -Dspark.authenticate=true com.amazonaws.services.glue.ProcessLauncher --launch-class org.apache.spark.executor.CoarseGrainedExecutorBackendWrapper --hostname 10.9.13.104 --driver-url spark://CoarseGrainedScheduler@10.11.117.72:42423 --executor-id 2 --app-id spark-application-1798148349127 --cores 4
+error 1798148363838	SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148363839	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+error 1798148363918	SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+error 1798148364460	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream , flushInterval(sec) 5, maxRetries 5
+error 1798148365539	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-job-insights-rca, flushInterval(sec) 5, maxRetries 5
+error 1798148365540	
+error 1798148365548	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-job-insights-rule, flushInterval(sec) 5, maxRetries 5
+error 1798148365548	
+error 1798148365556	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-progress-bar, flushInterval(sec) 5, maxRetries 5
+error 1798148365557	
+error 1798148365965	2026-12-24 21:39:25,951 INFO [main] glue.SafeLogging (Logging.scala:logInfo(61)): Initializing logging subsystem
+error 1798148366000	2026-12-24 21:39:25,999 INFO [main] executor.CoarseGrainedExecutorBackend (Utils.scala:initDaemon(2869)): Started daemon with process name: 7@ip-10-9-13-104.ec2.internal
+error 1798148366004	2026-12-24 21:39:26,003 INFO [main] util.SignalUtils (Logging.scala:logInfo(61)): Registering signal handler for TERM
+error 1798148366004	2026-12-24 21:39:26,004 INFO [main] util.SignalUtils (Logging.scala:logInfo(61)): Registering signal handler for HUP
+error 1798148366005	2026-12-24 21:39:26,004 INFO [main] util.SignalUtils (Logging.scala:logInfo(61)): Registering signal handler for INT
+error 1798148366217	2026-12-24 21:39:26,216 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls to: spark
+error 1798148366218	2026-12-24 21:39:26,217 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls to: spark
+error 1798148366220	2026-12-24 21:39:26,218 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls groups to:
+error 1798148366220	2026-12-24 21:39:26,219 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls groups to:
+error 1798148366220	2026-12-24 21:39:26,220 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+error 1798148366720	2026-12-24 21:39:26,719 INFO [netty-rpc-connection-0] client.TransportClientFactory (TransportClientFactory.java:createClient(310)): Successfully created connection to /10.11.117.72:42423 after 151 ms (69 ms spent in bootstraps)
+error 1798148366833	2026-12-24 21:39:26,832 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls to: spark
+error 1798148366834	2026-12-24 21:39:26,833 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls to: spark
+error 1798148366834	2026-12-24 21:39:26,834 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls groups to:
+error 1798148366834	2026-12-24 21:39:26,834 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls groups to:
+error 1798148366835	2026-12-24 21:39:26,834 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+error 1798148366911	2026-12-24 21:39:26,910 INFO [netty-rpc-connection-0] client.TransportClientFactory (TransportClientFactory.java:createClient(310)): Successfully created connection to /10.11.117.72:42423 after 12 ms (9 ms spent in bootstraps)
+error 1798148366997	2026-12-24 21:39:26,997 INFO [main] storage.DiskBlockManager (Logging.scala:logInfo(61)): Created local directory at /tmp/blockmgr-88a4c933-378d-421c-8f23-db925ac794a1
+error 1798148367018	2026-12-24 21:39:27,017 INFO [main] memory.MemoryStore (Logging.scala:logInfo(61)): MemoryStore started with capacity 5.8 GiB
+error 1798148367087	2026-12-24 21:39:27,086 INFO [main] sink.GlueCloudwatchSink (GlueCloudwatchSink.scala:<init>(57)): GlueCloudwatchSink: get cloudwatch client using proxy: host null, port -1
+error 1798148367169	2026-12-24 21:39:27,169 INFO [main] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: Obtained credentials from the Instance Profile
+error 1798148367213	2026-12-24 21:39:27,212 INFO [main] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: jobName: niif-prd-certification jobRunId: jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+error 1798148367281	2026-12-24 21:39:27,281 INFO [main] subresultcache.SubResultCacheManager (Logging.scala:logInfo(61)): Sub-result caches are disabled.
+error 1798148367742	2026-12-24 21:39:27,300 INFO [dispatcher-Executor] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): Connecting to driver: spark://CoarseGrainedScheduler@10.11.117.72:42423
+error 1798148367753	2026-12-24 21:39:27,752 INFO [dispatcher-Executor] resource.ResourceUtils (Logging.scala:logInfo(61)): ==============================================================
+error 1798148367754	2026-12-24 21:39:27,753 INFO [dispatcher-Executor] resource.ResourceUtils (Logging.scala:logInfo(61)): No custom resources configured for spark.executor.
+error 1798148367754	2026-12-24 21:39:27,754 INFO [dispatcher-Executor] resource.ResourceUtils (Logging.scala:logInfo(61)): ==============================================================
+error 1798148367777	2026-12-24 21:39:27,776 INFO [dispatcher-Executor] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): Successfully registered with driver
+error 1798148367784	2026-12-24 21:39:27,784 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Starting executor ID 2 on host 10.9.13.104
+error 1798148367841	2026-12-24 21:39:27,840 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45623.
+error 1798148367842	2026-12-24 21:39:27,841 INFO [dispatcher-Executor] netty.NettyBlockTransferService (NettyBlockTransferService.scala:init(82)): Server created on 10.9.13.104:45623
+error 1798148367844	2026-12-24 21:39:27,843 INFO [dispatcher-Executor] storage.BlockManager (Logging.scala:logInfo(61)): Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+error 1798148367855	2026-12-24 21:39:27,855 INFO [dispatcher-Executor] storage.BlockManagerMaster (Logging.scala:logInfo(61)): Registering BlockManager BlockManagerId(2, 10.9.13.104, 45623, None)
+error 1798148367866	2026-12-24 21:39:27,866 INFO [dispatcher-Executor] storage.BlockManagerMaster (Logging.scala:logInfo(61)): Registered BlockManager BlockManagerId(2, 10.9.13.104, 45623, None)
+error 1798148367867	2026-12-24 21:39:27,867 INFO [dispatcher-Executor] storage.BlockManager (Logging.scala:logInfo(61)): Initialized BlockManager: BlockManagerId(2, 10.9.13.104, 45623, None)
+error 1798148367876	2026-12-24 21:39:27,876 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Starting executor with user classpath (userClassPathFirst = false): ''
+error 1798148367911	2026-12-24 21:39:27,911 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl with timestamp 1798148347763
+error 1798148367959	2026-12-24 21:39:27,958 INFO [dispatcher-Executor] client.TransportClientFactory (TransportClientFactory.java:createClient(310)): Successfully created connection to /10.11.117.72:42423 after 19 ms (14 ms spent in bootstraps)
+error 1798148367961	2026-12-24 21:39:27,961 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl to /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/fetchFileTemp89331740419378739.tmp
+error 1798148367966	2026-12-24 21:39:27,966 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/-19788924791798148347763_cache to /tmp/./pyxlsb-1.0.8-py2.py3-none-any.whl
+error 1798148368009	2026-12-24 21:39:28,009 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl with timestamp 1798148347763
+error 1798148368011	2026-12-24 21:39:28,010 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl to /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/fetchFileTemp5200027643494661929.tmp
+error 1798148368014	2026-12-24 21:39:28,013 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/-11286891611798148347763_cache to /tmp/./openpyxl-3.0.10-py2.py3-none-any.whl
+error 1798148368020	2026-12-24 21:39:28,019 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl with timestamp 1798148347763
+error 1798148368038	2026-12-24 21:39:28,020 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl to /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/fetchFileTemp8371789801815727611.tmp
+error 1798148368038	2026-12-24 21:39:28,023 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/-6511096841798148347763_cache to /tmp/./et_xmlfile-2.0.0-py3-none-any.whl
+error 1798148368039	2026-12-24 21:39:28,029 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/commons.zip with timestamp 1798148347763
+error 1798148368039	2026-12-24 21:39:28,030 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/commons.zip to /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/fetchFileTemp8886244651155561587.tmp
+error 1798148368039	2026-12-24 21:39:28,031 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/-20432148811798148347763_cache to /tmp/./commons.zip
+error 1798148368562	2026-12-24 21:39:28,562 INFO [pool-13-thread-3] util.PlatformInfo (PlatformInfo.java:getJobFlowId(56)): Unable to read clusterId from http://localhost:8321/configuration, trying extra instance data file: /var/lib/instance-controller/extraInstanceData.json
+error 1798148368628	2026-12-24 21:39:28,628 INFO [pool-13-thread-3] util.PlatformInfo (PlatformInfo.java:getJobFlowId(63)): Unable to read clusterId from /var/lib/instance-controller/extraInstanceData.json, trying EMR job-flow data file: /var/lib/info/job-flow.json
+error 1798148368629	2026-12-24 21:39:28,628 INFO [pool-13-thread-3] util.PlatformInfo (PlatformInfo.java:getJobFlowId(71)): Unable to read clusterId from /var/lib/info/job-flow.json, out of places to look
+error 1798148370015	2026-12-24 21:39:30,014 INFO [pool-13-thread-3] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): eagerFSInit: Eagerly initialized FileSystem at s3://does/not/exist in 2612 ms
+error 1798148543655	2026-12-24 21:42:23,618 INFO [dispatcher-Executor] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): Driver commanded a shutdown
+error 1798148543658	2026-12-24 21:42:23,657 INFO [CoarseGrainedExecutorBackend-stop-executor] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: SparkContext stopped - not reporting metrics now.
+error 1798148543659	2026-12-24 21:42:23,658 INFO [CoarseGrainedExecutorBackend-stop-executor] sink.AWSDILyraSink (AWSDILyraSink.scala:logInfo(16)): AWSDILyraSink: SparkContext stopped - not reporting metrics now.
+error 1798148543674	2026-12-24 21:42:23,674 INFO [CoarseGrainedExecutorBackend-stop-executor] memory.MemoryStore (Logging.scala:logInfo(61)): MemoryStore cleared
+error 1798148543675	2026-12-24 21:42:23,674 INFO [CoarseGrainedExecutorBackend-stop-executor] storage.BlockManager (Logging.scala:logInfo(61)): BlockManager stopped
+error 1798148543722	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543724	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543726	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543726	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543741	2026-12-24 21:42:23,739 INFO [shutdown-hook-0] util.ShutdownHookManager (Logging.scala:logInfo(61)): Shutdown hook called
+error 1798148543742	2026-12-24 21:42:23,742 INFO [shutdown-hook-0] util.ShutdownHookManager (Logging.scala:logInfo(61)): Deleting directory /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3
+error 1798148356664	Preparing ...
+error 1798148356724	Thu Dec 24 21:39:16 UTC 2026
+error 1798148356779	/usr/bin/java -cp /tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar com.amazonaws.services.glue.PrepareLaunch --conf spark.dynamicAllocation.enabled=true --conf spark.shuffle.service.enabled=true --conf spark.dynamicAllocation.minExecutors=1 --conf spark.dynamicAllocation.maxExecutors=-1 --conf spark.executor.memory=10g --conf spark.driver.memory=10g --conf spark.network.timeout=600 --driver-url spark://CoarseGrainedScheduler@10.11.117.72:42423 --executor-id 3 --app-id spark-application-1798148349127 --cores 4
+error 1798148357271	openjdk version "1.8.0_472"
+error 1798148357271	
+error 1798148357272	OpenJDK Runtime Environment Corretto-8.472.08.1 (build 1.8.0_472-b08
+error 1798148357272	)
+error 1798148357272	
+error 1798148357272	OpenJDK 64-Bit Server VM Corretto-8.472.08.1 (build 25.472-b08, mixed mode)
+error 1798148357273	
+error 1798148362893	1798148362879
+error 1798148362894	
+error 1798148366947	SLF4J: Class path contains multiple SLF4J bindings.
+error 1798148366947	
+error 1798148366948	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+error 1798148367104	SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+error 1798148367105	
+error 1798148370215	INFO	2026-12-24T21:39:30,211	12896	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	AWSClientUtils: create aws sts client with conf: proxy host null, proxy port -1
+error 1798148371182	INFO	2026-12-24T21:39:31,181	13866	com.amazonaws.services.glue.utils.AWSClientUtils$	[main]	Created STS client in region us-east-1
+error 1798148371965	GlueTelemetry: Current region us-east-1
+error 1798148372146	GlueTelemetry: Glue Endpoint https://glue.us-east-1.amazonaws.com
+error 1798148372163	GlueTelemetry: Prod env...false
+GlueTelemetry: is disabled
+error 1798148372237	INFO	2026-12-24T21:39:32,237	14922	com.amazonaws.services.glue.PrepareLaunch	[main]	Glue Connectors: attached connection types: ListBuffer()
+error 1798148372246	successfully created /opt/aws_glue_connectors/selected/redshift
+error 1798148372250	
+error 1798148372251	successfully created /opt/aws_glue_connectors/selected/datalake
+error 1798148372251	
+error 1798148372252	successfully created /opt/aws_glue_connectors/selected/native
+error 1798148372252	
+error 1798148372253	successfully created /opt/aws_glue_connectors/selected/marketplace
+error 1798148372253	
+error 1798148372253	successfully created /opt/aws_glue_connectors/selected/downloaded
+error 1798148372253	
+error 1798148372355	INFO	2026-12-24T21:39:32,355	15040	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: redshift connector jar dir -> new
+error 1798148372355	INFO	2026-12-24T21:39:32,355	15040	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: copying jars and metadata for Redshift
+error 1798148372385	INFO	2026-12-24T21:39:32,384	15069	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148372385	INFO	2026-12-24T21:39:32,385	15070	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148372422	INFO	2026-12-24T21:39:32,421	15106	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/spark-redshift_2.12-6.1.3-spark_3.3.jar to /opt/aws_glue_connectors/selected/redshift/spark-redshift_2.12-6.1.3-spark_3.3.jar
+error 1798148372422	INFO	2026-12-24T21:39:32,422	15107	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148372422	INFO	2026-12-24T21:39:32,422	15107	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148372448	INFO	2026-12-24T21:39:32,428	15113	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/spark-avro_2.12-3.3.0-amzn-1.jar to /opt/aws_glue_connectors/selected/redshift/spark-avro_2.12-3.3.0-amzn-1.jar
+error 1798148372448	INFO	2026-12-24T21:39:32,436	15121	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File is redshift-jdbc42-2.1.0.16.jar
+error 1798148372448	INFO	2026-12-24T21:39:32,436	15121	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	 File Destination  is /opt/aws_glue_connectors/selected/redshift/redshift-jdbc42-2.1.0.16.jar
+error 1798148372461	INFO	2026-12-24T21:39:32,461	15146	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy connector /connectors/redshift/new/redshift-jdbc42-2.1.0.16.jar to /opt/aws_glue_connectors/selected/redshift/redshift-jdbc42-2.1.0.16.jar
+error 1798148372461	INFO	2026-12-24T21:39:32,461	15146	com.amazonaws.services.glue.connectors.NativeConnectorService$	[main]	Glue connectors: Copy is finished
+error 1798148372848	Glue ETL Marketplace - Start ETL connector activation process...
+error 1798148372849	Glue ETL Marketplace - no connections are attached to job niif-prd-certification, no need to download custom connector jar for it.
+Glue ETL Marketplace - Retrieved no ETL connector jars, this may be due to no marketplace/custom connection attached to the job or failure of downloading them, please scroll back to the previous logs to find out the root cause. Container setup continues.
+Glue ETL Marketplace - ETL connector activation process finished, container setup continues...
+error 1798148373001	Launching ...
+error 1798148373003	Thu Dec 24 21:39:33 UTC 2026
+error 1798148373011	/usr/bin/java -cp /tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar:/opt/aws_glue_connectors/selected/redshift/*:/opt/aws_glue_connectors/selected/datalake/*::/opt/aws_glue_connectors/selected/marketplace/*:/opt/aws_glue_connectors/selected/downloaded/*:/tmp/* -Dlog4j.configurationFile=/tmp/log4j2.properties -server -Xmx10g -XX:+UseG1GC -XX:MaxHeapFreeRatio=70 -XX:InitiatingHeapOccupancyPercent=45 -XX:OnOutOfMemoryError=/opt/exception_catch/onOOMError.sh %p jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd niif-prd-certification false false -XX:+UseCompressedOops -Djavax.net.ssl.trustStore=/opt/amazon/certs/InternalAndExternalAndAWSTrustStore.jks -Djavax.net.ssl.trustStoreType=JKS -Djavax.net.ssl.trustStorePassword=amazon -DRDS_ROOT_CERT_PATH=/opt/amazon/certs/rds-combined-ca-bundle.pem -DREDSHIFT_ROOT_CERT_PATH=/opt/amazon/certs/redshift-ssl-ca-cert.pem -DRDS_TRUSTSTORE_URL=file:/opt/amazon/certs/RDSTrustStore.jks  -Dspark.hadoop.mapred.output.committer.class=org.apache.hadoop.mapred.DirectOutputCommitter -Dspark.datasource.redshift.community.trace_id=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.executor.extraClassPath=/tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar -Dspark.sql.parquet.output.committer.class=com.amazon.emr.committer.EmrOptimizedSparkSqlParquetOutputCommitter  -Dspark.script.location=N/A -Dspark.glue.enable-job-insights=true -Dspark.hadoop.lakeformation.credentials.url=http://localhost:9998/lakeformationcredentials -Dspark.glueExceptionAnalysisEventLog.dir=/tmp/glue-exception-analysis-logs/ -Dspark.hadoop.mapred.output.direct.EmrFileSystem=true -Dspark.glueJobInsights.enabled=true -Dspark.glue.USE_PROXY=false -Dspark.eventLog.dir=/tmp/spark-event-logs/ -Dspark.hadoop.fs.s3.maxConnections=500 -Dspark.sql.parquet.fs.optimized.committer.optimization-enabled=true -Dspark.rpc.askTimeout=600 -Dspark.hadoop.fs.s3.impl=com.amazon.ws.emr.hadoop.fs.EmrFileSystem -Dspark.hadoop.hive.metastore.warehouse.dir=/tmp/spark-warehouse -Dspark.hadoop.fs.s3a.connection.maximum=500 -Dspark.glue.nativeconnectors= -Dspark.hadoop.mapred.output.direct.NativeS3FileSystem=true -Dspark.glue.JOB_RUN_ID=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.hadoop.fs.s3.buffer.dir=/tmp/hadoop-spark/s3 -Dspark.master=jes -Dspark.cloudwatch.logging.ui.showConsoleProgress=true -Dspark.hadoop.mapreduce.fileoutputcommitter.algorithm.version=2 -Dspark.hadoop.mapreduce.fileoutputcommitter.marksuccessfuljobs=false -Dspark.cloudwatch.logging.conf.jobRunId=jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd -Dspark.unsafe.sorter.spill.read.ahead.enabled=false -Dspark.hadoop.parquet.enable.summary-metadata=false -Dspark.hadoop.glue.michiganCredentialsProviderProxy=com.amazonaws.services.glue.remote.LakeformationCredentialsProvider -Dspark.glueAppInsightsLog.dir=/tmp/glue-app-insights-logs/ -Dspark.glue.enable-continuous-cloudwatch-log=true -Dspark.authenticate.secret=<HIDDEN> -Dspark.glue.endpoint=https://glue-jes-prod.us-east-1.amazonaws.com -Dspark.glue.jobLanguage=python -Dspark.ui.enabled=false -Dspark.driver.extraClassPath=/tmp:/opt/amazon/conf:/opt/amazon/glue-manifest.jar -Dspark.glue.JOB_NAME=niif-prd-certification -Dspark.files.overwrite=true  -Dspark.authenticate=true com.amazonaws.services.glue.ProcessLauncher --launch-class org.apache.spark.executor.CoarseGrainedExecutorBackendWrapper --hostname 10.11.68.121 --driver-url spark://CoarseGrainedScheduler@10.11.117.72:42423 --executor-id 3 --app-id spark-application-1798148349127 --cores 4
+error 1798148374825	SLF4J: Class path contains multiple SLF4J bindings.
+error 1798148374825	
+error 1798148374826	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148374826	
+error 1798148374826	SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148374827	
+error 1798148374827	SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148374827	
+error 1798148374828	SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+error 1798148374828	
+error 1798148374828	SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+error 1798148374828	
+error 1798148374918	SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+error 1798148375895	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream , flushInterval(sec) 5, maxRetries 5
+error 1798148377901	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-job-insights-rca, flushInterval(sec) 5, maxRetries 5
+error 1798148377910	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-job-insights-rule, flushInterval(sec) 5, maxRetries 5
+error 1798148377918	Continuous Logging: Creating cloudwatch appender with AWSRegion us-east-1, AWSLogGroup /aws-glue/jobs/logs-v2, AWSLogStream jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd-progress-bar, flushInterval(sec) 5, maxRetries 5
+error 1798148378762	2026-12-24 21:39:38,740 INFO [main] glue.SafeLogging (Logging.scala:logInfo(61)): Initializing logging subsystem
+error 1798148378818	2026-12-24 21:39:38,817 INFO [main] executor.CoarseGrainedExecutorBackend (Utils.scala:initDaemon(2869)): Started daemon with process name: 7@ip-10-11-68-121.ec2.internal
+error 1798148378823	2026-12-24 21:39:38,822 INFO [main] util.SignalUtils (Logging.scala:logInfo(61)): Registering signal handler for TERM
+error 1798148378825	2026-12-24 21:39:38,824 INFO [main] util.SignalUtils (Logging.scala:logInfo(61)): Registering signal handler for HUP
+error 1798148378825	2026-12-24 21:39:38,825 INFO [main] util.SignalUtils (Logging.scala:logInfo(61)): Registering signal handler for INT
+error 1798148379144	2026-12-24 21:39:39,142 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls to: spark
+error 1798148379145	2026-12-24 21:39:39,145 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls to: spark
+error 1798148379149	2026-12-24 21:39:39,148 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls groups to:
+error 1798148379152	2026-12-24 21:39:39,152 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls groups to:
+error 1798148379158	2026-12-24 21:39:39,157 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+error 1798148379803	2026-12-24 21:39:39,802 INFO [netty-rpc-connection-0] client.TransportClientFactory (TransportClientFactory.java:createClient(310)): Successfully created connection to /10.11.117.72:42423 after 182 ms (79 ms spent in bootstraps)
+error 1798148379964	2026-12-24 21:39:39,963 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls to: spark
+error 1798148379965	2026-12-24 21:39:39,965 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls to: spark
+error 1798148379966	2026-12-24 21:39:39,965 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing view acls groups to:
+error 1798148379966	2026-12-24 21:39:39,966 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): Changing modify acls groups to:
+error 1798148379967	2026-12-24 21:39:39,966 INFO [main] spark.SecurityManager (Logging.scala:logInfo(61)): SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+error 1798148380060	2026-12-24 21:39:40,058 INFO [netty-rpc-connection-0] client.TransportClientFactory (TransportClientFactory.java:createClient(310)): Successfully created connection to /10.11.117.72:42423 after 11 ms (8 ms spent in bootstraps)
+error 1798148380167	2026-12-24 21:39:40,166 INFO [main] storage.DiskBlockManager (Logging.scala:logInfo(61)): Created local directory at /tmp/blockmgr-fcd1447f-2502-4b86-914d-790ae8d4097a
+error 1798148380196	2026-12-24 21:39:40,196 INFO [main] memory.MemoryStore (Logging.scala:logInfo(61)): MemoryStore started with capacity 5.8 GiB
+error 1798148380336	2026-12-24 21:39:40,335 INFO [main] sink.GlueCloudwatchSink (GlueCloudwatchSink.scala:<init>(57)): GlueCloudwatchSink: get cloudwatch client using proxy: host null, port -1
+error 1798148380434	2026-12-24 21:39:40,433 INFO [main] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: Obtained credentials from the Instance Profile
+error 1798148380479	2026-12-24 21:39:40,478 INFO [main] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: jobName: niif-prd-certification jobRunId: jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+error 1798148380559	2026-12-24 21:39:40,558 INFO [main] subresultcache.SubResultCacheManager (Logging.scala:logInfo(61)): Sub-result caches are disabled.
+error 1798148381575	2026-12-24 21:39:40,586 INFO [dispatcher-Executor] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): Connecting to driver: spark://CoarseGrainedScheduler@10.11.117.72:42423
+error 1798148381594	2026-12-24 21:39:41,594 INFO [dispatcher-Executor] resource.ResourceUtils (Logging.scala:logInfo(61)): ==============================================================
+error 1798148381605	2026-12-24 21:39:41,595 INFO [dispatcher-Executor] resource.ResourceUtils (Logging.scala:logInfo(61)): No custom resources configured for spark.executor.
+error 1798148381606	2026-12-24 21:39:41,605 INFO [dispatcher-Executor] resource.ResourceUtils (Logging.scala:logInfo(61)): ==============================================================
+error 1798148381717	2026-12-24 21:39:41,716 INFO [dispatcher-Executor] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): Successfully registered with driver
+error 1798148381735	2026-12-24 21:39:41,734 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Starting executor ID 3 on host 10.11.68.121
+error 1798148381835	2026-12-24 21:39:41,835 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35677.
+error 1798148381836	2026-12-24 21:39:41,836 INFO [dispatcher-Executor] netty.NettyBlockTransferService (NettyBlockTransferService.scala:init(82)): Server created on 10.11.68.121:35677
+error 1798148381840	2026-12-24 21:39:41,838 INFO [dispatcher-Executor] storage.BlockManager (Logging.scala:logInfo(61)): Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+error 1798148381856	2026-12-24 21:39:41,856 INFO [dispatcher-Executor] storage.BlockManagerMaster (Logging.scala:logInfo(61)): Registering BlockManager BlockManagerId(3, 10.11.68.121, 35677, None)
+error 1798148381869	2026-12-24 21:39:41,867 INFO [dispatcher-Executor] storage.BlockManagerMaster (Logging.scala:logInfo(61)): Registered BlockManager BlockManagerId(3, 10.11.68.121, 35677, None)
+error 1798148381870	2026-12-24 21:39:41,869 INFO [dispatcher-Executor] storage.BlockManager (Logging.scala:logInfo(61)): Initialized BlockManager: BlockManagerId(3, 10.11.68.121, 35677, None)
+error 1798148381890	2026-12-24 21:39:41,889 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Starting executor with user classpath (userClassPathFirst = false): ''
+error 1798148381949	2026-12-24 21:39:41,948 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl with timestamp 1798148347763
+error 1798148382158	2026-12-24 21:39:42,157 INFO [dispatcher-Executor] client.TransportClientFactory (TransportClientFactory.java:createClient(310)): Successfully created connection to /10.11.117.72:42423 after 33 ms (19 ms spent in bootstraps)
+error 1798148382164	2026-12-24 21:39:42,163 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl to /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/fetchFileTemp6999753192485040434.tmp
+error 1798148382171	2026-12-24 21:39:42,170 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/-19788924791798148347763_cache to /tmp/./pyxlsb-1.0.8-py2.py3-none-any.whl
+error 1798148382219	2026-12-24 21:39:42,218 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl with timestamp 1798148347763
+error 1798148382234	2026-12-24 21:39:42,220 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl to /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/fetchFileTemp4970219167275857143.tmp
+error 1798148382237	2026-12-24 21:39:42,237 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/-11286891611798148347763_cache to /tmp/./openpyxl-3.0.10-py2.py3-none-any.whl
+error 1798148382250	2026-12-24 21:39:42,250 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl with timestamp 1798148347763
+error 1798148382253	2026-12-24 21:39:42,253 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl to /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/fetchFileTemp1951364567539571193.tmp
+error 1798148382254	2026-12-24 21:39:42,254 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/-6511096841798148347763_cache to /tmp/./et_xmlfile-2.0.0-py3-none-any.whl
+error 1798148382266	2026-12-24 21:39:42,262 INFO [dispatcher-Executor] executor.Executor (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/commons.zip with timestamp 1798148347763
+error 1798148382270	2026-12-24 21:39:42,268 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Fetching spark://10.11.117.72:42423/files/commons.zip to /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/fetchFileTemp7131845490177151347.tmp
+error 1798148382271	2026-12-24 21:39:42,270 INFO [dispatcher-Executor] util.Utils (Logging.scala:logInfo(61)): Copying /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/-20432148811798148347763_cache to /tmp/./commons.zip
+error 1798148382594	2026-12-24 21:39:42,593 INFO [pool-13-thread-3] util.PlatformInfo (PlatformInfo.java:getJobFlowId(56)): Unable to read clusterId from http://localhost:8321/configuration, trying extra instance data file: /var/lib/instance-controller/extraInstanceData.json
+error 1798148382608	2026-12-24 21:39:42,607 INFO [pool-13-thread-3] util.PlatformInfo (PlatformInfo.java:getJobFlowId(63)): Unable to read clusterId from /var/lib/instance-controller/extraInstanceData.json, trying EMR job-flow data file: /var/lib/info/job-flow.json
+error 1798148382609	2026-12-24 21:39:42,608 INFO [pool-13-thread-3] util.PlatformInfo (PlatformInfo.java:getJobFlowId(71)): Unable to read clusterId from /var/lib/info/job-flow.json, out of places to look
+error 1798148384782	2026-12-24 21:39:44,781 INFO [pool-13-thread-3] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): eagerFSInit: Eagerly initialized FileSystem at s3://does/not/exist in 4006 ms
+error 1798148543662	2026-12-24 21:42:23,625 INFO [dispatcher-Executor] executor.CoarseGrainedExecutorBackend (Logging.scala:logInfo(61)): Driver commanded a shutdown
+error 1798148543665	2026-12-24 21:42:23,665 INFO [CoarseGrainedExecutorBackend-stop-executor] sink.GlueCloudwatchSink (AWSDILyraSink.scala:logInfo(16)): CloudwatchSink: SparkContext stopped - not reporting metrics now.
+error 1798148543666	2026-12-24 21:42:23,665 INFO [CoarseGrainedExecutorBackend-stop-executor] sink.AWSDILyraSink (AWSDILyraSink.scala:logInfo(16)): AWSDILyraSink: SparkContext stopped - not reporting metrics now.
+error 1798148543684	2026-12-24 21:42:23,683 INFO [CoarseGrainedExecutorBackend-stop-executor] memory.MemoryStore (Logging.scala:logInfo(61)): MemoryStore cleared
+error 1798148543685	2026-12-24 21:42:23,684 INFO [CoarseGrainedExecutorBackend-stop-executor] storage.BlockManager (Logging.scala:logInfo(61)): BlockManager stopped
+error 1798148543734	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543742	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543751	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543751	
+error 1798148543762	Continuous Logging: Shutting down cloudwatch appender.
+error 1798148543781	2026-12-24 21:42:23,772 INFO [shutdown-hook-0] util.ShutdownHookManager (Logging.scala:logInfo(61)): Shutdown hook called
+error 1798148543782	2026-12-24 21:42:23,782 INFO [shutdown-hook-0] util.ShutdownHookManager (Logging.scala:logInfo(61)): Deleting directory /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5
+logs-v2 1798148365732	26/12/24 21:39:25 INFO SafeLogging: Initializing logging subsystem
+logs-v2 1798148365779	26/12/24 21:39:25 INFO CoarseGrainedExecutorBackend: Started daemon with process name: 7@ip-10-12-184-255.ec2.internal
+logs-v2 1798148365783	26/12/24 21:39:25 INFO SignalUtils: Registering signal handler for TERM
+logs-v2 1798148365784	26/12/24 21:39:25 INFO SignalUtils: Registering signal handler for HUP
+logs-v2 1798148365784	26/12/24 21:39:25 INFO SignalUtils: Registering signal handler for INT
+logs-v2 1798148365952	26/12/24 21:39:25 INFO SecurityManager: Changing view acls to: spark
+logs-v2 1798148365953	26/12/24 21:39:25 INFO SecurityManager: Changing modify acls to: spark
+logs-v2 1798148365954	26/12/24 21:39:25 INFO SecurityManager: Changing view acls groups to:
+logs-v2 1798148365955	26/12/24 21:39:25 INFO SecurityManager: Changing modify acls groups to:
+logs-v2 1798148365956	26/12/24 21:39:25 INFO SecurityManager: SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+logs-v2 1798148366378	26/12/24 21:39:26 INFO TransportClientFactory: Successfully created connection to /10.11.117.72:42423 after 165 ms (90 ms spent in bootstraps)
+logs-v2 1798148366569	26/12/24 21:39:26 INFO SecurityManager: Changing view acls to: spark
+logs-v2 1798148366569	26/12/24 21:39:26 INFO SecurityManager: Changing modify acls to: spark
+logs-v2 1798148366570	26/12/24 21:39:26 INFO SecurityManager: Changing view acls groups to:
+logs-v2 1798148366570	26/12/24 21:39:26 INFO SecurityManager: Changing modify acls groups to:
+logs-v2 1798148366571	26/12/24 21:39:26 INFO SecurityManager: SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+logs-v2 1798148366647	26/12/24 21:39:26 INFO TransportClientFactory: Successfully created connection to /10.11.117.72:42423 after 11 ms (8 ms spent in bootstraps)
+logs-v2 1798148366768	26/12/24 21:39:26 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-daa3f5b0-a2b9-409a-acd4-53cc0c70c3f5
+logs-v2 1798148366797	26/12/24 21:39:26 INFO MemoryStore: MemoryStore started with capacity 5.8 GiB
+logs-v2 1798148366879	26/12/24 21:39:26 INFO GlueCloudwatchSink: GlueCloudwatchSink: get cloudwatch client using proxy: host null, port -1
+logs-v2 1798148366960	26/12/24 21:39:26 INFO GlueCloudwatchSink: CloudwatchSink: Obtained credentials from the Instance Profile
+logs-v2 1798148367005	26/12/24 21:39:27 INFO GlueCloudwatchSink: CloudwatchSink: jobName: niif-prd-certification jobRunId: jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+logs-v2 1798148367073	26/12/24 21:39:27 INFO SubResultCacheManager: Sub-result caches are disabled.
+logs-v2 1798148367092	26/12/24 21:39:27 INFO CoarseGrainedExecutorBackend: Connecting to driver: spark://CoarseGrainedScheduler@10.11.117.72:42423
+logs-v2 1798148367554	26/12/24 21:39:27 INFO ResourceUtils: ==============================================================
+logs-v2 1798148367554	26/12/24 21:39:27 INFO ResourceUtils: No custom resources configured for spark.executor.
+logs-v2 1798148367555	26/12/24 21:39:27 INFO ResourceUtils: ==============================================================
+logs-v2 1798148367624	26/12/24 21:39:27 INFO CoarseGrainedExecutorBackend: Successfully registered with driver
+logs-v2 1798148367633	26/12/24 21:39:27 INFO Executor: Starting executor ID 1 on host 10.12.184.255
+logs-v2 1798148367710	26/12/24 21:39:27 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41019.
+logs-v2 1798148367711	26/12/24 21:39:27 INFO NettyBlockTransferService: Server created on 10.12.184.255:41019
+logs-v2 1798148367713	26/12/24 21:39:27 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+logs-v2 1798148367725	26/12/24 21:39:27 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(1, 10.12.184.255, 41019, None)
+logs-v2 1798148367742	26/12/24 21:39:27 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(1, 10.12.184.255, 41019, None)
+logs-v2 1798148367746	26/12/24 21:39:27 INFO BlockManager: Initialized BlockManager: BlockManagerId(1, 10.12.184.255, 41019, None)
+logs-v2 1798148367756	26/12/24 21:39:27 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+logs-v2 1798148367774	26/12/24 21:39:27 INFO Executor: Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148367843	26/12/24 21:39:27 INFO TransportClientFactory: Successfully created connection to /10.11.117.72:42423 after 9 ms (7 ms spent in bootstraps)
+logs-v2 1798148367847	26/12/24 21:39:27 INFO Utils: Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl to /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/fetchFileTemp3165501972619979960.tmp
+logs-v2 1798148367855	26/12/24 21:39:27 INFO Utils: Copying /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/-19788924791798148347763_cache to /tmp/./pyxlsb-1.0.8-py2.py3-none-any.whl
+logs-v2 1798148367897	26/12/24 21:39:27 INFO Executor: Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148367898	26/12/24 21:39:27 INFO Utils: Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl to /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/fetchFileTemp2794644714510873693.tmp
+logs-v2 1798148367901	26/12/24 21:39:27 INFO Utils: Copying /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/-11286891611798148347763_cache to /tmp/./openpyxl-3.0.10-py2.py3-none-any.whl
+logs-v2 1798148367914	26/12/24 21:39:27 INFO Executor: Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148367915	26/12/24 21:39:27 INFO Utils: Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl to /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/fetchFileTemp974387182954617663.tmp
+logs-v2 1798148367917	26/12/24 21:39:27 INFO Utils: Copying /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/-6511096841798148347763_cache to /tmp/./et_xmlfile-2.0.0-py3-none-any.whl
+logs-v2 1798148367923	26/12/24 21:39:27 INFO Executor: Fetching spark://10.11.117.72:42423/files/commons.zip with timestamp 1798148347763
+logs-v2 1798148367924	26/12/24 21:39:27 INFO Utils: Fetching spark://10.11.117.72:42423/files/commons.zip to /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/fetchFileTemp8526485206800858345.tmp
+logs-v2 1798148367925	26/12/24 21:39:27 INFO Utils: Copying /tmp/spark-c1486609-85b0-4270-a15f-53bd6dabddc2/-20432148811798148347763_cache to /tmp/./commons.zip
+logs-v2 1798148368263	26/12/24 21:39:28 INFO PlatformInfo: Unable to read clusterId from http://localhost:8321/configuration, trying extra instance data file: /var/lib/instance-controller/extraInstanceData.json
+logs-v2 1798148368325	26/12/24 21:39:28 INFO PlatformInfo: Unable to read clusterId from /var/lib/instance-controller/extraInstanceData.json, trying EMR job-flow data file: /var/lib/info/job-flow.json
+logs-v2 1798148368325	26/12/24 21:39:28 INFO PlatformInfo: Unable to read clusterId from /var/lib/info/job-flow.json, out of places to look
+logs-v2 1798148369667	26/12/24 21:39:29 INFO CoarseGrainedExecutorBackend: eagerFSInit: Eagerly initialized FileSystem at s3://does/not/exist in 2485 ms
+logs-v2 1798148543624	26/12/24 21:42:23 INFO CoarseGrainedExecutorBackend: Driver commanded a shutdown
+logs-v2 1798148543666	26/12/24 21:42:23 INFO GlueCloudwatchSink: CloudwatchSink: SparkContext stopped - not reporting metrics now.
+logs-v2 1798148543666	26/12/24 21:42:23 INFO AWSDILyraSink: AWSDILyraSink: SparkContext stopped - not reporting metrics now.
+logs-v2 1798148543700	26/12/24 21:42:23 INFO MemoryStore: MemoryStore cleared
+logs-v2 1798148543701	26/12/24 21:42:23 INFO BlockManager: BlockManager stopped
+logs-v2 1798148365951	26/12/24 21:39:25 INFO SafeLogging: Initializing logging subsystem
+logs-v2 1798148365999	26/12/24 21:39:25 INFO CoarseGrainedExecutorBackend: Started daemon with process name: 7@ip-10-9-13-104.ec2.internal
+logs-v2 1798148366003	26/12/24 21:39:26 INFO SignalUtils: Registering signal handler for TERM
+logs-v2 1798148366004	26/12/24 21:39:26 INFO SignalUtils: Registering signal handler for HUP
+logs-v2 1798148366004	26/12/24 21:39:26 INFO SignalUtils: Registering signal handler for INT
+logs-v2 1798148366216	26/12/24 21:39:26 INFO SecurityManager: Changing view acls to: spark
+logs-v2 1798148366217	26/12/24 21:39:26 INFO SecurityManager: Changing modify acls to: spark
+logs-v2 1798148366218	26/12/24 21:39:26 INFO SecurityManager: Changing view acls groups to:
+logs-v2 1798148366219	26/12/24 21:39:26 INFO SecurityManager: Changing modify acls groups to:
+logs-v2 1798148366220	26/12/24 21:39:26 INFO SecurityManager: SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+logs-v2 1798148366719	26/12/24 21:39:26 INFO TransportClientFactory: Successfully created connection to /10.11.117.72:42423 after 151 ms (69 ms spent in bootstraps)
+logs-v2 1798148366832	26/12/24 21:39:26 INFO SecurityManager: Changing view acls to: spark
+logs-v2 1798148366833	26/12/24 21:39:26 INFO SecurityManager: Changing modify acls to: spark
+logs-v2 1798148366834	26/12/24 21:39:26 INFO SecurityManager: Changing view acls groups to:
+logs-v2 1798148366834	26/12/24 21:39:26 INFO SecurityManager: Changing modify acls groups to:
+logs-v2 1798148366834	26/12/24 21:39:26 INFO SecurityManager: SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+logs-v2 1798148366910	26/12/24 21:39:26 INFO TransportClientFactory: Successfully created connection to /10.11.117.72:42423 after 12 ms (9 ms spent in bootstraps)
+logs-v2 1798148366997	26/12/24 21:39:26 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-88a4c933-378d-421c-8f23-db925ac794a1
+logs-v2 1798148367017	26/12/24 21:39:27 INFO MemoryStore: MemoryStore started with capacity 5.8 GiB
+logs-v2 1798148367086	26/12/24 21:39:27 INFO GlueCloudwatchSink: GlueCloudwatchSink: get cloudwatch client using proxy: host null, port -1
+logs-v2 1798148367169	26/12/24 21:39:27 INFO GlueCloudwatchSink: CloudwatchSink: Obtained credentials from the Instance Profile
+logs-v2 1798148367212	26/12/24 21:39:27 INFO GlueCloudwatchSink: CloudwatchSink: jobName: niif-prd-certification jobRunId: jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+logs-v2 1798148367281	26/12/24 21:39:27 INFO SubResultCacheManager: Sub-result caches are disabled.
+logs-v2 1798148367300	26/12/24 21:39:27 INFO CoarseGrainedExecutorBackend: Connecting to driver: spark://CoarseGrainedScheduler@10.11.117.72:42423
+logs-v2 1798148367752	26/12/24 21:39:27 INFO ResourceUtils: ==============================================================
+logs-v2 1798148367753	26/12/24 21:39:27 INFO ResourceUtils: No custom resources configured for spark.executor.
+logs-v2 1798148367754	26/12/24 21:39:27 INFO ResourceUtils: ==============================================================
+logs-v2 1798148367776	26/12/24 21:39:27 INFO CoarseGrainedExecutorBackend: Successfully registered with driver
+logs-v2 1798148367784	26/12/24 21:39:27 INFO Executor: Starting executor ID 2 on host 10.9.13.104
+logs-v2 1798148367840	26/12/24 21:39:27 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45623.
+logs-v2 1798148367841	26/12/24 21:39:27 INFO NettyBlockTransferService: Server created on 10.9.13.104:45623
+logs-v2 1798148367843	26/12/24 21:39:27 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+logs-v2 1798148367855	26/12/24 21:39:27 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(2, 10.9.13.104, 45623, None)
+logs-v2 1798148367866	26/12/24 21:39:27 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(2, 10.9.13.104, 45623, None)
+logs-v2 1798148367867	26/12/24 21:39:27 INFO BlockManager: Initialized BlockManager: BlockManagerId(2, 10.9.13.104, 45623, None)
+logs-v2 1798148367876	26/12/24 21:39:27 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+logs-v2 1798148367911	26/12/24 21:39:27 INFO Executor: Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148367958	26/12/24 21:39:27 INFO TransportClientFactory: Successfully created connection to /10.11.117.72:42423 after 19 ms (14 ms spent in bootstraps)
+logs-v2 1798148367961	26/12/24 21:39:27 INFO Utils: Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl to /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/fetchFileTemp89331740419378739.tmp
+logs-v2 1798148367966	26/12/24 21:39:27 INFO Utils: Copying /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/-19788924791798148347763_cache to /tmp/./pyxlsb-1.0.8-py2.py3-none-any.whl
+logs-v2 1798148368009	26/12/24 21:39:28 INFO Executor: Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148368010	26/12/24 21:39:28 INFO Utils: Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl to /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/fetchFileTemp5200027643494661929.tmp
+logs-v2 1798148368013	26/12/24 21:39:28 INFO Utils: Copying /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/-11286891611798148347763_cache to /tmp/./openpyxl-3.0.10-py2.py3-none-any.whl
+logs-v2 1798148368019	26/12/24 21:39:28 INFO Executor: Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148368020	26/12/24 21:39:28 INFO Utils: Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl to /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/fetchFileTemp8371789801815727611.tmp
+logs-v2 1798148368023	26/12/24 21:39:28 INFO Utils: Copying /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/-6511096841798148347763_cache to /tmp/./et_xmlfile-2.0.0-py3-none-any.whl
+logs-v2 1798148368029	26/12/24 21:39:28 INFO Executor: Fetching spark://10.11.117.72:42423/files/commons.zip with timestamp 1798148347763
+logs-v2 1798148368030	26/12/24 21:39:28 INFO Utils: Fetching spark://10.11.117.72:42423/files/commons.zip to /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/fetchFileTemp8886244651155561587.tmp
+logs-v2 1798148368031	26/12/24 21:39:28 INFO Utils: Copying /tmp/spark-e8c95d6d-1a03-4a61-8a5b-2e3740828ce3/-20432148811798148347763_cache to /tmp/./commons.zip
+logs-v2 1798148368562	26/12/24 21:39:28 INFO PlatformInfo: Unable to read clusterId from http://localhost:8321/configuration, trying extra instance data file: /var/lib/instance-controller/extraInstanceData.json
+logs-v2 1798148368628	26/12/24 21:39:28 INFO PlatformInfo: Unable to read clusterId from /var/lib/instance-controller/extraInstanceData.json, trying EMR job-flow data file: /var/lib/info/job-flow.json
+logs-v2 1798148368628	26/12/24 21:39:28 INFO PlatformInfo: Unable to read clusterId from /var/lib/info/job-flow.json, out of places to look
+logs-v2 1798148370014	26/12/24 21:39:30 INFO CoarseGrainedExecutorBackend: eagerFSInit: Eagerly initialized FileSystem at s3://does/not/exist in 2612 ms
+logs-v2 1798148543618	26/12/24 21:42:23 INFO CoarseGrainedExecutorBackend: Driver commanded a shutdown
+logs-v2 1798148543657	26/12/24 21:42:23 INFO GlueCloudwatchSink: CloudwatchSink: SparkContext stopped - not reporting metrics now.
+logs-v2 1798148543658	26/12/24 21:42:23 INFO AWSDILyraSink: AWSDILyraSink: SparkContext stopped - not reporting metrics now.
+logs-v2 1798148543674	26/12/24 21:42:23 INFO MemoryStore: MemoryStore cleared
+logs-v2 1798148543674	26/12/24 21:42:23 INFO BlockManager: BlockManager stopped
+logs-v2 1798148378740	26/12/24 21:39:38 INFO SafeLogging: Initializing logging subsystem
+logs-v2 1798148378817	26/12/24 21:39:38 INFO CoarseGrainedExecutorBackend: Started daemon with process name: 7@ip-10-11-68-121.ec2.internal
+logs-v2 1798148378822	26/12/24 21:39:38 INFO SignalUtils: Registering signal handler for TERM
+logs-v2 1798148378824	26/12/24 21:39:38 INFO SignalUtils: Registering signal handler for HUP
+logs-v2 1798148378825	26/12/24 21:39:38 INFO SignalUtils: Registering signal handler for INT
+logs-v2 1798148379142	26/12/24 21:39:39 INFO SecurityManager: Changing view acls to: spark
+logs-v2 1798148379145	26/12/24 21:39:39 INFO SecurityManager: Changing modify acls to: spark
+logs-v2 1798148379148	26/12/24 21:39:39 INFO SecurityManager: Changing view acls groups to:
+logs-v2 1798148379152	26/12/24 21:39:39 INFO SecurityManager: Changing modify acls groups to:
+logs-v2 1798148379157	26/12/24 21:39:39 INFO SecurityManager: SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+logs-v2 1798148379802	26/12/24 21:39:39 INFO TransportClientFactory: Successfully created connection to /10.11.117.72:42423 after 182 ms (79 ms spent in bootstraps)
+logs-v2 1798148379963	26/12/24 21:39:39 INFO SecurityManager: Changing view acls to: spark
+logs-v2 1798148379965	26/12/24 21:39:39 INFO SecurityManager: Changing modify acls to: spark
+logs-v2 1798148379965	26/12/24 21:39:39 INFO SecurityManager: Changing view acls groups to:
+logs-v2 1798148379966	26/12/24 21:39:39 INFO SecurityManager: Changing modify acls groups to:
+logs-v2 1798148379966	26/12/24 21:39:39 INFO SecurityManager: SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+logs-v2 1798148380058	26/12/24 21:39:40 INFO TransportClientFactory: Successfully created connection to /10.11.117.72:42423 after 11 ms (8 ms spent in bootstraps)
+logs-v2 1798148380166	26/12/24 21:39:40 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-fcd1447f-2502-4b86-914d-790ae8d4097a
+logs-v2 1798148380196	26/12/24 21:39:40 INFO MemoryStore: MemoryStore started with capacity 5.8 GiB
+logs-v2 1798148380335	26/12/24 21:39:40 INFO GlueCloudwatchSink: GlueCloudwatchSink: get cloudwatch client using proxy: host null, port -1
+logs-v2 1798148380433	26/12/24 21:39:40 INFO GlueCloudwatchSink: CloudwatchSink: Obtained credentials from the Instance Profile
+logs-v2 1798148380478	26/12/24 21:39:40 INFO GlueCloudwatchSink: CloudwatchSink: jobName: niif-prd-certification jobRunId: jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+logs-v2 1798148380558	26/12/24 21:39:40 INFO SubResultCacheManager: Sub-result caches are disabled.
+logs-v2 1798148380586	26/12/24 21:39:40 INFO CoarseGrainedExecutorBackend: Connecting to driver: spark://CoarseGrainedScheduler@10.11.117.72:42423
+logs-v2 1798148381594	26/12/24 21:39:41 INFO ResourceUtils: ==============================================================
+logs-v2 1798148381595	26/12/24 21:39:41 INFO ResourceUtils: No custom resources configured for spark.executor.
+logs-v2 1798148381605	26/12/24 21:39:41 INFO ResourceUtils: ==============================================================
+logs-v2 1798148381716	26/12/24 21:39:41 INFO CoarseGrainedExecutorBackend: Successfully registered with driver
+logs-v2 1798148381734	26/12/24 21:39:41 INFO Executor: Starting executor ID 3 on host 10.11.68.121
+logs-v2 1798148381835	26/12/24 21:39:41 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35677.
+logs-v2 1798148381836	26/12/24 21:39:41 INFO NettyBlockTransferService: Server created on 10.11.68.121:35677
+logs-v2 1798148381838	26/12/24 21:39:41 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+logs-v2 1798148381856	26/12/24 21:39:41 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(3, 10.11.68.121, 35677, None)
+logs-v2 1798148381867	26/12/24 21:39:41 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(3, 10.11.68.121, 35677, None)
+logs-v2 1798148381869	26/12/24 21:39:41 INFO BlockManager: Initialized BlockManager: BlockManagerId(3, 10.11.68.121, 35677, None)
+logs-v2 1798148381889	26/12/24 21:39:41 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+logs-v2 1798148381948	26/12/24 21:39:41 INFO Executor: Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148382157	26/12/24 21:39:42 INFO TransportClientFactory: Successfully created connection to /10.11.117.72:42423 after 33 ms (19 ms spent in bootstraps)
+logs-v2 1798148382163	26/12/24 21:39:42 INFO Utils: Fetching spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl to /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/fetchFileTemp6999753192485040434.tmp
+logs-v2 1798148382170	26/12/24 21:39:42 INFO Utils: Copying /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/-19788924791798148347763_cache to /tmp/./pyxlsb-1.0.8-py2.py3-none-any.whl
+logs-v2 1798148382218	26/12/24 21:39:42 INFO Executor: Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148382220	26/12/24 21:39:42 INFO Utils: Fetching spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl to /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/fetchFileTemp4970219167275857143.tmp
+logs-v2 1798148382237	26/12/24 21:39:42 INFO Utils: Copying /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/-11286891611798148347763_cache to /tmp/./openpyxl-3.0.10-py2.py3-none-any.whl
+logs-v2 1798148382250	26/12/24 21:39:42 INFO Executor: Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148382253	26/12/24 21:39:42 INFO Utils: Fetching spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl to /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/fetchFileTemp1951364567539571193.tmp
+logs-v2 1798148382254	26/12/24 21:39:42 INFO Utils: Copying /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/-6511096841798148347763_cache to /tmp/./et_xmlfile-2.0.0-py3-none-any.whl
+logs-v2 1798148382262	26/12/24 21:39:42 INFO Executor: Fetching spark://10.11.117.72:42423/files/commons.zip with timestamp 1798148347763
+logs-v2 1798148382268	26/12/24 21:39:42 INFO Utils: Fetching spark://10.11.117.72:42423/files/commons.zip to /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/fetchFileTemp7131845490177151347.tmp
+logs-v2 1798148382270	26/12/24 21:39:42 INFO Utils: Copying /tmp/spark-55e96129-eb70-477b-8359-d53de0f31eb5/-20432148811798148347763_cache to /tmp/./commons.zip
+logs-v2 1798148382593	26/12/24 21:39:42 INFO PlatformInfo: Unable to read clusterId from http://localhost:8321/configuration, trying extra instance data file: /var/lib/instance-controller/extraInstanceData.json
+logs-v2 1798148382607	26/12/24 21:39:42 INFO PlatformInfo: Unable to read clusterId from /var/lib/instance-controller/extraInstanceData.json, trying EMR job-flow data file: /var/lib/info/job-flow.json
+logs-v2 1798148382608	26/12/24 21:39:42 INFO PlatformInfo: Unable to read clusterId from /var/lib/info/job-flow.json, out of places to look
+logs-v2 1798148384781	26/12/24 21:39:44 INFO CoarseGrainedExecutorBackend: eagerFSInit: Eagerly initialized FileSystem at s3://does/not/exist in 4006 ms
+logs-v2 1798148543625	26/12/24 21:42:23 INFO CoarseGrainedExecutorBackend: Driver commanded a shutdown
+logs-v2 1798148543665	26/12/24 21:42:23 INFO GlueCloudwatchSink: CloudwatchSink: SparkContext stopped - not reporting metrics now.
+logs-v2 1798148543665	26/12/24 21:42:23 INFO AWSDILyraSink: AWSDILyraSink: SparkContext stopped - not reporting metrics now.
+logs-v2 1798148543683	26/12/24 21:42:23 INFO MemoryStore: MemoryStore cleared
+logs-v2 1798148543684	26/12/24 21:42:23 INFO BlockManager: BlockManager stopped
+logs-v2 1798148334922	26/12/24 21:38:54 INFO SparkUICleaner: SparkUILogFileCleanerThread started
+logs-v2 1798148334952	26/12/24 21:38:54 INFO LogPusher: standardLogging: true - logs will be written with job run ID or session ID
+logs-v2 1798148334954	26/12/24 21:38:54 INFO LogPusher: legacyLogging: true - logs will be written with spark application ID
+logs-v2 1798148335805	26/12/24 21:38:55 INFO PlatformInfo: Unable to read clusterId from http://localhost:8321/configuration, trying extra instance data file: /var/lib/instance-controller/extraInstanceData.json
+logs-v2 1798148335868	26/12/24 21:38:55 INFO PlatformInfo: Unable to read clusterId from /var/lib/instance-controller/extraInstanceData.json, trying EMR job-flow data file: /var/lib/info/job-flow.json
+logs-v2 1798148335868	26/12/24 21:38:55 INFO PlatformInfo: Unable to read clusterId from /var/lib/info/job-flow.json, out of places to look
+logs-v2 1798148338029	26/12/24 21:38:58 INFO AnalyzerLogHelper$: SLF4J: Class path contains multiple SLF4J bindings.
+logs-v2 1798148338030	26/12/24 21:38:58 INFO AnalyzerLogHelper$: SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/log4j-slf4j-impl-2.17.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+logs-v2 1798148338031	26/12/24 21:38:58 INFO AnalyzerLogHelper$: SLF4J: Found binding in [jar:file:/opt/amazon/spark/jars/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+logs-v2 1798148338032	26/12/24 21:38:58 INFO AnalyzerLogHelper$: SLF4J: Found binding in [jar:file:/opt/amazon/lib/Log4j-slf4j-2.x.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+logs-v2 1798148338038	26/12/24 21:38:58 INFO AnalyzerLogHelper$: SLF4J: Found binding in [jar:file:/opt/amazon/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+logs-v2 1798148338039	26/12/24 21:38:58 INFO AnalyzerLogHelper$: SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+logs-v2 1798148338098	26/12/24 21:38:58 INFO AnalyzerLogHelper$: SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+logs-v2 1798148339295	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 21:38:59.292 [main] INFO  [] com.amazonaws.gluejob.app.LogFileWriter - Started file writer for com.amazonaws.gluejob.app.LogFileWriter
+logs-v2 1798148339510	26/12/24 21:38:59 INFO SafeLogging: Initializing logging subsystem
+logs-v2 1798148339863	26/12/24 21:38:59 INFO AnalyzerLogHelper$: ==== Netty Server Started ====
+logs-v2 1798148339865	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 21:38:59.864 [main] INFO  [] com.amazonaws.gluejob.app.GlueJobEventsInputHandler - Initialized events handler
+logs-v2 1798148339867	26/12/24 21:38:59 INFO AnalyzerLogHelper$: input rulesFilePath=/tmp/glue_app_analyzer_rules
+logs-v2 1798148339878	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 21:38:59.872 [pool-3-thread-1] ERROR [] com.amazonaws.gluejob.utils.FileUtils - Error getting file with getResourceAsStream
+logs-v2 1798148339878	26/12/24 21:38:59 INFO AnalyzerLogHelper$: java.lang.NullPointerException: null
+logs-v2 1798148339879	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 	at java.io.Reader.<init>(Reader.java:78) ~[?:1.8.0_472]
+logs-v2 1798148339879	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 	at java.io.InputStreamReader.<init>(InputStreamReader.java:97) ~[?:1.8.0_472]
+logs-v2 1798148339879	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 	at com.amazonaws.gluejob.utils.FileUtils.readCsvFile(FileUtils.java:25) ~[AWSGlueJobLogsAnalysisLib.jar:?]
+logs-v2 1798148339880	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 	at com.amazonaws.gluejob.utils.rules_generator.DroolsRuleGenerator.readCsvToGenerateDrools(DroolsRuleGenerator.java:34) ~[AWSGlueJobLogsAnalysisLib.jar:?]
+logs-v2 1798148339880	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 	at com.amazonaws.gluejob.app.GlueJobEventsInputHandler.run(GlueJobEventsInputHandler.scala:36) ~[AWSGlueJobLogsAnalysisLib.jar:?]
+logs-v2 1798148339880	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149) ~[?:1.8.0_472]
+logs-v2 1798148339881	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624) ~[?:1.8.0_472]
+logs-v2 1798148339881	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 	at java.lang.Thread.run(Thread.java:750) ~[?:1.8.0_472]
+logs-v2 1798148339882	26/12/24 21:38:59 INFO AnalyzerLogHelper$: 21:38:59.878 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.utils.FileUtils - Reading file using thread context class loader FailureAnalysisRules.csv
+logs-v2 1798148340018	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.017 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.RulesEngineConfig - Loaded Drools Files : [com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@543adca4, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@1fab3bd1, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@29331d06, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@4a5bf647, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@4886cc54, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@eb51326, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@3f5ff4db, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@2aa3c4b9, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@54b959d5, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@72b35c47, com.amazonaws.gluejob.drools.RulesEngineFactory$FilesystemBasedRulesFile@320a87e6]
+logs-v2 1798148340712	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.712 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Module_Not_Found_Error.drl
+logs-v2 1798148340719	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.718 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Arithmetic_Exception_in_Glue_job.drl
+logs-v2 1798148340720	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Analysis_Exception_Cannot_Resolve.drl
+logs-v2 1798148340721	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/JDBC_connection_failed.drl
+logs-v2 1798148340721	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Data_with_invalid_value.drl
+logs-v2 1798148340724	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/OOM_on_driver_no_heap_space_with_G2X.drl
+logs-v2 1798148340725	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.719 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/OOM_on_driver_no_heap_space_non_G2X.drl
+logs-v2 1798148340731	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.720 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Missing_required_glue_argument.drl
+logs-v2 1798148340733	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.720 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Missing_optional_dependency_XLRD.drl
+logs-v2 1798148340734	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.720 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Type_error_on_endpoint_config.drl
+logs-v2 1798148340734	26/12/24 21:39:00 INFO AnalyzerLogHelper$: 21:39:00.720 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.drools.DroolsRulesEngine - Loading drools rule file: /tmp/rules_generated_from_csv/Name_error_in_glue_app.drl
+logs-v2 1798148347262	26/12/24 21:39:07 INFO AnalyzerLogHelper$: 21:39:07.262 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.GlueJobEventReplayListener - Initialized rule engine session
+logs-v2 1798148347267	26/12/24 21:39:07 INFO AnalyzerLogHelper$: 21:39:07.262 [pool-3-thread-1] INFO  [] com.amazonaws.gluejob.app.GlueJobEventsInputHandler - GlueJobEventReplayListener initialized
+logs-v2 1798148347771	26/12/24 21:39:07 INFO SparkContext: Running Spark version 3.3.0-amzn-1
+logs-v2 1798148347813	26/12/24 21:39:07 INFO ResourceUtils: ==============================================================
+logs-v2 1798148347814	26/12/24 21:39:07 INFO ResourceUtils: No custom resources configured for spark.driver.
+logs-v2 1798148347816	26/12/24 21:39:07 INFO ResourceUtils: ==============================================================
+logs-v2 1798148347817	26/12/24 21:39:07 INFO SparkContext: Submitted application: nativespark-niif-prd-certification-jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+logs-v2 1798148347850	26/12/24 21:39:07 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 4, script: , vendor: , memory -> name: memory, amount: 10240, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+logs-v2 1798148347877	26/12/24 21:39:07 INFO ResourceProfile: Limiting resource is cpus at 4 tasks per executor
+logs-v2 1798148347881	26/12/24 21:39:07 INFO ResourceProfileManager: Added ResourceProfile id: 0
+logs-v2 1798148347943	26/12/24 21:39:07 INFO SecurityManager: Changing view acls to: spark
+logs-v2 1798148347943	26/12/24 21:39:07 INFO SecurityManager: Changing modify acls to: spark
+logs-v2 1798148347944	26/12/24 21:39:07 INFO SecurityManager: Changing view acls groups to:
+logs-v2 1798148347945	26/12/24 21:39:07 INFO SecurityManager: Changing modify acls groups to:
+logs-v2 1798148347945	26/12/24 21:39:07 INFO SecurityManager: SecurityManager: authentication enabled; ui acls disabled; users  with view permissions: Set(spark); groups with view permissions: Set(); users  with modify permissions: Set(spark); groups with modify permissions: Set()
+logs-v2 1798148348304	26/12/24 21:39:08 INFO Utils: Successfully started service 'sparkDriver' on port 42423.
+logs-v2 1798148348340	26/12/24 21:39:08 INFO SparkEnv: Registering MapOutputTracker
+logs-v2 1798148348381	26/12/24 21:39:08 INFO SparkEnv: Registering BlockManagerMaster
+logs-v2 1798148348410	26/12/24 21:39:08 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+logs-v2 1798148348410	26/12/24 21:39:08 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+logs-v2 1798148348414	26/12/24 21:39:08 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+logs-v2 1798148348431	26/12/24 21:39:08 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-c74454aa-cd45-4b14-bba4-a20a4640e2a4
+logs-v2 1798148348452	26/12/24 21:39:08 INFO MemoryStore: MemoryStore started with capacity 5.8 GiB
+logs-v2 1798148348469	26/12/24 21:39:08 INFO SparkEnv: Registering OutputCommitCoordinator
+logs-v2 1798148348474	26/12/24 21:39:08 INFO SubResultCacheManager: Sub-result caches are disabled.
+logs-v2 1798148348502	26/12/24 21:39:08 INFO SparkContext: Added file commons.zip at spark://10.11.117.72:42423/files/commons.zip with timestamp 1798148347763
+logs-v2 1798148349004	26/12/24 21:39:09 INFO Utils: Copying /tmp/commons.zip to /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795/userFiles-e7378bd0-f753-49f1-98eb-b3ae646ab19f/commons.zip
+logs-v2 1798148349051	26/12/24 21:39:09 INFO SparkContext: Added file openpyxl-3.0.10-py2.py3-none-any.whl at spark://10.11.117.72:42423/files/openpyxl-3.0.10-py2.py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148349051	26/12/24 21:39:09 INFO Utils: Copying /tmp/openpyxl-3.0.10-py2.py3-none-any.whl to /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795/userFiles-e7378bd0-f753-49f1-98eb-b3ae646ab19f/openpyxl-3.0.10-py2.py3-none-any.whl
+logs-v2 1798148349057	26/12/24 21:39:09 INFO SparkContext: Added file pyxlsb-1.0.8-py2.py3-none-any.whl at spark://10.11.117.72:42423/files/pyxlsb-1.0.8-py2.py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148349058	26/12/24 21:39:09 INFO Utils: Copying /tmp/pyxlsb-1.0.8-py2.py3-none-any.whl to /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795/userFiles-e7378bd0-f753-49f1-98eb-b3ae646ab19f/pyxlsb-1.0.8-py2.py3-none-any.whl
+logs-v2 1798148349064	26/12/24 21:39:09 INFO SparkContext: Added file et_xmlfile-2.0.0-py3-none-any.whl at spark://10.11.117.72:42423/files/et_xmlfile-2.0.0-py3-none-any.whl with timestamp 1798148347763
+logs-v2 1798148349064	26/12/24 21:39:09 INFO Utils: Copying /tmp/et_xmlfile-2.0.0-py3-none-any.whl to /tmp/spark-c0436302-d339-43e0-b45c-7793eff49795/userFiles-e7378bd0-f753-49f1-98eb-b3ae646ab19f/et_xmlfile-2.0.0-py3-none-any.whl
+logs-v2 1798148349133	26/12/24 21:39:09 INFO JESSchedulerBackend$JESAsSchedulerBackendEndpoint: JESAsSchedulerBackendEndpoint
+logs-v2 1798148349135	26/12/24 21:39:09 INFO JESSchedulerBackend: JESSchedulerBackend
+logs-v2 1798148349147	26/12/24 21:39:09 INFO JESSchedulerBackend: JESClusterManager: Initializing JES client with proxy: host: null, port: -1
+logs-v2 1798148349395	26/12/24 21:39:09 INFO TaskGroupInterface: creating executor task for executor 1; clientToken gr_tg-0051cf59951b46c6912b16949bfa69cc5959de43_cell2_e_1_a_spark-application-1798148349127
+logs-v2 1798148349427	26/12/24 21:39:09 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 43079.
+logs-v2 1798148349428	26/12/24 21:39:09 INFO NettyBlockTransferService: Server created on 10.11.117.72:43079
+logs-v2 1798148349430	26/12/24 21:39:09 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+logs-v2 1798148349441	26/12/24 21:39:09 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 10.11.117.72, 43079, None)
+logs-v2 1798148349460	26/12/24 21:39:09 INFO BlockManagerMasterEndpoint: Registering block manager 10.11.117.72:43079 with 5.8 GiB RAM, BlockManagerId(driver, 10.11.117.72, 43079, None)
+logs-v2 1798148349467	26/12/24 21:39:09 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 10.11.117.72, 43079, None)
+logs-v2 1798148349468	26/12/24 21:39:09 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 10.11.117.72, 43079, None)
+logs-v2 1798148349520	26/12/24 21:39:09 INFO GlueCloudwatchSink: GlueCloudwatchSink: get cloudwatch client using proxy: host null, port -1
+logs-v2 1798148349526	26/12/24 21:39:09 INFO GlueCloudwatchSink: CloudwatchSink: Obtained credentials from the Instance Profile
+logs-v2 1798148349568	26/12/24 21:39:09 INFO GlueCloudwatchSink: CloudwatchSink: jobName: niif-prd-certification jobRunId: jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+logs-v2 1798148349646	26/12/24 21:39:09 INFO RollingEventLogFilesWriter: Logging events to file:/tmp/spark-event-logs/eventlog_v2_spark-application-1798148349127/events_1_spark-application-1798148349127
+logs-v2 1798148349695	26/12/24 21:39:09 INFO TaskGroupInterface: createChildTask API response code 200
+logs-v2 1798148349697	26/12/24 21:39:09 INFO ExecutorTaskManagement: executor task g-9fae7d1bab308266fd863b5f77b4ba4ca04d6a60_cell2 created for executor 1
+logs-v2 1798148349699	26/12/24 21:39:09 INFO TaskGroupInterface: creating executor task for executor 2; clientToken gr_tg-0051cf59951b46c6912b16949bfa69cc5959de43_cell2_e_2_a_spark-application-1798148349127
+logs-v2 1798148349860	26/12/24 21:39:09 INFO EventLogFileWriter: Started file writer for com.amazonaws.services.glueexceptionanalysis.EventLogFileWriter
+logs-v2 1798148349877	26/12/24 21:39:09 INFO EventLogSocketWriter: Socket client for com.amazonaws.services.glueexceptionanalysis.EventLogSocketWriter started correctly
+logs-v2 1798148349907	26/12/24 21:39:09 INFO TaskGroupInterface: createChildTask API response code 200
+logs-v2 1798148349914	26/12/24 21:39:09 INFO ExecutorTaskManagement: executor task g-b1090fff1fb43cf8906b3892ec62c4b1e62b681d_cell2 created for executor 2
+logs-v2 1798148349915	26/12/24 21:39:09 INFO TaskGroupInterface: creating executor task for executor 3; clientToken gr_tg-0051cf59951b46c6912b16949bfa69cc5959de43_cell2_e_3_a_spark-application-1798148349127
+logs-v2 1798148349930	26/12/24 21:39:09 INFO AutoDebuggingEventLogFileWriter: Started file writer.
+logs-v2 1798148349971	26/12/24 21:39:09 INFO SparkContext: Registered listener com.amazonaws.services.glueexceptionanalysis.GlueExceptionAnalysisListener
+logs-v2 1798148349972	26/12/24 21:39:09 INFO SparkContext: Registered listener com.amazonaws.services.gluedi.sensei.autodebugging.AutoDebuggingListener
+logs-v2 1798148349989	26/12/24 21:39:09 INFO JESSchedulerBackend: getDriverLogUrls Map()
+logs-v2 1798148350144	26/12/24 21:39:10 INFO TaskGroupInterface: createChildTask API response code 200
+logs-v2 1798148350145	26/12/24 21:39:10 INFO ExecutorTaskManagement: executor task g-fdf74c082079eefd19a0c6762158a48b1c8bdaa2_cell2 created for executor 3
+logs-v2 1798148350171	26/12/24 21:39:10 INFO log: Logging initialized @19140ms to org.sparkproject.jetty.util.log.Slf4jLog
+logs-v2 1798148350226	26/12/24 21:39:10 INFO JESSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+logs-v2 1798148350632	26/12/24 21:39:10 INFO GlueContext: GlueMetrics configured and enabled
+logs-v2 1798148350633	26/12/24 21:39:10 INFO GlueContext: ObservabilityMetrics not configured
+logs-v2 1798148350663	26/12/24 21:39:10 INFO GPLNativeCodeLoader: Loaded native gpl library
+logs-v2 1798148350700	26/12/24 21:39:10 INFO LzoCodec: Successfully loaded & initialized native-lzo library [hadoop-lzo rev 049362b7cf53ff5f739d6b1532457f2c6cd495e8]
+logs-v2 1798148350720	26/12/24 21:39:10 INFO Job$: runId Method is Invoked
+logs-v2 1798148350721	26/12/24 21:39:10 INFO Job$: Job run ID under runId method is jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd
+logs-v2 1798148350755	26/12/24 21:39:10 INFO FileListPersistence: create FileListPersistence with conf: fs.s3.serverSideEncryption.kms.keyId: None
+logs-v2 1798148350785	26/12/24 21:39:10 INFO AvroReaderUtil$: Creating default Avro field parser for version 1.7.
+logs-v2 1798148350972	26/12/24 21:39:10 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 362.0 KiB, free 5.8 GiB)
+logs-v2 1798148351036	26/12/24 21:39:11 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 5.8 GiB)
+logs-v2 1798148351039	26/12/24 21:39:11 INFO BlockManagerInfo: Added broadcast_0_piece0 in memory on 10.11.117.72:43079 (size: 33.7 KiB, free: 5.8 GiB)
+logs-v2 1798148351046	26/12/24 21:39:11 INFO SparkContext: Created broadcast 0 from broadcast at DynamoConnection.scala:52
+logs-v2 1798148351058	26/12/24 21:39:11 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 362.0 KiB, free 5.8 GiB)
+logs-v2 1798148351073	26/12/24 21:39:11 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 5.8 GiB)
+logs-v2 1798148351074	26/12/24 21:39:11 INFO BlockManagerInfo: Added broadcast_1_piece0 in memory on 10.11.117.72:43079 (size: 33.7 KiB, free: 5.8 GiB)
+logs-v2 1798148351075	26/12/24 21:39:11 INFO SparkContext: Created broadcast 1 from broadcast at DynamoConnection.scala:52
+logs-v2 1798148351078	26/12/24 21:39:11 INFO JobBookmark$: jobbookmark is not enabled, do not init AWSGlueJobBookMarkService
+logs-v2 1798148367317	26/12/24 21:39:27 INFO LogPusher: uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+logs-v2 1798148367611	26/12/24 21:39:27 INFO JESSchedulerBackend$JESAsSchedulerBackendEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (10.12.184.255:55926) with ID 1,  ResourceProfileId 0
+logs-v2 1798148367614	26/12/24 21:39:27 INFO ExecutorEventListener: Got executor added event for 1 @ 1798148367613
+logs-v2 1798148367615	26/12/24 21:39:27 INFO ExecutorTaskManagement: connected executor 1
+logs-v2 1798148367636	26/12/24 21:39:27 INFO BlockManagerInfo: Removed broadcast_1_piece0 on 10.11.117.72:43079 in memory (size: 33.7 KiB, free: 5.8 GiB)
+logs-v2 1798148367676	26/12/24 21:39:27 INFO BlockManagerInfo: Removed broadcast_0_piece0 on 10.11.117.72:43079 in memory (size: 33.7 KiB, free: 5.8 GiB)
+logs-v2 1798148367737	26/12/24 21:39:27 INFO BlockManagerMasterEndpoint: Registering block manager 10.12.184.255:41019 with 5.8 GiB RAM, BlockManagerId(1, 10.12.184.255, 41019, None)
+logs-v2 1798148367770	26/12/24 21:39:27 INFO JESSchedulerBackend$JESAsSchedulerBackendEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (10.9.13.104:41120) with ID 2,  ResourceProfileId 0
+logs-v2 1798148367771	26/12/24 21:39:27 INFO ExecutorEventListener: Got executor added event for 2 @ 1798148367770
+logs-v2 1798148367771	26/12/24 21:39:27 INFO ExecutorTaskManagement: connected executor 2
+logs-v2 1798148367862	26/12/24 21:39:27 INFO BlockManagerMasterEndpoint: Registering block manager 10.9.13.104:45623 with 5.8 GiB RAM, BlockManagerId(2, 10.9.13.104, 45623, None)
+logs-v2 1798148368783	26/12/24 21:39:28 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+logs-v2 1798148368986	26/12/24 21:39:28 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+logs-v2 1798148369067	26/12/24 21:39:29 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+logs-v2 1798148369197	26/12/24 21:39:29 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+logs-v2 1798148381649	26/12/24 21:39:41 INFO JESSchedulerBackend$JESAsSchedulerBackendEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (10.11.68.121:39750) with ID 3,  ResourceProfileId 0
+logs-v2 1798148381699	26/12/24 21:39:41 INFO ExecutorEventListener: Got executor added event for 3 @ 1798148381698
+logs-v2 1798148381700	26/12/24 21:39:41 INFO ExecutorTaskManagement: connected executor 3
+logs-v2 1798148381863	26/12/24 21:39:41 INFO BlockManagerMasterEndpoint: Registering block manager 10.11.68.121:35677 with 5.8 GiB RAM, BlockManagerId(3, 10.11.68.121, 35677, None)
+logs-v2 1798148397316	26/12/24 21:39:57 INFO LogPusher: uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+logs-v2 1798148397421	26/12/24 21:39:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+logs-v2 1798148397465	26/12/24 21:39:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+logs-v2 1798148397510	26/12/24 21:39:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+logs-v2 1798148397568	26/12/24 21:39:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+logs-v2 1798148409389	26/12/24 21:40:09 INFO JESSchedulerBackend: polling for JES task status
+logs-v2 1798148409432	26/12/24 21:40:09 INFO ExecutorTaskManagement: polling for executor task status
+logs-v2 1798148427316	26/12/24 21:40:27 INFO LogPusher: uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+logs-v2 1798148427403	26/12/24 21:40:27 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+logs-v2 1798148427444	26/12/24 21:40:27 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+logs-v2 1798148427486	26/12/24 21:40:27 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+logs-v2 1798148427554	26/12/24 21:40:27 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+logs-v2 1798148457316	26/12/24 21:40:57 INFO LogPusher: uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+logs-v2 1798148457440	26/12/24 21:40:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+logs-v2 1798148457486	26/12/24 21:40:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+logs-v2 1798148457535	26/12/24 21:40:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+logs-v2 1798148457586	26/12/24 21:40:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+logs-v2 1798148469437	26/12/24 21:41:09 INFO JESSchedulerBackend: polling for JES task status
+logs-v2 1798148469490	26/12/24 21:41:09 INFO ExecutorTaskManagement: polling for executor task status
+logs-v2 1798148487316	26/12/24 21:41:27 INFO LogPusher: uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+logs-v2 1798148487400	26/12/24 21:41:27 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+logs-v2 1798148487473	26/12/24 21:41:27 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+logs-v2 1798148487514	26/12/24 21:41:27 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+logs-v2 1798148487565	26/12/24 21:41:27 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+logs-v2 1798148517316	26/12/24 21:41:57 INFO LogPusher: uploading /tmp/spark-event-logs/ to s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/
+logs-v2 1798148517402	26/12/24 21:41:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_appstatus.inprogress
+logs-v2 1798148517447	26/12/24 21:41:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/appstatus_spark-application-1798148349127.inprogress
+logs-v2 1798148517489	26/12/24 21:41:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd_1
+logs-v2 1798148517544	26/12/24 21:41:57 INFO MultipartUploadOutputStream: close closed:false s3://aws-glue-assets-************-us-east-1/sparkHistoryLogs/events_1_spark-application-1798148349127
+logs-v2 1798148529490	26/12/24 21:42:09 INFO JESSchedulerBackend: polling for JES task status
+logs-v2 1798148529527	26/12/24 21:42:09 INFO ExecutorTaskManagement: polling for executor task status
+logs-v2 1798148543525	26/12/24 21:42:23 INFO ProcessLauncher: postprocessing
+logs-v2 1798148543559	26/12/24 21:42:23 INFO AnalyzerLogHelper$: Analyzer stopped
+logs-v2 1798148543572	26/12/24 21:42:23 INFO LogPusher: stopping
+logs-v2 1798148543575	26/12/24 21:42:23 INFO ProcessLauncher: postprocessing finished

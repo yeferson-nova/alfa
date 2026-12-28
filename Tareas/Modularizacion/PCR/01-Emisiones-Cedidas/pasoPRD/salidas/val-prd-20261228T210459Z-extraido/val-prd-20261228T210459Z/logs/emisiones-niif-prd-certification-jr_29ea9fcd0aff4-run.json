@@ -1,0 +1,31 @@
+{
+ "Id": "jr_29ea9fcd0aff41e1169d1351d44af0204eaf486eb36190df07f4e82623da1fdd",
+ "Attempt": 0,
+ "JobName": "niif-prd-certification",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": false,
+ "StartedOn": "2026-12-24 21:38:31.155000+00:00",
+ "LastModifiedOn": "2026-12-24 21:42:35.106000+00:00",
+ "CompletedOn": "2026-12-24 21:42:35.106000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--PERIOD": "202606",
+  "--ENVIRONMENT": "prd",
+  "--CONFIG_BUCKET": "niif-prd-assets",
+  "--CONFIG_KEY": "emisiones/emisiones.json",
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--LOG_LEVEL": "INFO",
+  "--LOTE_CARGUE_ID": "20261224180003",
+  "--GLOBAL_CONFIG_KEY": "configs/certification/json_global_notif_cert.json"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 4,
+ "ExecutionTime": 230,
+ "Timeout": 2880,
+ "MaxCapacity": 4.0,
+ "WorkerType": "G.1X",
+ "NumberOfWorkers": 4,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 920.0
+}

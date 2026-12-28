@@ -1,0 +1,28 @@
+{
+ "Id": "jr_68556de138ad0060d05ae91f8dc046e891a0f8ebd386f48c7f0f6baad620e978",
+ "Attempt": 0,
+ "JobName": "niif-prd-silver-vida",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": false,
+ "StartedOn": "2026-12-24 21:22:42.305000+00:00",
+ "LastModifiedOn": "2026-12-24 21:26:36.913000+00:00",
+ "CompletedOn": "2026-12-24 21:26:36.913000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-prd-assets/pcr-vida/parametros_extraccion.json",
+  "--CAPA_ENTRADA": "SILVER",
+  "--RUTA_CONFIG_SILVER": "s3://niif-prd-assets/pcr-vida/config_silver_pcr_vida.json",
+  "--S3_SLV_PREP_PATH": "s3://alfa-datalake-prd-silver/niif/preparacion_emisiones/pcr_vida"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 20,
+ "ExecutionTime": 231,
+ "Timeout": 2880,
+ "MaxCapacity": 20.0,
+ "WorkerType": "G.2X",
+ "NumberOfWorkers": 10,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 4620.0
+}

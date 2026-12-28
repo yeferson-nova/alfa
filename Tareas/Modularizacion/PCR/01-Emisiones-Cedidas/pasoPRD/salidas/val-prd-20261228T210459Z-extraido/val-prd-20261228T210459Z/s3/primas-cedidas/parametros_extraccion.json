@@ -1,0 +1,15 @@
+{
+  "version_contrato": "3.0",
+  "nombre_caso": "primas_cedidas",
+  "periodo_negocio": "202606",
+  "lote_cargue_id": 20261225000037,
+  "id_ejecucion": "PRIMAS-CEDIDAS-202606-20261225000037",
+  "fecha_inicio": "2026-12-25T00:00:37.510592+00:00",
+  "estado_extraccion": "PENDING",
+  "estado_validacion": "PENDING",
+  "estado_remediacion": "PENDING",
+  "estado_disponibilizacion_silver": "PENDING",
+  "estado_preparacion_silver": "PENDING",
+  "estado_gold_scd": "PENDING",
+  "datasets_extraidos": []
+}

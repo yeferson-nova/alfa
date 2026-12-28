@@ -1,0 +1,26 @@
+{
+ "Id": "jr_b00732a0777a245d2db259a2e80ed85a8a11b9702cca3fea116ba422303d572b",
+ "Attempt": 0,
+ "JobName": "niif-prd-scd",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": false,
+ "StartedOn": "2026-12-24 21:34:36.555000+00:00",
+ "LastModifiedOn": "2026-12-24 21:36:08.971000+00:00",
+ "CompletedOn": "2026-12-24 21:36:08.971000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-prd-assets/generales/parametros_extraccion.json",
+  "--RUTA_CONFIG_SCD": "s3://niif-prd-assets/generales/config_scd_generales.json"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 4,
+ "ExecutionTime": 85,
+ "Timeout": 2880,
+ "MaxCapacity": 4.0,
+ "WorkerType": "G.1X",
+ "NumberOfWorkers": 4,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 340.0
+}

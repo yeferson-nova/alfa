@@ -16,6 +16,8 @@ actualizado: 2026-12-20
 - La malla de 99 tablas para Analítica no es PCR. "PCR Vida" es un caso de la malla 1, no Primas PCR.
 - **Alcance:** optimizar lo que existe. Manuel construye la versión base de cada malla; una malla entra al plan cuando está construida.
 
+- **SQL aprobados:** M1 a M4 en `Docs\05-arquitectura\Reuniones\Extraccion\`. Datos, reglas y cifras comprobadas en [[datos-negocio-pcr]].
+
 ## Objetivos (decisión del usuario, 2026-11-25)
 1. **Extracción en 1,5 h como máximo por malla.** Víctor pide de 2 a 3 h (3 a 4 h aceptable) para Emisiones. Línea base de Emisiones en DEV: 172 a 427 min ([[modularizacion-extraccion]]).
 2. **Modular y limpio:** hexagonal, PEP 8, código limpio ([[est-desarrollo-hexagonal]]); la deuda técnica se cierra junto con su configuración ([[preferencias-usuario]]).

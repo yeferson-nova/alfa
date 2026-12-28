@@ -1,0 +1,28 @@
+{
+ "Id": "jr_6f74b13d7bd17b6597b7d67c60b2139c1c69fa2a3bf94602d28c2a0aacaabdee",
+ "Attempt": 0,
+ "JobName": "niif-prd-remediacion-estandar",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": true,
+ "StartedOn": "2026-12-24 21:08:32.692000+00:00",
+ "LastModifiedOn": "2026-12-24 21:18:12.851000+00:00",
+ "CompletedOn": "2026-12-24 21:18:12.851000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--RUTA_ORIGEN_REMEDIACION": "s3://alfa-datalake-prd-silver/niif/t_data_domain/pcr_vida/validacion_tecnica_pcr_vida/",
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-prd-assets/pcr-vida/parametros_extraccion.json",
+  "--RUTA_DESTINO_REMEDIACION": "s3://alfa-datalake-prd-silver/niif/remediacion/pcr_vida/",
+  "--RUTA_CONFIG_REMEDIACION": "s3://niif-prd-assets/pcr-vida/config_remediacion_pcr_vida.json"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 4,
+ "ExecutionTime": 573,
+ "Timeout": 2880,
+ "MaxCapacity": 4.0,
+ "WorkerType": "G.1X",
+ "NumberOfWorkers": 4,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 2292.0
+}

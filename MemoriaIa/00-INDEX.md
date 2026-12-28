@@ -36,6 +36,7 @@ actualizado: 2026-12-09
 | Formato de un PR (título, base, plantilla de descripción) | [[est-pull-requests]] |
 | Qué exige un estándar o una historia de usuario | `estandares\` y `hu\` |
 | Cómo prefiere trabajar el usuario | [[preferencias-usuario]] |
+| Cifras de PCR, de dónde sale el ramo, grupos de reaseguro o empezar Reaseguros | [[datos-negocio-pcr]] |
 | Crear la ficha de un repo | [[plantilla-ficha-repo]] |
 
 ## Estructura
@@ -70,6 +71,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[familia-mallas-alfaprd]]: las 6 mallas, jobs del diagrama frente a los desplegados
 - [[inventario-lambdas]]: lambdas y Step Functions de DEV, con la evidencia de la limpieza
 - [[gestor-archivos-step-function]]: Step Function de carga por archivo de Campos Única Vez (landing → Bronce → Gold), su revisión previa al desarrollo y las brechas; base para cargar los 8 parámetros actuariales
+- [[datos-negocio-pcr]]: datos y reglas comprobadas de Emisiones y Cedidas y base para Reaseguros: SQL aprobados M1 a M4, universo, los tres ramos, grupos de reaseguro y cifras de control 202606
 - [[oracle-acsele-pcr]]: Oracle Acsel-e común a las mallas PCR: conexión, reglas, 93 tablas con tamaños e índices, lentitud, 87 % del tiempo en Oracle, alcance, solicitud al DBA, `em_1`, sesiones de más de 2 h y Data Guard de PRD
 - [[programacion-mallas]]: cómo una malla pasa de programada a corriendo, dónde se decide el destino, diferencias por ambiente y diagnóstico
 - [[parametros-actuariales-prm]]: los 8 parámetros actuariales (6 CSV en Docs), Bronce `NIIF17_*`, bucket y base `niif-prm`, jobs `files-bronce-quality` y `prm-historic`; ningún job de los repos los lee

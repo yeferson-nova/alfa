@@ -1,0 +1,17 @@
+{
+  "codigo_malla": "PRIMAS_CEDIDAS",
+  "consume_config_en_runtime": false,
+  "funciones": [
+    "DISPONIBILIZACION_BRONZE_A_SILVER",
+    "RECUPERACION_CONTROLADA_DE_LOTES",
+    "TRAZABILIDAD_HALLAZGOS_VALIDACION",
+    "ACTUALIZACION_PARAMETROS_EXTRACCION"
+  ],
+  "job_name": "niif-prd-remediacion-estandar",
+  "modo": "DISPONIBILIZACION_Y_TRAZABILIDAD",
+  "reglas_transformativas": [],
+  "requiere_reglas_transformativas": false,
+  "ruta_destino_remediacion": "s3://alfa-datalake-prd-silver/niif/remediacion/primas_cedidas/",
+  "ruta_origen_remediacion": "s3://alfa-datalake-prd-silver/niif/t_data_domain/primas_cedidas/validacion_tecnica_primas_cedidas/",
+  "ruta_parametros_extraccion": "s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json"
+}

@@ -1,0 +1,25 @@
+{
+ "Id": "jr_6a6f5bbb12c01292c0a3204d69705771bd819ad608f6079131c2469ce7cd246e",
+ "Attempt": 0,
+ "JobName": "niif-prd-val-tecnica-emisiones",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": false,
+ "StartedOn": "2026-12-24 21:06:26.162000+00:00",
+ "LastModifiedOn": "2026-12-24 21:08:49.268000+00:00",
+ "CompletedOn": "2026-12-24 21:08:49.268000+00:00",
+ "JobRunState": "SUCCEEDED",
+ "Arguments": {
+  "--EJECUCION_ID": "EMISIONES-202606-20261224T180003Z",
+  "--RUTA_CONFIG_VALIDACION": "s3://niif-prd-assets/satelites/config_val_tec_satelites.json"
+ },
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 4,
+ "ExecutionTime": 132,
+ "Timeout": 2880,
+ "MaxCapacity": 4.0,
+ "WorkerType": "G.1X",
+ "NumberOfWorkers": 4,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 528.0
+}

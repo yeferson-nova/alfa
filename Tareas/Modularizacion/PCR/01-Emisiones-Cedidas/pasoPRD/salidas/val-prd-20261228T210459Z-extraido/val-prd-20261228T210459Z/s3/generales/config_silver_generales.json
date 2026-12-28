@@ -1,0 +1,802 @@
+{
+  "version": "SILVER_GENERALES_V1",
+  "productos": [
+    55059,
+    54999,
+    55139,
+    54959,
+    52897,
+    54979,
+    55099
+  ],
+  "compania": "Seguros Alfa S.A.",
+  "estados_poliza": [
+    2
+  ],
+  "evento_excluido": "ActualizarGeoreferenciacion",
+  "producto_asegurado_unidad_riesgo": 54959,
+  "producto_bancaseguros": 55059,
+  "roles": {
+    "tomador": 25935,
+    "pagador_maestro": 33935,
+    "pagador": 39937,
+    "patron_agente": "%AGENTE%",
+    "asegurado_unidad_riesgo": "AseguradoGenerales",
+    "patron_asegurado_objeto": "%Asegurado%"
+  },
+  "conceptos": [
+    {
+      "columna": "prima",
+      "conceptos": [
+        "PRIMA",
+        "PRIMAREHAB",
+        "PRIMAANU",
+        "PRIMADEV",
+        "PRIMAPERIODOPROVIS",
+        "PRIMAEMITIDAIND",
+        "PRIMAREHABIND",
+        "PRIMAANUIND",
+        "PRIMADEVUELTAIND",
+        "PRIMAPERIODOPROVISIND",
+        "PRIMAINCENDIO",
+        "PRIMATERREMOTO",
+        "PRIMAINCENDIOPROVIS",
+        "PRIMATERREMOTOPROVIS",
+        "PRIMAINCENDIODEV",
+        "PRIMATERREMOTODEV",
+        "PRIMAINCENDIOREHAB",
+        "PRIMATERREMOTOREHAB",
+        "PRIMATERREMOTOANU",
+        "PRIMAINCENDIOANU",
+        "PRIMAASISTENCIA",
+        "PRIMAASISTENCIADEV",
+        "PRIMASUSTRACCION",
+        "PRIMASUSTRACCIONDEV",
+        "PRIMARESPONSABILIDADCIVIL",
+        "PRIMARESPONSABILIDADCIVILDEV",
+        "PRIMAGENERALES",
+        "PRIMAGENERALESDEV",
+        "PRIMAGENERALESPROVIS",
+        "PRIMAGENERALESPROVISDEV",
+        "PRIMARC",
+        "PRIMARCANU",
+        "PRIMARCANUDEV",
+        "PRIMARCDEV",
+        "PRIMARCPROVIS",
+        "PRIMARCREHAB",
+        "PRIMARCPROVISANU",
+        "PRIMASUS",
+        "PRIMASUSDEV",
+        "PRIMADES",
+        "PRIMADESDEV"
+      ],
+      "negativos": [
+        "PRIMAANU",
+        "PRIMAANUIND",
+        "PRIMAINCENDIODEV",
+        "PRIMATERREMOTODEV",
+        "PRIMATERREMOTOANU",
+        "PRIMAINCENDIOANU",
+        "PRIMAGENERALESDEV",
+        "PRIMADEV",
+        "PRIMADEVUELTAIND",
+        "PRIMAASISTENCIADEV",
+        "PRIMASUSTRACCIONDEV",
+        "PRIMARESPONSABILIDADCIVILDEV",
+        "PRIMAGENERALESPROVISDEV",
+        "PRIMARCANU",
+        "PRIMARCANUDEV",
+        "PRIMARCDEV",
+        "PRIMARCPROVISANU",
+        "PRIMASUSDEV",
+        "PRIMADESDEV"
+      ]
+    },
+    {
+      "columna": "prima_vida",
+      "conceptos": [
+        "PRIMAVIDA",
+        "PRIMAVIDADEV",
+        "PRIMAACC",
+        "PRIMAACCDEV"
+      ],
+      "negativos": [
+        "PRIMAVIDADEV",
+        "PRIMAACCDEV"
+      ]
+    },
+    {
+      "columna": "prima_incendio",
+      "conceptos": [
+        "PRIMAINCENDIO",
+        "PRIMAINCENDIOPROVIS",
+        "PRIMAINCENDIODEV",
+        "PRIMAINCENDIOREHAB",
+        "PRIMAINCENDIOANU"
+      ],
+      "negativos": [
+        "PRIMAINCENDIODEV",
+        "PRIMAINCENDIOANU"
+      ]
+    },
+    {
+      "columna": "prima_terremoto",
+      "conceptos": [
+        "PRIMATERREMOTO",
+        "PRIMATERREMOTOPROVIS",
+        "PRIMATERREMOTODEV",
+        "PRIMATERREMOTOREHAB",
+        "PRIMATERREMOTOANU"
+      ],
+      "negativos": [
+        "PRIMATERREMOTODEV",
+        "PRIMATERREMOTOANU"
+      ]
+    },
+    {
+      "columna": "prima_respcivil",
+      "conceptos": [
+        "PRIMARC",
+        "PRIMARCANU",
+        "PRIMARCANUDEV",
+        "PRIMARCDEV",
+        "PRIMARCPROVIS",
+        "PRIMARCREHAB",
+        "PRIMARCPROVISANU"
+      ],
+      "negativos": [
+        "PRIMARCANU",
+        "PRIMARCANUDEV",
+        "PRIMARCDEV",
+        "PRIMARCPROVISANU"
+      ]
+    },
+    {
+      "columna": "prima_asistencia",
+      "conceptos": [
+        "PRIMAASISTENCIA",
+        "PRIMAASISTENCIADEV"
+      ],
+      "negativos": [
+        "PRIMAASISTENCIADEV"
+      ]
+    },
+    {
+      "columna": "prima_sustraccion",
+      "conceptos": [
+        "PRIMASUSTRACCION",
+        "PRIMASUSTRACCIONDEV"
+      ],
+      "negativos": [
+        "PRIMASUSTRACCIONDEV"
+      ]
+    },
+    {
+      "columna": "prima_responsabilidad",
+      "conceptos": [
+        "PRIMARESPONSABILIDADCIVIL",
+        "PRIMARESPONSABILIDADCIVILDEV"
+      ],
+      "negativos": [
+        "PRIMARESPONSABILIDADCIVILDEV"
+      ]
+    },
+    {
+      "columna": "costo_recaudacion",
+      "conceptos": [
+        "COSTORECAUDACION",
+        "COSTORECAUDACIONDEV",
+        "COSTORECAUDOPROVIS",
+        "COSTORECAUDOREHAB",
+        "COSTORECAUDOANU",
+        "COSTORECAUDACIONIND",
+        "COSTORECAUDACIONDEVIND",
+        "COSTORECAUDOPROVISIND",
+        "COSTORECAUDOREHABIND",
+        "COSTORECAUDOANUIND",
+        "COSTORECAUDOINCENDIO",
+        "COSTORECAUDOTERREMOTO",
+        "COSTORECAUDOINCPROVIS",
+        "COSTORECAUDOTERRPROVIS",
+        "COSTORECAUDOINCENDIODEV",
+        "COSTORECAUDOTERREMOTODEV",
+        "COSTORECAUDOINCREHAB",
+        "COSTORECAUDOTERRREHAB",
+        "COSTORECAUDOINCANU",
+        "COSTORECAUDOTERRANU",
+        "COMISIONRECAUDOGENERALES",
+        "COMISIONRECAUDOGENERALESDEV",
+        "COMISIONRECAUDOGENERALESPROVIS",
+        "COMISIONRECAUDOGENERALESPROVISDEV",
+        "COSTORECAUDORC",
+        "COSTORECAUDORCDEV",
+        "COSTORECAUDORCPROVIS",
+        "COSTORECAUDORCREHAB",
+        "COSTORECAUDORCANU",
+        "COSTORECAUDORCPROVISANU",
+        "COMISIONRECAUDODES",
+        "COMISIONRECAUDODESDEV",
+        "COMISIONRECAUDOSUS",
+        "COMISIONRECAUDOSUSDEV"
+      ],
+      "negativos": [
+        "COSTORECAUDACIONDEV",
+        "COSTORECAUDOANU",
+        "COSTORECAUDOINCENDIODEV",
+        "COSTORECAUDOTERREMOTODEV",
+        "COSTORECAUDOINCANU",
+        "COSTORECAUDOTERRANU",
+        "COMISIONRECAUDOGENERALESDEV",
+        "COMISIONRECAUDOGENERALESPROVISDEV",
+        "COSTORECAUDORCDEV",
+        "COSTORECAUDORCANU",
+        "COSTORECAUDORCPROVISANU",
+        "COMISIONRECAUDODESDEV",
+        "COMISIONRECAUDOSUSDEV",
+        "COSTORECAUDACIONDEVIND",
+        "COSTORECAUDOANUIND"
+      ]
+    },
+    {
+      "columna": "costo_recaudacion_vida",
+      "conceptos": [
+        "COMISIONRECAUDOVIDA",
+        "COMISIONRECAUDOVIDADEV",
+        "COMISIONRECAUDOACC",
+        "COMISIONRECAUDOACCDEV"
+      ],
+      "negativos": [
+        "COMISIONRECAUDOVIDADEV",
+        "COMISIONRECAUDOACCDEV"
+      ]
+    },
+    {
+      "columna": "iva_costo_recaudacion",
+      "conceptos": [
+        "IVACOSTORECAUDACION",
+        "IVACOSTORECAUDACIONDEV",
+        "IVACOMISIONRECAUDODES",
+        "IVACOMISIONRECAUDODESDEV",
+        "IVACOMISIONRECAUDOGENERALES",
+        "IVACOMISIONRECAUDOGENERALESDEV",
+        "IVACOMISIONRECAUDOGENERALESPROVIS",
+        "IVACOMISIONRECAUDOGENERALESPROVISDEV",
+        "IVACOMISIONRECAUDOSUS",
+        "IVACOMISIONRECAUDOSUSDEV",
+        "IVACOSTORECAUDACIONDEVIND",
+        "IVACOSTORECAUDACIONIND",
+        "IVACOSTORECAUDOANU",
+        "IVACOSTORECAUDOANUIND",
+        "IVACOSTORECAUDOINCANU",
+        "IVACOSTORECAUDOINCANUDEV",
+        "IVACOSTORECAUDOINCE",
+        "IVACOSTORECAUDOINCEDEV",
+        "IVACOSTORECAUDOINCENDIODEV",
+        "IVACOSTORECAUDOINCPROVIS",
+        "IVACOSTORECAUDOINCREHAB",
+        "IVACOSTORECAUDOPROVIS",
+        "IVACOSTORECAUDOPROVISIND",
+        "IVACOSTORECAUDORC",
+        "IVACOSTORECAUDORCANU",
+        "IVACOSTORECAUDORCDEV",
+        "IVACOSTORECAUDORCPROVIS",
+        "IVACOSTORECAUDORCPROVISANU",
+        "IVACOSTORECAUDORCREHAB",
+        "IVACOSTORECAUDOREHAB",
+        "IVACOSTORECAUDOREHABIND",
+        "IVACOSTORECAUDOTERR",
+        "IVACOSTORECAUDOTERRANU",
+        "IVACOSTORECAUDOTERRDEV",
+        "IVACOSTORECAUDOTERRPROVIS",
+        "IVACOSTORECAUDOTERRREHAB"
+      ],
+      "negativos": [
+        "IVACOSTORECAUDACIONDEV",
+        "IVACOMISIONRECAUDODESDEV",
+        "IVACOMISIONRECAUDOGENERALESDEV",
+        "IVACOMISIONRECAUDOGENERALESPROVISDEV",
+        "IVACOMISIONRECAUDOSUSDEV",
+        "IVACOSTORECAUDACIONDEVIND",
+        "IVACOSTORECAUDOANU",
+        "IVACOSTORECAUDOANUIND",
+        "IVACOSTORECAUDOINCANU",
+        "IVACOSTORECAUDOINCANUDEV",
+        "IVACOSTORECAUDOINCEDEV",
+        "IVACOSTORECAUDOINCENDIODEV",
+        "IVACOSTORECAUDORCANU",
+        "IVACOSTORECAUDORCDEV",
+        "IVACOSTORECAUDORCPROVISANU",
+        "IVACOSTORECAUDOTERRANU",
+        "IVACOSTORECAUDOTERRDEV"
+      ]
+    },
+    {
+      "columna": "iva_costo_recaudacion_vida",
+      "conceptos": [
+        "IVACOMISIONRECAUDOVIDA",
+        "IVACOMISIONRECAUDOVIDADEV",
+        "IVACOMISIONRECAUDOACC",
+        "IVACOMISIONRECAUDOACCDEV"
+      ],
+      "negativos": [
+        "IVACOMISIONRECAUDOVIDADEV",
+        "IVACOMISIONRECAUDOACCDEV"
+      ]
+    },
+    {
+      "columna": "comision_total_interincter",
+      "conceptos": [
+        "COMISIONEMITIDA",
+        "COMISIONDEVUELTA",
+        "COMISIONINCENDIO",
+        "COMISIONINCENDIOANU",
+        "COMISIONINCENDIOPROVIS",
+        "COMISIONINCENDIOREHAB",
+        "COMISIONTERREMOTO",
+        "COMISIONTERREMOTOANU",
+        "COMISIONTERREMOTOPROVIS",
+        "COMISIONTERREMOTOREHAB",
+        "IVACOMISIÓN"
+      ],
+      "negativos": [
+        "COMISIONDEVUELTA",
+        "COMISIONINCENDIOANU",
+        "COMISIONTERREMOTOANU"
+      ]
+    },
+    {
+      "columna": "comision_intermediario_inc",
+      "conceptos": [
+        "COMISIONINCENDIO",
+        "COMISIONINCENDIOANU",
+        "COMISIONINCENDIOPROVIS",
+        "COMISIONINCENDIOREHAB",
+        "IVACOMISIÓN"
+      ],
+      "negativos": [
+        "COMISIONINCENDIOANU"
+      ]
+    },
+    {
+      "columna": "comision_intermediario_terr",
+      "conceptos": [
+        "COMISIONTERREMOTO",
+        "COMISIONTERREMOTOANU",
+        "COMISIONTERREMOTOPROVIS",
+        "COMISIONTERREMOTOREHAB"
+      ],
+      "negativos": [
+        "COMISIONTERREMOTOANU"
+      ]
+    },
+    {
+      "columna": "iva_prima_total",
+      "conceptos": [
+        "IVAPRIMA",
+        "IVAPRIMADEVUELTA",
+        "IVAPRIMAANULADA",
+        "IVAPRIMAGENERALES",
+        "IVAPRIMAGENERALESDEV",
+        "IVAPRIMAACC",
+        "IVAPRIMAACCDEV",
+        "IVAPRIMADES",
+        "IVAPRIMADESDEV",
+        "IVAPRIMAGENERALESPROVIS",
+        "IVAPRIMAGENERALESPROVISDEV",
+        "IVAPRIMASUS",
+        "IVAPRIMASUSDEV",
+        "IVARC",
+        "IVARCANU",
+        "IVARCDEV",
+        "IVARCPROVIS",
+        "IVARCREHAB"
+      ],
+      "negativos": [
+        "IVAPRIMAGENERALESDEV",
+        "IVAPRIMAACCDEV",
+        "IVAPRIMAANULADA",
+        "IVAPRIMADESDEV",
+        "IVAPRIMADEVUELTA",
+        "IVAPRIMAGENERALESPROVISDEV",
+        "IVAPRIMASUSDEV",
+        "IVARCANU",
+        "IVARCDEV"
+      ]
+    },
+    {
+      "columna": "iva_prima_bancaseg",
+      "conceptos": [
+        "IVAPRIMAACC",
+        "IVAPRIMAACCDEV",
+        "IVAPRIMADES",
+        "IVAPRIMADESDEV",
+        "IVAPRIMASUS",
+        "IVAPRIMASUSDEV"
+      ],
+      "negativos": [
+        "IVAPRIMAACCDEV",
+        "IVAPRIMADESDEV",
+        "IVAPRIMASUSDEV"
+      ]
+    },
+    {
+      "columna": "iva_prima_incendio",
+      "conceptos": [
+        "IVAINCENDIO",
+        "IVAINCENDIODEV",
+        "IVAINCENDIOANU",
+        "IVAINCENDIOANUDEV",
+        "IVAINCENDIOPROVIS",
+        "IVAINCENDIOREHAB"
+      ],
+      "negativos": [
+        "IVAINCENDIODEV",
+        "IVAINCENDIOANU",
+        "IVAINCENDIOANUDEV"
+      ]
+    },
+    {
+      "columna": "iva_prima_terremoto",
+      "conceptos": [
+        "IVATERREMOTO",
+        "IVATERREMOTODEV",
+        "IVATERREMOTOANU",
+        "IVATERREMOTOANUDEV",
+        "IVATERREMOTOPROVIS",
+        "IVATERREMOTOREHAB"
+      ],
+      "negativos": [
+        "IVATERREMOTODEV",
+        "IVATERREMOTOANU",
+        "IVATERREMOTOANUDEV"
+      ]
+    },
+    {
+      "columna": "iva_prima_repcivil",
+      "conceptos": [
+        "IVARC",
+        "IVARCANU",
+        "IVARCDEV",
+        "IVARCPROVIS",
+        "IVARCREHAB"
+      ],
+      "negativos": [
+        "IVARCANU",
+        "IVARCDEV"
+      ]
+    },
+    {
+      "columna": "contrib_bomberos_incendio",
+      "conceptos": [
+        "CONTRIBUCIONBOMINCE",
+        "CONTRIBUCIONBOMINCENDIO",
+        "CONTRIBBOMINCENDIOANU",
+        "CONTRIBBOMINCENDIOPROVIS",
+        "CONTRIBBOMINCENDIOREHAB",
+        "CONTRIBUCIONBOMINCEDEV",
+        "CONTRIBUCIONBOMINCENDIODEV"
+      ],
+      "negativos": [
+        "CONTRIBBOMINCENDIOANU",
+        "CONTRIBUCIONBOMINCEDEV",
+        "CONTRIBUCIONBOMINCENDIODEV"
+      ]
+    },
+    {
+      "columna": "contrib_bomberos_terremoto",
+      "conceptos": [
+        "CONTRIBUCIONBOMTERR",
+        "CONTRIBUCIONBOMTERREMOTO",
+        "CONTRIBBOMTERREMOTOANU",
+        "CONTRIBBOMTERREMOTOPROVIS",
+        "CONTRIBBOMTERREMOTOREHAB",
+        "CONTRIBUCIONBOMTERRDEV",
+        "CONTRIBUCIONBOMTERREMOTODEV"
+      ],
+      "negativos": [
+        "CONTRIBBOMTERREMOTOANU",
+        "CONTRIBUCIONBOMTERRDEV",
+        "CONTRIBUCIONBOMTERREMOTODEV"
+      ]
+    },
+    {
+      "columna": "contrib_bomberos_hogar",
+      "conceptos": [
+        "CONTRIBUCIONBOM",
+        "CONTRIBUCIONBOMDEV",
+        "CONTRIBUCIONBOMPROVIS",
+        "CONTRIBUCIONBOMPROVISDEV"
+      ],
+      "negativos": [
+        "CONTRIBUCIONBOMDEV",
+        "CONTRIBUCIONBOMPROVISDEV"
+      ]
+    },
+    {
+      "columna": "iva_prima_asistencia",
+      "conceptos": [
+        "IVAASISTENCIA",
+        "IVAASISTENCIADEV"
+      ],
+      "negativos": [
+        "IVAASISTENCIADEV"
+      ]
+    },
+    {
+      "columna": "iva_prima_sustraccion",
+      "conceptos": [
+        "IVASUSTRACCION",
+        "IVASUSTRACCIONDEV"
+      ],
+      "negativos": [
+        "IVASUSTRACCIONDEV"
+      ]
+    },
+    {
+      "columna": "iva_prima_responsabilidad",
+      "conceptos": [
+        "IVARESPONSABILIDADCIVIL",
+        "IVARESPONSABILIDADCIVILDEV"
+      ],
+      "negativos": [
+        "IVARESPONSABILIDADCIVILDEV"
+      ]
+    },
+    {
+      "columna": "comision_neta_alfa",
+      "conceptos": [
+        "COMISIONNETAALFAGENERALES",
+        "COMISIONNETAALFAGENERALESDEV",
+        "COMISIONNETAALFADES",
+        "COMISIONNETAALFADESDEV",
+        "COMISIONNETAALFAGENERALESPROVIS",
+        "COMISIONNETAALFAGENERALESPROVISDEV",
+        "COMISIONNETAALFASUS",
+        "COMISIONNETAALFASUSDEV"
+      ],
+      "negativos": [
+        "COMISIONNETAALFAGENERALESDEV",
+        "COMISIONNETAALFADESDEV",
+        "COMISIONNETAALFAGENERALESPROVISDEV",
+        "COMISIONNETAALFASUSDEV"
+      ]
+    },
+    {
+      "columna": "comision_neta_vida",
+      "conceptos": [
+        "COMISIONNETAALFAVIDA",
+        "COMISIONNETAALFAVIDADEV",
+        "COMISIONNETAALFAACC",
+        "COMISIONNETAALFAACCDEV",
+        "COMISIONNETAALFAVIDAPROVIS",
+        "COMISIONNETAALFAVIDAPROVISDEV"
+      ],
+      "negativos": [
+        "COMISIONNETAALFAVIDADEV",
+        "COMISIONNETAALFAACCDEV",
+        "COMISIONNETAALFAVIDAPROVISDEV"
+      ]
+    },
+    {
+      "columna": "valor_neto_reaseguro",
+      "conceptos": [
+        "COMISIONREASEGUROSGENERALES",
+        "COMISIONREASEGUROSGENERALESDEV",
+        "COMISIONREASEGUROSGENERALESPROVIS",
+        "COMISIONREASEGUROSGENERALESPROVISDEV",
+        "NETOREASEGUROSDES",
+        "NETOREASEGUROSDESDEV",
+        "NETOREASEGUROSSUS",
+        "NETOREASEGUROSSUSDEV"
+      ],
+      "negativos": [
+        "COMISIONREASEGUROSGENERALESDEV",
+        "COMISIONREASEGUROSGENERALESPROVISDEV",
+        "NETOREASEGUROSDESDEV",
+        "NETOREASEGUROSSUSDEV"
+      ]
+    },
+    {
+      "columna": "valor_neto_reaseguro_vida",
+      "conceptos": [
+        "COMISIONREASEGUROSVIDA",
+        "COMISIONREASEGUROSVIDADEV",
+        "NETOREASEGUROSACC",
+        "NETOREASEGUROSACCDEV"
+      ],
+      "negativos": [
+        "COMISIONREASEGUROSVIDADEV",
+        "NETOREASEGUROSACCDEV"
+      ]
+    },
+    {
+      "columna": "comision_tarjetacr",
+      "conceptos": [
+        "COMISIONTARJETAGENERALES",
+        "COMISIONTARJETAGENERALESDEV",
+        "COMISIONTARJETADES",
+        "COMISIONTARJETADESDEV",
+        "COMISIONTARJETAGENERALESPROVIS",
+        "COMISIONTARJETASUS",
+        "COMISIONTARJETASUSDEV"
+      ],
+      "negativos": [
+        "COMISIONTARJETAGENERALESDEV"
+      ]
+    },
+    {
+      "columna": "comision_tarjetacr_vida",
+      "conceptos": [
+        "COMISIONTARJETAVIDA",
+        "COMISIONTARJETAVIDADEV",
+        "COMISIONTARJETAACC",
+        "COMISIONTARJETAACCDEV"
+      ],
+      "negativos": [
+        "COMISIONTARJETAVIDADEV",
+        "COMISIONTARJETAACCDEV"
+      ]
+    },
+    {
+      "columna": "costo_recaudacion_inc",
+      "conceptos": [
+        "COSTORECAUDOINCENDIO",
+        "COSTORECAUDOINCENDIODEV",
+        "COSTORECAUDOINCPROVIS",
+        "COSTORECAUDOINCREHAB",
+        "COSTORECAUDOINCANU"
+      ],
+      "negativos": [
+        "COSTORECAUDOINCENDIODEV",
+        "COSTORECAUDOINCANU"
+      ]
+    },
+    {
+      "columna": "costo_recaudacion_terr",
+      "conceptos": [
+        "COSTORECAUDOTERREMOTO",
+        "COSTORECAUDOTERREMOTODEV",
+        "COSTORECAUDOTERRPROVIS",
+        "COSTORECAUDOTERRREHAB",
+        "COSTORECAUDOTERRANU"
+      ],
+      "negativos": [
+        "COSTORECAUDOTERREMOTODEV",
+        "COSTORECAUDOTERRANU"
+      ]
+    },
+    {
+      "columna": "costo_recaudacion_respcivil",
+      "conceptos": [
+        "COSTORECAUDORC",
+        "COSTORECAUDORCDEV",
+        "COSTORECAUDORCPROVIS",
+        "COSTORECAUDORCREHAB",
+        "COSTORECAUDORCANU",
+        "COSTORECAUDORCPROVISANU"
+      ],
+      "negativos": [
+        "COSTORECAUDORCDEV",
+        "COSTORECAUDORCANU"
+      ]
+    },
+    {
+      "columna": "iva_costo_recaudo_inc",
+      "conceptos": [
+        "IVACOSTORECAUDOINCENDIO",
+        "IVACOSTORECAUDOINCENDIODEV",
+        "IVACOSTORECAUDOINCPROVIS",
+        "IVACOSTORECAUDOINCEDEV",
+        "IVACOSTORECAUDOINCANU",
+        "IVACOSTORECAUDOINCANUDEV",
+        "IVACOSTORECAUDOINCE",
+        "IVACOSTORECAUDOINCREHAB"
+      ],
+      "negativos": [
+        "IVACOSTORECAUDOINCENDIODEV",
+        "IVACOSTORECAUDOINCEDEV",
+        "IVACOSTORECAUDOINCANU",
+        "IVACOSTORECAUDOINCANUDEV"
+      ]
+    },
+    {
+      "columna": "iva_costo_recaudo_terr",
+      "conceptos": [
+        "IVACOSTORECAUDOTERR",
+        "IVACOSTORECAUDOTERRDEV",
+        "IVACOSTORECAUDOTERRPROVIS",
+        "IVACOSTORECAUDOTERRREHAB",
+        "IVACOSTORECAUDOTERRANU"
+      ],
+      "negativos": [
+        "IVACOSTORECAUDOTERRDEV",
+        "IVACOSTORECAUDOTERRANU"
+      ]
+    },
+    {
+      "columna": "iva_costo_recaudo_rescivil",
+      "conceptos": [
+        "IVACOSTORECAUDORC",
+        "IVACOSTORECAUDORCDEV",
+        "IVACOSTORECAUDORCPROVIS",
+        "IVACOSTORECAUDORCREHAB",
+        "IVACOSTORECAUDORCANU",
+        "IVACOSTORECAUDORCPROVISANU"
+      ],
+      "negativos": [
+        "IVACOSTORECAUDORCDEV",
+        "IVACOSTORECAUDORCANU",
+        "IVACOSTORECAUDORCPROVISANU"
+      ]
+    },
+    {
+      "columna": "iva_costo_recaudo_provinc",
+      "conceptos": [
+        "IVACOSTORECAUDOINCPROVIS"
+      ],
+      "negativos": []
+    },
+    {
+      "columna": "iva_costo_recaudo_provterr",
+      "conceptos": [
+        "IVACOSTORECAUDOTERRPROVIS"
+      ],
+      "negativos": []
+    },
+    {
+      "columna": "iva_prima_provincendio",
+      "conceptos": [
+        "IVAINCENDIOPROVIS"
+      ],
+      "negativos": []
+    },
+    {
+      "columna": "iva_prima_provterremoto",
+      "conceptos": [
+        "IVATERREMOTOPROVIS"
+      ],
+      "negativos": []
+    },
+    {
+      "columna": "iva_prima_provrespcivil",
+      "conceptos": [
+        "IVARCPROVIS",
+        "IVARCPROVISANU"
+      ],
+      "negativos": [
+        "IVARCPROVISANU"
+      ]
+    },
+    {
+      "columna": "iva_prima_anulada_mascotas",
+      "conceptos": [
+        "IVAPRIMAANULADA"
+      ],
+      "negativos": [
+        "IVAPRIMAANULADA"
+      ],
+      "producto": 54979
+    }
+  ],
+  "suma_asegurada": {
+    "propiedades": [
+      "SUMAASEGURADAPERIODO",
+      "VALORASEGURADOINCENDIOTERREMOTO",
+      "SAEDIFICIO",
+      "SACONTENIDOSGENERALES",
+      "SACONTENIDOSMOVILES",
+      "SARESPONSABILIDADCIVIL",
+      "SACONTENIDOSESPECIALES"
+    ],
+    "patron_concepto": "%Aseg%"
+  },
+  "iva_comision_intermediario": {
+    "propiedad_sistema": "RRC.COMMISIONINTERMEDIARY",
+    "simbolo_propiedad": "IVACOMISION",
+    "subestado_excluido": "notapplied",
+    "separador_documentos": ","
+  },
+  "tipos_fijos": {
+    "iva_comision_intermediario": "decimal(38,10)"
+  }
+}

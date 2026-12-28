@@ -1,0 +1,28 @@
+== 7. Lotes del periodo 202606 en Bronce
+-- s3://alfa-datalake-prd-bronce/niif/ACSELE/acsele_alfa/
+  agregatedinsuranceobject/ lote_cargue_id=20261224180003/ 
+  agregatedpolicy/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  agregatedriskunit/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  contextoperation/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  eventdco/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  eventtype/ lote_cargue_id=20261224180003/ 
+  insuranceobjectdco/ lote_cargue_id=20261224180003/ 
+  oavdeudores/ lote_cargue_id=20261224180003/ 
+  policydco/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  preagreement/ lote_cargue_id=20261224180003/ 
+  prepolicy/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  preproduct/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  prethirdparty/ lote_cargue_id=20261224180003/ 
+  product/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  riskunitdco/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  stag_agreementversion/ lote_cargue_id=20261224180003/ 
+  stpo_insobjparticipation/ lote_cargue_id=20261224180003/ 
+  stpo_insobjparticipationdco/ lote_cargue_id=20261224180003/ 
+  stpo_policyparticipation/ lote_cargue_id=20261224180003/ 
+  stpo_policyparticipationdco/ lote_cargue_id=20261224180003/ 
+  stps_agreementstaticdat/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  stps_relationagreementpolicy/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+  stts_role/ lote_cargue_id=20261224180003/ 
+  thirdpartymovementpolicy/ lote_cargue_id=20261224180003/ 
+  urvdeudores/ lote_cargue_id=20261224030009/ lote_cargue_id=20261224180003/ 
+-- s3://alfa-datalake-prd-bronce/niif/primas_cedidas/acsele_alfa/
