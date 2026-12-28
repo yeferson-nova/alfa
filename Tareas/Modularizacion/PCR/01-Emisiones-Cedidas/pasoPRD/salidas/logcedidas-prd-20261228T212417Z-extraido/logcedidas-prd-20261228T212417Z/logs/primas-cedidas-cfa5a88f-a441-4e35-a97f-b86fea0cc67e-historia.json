@@ -1,0 +1,143 @@
+{
+ "ejecucion": {
+  "executionArn": "arn:aws:states:us-east-1:************:execution:niif-prd-extraccion-primas-cedidas:cfa5a88f-a441-4e35-a97f-b86fea0cc67e",
+  "stateMachineArn": "arn:aws:states:us-east-1:************:stateMachine:niif-prd-extraccion-primas-cedidas",
+  "name": "cfa5a88f-a441-4e35-a97f-b86fea0cc67e",
+  "status": "FAILED",
+  "startDate": "2026-12-25 00:04:21.985000+00:00",
+  "stopDate": "2026-12-25 00:06:32.561000+00:00",
+  "input": "{\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\":\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\",\"loteCargueId\":\"20261225000037\",\"periodoNegocio\":\"202606\",\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}",
+  "inputDetails": {
+   "included": true
+  },
+  "traceHeader": "Root=1-6b2db224-50149207090476f84b4d1b43;Parent=09ab704b0f30686d;Sampled=0",
+  "error": "ExtraccionPrimasCedidasFallida",
+  "cause": "Fallo una fase de extraccion; revisar $.error y parametros_extraccion.json",
+  "redriveCount": 0,
+  "redriveStatus": "REDRIVABLE",
+  "ResponseMetadata": {
+   "RequestId": "977b37e2-e1a4-4fbf-8f46-63a19d16c75c",
+   "HTTPStatusCode": 200,
+   "HTTPHeaders": {
+    "x-amzn-requestid": "977b37e2-e1a4-4fbf-8f46-63a19d16c75c",
+    "date": "Mon, 28 Dec 2026 21:24:40 GMT",
+    "content-type": "application/x-amz-json-1.0",
+    "content-length": "1129",
+    "connection": "keep-alive"
+   },
+   "RetryAttempts": 0
+  }
+ },
+ "historia": [
+  {
+   "timestamp": "2026-12-25 00:04:21.985000+00:00",
+   "type": "ExecutionStarted",
+   "id": 1,
+   "previousEventId": 0,
+   "executionStartedEventDetails": {
+    "input": "{\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\":\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\",\"loteCargueId\":\"20261225000037\",\"periodoNegocio\":\"202606\",\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}",
+    "inputDetails": {
+     "truncated": false
+    },
+    "roleArn": "arn:aws:iam::************:role/niif-prd-extraccion-primas-cedidas"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:22.004000+00:00",
+   "type": "TaskStateEntered",
+   "id": 2,
+   "previousEventId": 0,
+   "stateEnteredEventDetails": {
+    "name": "01_UNIVERSO",
+    "input": "{\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\":\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\",\"loteCargueId\":\"20261225000037\",\"periodoNegocio\":\"202606\",\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}",
+    "inputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:22.004000+00:00",
+   "type": "TaskScheduled",
+   "id": 3,
+   "previousEventId": 2,
+   "taskScheduledEventDetails": {
+    "resourceType": "glue",
+    "resource": "startJobRun.sync",
+    "region": "us-east-1",
+    "parameters": "{\"Arguments\":{\"--FASE\":\"01_UNIVERSO\",\"--RUTA_CONFIG_EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"--VENTANA_ID\":\"0\",\"--PERIODO_NEGOCIO\":\"202606\",\"--ID_EJECUCION\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"--EJECUCION_ID\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"--RUTA_PARAMETROS_EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"--LOTE_CARGUE_ID\":\"20261225000037\"},\"JobName\":\"niif-prd-extraccion-estandar-primas-cedidas\"}"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:22.047000+00:00",
+   "type": "TaskStarted",
+   "id": 4,
+   "previousEventId": 3,
+   "taskStartedEventDetails": {
+    "resourceType": "glue",
+    "resource": "startJobRun.sync"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:22.249000+00:00",
+   "type": "TaskSubmitted",
+   "id": 5,
+   "previousEventId": 4,
+   "taskSubmittedEventDetails": {
+    "resourceType": "glue",
+    "resource": "startJobRun.sync",
+    "output": "{\"JobRunId\":\"jr_0cceea3895cc49322fb4a99b6b9e2ff13f5f3a0fcf0e373c8957a4e158302649\",\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"Cache-Control\":[\"no-cache\"],\"Connection\":[\"keep-alive\"],\"x-amzn-RequestId\":[\"7d2c9ee0-071c-40f9-893a-5266ad91be30\"],\"Content-Length\":[\"82\"],\"Date\":[\"Fri, 25 Dec 2026 00:04:22 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Cache-Control\":\"no-cache\",\"Connection\":\"keep-alive\",\"Content-Length\":\"82\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Fri, 25 Dec 2026 00:04:22 GMT\",\"x-amzn-RequestId\":\"7d2c9ee0-071c-40f9-893a-5266ad91be30\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"7d2c9ee0-071c-40f9-893a-5266ad91be30\"},\"JobName\":\"niif-prd-extraccion-estandar-primas-cedidas\"}",
+    "outputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:06:32.509000+00:00",
+   "type": "TaskFailed",
+   "id": 6,
+   "previousEventId": 5,
+   "taskFailedEventDetails": {
+    "resourceType": "glue",
+    "resource": "startJobRun.sync",
+    "error": "States.TaskFailed",
+    "cause": "{\"AllocatedCapacity\":20,\"Arguments\":{\"--PERIODO_NEGOCIO\":\"202606\",\"--RUTA_CONFIG_EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"--ID_EJECUCION\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"--FASE\":\"01_UNIVERSO\",\"--EJECUCION_ID\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"--RUTA_PARAMETROS_EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"--LOTE_CARGUE_ID\":\"20261225000037\",\"--VENTANA_ID\":\"0\"},\"Attempt\":0,\"CompletedOn\":1798157142686,\"DPUSeconds\":1180.0,\"ErrorMessage\":\"An error occurred while calling o107.extractJDBCConf. Connection with name datalake-prd-acsele-sop-connection in account ************ is not found (Service: AWSGlue; Status Code: 400; Error Code: EntityNotFoundException; Request ID: 23201df1-20c8-4570-9889-9d50ecc0faf4; Proxy: 169.254.76.0)\",\"ExecutionTime\":59,\"GlueVersion\":\"4.0\",\"Id\":\"jr_0cceea3895cc49322fb4a99b6b9e2ff13f5f3a0fcf0e373c8957a4e158302649\",\"JobMode\":\"SCRIPT\",\"JobName\":\"niif-prd-extraccion-estandar-primas-cedidas\",\"JobRunState\":\"FAILED\",\"LastModifiedOn\":1798157142686,\"LogGroupName\":\"/aws-glue/jobs\",\"MaxCapacity\":20.0,\"NumberOfWorkers\":10,\"PredecessorRuns\":[],\"StartedOn\":1798157062197,\"Timeout\":2880,\"WorkerType\":\"G.2X\"}"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:06:32.522000+00:00",
+   "type": "TaskStateExited",
+   "id": 7,
+   "previousEventId": 6,
+   "stateExitedEventDetails": {
+    "name": "01_UNIVERSO",
+    "output": "{\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\":\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\",\"loteCargueId\":\"20261225000037\",\"periodoNegocio\":\"202606\",\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"error\":{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"AllocatedCapacity\\\":20,\\\"Arguments\\\":{\\\"--PERIODO_NEGOCIO\\\":\\\"202606\\\",\\\"--RUTA_CONFIG_EXTRACCION\\\":\\\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\\\",\\\"--ID_EJECUCION\\\":\\\"PRIMAS-CEDIDAS-202606-20261225000037\\\",\\\"--FASE\\\":\\\"01_UNIVERSO\\\",\\\"--EJECUCION_ID\\\":\\\"PRIMAS-CEDIDAS-202606-20261225000037\\\",\\\"--RUTA_PARAMETROS_EXTRACCION\\\":\\\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\\\",\\\"--LOTE_CARGUE_ID\\\":\\\"20261225000037\\\",\\\"--VENTANA_ID\\\":\\\"0\\\"},\\\"Attempt\\\":0,\\\"CompletedOn\\\":1798157142686,\\\"DPUSeconds\\\":1180.0,\\\"ErrorMessage\\\":\\\"An error occurred while calling o107.extractJDBCConf. Connection with name datalake-prd-acsele-sop-connection in account ************ is not found (Service: AWSGlue; Status Code: 400; Error Code: EntityNotFoundException; Request ID: 23201df1-20c8-4570-9889-9d50ecc0faf4; Proxy: 169.254.76.0)\\\",\\\"ExecutionTime\\\":59,\\\"GlueVersion\\\":\\\"4.0\\\",\\\"Id\\\":\\\"jr_0cceea3895cc49322fb4a99b6b9e2ff13f5f3a0fcf0e373c8957a4e158302649\\\",\\\"JobMode\\\":\\\"SCRIPT\\\",\\\"JobName\\\":\\\"niif-prd-extraccion-estandar-primas-cedidas\\\",\\\"JobRunState\\\":\\\"FAILED\\\",\\\"LastModifiedOn\\\":1798157142686,\\\"LogGroupName\\\":\\\"/aws-glue/jobs\\\",\\\"MaxCapacity\\\":20.0,\\\"NumberOfWorkers\\\":10,\\\"PredecessorRuns\\\":[],\\\"StartedOn\\\":1798157062197,\\\"Timeout\\\":2880,\\\"WorkerType\\\":\\\"G.2X\\\"}\"}}",
+    "outputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:06:32.522000+00:00",
+   "type": "FailStateEntered",
+   "id": 8,
+   "previousEventId": 7,
+   "stateEnteredEventDetails": {
+    "name": "FalloExtraccion",
+    "input": "{\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\":\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\",\"loteCargueId\":\"20261225000037\",\"periodoNegocio\":\"202606\",\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"error\":{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"AllocatedCapacity\\\":20,\\\"Arguments\\\":{\\\"--PERIODO_NEGOCIO\\\":\\\"202606\\\",\\\"--RUTA_CONFIG_EXTRACCION\\\":\\\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\\\",\\\"--ID_EJECUCION\\\":\\\"PRIMAS-CEDIDAS-202606-20261225000037\\\",\\\"--FASE\\\":\\\"01_UNIVERSO\\\",\\\"--EJECUCION_ID\\\":\\\"PRIMAS-CEDIDAS-202606-20261225000037\\\",\\\"--RUTA_PARAMETROS_EXTRACCION\\\":\\\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\\\",\\\"--LOTE_CARGUE_ID\\\":\\\"20261225000037\\\",\\\"--VENTANA_ID\\\":\\\"0\\\"},\\\"Attempt\\\":0,\\\"CompletedOn\\\":1798157142686,\\\"DPUSeconds\\\":1180.0,\\\"ErrorMessage\\\":\\\"An error occurred while calling o107.extractJDBCConf. Connection with name datalake-prd-acsele-sop-connection in account ************ is not found (Service: AWSGlue; Status Code: 400; Error Code: EntityNotFoundException; Request ID: 23201df1-20c8-4570-9889-9d50ecc0faf4; Proxy: 169.254.76.0)\\\",\\\"ExecutionTime\\\":59,\\\"GlueVersion\\\":\\\"4.0\\\",\\\"Id\\\":\\\"jr_0cceea3895cc49322fb4a99b6b9e2ff13f5f3a0fcf0e373c8957a4e158302649\\\",\\\"JobMode\\\":\\\"SCRIPT\\\",\\\"JobName\\\":\\\"niif-prd-extraccion-estandar-primas-cedidas\\\",\\\"JobRunState\\\":\\\"FAILED\\\",\\\"LastModifiedOn\\\":1798157142686,\\\"LogGroupName\\\":\\\"/aws-glue/jobs\\\",\\\"MaxCapacity\\\":20.0,\\\"NumberOfWorkers\\\":10,\\\"PredecessorRuns\\\":[],\\\"StartedOn\\\":1798157062197,\\\"Timeout\\\":2880,\\\"WorkerType\\\":\\\"G.2X\\\"}\"}}",
+    "inputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:06:32.561000+00:00",
+   "type": "ExecutionFailed",
+   "id": 9,
+   "previousEventId": 8,
+   "executionFailedEventDetails": {
+    "error": "ExtraccionPrimasCedidasFallida",
+    "cause": "Fallo una fase de extraccion; revisar $.error y parametros_extraccion.json"
+   }
+  }
+ ]
+}

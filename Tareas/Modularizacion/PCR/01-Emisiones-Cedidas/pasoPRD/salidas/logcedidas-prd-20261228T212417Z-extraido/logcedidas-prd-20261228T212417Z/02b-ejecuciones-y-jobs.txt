@@ -1,0 +1,93 @@
+== 2b. Ejecuciones de Emisiones y Cedidas desde 2026-12-24T18:00: pasos, fallos y log completo de cada job
+
+######## niif-prd-primas-cedidas
+
+-- ejecucion PRIMAS-CEDIDAS-202606-20261225000037 | FAILED | inicio 2026-12-25 00:00:37 UTC | fin 2026-12-25 00:06:35.550000+00:00
+   error: FalloMallaPrimasCedidas | causa: La malla de Primas Cedidas fallo
+   00:00:38 entra  VerificarConfiguracionInicial
+   00:00:38 entra  UsarConfiguracionExistente
+   00:00:38 entra  PrepararReutilizablesEmisiones
+   00:04:21 entra  ExtraccionPrimasCedidas
+   00:06:35 TaskFailed | States.TaskFailed | {"Cause":"Fallo una fase de extraccion; revisar $.error y parametros_extraccion.json","Error":"ExtraccionPrimasCedidasFallida","ExecutionArn":"arn:aws:states:us-east-1:************:execution:niif-prd-extraccion-primas-cedidas:cfa5a88f-a441-4e35-a97f-b86fea0cc67e","Input":"{\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\":\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\",\"loteCargueId\":\"20261225000037\",\"periodoNegocio\":\"202606\",\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}","InputDetails":{"Included":true},"Name":"cfa5a88f-a441-4e35-a97f-b86fea0cc67e","RedriveCount":0,"RedriveStatus":"REDRIVABLE","StartDate":1798157061985,"StateMachineArn":"arn:aws:states:us-east-1:************:stateMachine:niif-prd-extraccion-primas-cedidas","Status":"FAILED","StopDate":1798157192561}
+   00:06:35 entra  FalloMalla
+   00:06:35 ExecutionFailed | FalloMallaPrimasCedidas | La malla de Primas Cedidas fallo
+   jobs lanzados: niif-prd-preparacion-reutilizables-emisiones | runs: 1
+   ---- niif-prd-preparacion-reutilizables-emisiones jr_f28c1ff4278cc | SUCCEEDED | 2026-12-25 00:00:38.224000+00:00 | 160 s | G.2X x10 | DPUSeconds 3200.0
+        log: 70520 lineas en primas-cedidas-niif-prd-preparacion-reutilizables-emisiones-jr_f28c1ff4278cc.txt
+        eventos: PASO_INICIO 13, PASO_FIN 13, METRICAS 5, COMPONENTE_INICIO 1, EJECUCION_ID_RESUELTO 1, CONTRATO_EMISIONES_VALIDADO 1, REUTILIZABLES_LISTOS 1, COMPONENTE_FIN 1
+
+   >> ejecucion hija de PRIMAS-CEDIDAS-202606-20261225000037
+
+-- ejecucion cfa5a88f-a441-4e35-a97f-b86fea0cc67e | FAILED | inicio 2026-12-25 00:04:21 UTC | fin 2026-12-25 00:06:32.561000+00:00
+   error: ExtraccionPrimasCedidasFallida | causa: Fallo una fase de extraccion; revisar $.error y parametros_extraccion.json
+   00:04:22 entra  01_UNIVERSO
+   00:06:32 TaskFailed | States.TaskFailed | {"AllocatedCapacity":20,"Arguments":{"--PERIODO_NEGOCIO":"202606","--RUTA_CONFIG_EXTRACCION":"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json","--ID_EJECUCION":"PRIMAS-CEDIDAS-202606-20261225000037","--FASE":"01_UNIVERSO","--EJECUCION_ID":"PRIMAS-CEDIDAS-202606-20261225000037","--RUTA_PARAMETROS_EXTRACCION":"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json","--LOTE_CARGUE_ID":"20261225000037","--VENTANA_ID":"0"},"Attempt":0,"CompletedOn":1798157142686,"DPUSeconds":1180.0,"ErrorMessage":"An error occurred while calling o107.extractJDBCConf. Connection with name datalake-prd-acsele-sop-connection in account ************ is not found (Service: AWSGlue; Status Code: 400; Error Code: EntityNotFoundException; Request ID: 23201df1-20c8-4570-9889-9d50ecc0faf4; Proxy: 169.254.76.0)","ExecutionTime":59,"GlueVersion":"4.0","Id":"jr_0cceea3895cc49322fb4a99b6b9e2ff13f5f3a0fcf0e373c8957a4e158302649","JobMode":"SCRIPT","JobName":"niif-prd-extraccion-estandar-primas-cedidas","JobRunState":"FAILED","LastModifiedOn":1798157142686,"LogGroupName":"/aws-glue/jobs","MaxCapacity":20.0,"NumberOfWorkers":10,"PredecessorRuns":[],"StartedOn":1798157062197,"Timeout":2880,"WorkerType":"G.2X"}
+   00:06:32 entra  FalloExtraccion
+   00:06:32 ExecutionFailed | ExtraccionPrimasCedidasFallida | Fallo una fase de extraccion; revisar $.error y parametros_extraccion.json
+   jobs lanzados: niif-prd-extraccion-estandar-primas-cedidas | runs: 1
+   ---- niif-prd-extraccion-estandar-primas-cedidas jr_0cceea3895cc4 | FAILED | 2026-12-25 00:04:22.197000+00:00 | 59 s | G.2X x10 | DPUSeconds 1180.0
+        error: An error occurred while calling o107.extractJDBCConf. Connection with name datalake-prd-acsele-sop-connection in account ************ is not found (Service: AWSGlue; Status Code: 400; Error Code: EntityNotFoundException; Request ID: 23201df1-20c8-4570-9889-9d50ecc0faf4; Proxy: 169.254.76.0)
+        log: 1490 lineas en primas-cedidas-niif-prd-extraccion-estandar-primas-cedidas-jr_0cceea3895cc4.txt
+        eventos: PASO_INICIO 3, PASO_FIN 3, METRICAS 2, COMPONENTE_INICIO 1, EJECUCION_ID_RESUELTO 1, ADVERTENCIA_RUTA_SILVER_DERIVADA 1, CONCURRENCIA_APLICADA 1, ERROR_CLASIFICADO 1, COMPONENTE_FIN 1
+        ! output 1798157124796	{"marcaTiempo": "2026-12-25T00:05:24.796067+00:00", "nivel": "WARN", "mensaje": "ADVERTENCIA_RUTA_SILVER_DERIVADA", "esquema": "niif17-log/1", "funcion": "niif-prd-extraccion-estandar-primas-cedidas", "ambiente": "prd", "request_id": "jr_0cceea3895cc49322fb4a99b6b9e2ff13f5f3a0fcf0e373c8957a4e158302649", "malla": "PRIMAS_CEDIDAS", "etapa": "extraccion", "ejecucion_id": "PRIMAS-CEDIDAS-202606-20261225000037", "periodo_negocio": "202606", "lote_cargue_id": "20261225000037", "fase": "01_UNIVERSO", "ventana_id": "0", "evento": "ADVERTENCIA_RUTA_SILVER_DERIVADA", "ruta_base_silver": "s3://alfa-datalake-prd-silver/niif/primas_cedidas/acsele_alfa", "motivo": "La configuracion no trae salida.ruta_base_silver", "efecto": "La ruta Silver se deriva de salida.ruta_base"}
+        ! output 1798157125492	{"marcaTiempo": "2026-12-25T00:05:25.492854+00:00", "nivel": "ERROR", "mensaje": "Error clasificado en la extraccion", "esquema": "niif17-log/1", "funcion": "niif-prd-extraccion-estandar-primas-cedidas", "ambiente": "prd", "request_id": "jr_0cceea3895cc49322fb4a99b6b9e2ff13f5f3a0fcf0e373c8957a4e158302649", "malla": "PRIMAS_CEDIDAS", "etapa": "extraccion", "ejecucion_id": "PRIMAS-CEDIDAS-202606-20261225000037", "periodo_negocio": "202606", "lote_cargue_id": "20261225000037", "fase": "01_UNIVERSO", "ventana_id": "0", "evento": "ERROR_CLASIFICADO", "paso": "resolver_conexion", "error_codigo": "EXT-CON-001", "error_dominio": "CONECTIVIDAD", "error_severidad": "ALTA", "error_recuperable": true, "error_accion": "Revisar la conexion de Glue y el secreto de Oracle", "error_destinatario": "SOPORTE", "error_tipo": "Py4JJavaError", "error_detalle": ": com.amazonaws.services.glu
+        ! error 1798157125821	2026-12-25 00:05:25,820 ERROR [main] glue.ProcessLauncher (Logging.scala:logError(77)): Error from Python:Traceback (most recent call last):
+        ! : com.amazonaws.services.glue.model.EntityNotFoundException: Connection with name datalake-prd-acsele-sop-connection in account ************ is not found (Service: AWSGlue; Status Code: 400; Error Code: EntityNotFoundException; Request ID: 23201df1-20c8-4570-9889-9d50ecc0faf4; Proxy: 169.254.76.0)
+        ! error 1798157125944	2026-12-25 00:05:25,846 ERROR [main] glueexceptionanalysis.GlueExceptionAnalysisListener (Logging.scala:logError(9)): [Glue Exception Analysis] {"Event":"GlueETLJobExceptionEvent","Timestamp":1798157125842,"Failure Reason":"Traceback (most recent call last):\n  File \"/tmp/extraccion_estandar_cedidas.py\", line 5, in <module>\n    run_job()\n  File \"/tmp/modulos.zip/ceded_extraction/config/composition.py\", line 128, in run_job\n    return GlueJobEntry(service, job, sink.flush).handle(args)\n  File \"/tmp/modulos.zip/ceded_extraction/adapters/inbound/glue_job.py\", line 12, in handle\n    status = self._service.run(args)\n  File \"/tmp/modulos.zip/ceded_extraction/applic
+        ! error 1798157129090	Caused by: org.apache.spark.SparkUserAppException: User application exited with 1
+        ! Caused by: java.lang.IllegalStateException: Shutdown in progress
+        ! Caused by: java.lang.ExceptionInInitializerError
+        ! Caused by: java.lang.IllegalStateException: Shutdown in progress
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! Caused by: java.net.ConnectException: Connection refused
+        ! error 1798157173490	Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! error 1798157173536	Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! error 1798157173537	Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! error 1798157173537	Caused by: java.net.ConnectException: Connection refused
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! Caused by: java.net.ConnectException: Connection refused
+        ! error 1798157168236	Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! error 1798157168283	Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! error 1798157168283	Caused by: java.net.ConnectException: Connection refused
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! Caused by: java.net.ConnectException: Connection refused
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! error 1798157175998	Caused by: java.net.ConnectException: Connection refused
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! Caused by: java.net.ConnectException: Connection refused
+        ! error 1798157168953	Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! error 1798157168974	Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! error 1798157168992	Caused by: java.net.ConnectException: Connection refused
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! Caused by: java.net.ConnectException: Connection refused
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! Caused by: java.net.ConnectException: Connection refused
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! Caused by: java.net.ConnectException: Connection refused
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+        ! Caused by: java.net.ConnectException: Connection refused
+        ! Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+        ! Caused by: java.io.IOException: Failed to connect to /10.156.196.37:43999
+        ! Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /10.156.196.37:43999
+
+   >> ejecucion hija de cfa5a88f-a441-4e35-a97f-b86fea0cc67e

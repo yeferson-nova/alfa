@@ -1,0 +1,32 @@
+{
+ "Id": "jr_0cceea3895cc49322fb4a99b6b9e2ff13f5f3a0fcf0e373c8957a4e158302649",
+ "Attempt": 0,
+ "JobName": "niif-prd-extraccion-estandar-primas-cedidas",
+ "JobMode": "SCRIPT",
+ "JobRunQueuingEnabled": false,
+ "StartedOn": "2026-12-25 00:04:22.197000+00:00",
+ "LastModifiedOn": "2026-12-25 00:05:42.686000+00:00",
+ "CompletedOn": "2026-12-25 00:05:42.686000+00:00",
+ "JobRunState": "FAILED",
+ "Arguments": {
+  "--PERIODO_NEGOCIO": "202606",
+  "--RUTA_CONFIG_EXTRACCION": "s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json",
+  "--ID_EJECUCION": "PRIMAS-CEDIDAS-202606-20261225000037",
+  "--FASE": "01_UNIVERSO",
+  "--EJECUCION_ID": "PRIMAS-CEDIDAS-202606-20261225000037",
+  "--RUTA_PARAMETROS_EXTRACCION": "s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json",
+  "--LOTE_CARGUE_ID": "20261225000037",
+  "--VENTANA_ID": "0"
+ },
+ "ErrorMessage": "An error occurred while calling o107.extractJDBCConf. Connection with name datalake-prd-acsele-sop-connection in account ************ is not found (Service: AWSGlue; Status Code: 400; Error Code: EntityNotFoundException; Request ID: 23201df1-20c8-4570-9889-9d50ecc0faf4; Proxy: 169.254.76.0)",
+ "PredecessorRuns": [],
+ "AllocatedCapacity": 20,
+ "ExecutionTime": 59,
+ "Timeout": 2880,
+ "MaxCapacity": 20.0,
+ "WorkerType": "G.2X",
+ "NumberOfWorkers": 10,
+ "LogGroupName": "/aws-glue/jobs",
+ "GlueVersion": "4.0",
+ "DPUSeconds": 1180.0
+}

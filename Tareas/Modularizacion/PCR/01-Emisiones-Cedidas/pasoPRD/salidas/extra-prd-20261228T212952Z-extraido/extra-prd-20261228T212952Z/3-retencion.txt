@@ -1,0 +1,19 @@
+/aws-glue/jobs/error	retencion SIN LIMITE dias
+/aws-glue/jobs/logs-v2	retencion SIN LIMITE dias
+/aws-glue/jobs/output	retencion SIN LIMITE dias
+/aws/vendedlogs/states/niif-prd	retencion 30 dias
+/aws/lambda/niif-prd-certification	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-composite-notification-evaluator	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-configuration-auxilios-funerarios	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-configuration-general	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-configuration-primas-arl	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-configuration-primas-endosos	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-configuration-primas-rentas	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-configuration-reserva-matematica-arp	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-configuration-reserva-matematica-rvi	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-copy-s3-cert	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-manager-configuration	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-move-s3-certification	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-notification-certification-trigger	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-post-login	retencion SIN LIMITE dias
+/aws/lambda/niif-prd-short-link-redirect	retencion SIN LIMITE dias

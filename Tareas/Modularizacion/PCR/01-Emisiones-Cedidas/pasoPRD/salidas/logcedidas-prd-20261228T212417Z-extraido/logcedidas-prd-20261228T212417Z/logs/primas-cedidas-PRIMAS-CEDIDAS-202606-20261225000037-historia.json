@@ -1,0 +1,271 @@
+{
+ "ejecucion": {
+  "executionArn": "arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037",
+  "stateMachineArn": "arn:aws:states:us-east-1:************:stateMachine:niif-prd-primas-cedidas",
+  "name": "PRIMAS-CEDIDAS-202606-20261225000037",
+  "status": "FAILED",
+  "startDate": "2026-12-25 00:00:37.996000+00:00",
+  "stopDate": "2026-12-25 00:06:35.550000+00:00",
+  "input": "{\"codigoMalla\": \"PRIMAS_CEDIDAS\", \"periodoNegocio\": \"202606\", \"loteCargueId\": 20261225000037, \"idEjecucion\": \"PRIMAS-CEDIDAS-202606-20261225000037\", \"fechaInicio\": \"2026-12-25T00:00:37.510592+00:00\", \"origen\": \"PROGRAMACION_GESTOR\", \"configuracionesPublicadas\": {\"EXTRACCION\": \"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\", \"PREPARACION_REUTILIZABLES\": \"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\", \"SILVER\": \"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\", \"VALIDACION\": \"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\", \"SCD\": \"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"}, \"rutaParametrosExtraccion\": \"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}",
+  "inputDetails": {
+   "included": true
+  },
+  "traceHeader": "Root=1-6b2db224-50149207090476f84b4d1b43;Parent=4167a2126ecff7b5;Sampled=0",
+  "error": "FalloMallaPrimasCedidas",
+  "cause": "La malla de Primas Cedidas fallo",
+  "redriveCount": 0,
+  "redriveStatus": "REDRIVABLE",
+  "ResponseMetadata": {
+   "RequestId": "12072a48-ee48-4cd5-a373-060f46d7828f",
+   "HTTPStatusCode": 200,
+   "HTTPHeaders": {
+    "x-amzn-requestid": "12072a48-ee48-4cd5-a373-060f46d7828f",
+    "date": "Mon, 28 Dec 2026 21:24:20 GMT",
+    "content-type": "application/x-amz-json-1.0",
+    "content-length": "1537",
+    "connection": "keep-alive"
+   },
+   "RetryAttempts": 0
+  }
+ },
+ "historia": [
+  {
+   "timestamp": "2026-12-25 00:00:37.996000+00:00",
+   "type": "ExecutionStarted",
+   "id": 1,
+   "previousEventId": 0,
+   "executionStartedEventDetails": {
+    "input": "{\"codigoMalla\": \"PRIMAS_CEDIDAS\", \"periodoNegocio\": \"202606\", \"loteCargueId\": 20261225000037, \"idEjecucion\": \"PRIMAS-CEDIDAS-202606-20261225000037\", \"fechaInicio\": \"2026-12-25T00:00:37.510592+00:00\", \"origen\": \"PROGRAMACION_GESTOR\", \"configuracionesPublicadas\": {\"EXTRACCION\": \"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\", \"PREPARACION_REUTILIZABLES\": \"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\", \"SILVER\": \"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\", \"VALIDACION\": \"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\", \"SCD\": \"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"}, \"rutaParametrosExtraccion\": \"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}",
+    "inputDetails": {
+     "truncated": false
+    },
+    "roleArn": "arn:aws:iam::************:role/niif-prd-primas-cedidas"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:00:38.017000+00:00",
+   "type": "ChoiceStateEntered",
+   "id": 2,
+   "previousEventId": 0,
+   "stateEnteredEventDetails": {
+    "name": "VerificarConfiguracionInicial",
+    "input": "{\"codigoMalla\": \"PRIMAS_CEDIDAS\", \"periodoNegocio\": \"202606\", \"loteCargueId\": 20261225000037, \"idEjecucion\": \"PRIMAS-CEDIDAS-202606-20261225000037\", \"fechaInicio\": \"2026-12-25T00:00:37.510592+00:00\", \"origen\": \"PROGRAMACION_GESTOR\", \"configuracionesPublicadas\": {\"EXTRACCION\": \"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\", \"PREPARACION_REUTILIZABLES\": \"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\", \"SILVER\": \"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\", \"VALIDACION\": \"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\", \"SCD\": \"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"}, \"rutaParametrosExtraccion\": \"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}",
+    "inputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:00:38.017000+00:00",
+   "type": "ChoiceStateExited",
+   "id": 3,
+   "previousEventId": 2,
+   "stateExitedEventDetails": {
+    "name": "VerificarConfiguracionInicial",
+    "output": "{\"codigoMalla\": \"PRIMAS_CEDIDAS\", \"periodoNegocio\": \"202606\", \"loteCargueId\": 20261225000037, \"idEjecucion\": \"PRIMAS-CEDIDAS-202606-20261225000037\", \"fechaInicio\": \"2026-12-25T00:00:37.510592+00:00\", \"origen\": \"PROGRAMACION_GESTOR\", \"configuracionesPublicadas\": {\"EXTRACCION\": \"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\", \"PREPARACION_REUTILIZABLES\": \"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\", \"SILVER\": \"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\", \"VALIDACION\": \"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\", \"SCD\": \"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"}, \"rutaParametrosExtraccion\": \"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}",
+    "outputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:00:38.017000+00:00",
+   "type": "PassStateEntered",
+   "id": 4,
+   "previousEventId": 3,
+   "stateEnteredEventDetails": {
+    "name": "UsarConfiguracionExistente",
+    "input": "{\"codigoMalla\": \"PRIMAS_CEDIDAS\", \"periodoNegocio\": \"202606\", \"loteCargueId\": 20261225000037, \"idEjecucion\": \"PRIMAS-CEDIDAS-202606-20261225000037\", \"fechaInicio\": \"2026-12-25T00:00:37.510592+00:00\", \"origen\": \"PROGRAMACION_GESTOR\", \"configuracionesPublicadas\": {\"EXTRACCION\": \"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\", \"PREPARACION_REUTILIZABLES\": \"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\", \"SILVER\": \"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\", \"VALIDACION\": \"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\", \"SCD\": \"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"}, \"rutaParametrosExtraccion\": \"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}",
+    "inputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:00:38.017000+00:00",
+   "type": "PassStateExited",
+   "id": 5,
+   "previousEventId": 4,
+   "stateExitedEventDetails": {
+    "name": "UsarConfiguracionExistente",
+    "output": "{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"configuracion\":{\"Payload\":{\"resultado\":{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}}}}",
+    "outputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:00:38.017000+00:00",
+   "type": "TaskStateEntered",
+   "id": 6,
+   "previousEventId": 5,
+   "stateEnteredEventDetails": {
+    "name": "PrepararReutilizablesEmisiones",
+    "input": "{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"configuracion\":{\"Payload\":{\"resultado\":{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}}}}",
+    "inputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:00:38.017000+00:00",
+   "type": "TaskScheduled",
+   "id": 7,
+   "previousEventId": 6,
+   "taskScheduledEventDetails": {
+    "resourceType": "glue",
+    "resource": "startJobRun.sync",
+    "region": "us-east-1",
+    "parameters": "{\"Arguments\":{\"--PERIODO_NEGOCIO\":\"202606\",\"--ID_EJECUCION\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"--EJECUCION_ID\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"--RUTA_CONFIG\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"--LOTE_CARGUE_ID\":\"20261225000037\"},\"JobName\":\"niif-prd-preparacion-reutilizables-emisiones\"}"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:00:38.065000+00:00",
+   "type": "TaskStarted",
+   "id": 8,
+   "previousEventId": 7,
+   "taskStartedEventDetails": {
+    "resourceType": "glue",
+    "resource": "startJobRun.sync"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:00:38.268000+00:00",
+   "type": "TaskSubmitted",
+   "id": 9,
+   "previousEventId": 8,
+   "taskSubmittedEventDetails": {
+    "resourceType": "glue",
+    "resource": "startJobRun.sync",
+    "output": "{\"JobRunId\":\"jr_f28c1ff4278cc95c9545361902f3253e535bc639a02090c7b9571092723918f5\",\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"Cache-Control\":[\"no-cache\"],\"Connection\":[\"keep-alive\"],\"x-amzn-RequestId\":[\"4fa5cca0-4cd4-4e4c-8696-b715da91219c\"],\"Content-Length\":[\"82\"],\"Date\":[\"Fri, 25 Dec 2026 00:00:38 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Cache-Control\":\"no-cache\",\"Connection\":\"keep-alive\",\"Content-Length\":\"82\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Fri, 25 Dec 2026 00:00:38 GMT\",\"x-amzn-RequestId\":\"4fa5cca0-4cd4-4e4c-8696-b715da91219c\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"4fa5cca0-4cd4-4e4c-8696-b715da91219c\"},\"JobName\":\"niif-prd-preparacion-reutilizables-emisiones\"}",
+    "outputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:21.847000+00:00",
+   "type": "TaskSucceeded",
+   "id": 10,
+   "previousEventId": 9,
+   "taskSucceededEventDetails": {
+    "resourceType": "glue",
+    "resource": "startJobRun.sync",
+    "output": "{\"AllocatedCapacity\":20,\"Arguments\":{\"--PERIODO_NEGOCIO\":\"202606\",\"--ID_EJECUCION\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"--EJECUCION_ID\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"--RUTA_CONFIG\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"--LOTE_CARGUE_ID\":\"20261225000037\"},\"Attempt\":0,\"CompletedOn\":1798157010889,\"DPUSeconds\":3200.0,\"ExecutionTime\":160,\"GlueVersion\":\"4.0\",\"Id\":\"jr_f28c1ff4278cc95c9545361902f3253e535bc639a02090c7b9571092723918f5\",\"JobMode\":\"SCRIPT\",\"JobName\":\"niif-prd-preparacion-reutilizables-emisiones\",\"JobRunState\":\"SUCCEEDED\",\"LastModifiedOn\":1798157010889,\"LogGroupName\":\"/aws-glue/jobs\",\"MaxCapacity\":20.0,\"NumberOfWorkers\":10,\"PredecessorRuns\":[],\"StartedOn\":1798156838224,\"Timeout\":120,\"WorkerType\":\"G.2X\"}",
+    "outputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:21.860000+00:00",
+   "type": "TaskStateExited",
+   "id": 11,
+   "previousEventId": 10,
+   "stateExitedEventDetails": {
+    "name": "PrepararReutilizablesEmisiones",
+    "output": "{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"configuracion\":{\"Payload\":{\"resultado\":{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}}}}",
+    "outputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:21.860000+00:00",
+   "type": "TaskStateEntered",
+   "id": 12,
+   "previousEventId": 11,
+   "stateEnteredEventDetails": {
+    "name": "ExtraccionPrimasCedidas",
+    "input": "{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"configuracion\":{\"Payload\":{\"resultado\":{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}}}}",
+    "inputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:21.860000+00:00",
+   "type": "TaskScheduled",
+   "id": 13,
+   "previousEventId": 12,
+   "taskScheduledEventDetails": {
+    "resourceType": "states",
+    "resource": "startExecution.sync:2",
+    "region": "us-east-1",
+    "parameters": "{\"Input\":{\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\":\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\",\"loteCargueId\":\"20261225000037\",\"periodoNegocio\":\"202606\",\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"},\"StateMachineArn\":\"arn:aws:states:us-east-1:************:stateMachine:niif-prd-extraccion-primas-cedidas\"}"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:21.915000+00:00",
+   "type": "TaskStarted",
+   "id": 14,
+   "previousEventId": 13,
+   "taskStartedEventDetails": {
+    "resourceType": "states",
+    "resource": "startExecution.sync:2"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:04:22.001000+00:00",
+   "type": "TaskSubmitted",
+   "id": 15,
+   "previousEventId": 14,
+   "taskSubmittedEventDetails": {
+    "resourceType": "states",
+    "resource": "startExecution.sync:2",
+    "output": "{\"ExecutionArn\":\"arn:aws:states:us-east-1:************:execution:niif-prd-extraccion-primas-cedidas:cfa5a88f-a441-4e35-a97f-b86fea0cc67e\",\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"85241874-3408-497f-83c9-836def91eb5c\"],\"connection\":[\"keep-alive\"],\"Content-Length\":[\"167\"],\"Date\":[\"Fri, 25 Dec 2026 00:04:21 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.0\"]},\"HttpHeaders\":{\"connection\":\"keep-alive\",\"Content-Length\":\"167\",\"Content-Type\":\"application/x-amz-json-1.0\",\"Date\":\"Fri, 25 Dec 2026 00:04:21 GMT\",\"x-amzn-RequestId\":\"85241874-3408-497f-83c9-836def91eb5c\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"85241874-3408-497f-83c9-836def91eb5c\"},\"StartDate\":1798157061985}",
+    "outputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:06:35.475000+00:00",
+   "type": "TaskFailed",
+   "id": 16,
+   "previousEventId": 15,
+   "taskFailedEventDetails": {
+    "resourceType": "states",
+    "resource": "startExecution.sync:2",
+    "error": "States.TaskFailed",
+    "cause": "{\"Cause\":\"Fallo una fase de extraccion; revisar $.error y parametros_extraccion.json\",\"Error\":\"ExtraccionPrimasCedidasFallida\",\"ExecutionArn\":\"arn:aws:states:us-east-1:************:execution:niif-prd-extraccion-primas-cedidas:cfa5a88f-a441-4e35-a97f-b86fea0cc67e\",\"Input\":\"{\\\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\\\":\\\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\\\",\\\"loteCargueId\\\":\\\"20261225000037\\\",\\\"periodoNegocio\\\":\\\"202606\\\",\\\"idEjecucion\\\":\\\"PRIMAS-CEDIDAS-202606-20261225000037\\\",\\\"rutaParametrosExtraccion\\\":\\\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\\\"}\",\"InputDetails\":{\"Included\":true},\"Name\":\"cfa5a88f-a441-4e35-a97f-b86fea0cc67e\",\"RedriveCount\":0,\"RedriveStatus\":\"REDRIVABLE\",\"StartDate\":1798157061985,\"StateMachineArn\":\"arn:aws:states:us-east-1:************:stateMachine:niif-prd-extraccion-primas-cedidas\",\"Status\":\"FAILED\",\"StopDate\":1798157192561}"
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:06:35.493000+00:00",
+   "type": "TaskStateExited",
+   "id": 17,
+   "previousEventId": 16,
+   "stateExitedEventDetails": {
+    "name": "ExtraccionPrimasCedidas",
+    "output": "{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"configuracion\":{\"Payload\":{\"resultado\":{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}}},\"error_extraccion\":{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"Cause\\\":\\\"Fallo una fase de extraccion; revisar $.error y parametros_extraccion.json\\\",\\\"Error\\\":\\\"ExtraccionPrimasCedidasFallida\\\",\\\"ExecutionArn\\\":\\\"arn:aws:states:us-east-1:************:execution:niif-prd-extraccion-primas-cedidas:cfa5a88f-a441-4e35-a97f-b86fea0cc67e\\\",\\\"Input\\\":\\\"{\\\\\\\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\\\\\\\":\\\\\\\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\\\\\\\",\\\\\\\"loteCargueId\\\\\\\":\\\\\\\"20261225000037\\\\\\\",\\\\\\\"periodoNegocio\\\\\\\":\\\\\\\"202606\\\\\\\",\\\\\\\"idEjecucion\\\\\\\":\\\\\\\"PRIMAS-CEDIDAS-202606-20261225000037\\\\\\\",\\\\\\\"rutaParametrosExtraccion\\\\\\\":\\\\\\\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\\\\\\\"}\\\",\\\"InputDetails\\\":{\\\"Included\\\":true},\\\"Name\\\":\\\"cfa5a88f-a441-4e35-a97f-b86fea0cc67e\\\",\\\"RedriveCount\\\":0,\\\"RedriveStatus\\\":\\\"REDRIVABLE\\\",\\\"StartDate\\\":1798157061985,\\\"StateMachineArn\\\":\\\"arn:aws:states:us-east-1:************:stateMachine:niif-prd-extraccion-primas-cedidas\\\",\\\"Status\\\":\\\"FAILED\\\",\\\"StopDate\\\":1798157192561}\"}}",
+    "outputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:06:35.493000+00:00",
+   "type": "FailStateEntered",
+   "id": 18,
+   "previousEventId": 17,
+   "stateEnteredEventDetails": {
+    "name": "FalloMalla",
+    "input": "{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\",\"configuracion\":{\"Payload\":{\"resultado\":{\"codigoMalla\":\"PRIMAS_CEDIDAS\",\"periodoNegocio\":\"202606\",\"loteCargueId\":20261225000037,\"idEjecucion\":\"PRIMAS-CEDIDAS-202606-20261225000037\",\"fechaInicio\":\"2026-12-25T00:00:37.510592+00:00\",\"origen\":\"PROGRAMACION_GESTOR\",\"configuracionesPublicadas\":{\"EXTRACCION\":\"s3://niif-prd-assets/primas-cedidas/config_extraccion_primas_cedidas.json\",\"PREPARACION_REUTILIZABLES\":\"s3://niif-prd-assets/primas-cedidas/config_preparacion_reutilizables_emisiones.json\",\"SILVER\":\"s3://niif-prd-assets/primas-cedidas/config_silver_primas_cedidas.json\",\"VALIDACION\":\"s3://niif-prd-assets/primas-cedidas/config_val_tec_primas_cedidas.json\",\"SCD\":\"s3://niif-prd-assets/primas-cedidas/config_scd_primas_cedidas.json\"},\"rutaParametrosExtraccion\":\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\"}}},\"error_extraccion\":{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"Cause\\\":\\\"Fallo una fase de extraccion; revisar $.error y parametros_extraccion.json\\\",\\\"Error\\\":\\\"ExtraccionPrimasCedidasFallida\\\",\\\"ExecutionArn\\\":\\\"arn:aws:states:us-east-1:************:execution:niif-prd-extraccion-primas-cedidas:cfa5a88f-a441-4e35-a97f-b86fea0cc67e\\\",\\\"Input\\\":\\\"{\\\\\\\"AWS_STEP_FUNCTIONS_STARTED_BY_EXECUTION_ID\\\\\\\":\\\\\\\"arn:aws:states:us-east-1:************:execution:niif-prd-primas-cedidas:PRIMAS-CEDIDAS-202606-20261225000037\\\\\\\",\\\\\\\"loteCargueId\\\\\\\":\\\\\\\"20261225000037\\\\\\\",\\\\\\\"periodoNegocio\\\\\\\":\\\\\\\"202606\\\\\\\",\\\\\\\"idEjecucion\\\\\\\":\\\\\\\"PRIMAS-CEDIDAS-202606-20261225000037\\\\\\\",\\\\\\\"rutaParametrosExtraccion\\\\\\\":\\\\\\\"s3://niif-prd-assets/primas-cedidas/parametros_extraccion.json\\\\\\\"}\\\",\\\"InputDetails\\\":{\\\"Included\\\":true},\\\"Name\\\":\\\"cfa5a88f-a441-4e35-a97f-b86fea0cc67e\\\",\\\"RedriveCount\\\":0,\\\"RedriveStatus\\\":\\\"REDRIVABLE\\\",\\\"StartDate\\\":1798157061985,\\\"StateMachineArn\\\":\\\"arn:aws:states:us-east-1:************:stateMachine:niif-prd-extraccion-primas-cedidas\\\",\\\"Status\\\":\\\"FAILED\\\",\\\"StopDate\\\":1798157192561}\"}}",
+    "inputDetails": {
+     "truncated": false
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-25 00:06:35.550000+00:00",
+   "type": "ExecutionFailed",
+   "id": 19,
+   "previousEventId": 18,
+   "executionFailedEventDetails": {
+    "error": "FalloMallaPrimasCedidas",
+    "cause": "La malla de Primas Cedidas fallo"
+   }
+  }
+ ]
+}

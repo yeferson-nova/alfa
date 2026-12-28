@@ -125,7 +125,7 @@ def procesar(x, corto, malla, vistos):
                 print(f"        ! {linea}")
     propia = x["executionArn"].split(":execution:")[1].split(":")[0]
     for hija in sorted(set(re.findall(r"arn:aws:states:[a-z0-9-]+:[0-9]{12}:execution:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+", texto))):
-        if hija.split(":execution:")[1].split(":")[0] != propia:
+        if hija.split(":execution:")[1].split(":")[0] != propia and hija not in vistos:
             print(f"\n   >> ejecucion hija de {x['name']}")
             procesar(sfn.describe_execution(executionArn=hija), corto, malla, vistos)
 
