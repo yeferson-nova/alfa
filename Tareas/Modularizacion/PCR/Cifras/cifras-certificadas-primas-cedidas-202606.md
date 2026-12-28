@@ -313,7 +313,10 @@ Mismo lote (`20261220034612`), solo `pr_operacion = 202606`. "Sin repetir" es la
 24. **Los −129.570,20 de VIDA DEUDORES (25-jun) no son la causa F.** El Bronce da 1.276.705.432,97, lo mismo que el Gold: la prima ya falta en lo extraído. Hay 28 operaciones de ese día sin prima cedida; sin validar si son la causa. En periodos anteriores, 95 de 1.517 operaciones de VIDA DEUDORES con contrato cuota parte tampoco traen prima.
 25. **Operaciones sin cedida:** PetLover, Practiseguro y SalvaFactura desde julio de 2025 solo tienen componente `Retention` (4 de SalvaFactura también tienen cuota parte). No se ceden.
 
-Falta: las 21.135,53 de SalvaFactura; las operaciones de VIDA DEUDORES sin prima; comprobar junio de INCENDIO, Protección Financiera y Proteccion Vida desde el Bronce (`revisar-faltantes-cedidas.py`); y probar con datos la regla del ramo por grupo.
+26. **SalvaFactura, 21.135,53: es la causa F.** Está en una sola operación, `929631371`: el Bronce suma −42.271,06 (dos veces −21.135,53) y el Silver dejó una fila de −21.135,53. Valor correcto de periodos anteriores: 1.063.759.086,83. Con eso, Vida anterior es 4.037.054.079,40 y el total esperado del Gold, sin Pymes, es 42.423.424.419,78 (reemplaza el del punto 19).
+27. **VIDA DEUDORES, −129.570,20:** es la misma diferencia, al centavo, que ya traía el primer bloque del Excel (otra ejecución). El Bronce, el Gold y ese bloque coinciden; el certificado es el distinto. Sin validar el motivo.
+
+Falta: el motivo de los −129.570,20 de VIDA DEUDORES; comprobar junio de INCENDIO, Protección Financiera y Proteccion Vida desde el Bronce (`sumar-junio-cedidas.py`; el modo `junio` de `revisar-faltantes-cedidas.py` se quedó sin terminar en CloudShell); y probar con datos la regla del ramo por grupo.
 
 ## 6. Plan para cerrar (propuesta, sin aprobar)
 
