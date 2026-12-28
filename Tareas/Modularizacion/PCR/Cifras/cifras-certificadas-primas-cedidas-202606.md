@@ -309,7 +309,11 @@ Mismo lote (`20261220034612`), solo `pr_operacion = 202606`. "Sin repetir" es la
 21. **La prima emitida de INCENDIO anterior en Emisiones es 204.776.073,68, igual al RRC al centavo.** La cedida del Gold (346.398.011,64) es mayor que la emitida, lo que confirma la repetición.
 22. **Por revisar: 42.165 operaciones vigentes de SalvaFactura (prima emitida 10.691.238.555,00) no tienen prima cedida.** Por mes de emisión: de 202108 a 202506 no falta ninguna; las que faltan empiezan en 202507 (65) y siguen todos los meses. En junio también hay 6.503 sin cedida y aun así SalvaFactura cuadra al centavo con el certificado, así que no es una pérdida del flujo; es coherente con que las pólizas nuevas ya no se cedan desde finales de julio de 2025 (el certificado solo trae contratos hasta 2024-2025). PetLover y Practiseguro tampoco tienen cedida, y no están en el certificado de junio.
 
-Falta: comprobar el monto de Vida de periodos anteriores contra el Bronce (no hay RRC de Vida); la causa de los −129.570,20 de VIDA DEUDORES y probar con datos la regla del ramo por grupo.
+23. **Suma directa del Bronce, cada detalle de reaseguro una sola vez (DEV, lote `20261220034612`, 28-dic, `sumar-bronce-cedidas.py`).** Periodos anteriores: INCENDIO 185.843.357,79 (RRC +0,06), MI HOGAR SEGURO 20.068.051,06 (RRC −0,15), VIDA DEUDORES 2.971.921.691,57 y Vida y Accidentes Personales 1.373.301,00 (iguales al Gold), SalvaFactura 1.063.759.086,83 (el Gold tiene 21.135,53 más). MI HOGAR SEGURO de junio: 5.261.279,01, igual al certificado. Esto prueba que sumar por `reinsuranceoperationdetailid`, sin cruzar el ramo, corrige B, E y F en esos casos.
+24. **Los −129.570,20 de VIDA DEUDORES (25-jun) no son la causa F.** El Bronce da 1.276.705.432,97, lo mismo que el Gold: la prima ya falta en lo extraído. Hay 28 operaciones de ese día sin prima cedida; sin validar si son la causa. En periodos anteriores, 95 de 1.517 operaciones de VIDA DEUDORES con contrato cuota parte tampoco traen prima.
+25. **Operaciones sin cedida:** PetLover, Practiseguro y SalvaFactura desde julio de 2025 solo tienen componente `Retention` (4 de SalvaFactura también tienen cuota parte). No se ceden.
+
+Falta: las 21.135,53 de SalvaFactura; las operaciones de VIDA DEUDORES sin prima; comprobar junio de INCENDIO, Protección Financiera y Proteccion Vida desde el Bronce (`revisar-faltantes-cedidas.py`); y probar con datos la regla del ramo por grupo.
 
 ## 6. Plan para cerrar (propuesta, sin aprobar)
 
