@@ -316,7 +316,9 @@ Mismo lote (`20261220034612`), solo `pr_operacion = 202606`. "Sin repetir" es la
 26. **SalvaFactura, 21.135,53: es la causa F.** Está en una sola operación, `929631371`: el Bronce suma −42.271,06 (dos veces −21.135,53) y el Silver dejó una fila de −21.135,53. Valor correcto de periodos anteriores: 1.063.759.086,83. Con eso, Vida anterior es 4.037.054.079,40 y el total esperado del Gold, sin Pymes, es 42.423.424.419,78 (reemplaza el del punto 19).
 27. **VIDA DEUDORES, −129.570,20:** es la misma diferencia, al centavo, que ya traía el primer bloque del Excel (otra ejecución). El Bronce, el Gold y ese bloque coinciden; el certificado es el distinto. Sin validar el motivo.
 
-Falta: el motivo de los −129.570,20 de VIDA DEUDORES; comprobar junio de INCENDIO, Protección Financiera y Proteccion Vida desde el Bronce (`sumar-junio-cedidas.py`; el modo `junio` de `revisar-faltantes-cedidas.py` se quedó sin terminar en CloudShell); y probar con datos la regla del ramo por grupo.
+28. **Junio desde el Bronce cuadra al centavo con el certificado (DEV, lote `20261220034612`, 28-dic, `sumar-junio-cedidas.py`).** INCENDIO 2.564.128.969,39 (4.422.328 detalles), Protección Financiera 1.339.096.617,72 (299) y Proteccion Vida 411.502.130,99 (88), los tres con diferencia 0,00. Queda probado que sumar cada `reinsuranceoperationdetailid` una sola vez, sin cruzar el ramo, corrige B, E y F. El dato extraído está completo; el fallo está en el Silver.
+
+Falta: el motivo de los −129.570,20 de VIDA DEUDORES; y probar con datos la regla del ramo por grupo.
 
 ## 6. Plan para cerrar (propuesta, sin aprobar)
 
