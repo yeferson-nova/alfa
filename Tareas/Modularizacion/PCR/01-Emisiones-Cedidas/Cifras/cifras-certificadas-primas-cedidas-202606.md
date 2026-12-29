@@ -356,6 +356,60 @@ Falta: el motivo de los −129.570,20 de VIDA DEUDORES; y probar con datos la re
 33. **Ramo por grupo de reaseguro: catálogo comprobado en Oracle (28-dic, `1 1.xlsx`).** Los 45 grupos tienen ramo. Ninguno tiene el 25: los grupos de Hogar van a 03, 05, 10, 12 y 13. El 25 del certificado es el ramo técnico del producto. Falta comprobar con montos que la regla por grupo da los valores certificados por ramo (Protección Financiera y Proteccion Vida tienen tres ramos cada uno).
 34. **Ajuste del total esperado (precisa el punto 26):** con los −129.570,20 de VIDA DEUDORES, el Gold corregido sin Pymes debe dar 42.423.294.849,49 (junio 38.180.329.361,24 y anteriores 4.242.965.488,25).
 
+35. **Regla del ramo por grupo, probada con montos en Oracle (28-dic, `Libro1.xlsx`; junio, `STATUS` 2, sin INCENDIO ni VIDA DEUDORES).**
+    - Igual al certificado por ramo, al centavo: Protección Financiera (12, 18 y 24), Proteccion Vida (18, 20 y 30), Proteccion Salud, SalvaFactura y Mascotas.
+    - Igual en el total del producto, con otro ramo: MI HOGAR SEGURO (certificado 25; por grupo 05, 10, 12 y 13) y Vida y Accidentes Personales (certificado 18; por grupo 18 y 40). En esos dos el certificado muestra el ramo técnico del producto.
+    - Pymes, fuera del alcance: el total coincide (33.371.483,37), pero el reparto por ramo no; el certificado trae además el ramo 12. La regla con que el certificado reparte Pymes no se conoce.
+    - Falta INCENDIO y VIDA DEUDORES.
+
+36. **INCENDIO y VIDA DEUDORES por grupo, tres días de junio (Oracle, 28-dic).** Cuadra al centavo por producto, día y contrato con el valor esperado del flujo.
+
+| Producto | Día | Contrato | Ramo del grupo | Detalles | Prima cedida |
+|---|---|---|---|---:|---:|
+| INCENDIO | 25-jun | 383822 | 13 Terremoto | 490 | 984.184,32 |
+| INCENDIO | 25-jun | 383843 | 05 Incendio | 980 | 46.662,11 |
+| INCENDIO | 26-jun | 383822 | 13 Terremoto | 42.903 | 72.560.251,42 |
+| INCENDIO | 26-jun | 383843 | 05 Incendio | 85.806 | 3.440.196,87 |
+| INCENDIO | 28-jun | 383822 | 13 Terremoto | 46.347 | 74.792.361,77 |
+| INCENDIO | 28-jun | 383843 | 05 Incendio | 92.694 | 3.546.047,38 |
+| VIDA DEUDORES | 25-jun | 383884 | 22 Grupo Deudores | 340.943 | 1.276.705.432,97 |
+| VIDA DEUDORES | 26-jun | 382723 | 22 Grupo Deudores | 55.675 | −83.912.170,00 |
+| VIDA DEUDORES | 26-jun | 383884 | 22 Grupo Deudores | 11.502 | 95.041.680,38 |
+
+    El certificado muestra todo INCENDIO en el ramo 05 (el del producto).
+
+37. **Meses anteriores en Oracle, Generales (validación 5A, 28-dic; regla `VIGENTE` de M1).** Cuadra al centavo con el Bronce.
+
+| Producto | Ramo del grupo | Operaciones | Detalles | Prima cedida |
+|---|---|---:|---:|---:|
+| INCENDIO | 05 Incendio | 262 | 3.668 | 32.739.450,99 |
+| INCENDIO | 13 Terremoto | 262 | 1.834 | 153.103.906,80 |
+| **INCENDIO** | **Total** | | | **185.843.357,79** |
+| MI HOGAR SEGURO | 05 Incendio | 55 | 588 | 2.979.530,53 |
+| MI HOGAR SEGURO | 10 Responsabilidad Civil | 55 | 385 | 1.377.608,34 |
+| MI HOGAR SEGURO | 12 Sustracción | 37 | 200 | 2.559.169,14 |
+| MI HOGAR SEGURO | 13 Terremoto | 55 | 588 | 13.151.743,05 |
+| **MI HOGAR SEGURO** | **Total** | | | **20.068.051,06** |
+
+38. **Meses anteriores en Oracle, Vida (validación 5B, 29-dic; regla `VIGENTE` de M1).** Cuadra al centavo con lo esperado. La consulta tardó 493 segundos.
+
+| Producto | Ramo del grupo | Operaciones | Detalles | Prima cedida |
+|---|---|---:|---:|---:|
+| SalvaFactura | 18 Accidentes Personales | 40.362 | 42.503 | 1.063.759.086,83 |
+| VIDA DEUDORES | 22 Grupo Deudores | 1.422 | 1.422 | 2.971.921.691,57 |
+| Vida y Accidentes Personales | 18 Accidentes Personales | 1 | 1 | 182.880,00 |
+| Vida y Accidentes Personales | 40 Vida Individual | 28 | 28 | 1.190.421,00 |
+| **Vida y Accidentes Personales** | **Total** | | | **1.373.301,00** |
+
+39. **Junio completo en Oracle, INCENDIO y VIDA DEUDORES (29-dic; `STATUS` 2, `TIME_STAMP` de junio).** Antes solo se habían consultado algunos días.
+
+| Producto | Detalles | Oracle | Certificado | Diferencia |
+|---|---:|---:|---:|---:|
+| INCENDIO | 4.422.328 | 2.564.128.969,39 | 2.564.128.969,39 | 0,00 |
+| VIDA DEUDORES | 3.630.110 | 33.629.946.263,42 | 33.630.075.833,62 | −129.570,20 |
+
+    Con esto quedan cerradas en Oracle las validaciones de prima cedida, sin Pymes. Comisión y retención siguen sin comprobar.
+
 ## 6. Plan para cerrar (propuesta, sin aprobar)
 
 El despliegue en PRD del 23 y 24 de diciembre es para que las áreas usuarias prueben los pasos. Estas funcionalidades no salen al aire con él, así que la corrección puede entrar después.

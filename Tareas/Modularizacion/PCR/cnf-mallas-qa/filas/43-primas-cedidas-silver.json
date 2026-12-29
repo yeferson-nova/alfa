@@ -35,6 +35,7 @@
           "coveragedco",
           "cobertura",
           "stri_reinsurancekind",
+          "ri_reinsurancegroup",
           "reinsuranceoperationproperty",
           "stag_agreementversion",
           "preagreement",

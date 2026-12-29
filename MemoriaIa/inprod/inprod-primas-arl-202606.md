@@ -1,7 +1,7 @@
 ---
 tipo: inprod
 estado: vigente
-actualizado: 2026-11-09
+actualizado: 2026-12-29
 ---
 # Incidente en prod: certificación Primas ARL periodo 202606 con resumen y totales vacíos
 
@@ -126,3 +126,9 @@ Dónde verlo en AWS: Glue → ETL jobs → `niif-prd-extraccion-estandar-optimiz
 **Cómo verlo en la consola web de AWS:** `errores\errores.md` sección 7 (10 pasos de solo lectura: Athena, versionado de Gold, segmentos en S3, logs de Glue, SNS/DynamoDB, Step Functions) y sección 8 (línea de tiempo con los registros capturados, `ver-logs-evidencia.py`). Horas UTC del 2 nov: extracción 03:00:32, validación 03:09:15, remediación 03:12:16, Silver 03:14:17, SCD 03:17:23, certificación 03:22:58, notificación 03:23:43.
 
 **Para el usuario sin jerga:** el segmento ya existía de la corrida del 5 oct; el 2 nov la extracción trajo solo lo nuevo (209) y el SCD lo tomó como "todo lo que existe", apagando el resto. Es la lógica correcta para carga completa y errónea para incremental.
+
+## PRD 2026-12-28 (ejecución `arl-202605-auto-20261229T010012Z-c66b3306`): extracción sin respaldo de lote
+- Falla `niif-prd-extraccion-estandar-optimized` en `aplicar_exclusion_llaves_segmento` (línea 755): `general/acu_personas_juridicas` y `general/acu_personas_naturales` tienen llaves de 202605 del lote 1786759562 (14 ago, Bogotá) que ya no están en Bronce (solo lote del 4 nov) ni en Silver (lotes del 5 oct, 1 nov y 4 nov). Mismo error el 15 dic. Sin `caso_uso=`: es la tabla general compartida reescrita por otras ejecuciones (familia ARQ-70/71). Las tablas `arpprod` de ARL están bien.
+- Los dos buckets tienen versionado y guardan las 20 versiones del 15 ago (UTC) con el lote 1786759562 en Bronce y en Silver, por tabla.
+- Propuesta (sin decidir, la aplica DevOps): restaurar esas versiones en Silver sin sobrescribir archivos actuales; alternativa: apartar `llaves/` de los dos segmentos y volver a extraer de Oracle. Script: `Tareas\Fixs\primasARL\FixArl29-12-26\`.
+- **Aplicado 2026-12-29 (aprobado y ejecutado en CloudShell de PRD):** esquemas de agosto iguales a los actuales (39 y 50 columnas). Restauradas en Silver las 40 versiones del 15 ago sin sobrescribir (20 por tabla). Verificado: lote 1786759562 presente (4.934 filas en jurídicas, 1.219.125 en naturales). Falta: volver a ejecutar ARL 202605 por el flujo normal (sin Redrive) y revisar la cifra del correo.

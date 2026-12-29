@@ -1,7 +1,7 @@
 ---
 tipo: repo
 estado: vigente
-actualizado: 2026-11-27
+actualizado: 2026-12-29
 repo: sc-datalake-niif-manager-configuration
 categoria: lambda
 paso: "2 · Bodega NIIF 17 (programa las configuradoras)"
@@ -32,7 +32,8 @@ malla: transversal
 - Cadena completa, dónde se decide el destino (`CONFIGURADORES_JSON[<MALLA>]`, `:103`; crea o actualiza, `:225-257`), diferencias por ambiente y script de diagnóstico: [[programacion-mallas]].
 
 ## Brechas y relacionadas
-- **Variable `CONFIGURADORES_JSON` (resuelto):** la IaC `quality` `77de48c` (2026-11-18) no la definía; desde `6baf99a` (2026-11-25), y en `develop` y `main`, `conf_manager/parameters.tf:42` sí. El código no lee `CONFIGURADOR_GENERAL` ni `CODIGOS_MALLA`.
+- **Desajuste código e IaC (visto 2026-12-29):** en las ramas corporativas del 23-dic (develop, quality y main) la IaC ya no define `CONFIGURADORES_JSON`, sino `CONFIGURADOR_GENERAL` y `CODIGOS_MALLA`; el código del repo aún lee `CONFIGURADORES_JSON` y no envía `codigoMalla`, que `configuration-general` exige. Lo desplegado debe ser otra versión que no está en el repo (**sin validar en AWS**). Volver a desplegar el repo actual rompería la programación.
+- **Variable `CONFIGURADORES_JSON` (historia):** la IaC `quality` `77de48c` (2026-11-18) no la definía; desde `6baf99a` (2026-11-25), y en `develop` y `main`, `conf_manager/parameters.tf:42` sí. El código no lee `CONFIGURADOR_GENERAL` ni `CODIGOS_MALLA`.
 - **ARQ-68 (confirmada 2026-11-27, antes "propuesta sin ID"):** el mapa lleva `EMISIONES` a `configuration-emisiones`, que no existe en DEV ni en PRD. Causa de [[inprod-emisiones-despliegue-prd-20261126]]. Ver [[auditoria-extraccion-2026-11]].
 - **ARQ-69:** en DEV compite con G3 por el mismo schedule.
 - **Lote del stream (propuesta):** un registro inválido lanza error y afecta todo el lote (2 reintentos, `bisect`, sin destino de fallo).

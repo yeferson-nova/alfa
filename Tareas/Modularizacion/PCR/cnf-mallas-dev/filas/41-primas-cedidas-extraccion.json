@@ -149,7 +149,8 @@
           "salidas": [
             "ri_reinsurancecontract",
             "reasegurador",
-            "stri_reinsurancekind"
+            "stri_reinsurancekind",
+            "ri_reinsurancegroup"
           ],
           "descripcion": "Catalogos pequeños completos"
         }
@@ -323,10 +324,22 @@
         "stri_reinsurancekind": {
           "tabla": "STRI_REINSURANCEKIND",
           "columnas": [
+            "REKIND_ID",
             "REK_CODE",
             "REK_DESCRIPTION"
           ],
-          "ventana_columna": "REK_CODE"
+          "ventana_columna": "REKIND_ID"
+        },
+        "ri_reinsurancegroup": {
+          "tabla": "RI_REINSURANCEGROUP",
+          "columnas": [
+            "REINSURANCEGROUPID",
+            "REKIND_ID",
+            "RIG_COMPANYCODE",
+            "CODE",
+            "DESCRIPTION"
+          ],
+          "ventana_columna": "REINSURANCEGROUPID"
         }
       },
       "estrategia_llaves": {

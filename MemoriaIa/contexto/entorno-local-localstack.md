@@ -1,7 +1,7 @@
 ---
 tipo: referencia
 estado: vigente
-actualizado: 2026-11-03
+actualizado: 2026-12-28
 ---
 # Entorno local de AWS con LocalStack
 
@@ -18,6 +18,11 @@ Para probar en local mientras no hay acceso a AWS ni a Git ([[preferencias-usuar
 - El usuario reportó que estaba corriendo, con los 14 servicios disponibles y **sin recursos creados ni invocados**.
 - Al verificar (2026-11-03) el contenedor estaba **detenido**: `Exited (255)`; el log terminaba en "Ready." sin error visible. Se inicia con `docker compose up -d` desde `alfa-repos\scripts\localstack\`.
 - **Comandos:** `docker logs localstack-niif17`, `docker compose down`, `docker compose up -d`.
+
+## Pruebas de los jobs de Glue en Docker (2026-12-28)
+- Imágenes locales: `pcr-cedidas-tests` y `pcr-emisiones-tests` (Python 3.8, PySpark 3.5.0, pytest 7.4.4, como Jenkins). Docker Desktop suele estar apagado: se enciende primero.
+- Ejecutar con el repo montado en solo lectura y copiado a `/tmp`; sin red hace falta `--hostname p --add-host p:127.0.0.1`, o Spark no arranca. Extracción de Cedidas, 3 min; Silver, 14 min.
+- En Windows directo, Spark falla al escribir por falta de `HADOOP_HOME`: usar Docker.
 
 ## No habilitado o limitado
 - **Glue, Athena, Lake Formation:** desactivados por la lista `SERVICES`. No se ha probado si la licencia los soporta.

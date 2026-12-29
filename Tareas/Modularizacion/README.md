@@ -687,13 +687,36 @@ Si el job lee varios casos a la vez (Emisiones), se combinan: se apaga si un cas
 
 | Job | Sonda | Reintento | Vigilante | Clientes AWS acotados | Claves en cfg | Claves en `cnf-mallas` |
 |---|---|---|---|---|---|---|
-| Extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`) | Sí | Sí | Sí (2026-12-17) | Sí (2026-12-17) | Sí (`control_extraccion` en los 3 `config_extraccion_<caso>.json`) | No (van en `controlExtraccion` de la fila de extracción de cada caso) |
-| Extracción de Primas Cedidas (`data-datalake-niif-pcr-cedidas-glue-job`, `src/ceded_extraction`) | Sí (2026-12-17) | Sí (2026-12-17) | Sí (2026-12-17) | Sí | Sí (`control_extraccion` en `config_extraccion_primas_cedidas.json`) | No (va con la fila `EXTRACCION`) |
+| Extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`) | Sí | Sí | Sí (2026-12-17) | Sí (2026-12-17) | Sí (`control_extraccion` en los 3 `config_extraccion_<caso>.json`) | Sí (`controlExtraccion` de la fila `EXTRACCION` de PCR Vida, Generales y Satélites, en DEV y QA; en PRD publicado el 2026-12-24) |
+| Extracción de Primas Cedidas (`data-datalake-niif-pcr-cedidas-glue-job`, `src/ceded_extraction`) | Sí (2026-12-17) | Sí (2026-12-17) | Sí (2026-12-17) | Sí | Sí (`control_extraccion` en `config_extraccion_primas_cedidas.json`) | Sí (`config.control_extraccion` de la fila `EXTRACCION`, en DEV y QA; en PRD publicado el 2026-12-24) |
 
-Mientras las claves no estén en `cnf-mallas`, los dos jobs usan los valores por defecto de esta sección: la sonda y el vigilante quedan encendidos igual.
+Las claves de la sonda, del reintento y del vigilante ya están en las filas `EXTRACCION` de `cnf-mallas` de DEV y QA, y en PRD se publicaron en la sesión del 2026-12-24. Si alguna clave falta en la fila, el job usa el valor por defecto de esta sección.
 
 - En Cedidas, la configuradora publica la fila `config` de `cnf-mallas` completa, así que no necesita cambios: basta con cargar el JSON de cfg en la fila `EXTRACCION`.
 - En Emisiones, la configuradora copia `controlExtraccion` completo de la fila de extracción de cada caso a `control_extraccion`. Tampoco necesita cambios: las claves se agregan en esa fila.
+
+**Dónde se prende o se apaga (validado en el código el 2026-12-29).** Prender o apagar el vigilante no requiere cambiar código ni desplegar: es solo configuración. El valor que vale es el de `cnf-mallas`:
+
+```
+DynamoDB cnf-mallas  ──(lambda configuradora)──►  S3: config_extraccion_<caso>.json  ──►  job de extracción
+   (aquí se cambia)                                 (se sobrescribe en cada ejecución)      (lo lee al arrancar)
+```
+
+| Caso | Fila de `cnf-mallas` (PK / SK) | Ruta del bloque dentro de la fila |
+|---|---|---|
+| PCR Vida | `MALLA#PCR_VIDA` / `EXTRACCION` | `asignar.controlExtraccion.vigilante_actividad` |
+| Generales | `MALLA#GENERALES` / `EXTRACCION` | `asignar.controlExtraccion.vigilante_actividad` |
+| Satélites | `MALLA#SATELITES` / `EXTRACCION` | `asignar.controlExtraccion.vigilante_actividad` |
+| Primas Cedidas | `MALLA#PRIMAS_CEDIDAS` / `EXTRACCION` | `asignar.config.control_extraccion.vigilante_actividad` (ruta distinta a la de los otros tres) |
+
+- **Cómo llega al job:** en Cedidas, la configuradora escribe en S3 la parte `config` de la fila tal como está (`niif_configuration/application/ceded_configurator.py`). En Emisiones, copia `controlExtraccion` en `control_extraccion` (`niif_configuration/domain/emissions.py`, función `build_extraction_config`).
+- **Qué interruptor usar:** con `habilitado` en `false` se apaga todo el vigilante, Spark y Oracle. Con `vigilar_sesion_oracle` en `false` se apaga solo la consulta a Oracle y se sigue vigilando Spark. Si la clave no está, el job la toma como `true`.
+- **Si no coinciden, gana `cnf-mallas`.** El JSON del repo `cfg-datalake-niif-config-s3` (`src/<caso>/config_extraccion_<caso>.json`) es la versión en Git y no la lee nadie al ejecutar. Si el repo dice `false` y la fila de `cnf-mallas` dice `true`, el vigilante queda **prendido**. Un JSON de S3 editado a mano también se pierde en la siguiente ejecución de la configuradora.
+- **Pasos para cambiarlo:**
+  1. Cambiar la clave en la fila de `cnf-mallas` del caso. La carga la hace DevOps; en PRD, en la sesión del paso a producción.
+  2. Dejar el mismo valor en el JSON del repo `cfg-datalake-niif-config-s3`, para que DEV, QA y PRD queden iguales.
+  3. Ejecutar la configuradora para que publique el JSON en S3.
+  4. El job toma el valor en su siguiente ejecución. Se confirma en el log con `VIGILANCIA_ACTIVIDAD_INICIADA` (`vigilancia_oracle` y `sesiones_vigilancia`) o con `ADVERTENCIA_VIGILANCIA_ORACLE_DESACTIVADA`.
 
 ---
 
