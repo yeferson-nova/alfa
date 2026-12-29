@@ -7,6 +7,8 @@ actualizado: 2026-12-29
 
 > Lista única de lo que hay que cambiar en DynamoDB `cnf-mallas`, en la lambda configuradora y en los JSON de `cfg-datalake-niif-config-s3` por los cambios de código. Se acumula aquí y se aplica cuando se toque ese repo. Lo aplicado en DEV está en la primera sección; QA y PRD, nada.
 
+**Carpetas `Tareas\Modularizacion\PCR\cnf-mallas-{dev,qa,prd}\` (filas, zips y `cargar-cnf-mallas.py`) borradas el 2026-12-29 (usuario); quedan en el historial de Git.** Todo su contenido está en [[db-datalake-niif-upload-dynamo]]. Lo que sigue sobre esas carpetas es historial. Para revertir un respaldo de CloudShell se recupera `cargar-cnf-mallas.py` del historial.
+
 ## Paquete aplicado en DEV (2026-12-18 21:02 UTC)
 **Aplicado por el usuario: 10 de 10 filas en `OK` y la simulación posterior da 0 diferencias.** Respaldo en CloudShell: `~/respaldo-cnf-mallas-dev-20261218T210229411911Z` (se revierte con `python3 cargar-cnf-mallas.py revertir <carpeta>`). Falta probarlo con la malla y llevarlo a QA y PRD.
 

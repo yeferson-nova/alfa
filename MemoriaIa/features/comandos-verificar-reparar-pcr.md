@@ -24,6 +24,8 @@ bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas remediacion a
 ```
 Para DEV o QA, cambiar `prd` por `dev` o `qa`. **Paso a paso completo para Caro (9 pasos, todos los comandos en una línea, con huellas del `.sh` y de `cnf-mallas-prd.zip`):** `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\comandos-prd-emisiones-cedidas.txt`. Si cambia el `.sh` o el zip, actualizar ahí sus `sha256`.
 
+**Desde el 2026-12-29 ya no hay `cnf-mallas-<amb>\filas` ni sus zips** (la configuración va en [[db-datalake-niif-upload-dynamo]]). El `.sh` aún los pide en `json`, `vigentes` y en `preparar-despliegue-emisiones-cedidas.sh`: no sirven así (`preparar` se detiene en la fase 1, en sus dos modos). El usuario pidió no tocar los `.sh` de validar despliegues. `comandos-prd-emisiones-cedidas.txt` se borró; queda en el historial de Git.
+
 ## Modos de solo lectura
 - `verificar`: código desplegado (huellas de 11 paquetes, 12 scripts y la configuradora), Step Functions, `cnf-mallas` igual a lo entregado, timeout de extracción ≥ 2880, conexiones, horarios del manager, permisos, Bronce separado, contratos de Emisiones del mismo lote, Pymes.
 - `estado`: cómo van las últimas ejecuciones. `flujo`: después de ejecutar, datos del periodo en Bronce, Silver y Gold.
