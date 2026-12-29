@@ -18,6 +18,9 @@ Uso (hora de Bogota en todas las fechas):
       estado: muestra el vigilante de las 3 filas EXTRACCION de Emisiones en cnf-mallas (solo lectura).
       N: revisiones_sin_avance = N (cada revision dura segundos_entre_revisiones; por defecto 60 s).
       apagado: habilitado = false. Por defecto simula.
+  bash operar-emisiones-cedidas.sh <dev|qa|prd> vigilante cedidas <estado|N|apagado> [simular|aplicar]
+      Lo mismo sobre MALLA#PRIMAS_CEDIDAS/EXTRACCION (config.control_extraccion.vigilante_actividad).
+      N: habilitado = true y revisiones_sin_avance = N. apagado: habilitado = false. Por defecto simula.
   bash operar-emisiones-cedidas.sh <dev|qa|prd> vigilante permiso
       Solo lectura en Oracle. Sesion de Glue con el rol, la red y la conexion de Cedidas: prueba con el usuario del secreto
       la consulta del vigilante (V$SESSION, V$SQL, V$SESSION_LONGOPS) y borra la sesion. Costo: G.1X x2 unos minutos.
@@ -476,6 +479,7 @@ EOF
 vigilante() {
   [ $# -ge 1 ] || uso
   if [ "$1" = "permiso" ]; then permiso_vigilante; return; fi
+  if [ "$1" = "cedidas" ]; then shift; vigilante_cedidas "$@"; return; fi
   python3 - "$AMBIENTE" "$1" "${2:-simular}" "$HOME" <<'EOF'
 import json, sys
 from datetime import datetime, timezone
@@ -522,6 +526,56 @@ for caso, (llave, crudo, actual, nuevo) in filas.items():
                         ExpressionAttributeValues={":v": s.serialize(nuevo)})
     escrito = t.deserialize(cliente.get_item(TableName=TABLA, Key=llave, ConsistentRead=True)["Item"]["controlExtraccion"]).get("vigilante_actividad")
     print(f"  {'OK    ' if escrito == nuevo else 'FALTA '} MALLA#{caso}/EXTRACCION -> {json.dumps(escrito, default=str)} | respaldo {respaldo}")
+EOF
+}
+
+vigilante_cedidas() {
+  [ $# -ge 1 ] || uso
+  python3 - "$AMBIENTE" "$1" "${2:-simular}" "$HOME" <<'EOF'
+import json, sys
+from datetime import datetime, timezone
+import boto3
+from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
+
+ENV, VALOR, MODO, BASE = sys.argv[1:5]
+TABLA = f"niif-{ENV}-cnf-mallas"
+llave = {"PK": {"S": "MALLA#PRIMAS_CEDIDAS"}, "SK": {"S": "EXTRACCION"}}
+cliente = boto3.client("dynamodb")
+t, s = TypeDeserializer(), TypeSerializer()
+if VALOR != "estado" and MODO not in ("simular", "aplicar"):
+    sys.exit("Modo simular o aplicar")
+if VALOR not in ("estado", "apagado") and not (VALOR.isdigit() and int(VALOR) >= 1):
+    sys.exit("Valor: estado, apagado o un entero >= 1 (revisiones_sin_avance, prende el vigilante)")
+crudo = cliente.get_item(TableName=TABLA, Key=llave, ConsistentRead=True).get("Item")
+if not crudo or "config" not in crudo:
+    sys.exit("  FALTA  MALLA#PRIMAS_CEDIDAS/EXTRACCION no existe o no tiene config")
+config = t.deserialize(crudo["config"])
+if "control_extraccion" not in config:
+    sys.exit("  FALTA  MALLA#PRIMAS_CEDIDAS/EXTRACCION no tiene config.control_extraccion")
+actual = config["control_extraccion"].get("vigilante_actividad", {})
+nuevo = dict(actual)
+if VALOR == "apagado":
+    nuevo["habilitado"] = False
+elif VALOR != "estado":
+    nuevo["habilitado"] = True
+    nuevo["revisiones_sin_avance"] = int(VALOR)
+print(f"  MALLA#PRIMAS_CEDIDAS/EXTRACCION vigilante_actividad: {json.dumps(actual, default=str) if actual else '(sin la clave)'}"
+      + ("" if VALOR == "estado" else f" -> {json.dumps(nuevo, default=str)}"))
+if VALOR == "estado":
+    sys.exit(0)
+print("  La configuradora publica config completo en S3 cuando arranca la malla: el cambio vale para la proxima ejecucion.")
+print("  El repo de DynamoDB no cambia: la siguiente carga por el pipeline deja el valor del repo.")
+if MODO == "simular":
+    sys.exit("  Simulacion: no se escribio nada. Para escribir, repetir con 'aplicar'.")
+respaldo = f"{BASE}/respaldo-cnf-mallas-{ENV}-primas_cedidas-extraccion-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
+with open(respaldo, "w", encoding="utf-8") as archivo:
+    json.dump({"tabla": TABLA, "item": crudo}, archivo, indent=1, ensure_ascii=False)
+cliente.update_item(TableName=TABLA, Key=llave, UpdateExpression="SET #c.#ce.#v = :v",
+                    ConditionExpression="attribute_exists(#c.#ce)",
+                    ExpressionAttributeNames={"#c": "config", "#ce": "control_extraccion", "#v": "vigilante_actividad"},
+                    ExpressionAttributeValues={":v": s.serialize(nuevo)})
+escrito = t.deserialize(cliente.get_item(TableName=TABLA, Key=llave, ConsistentRead=True)["Item"]["config"])["control_extraccion"].get("vigilante_actividad")
+print(f"  {'OK    ' if escrito == nuevo else 'FALTA '} MALLA#PRIMAS_CEDIDAS/EXTRACCION -> {json.dumps(escrito, default=str)} | respaldo {respaldo}")
 EOF
 }
 
@@ -631,7 +685,7 @@ PY
     sleep 10
   done
   aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.Output.[Data.TextPlain,ErrorValue]' --output text \
-    | sed -E 's/(password|pwd)=[^;& ]+/\1=***/Ig'
+    | sed -E 's/(password|pwd)=[^;& ]+/\1=***/Ig' | sed -E 's/\tNone$//'
   ) 2>&1 | sed -E "$MASCARA" | tee "$DIR/salida.txt"
   echo "Salida guardada en $DIR/salida.txt"
 }
