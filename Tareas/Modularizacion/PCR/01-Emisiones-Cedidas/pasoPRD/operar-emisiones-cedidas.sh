@@ -18,6 +18,9 @@ Uso (hora de Bogota en todas las fechas):
       estado: muestra el vigilante de las 3 filas EXTRACCION de Emisiones en cnf-mallas (solo lectura).
       N: revisiones_sin_avance = N (cada revision dura segundos_entre_revisiones; por defecto 60 s).
       apagado: habilitado = false. Por defecto simula.
+  bash operar-emisiones-cedidas.sh <dev|qa|prd> vigilante permiso
+      Solo lectura en Oracle. Sesion de Glue con el rol, la red y la conexion de Cedidas: prueba con el usuario del secreto
+      la consulta del vigilante (V$SESSION, V$SQL, V$SESSION_LONGOPS) y borra la sesion. Costo: G.1X x2 unos minutos.
   bash operar-emisiones-cedidas.sh <dev|qa|prd> revertir <archivo de respaldo .json>
       Vuelve a escribir el item del respaldo tal cual estaba. Pide escribir SI.
 TXT
@@ -472,6 +475,7 @@ EOF
 
 vigilante() {
   [ $# -ge 1 ] || uso
+  if [ "$1" = "permiso" ]; then permiso_vigilante; return; fi
   python3 - "$AMBIENTE" "$1" "${2:-simular}" "$HOME" <<'EOF'
 import json, sys
 from datetime import datetime, timezone
@@ -519,6 +523,117 @@ for caso, (llave, crudo, actual, nuevo) in filas.items():
     escrito = t.deserialize(cliente.get_item(TableName=TABLA, Key=llave, ConsistentRead=True)["Item"]["controlExtraccion"]).get("vigilante_actividad")
     print(f"  {'OK    ' if escrito == nuevo else 'FALTA '} MALLA#{caso}/EXTRACCION -> {json.dumps(escrito, default=str)} | respaldo {respaldo}")
 EOF
+}
+
+permiso_vigilante() {
+  local JOB="niif-$AMBIENTE-extraccion-estandar-primas-cedidas" ROLE RED GV CONN VIG ST LIMITE
+  local DIR="$HOME/vigilante-$AMBIENTE-$MARCA"
+  mkdir -p "$DIR"
+  (
+  SID=""
+  trap 'if [ -n "$SID" ]; then aws glue delete-session --id "$SID" >/dev/null 2>&1 && echo "Sesion $SID borrada"; fi' EXIT
+  echo "######## Solo lectura en Oracle | ambiente $AMBIENTE | permiso del vigilante | $(TZ=America/Bogota date '+%Y-%m-%d %H:%M') Bogota"
+  ROLE=$(aws glue get-job --job-name "$JOB" --query 'Job.Role' --output text) || { echo "  FALTA  no existe el job $JOB"; exit 1; }
+  RED=$(aws glue get-job --job-name "$JOB" --query 'Job.Connections.Connections[0]' --output text)
+  GV=$(aws glue get-job --job-name "$JOB" --query 'Job.GlueVersion' --output text)
+  CONN=$(aws dynamodb get-item --table-name "niif-$AMBIENTE-cnf-mallas" \
+    --key '{"PK":{"S":"MALLA#PRIMAS_CEDIDAS"},"SK":{"S":"EXTRACCION"}}' \
+    --query 'Item.config.M.fuente.M.connection_name.S' --output text)
+  [[ "$CONN" == *connection* ]] || { echo "  FALTA  no se pudo leer config.fuente.connection_name de MALLA#PRIMAS_CEDIDAS/EXTRACCION"; exit 1; }
+  VIG=$(aws dynamodb get-item --table-name "niif-$AMBIENTE-cnf-mallas" \
+    --key '{"PK":{"S":"MALLA#PRIMAS_CEDIDAS"},"SK":{"S":"EXTRACCION"}}' \
+    --query 'Item.config.M.control_extraccion.M.vigilante_actividad.M.[habilitado.BOOL,vigilar_sesion_oracle.BOOL,vistas_globales_oracle.BOOL,revisiones_sin_avance.N]' --output text)
+  echo "Job de referencia: $JOB | Glue $GV | red adjunta: $RED"
+  echo "Conexion de Oracle de cnf-mallas: $CONN"
+  echo "Vigilante de Cedidas en cnf-mallas (habilitado, vigilar_sesion_oracle, vistas_globales_oracle, revisiones_sin_avance): $VIG"
+  cat > "$DIR/prueba.py" <<'PY'
+from pyspark.context import SparkContext
+from awsglue.context import GlueContext
+import re
+sc = SparkContext.getOrCreate(); gc = GlueContext(sc); jvm = sc._jvm
+c = gc.extract_jdbc_conf("__CONN__"); url = c.get("fullUrl") or c["url"]
+jvm.java.lang.Class.forName("oracle.jdbc.OracleDriver")
+PROGRAMA = "NIIF-VIGILANTE"
+VISTAS = ("V$SESSION", "V$SQL", "V$SESSION_LONGOPS")
+CONSULTA_VIGILANTE = (
+    "SELECT s.STATUS, s.WAIT_CLASS, s.EVENT, s.SQL_ID, "
+    "TRUNC((SYSDATE - s.LOGON_TIME) * 1440) AS MINUTOS_CONECTADA, "
+    "NVL((SELECT SUM(q.ROWS_PROCESSED) FROM V$SQL q WHERE q.SQL_ID = s.SQL_ID "
+    "AND q.CHILD_NUMBER = s.SQL_CHILD_NUMBER), 0) AS FILAS, "
+    "NVL((SELECT SUM(l.SOFAR) FROM V$SESSION_LONGOPS l WHERE l.SID = s.SID "
+    "AND l.SERIAL# = s.SERIAL#), 0) AS AVANCE "
+    "FROM V$SESSION s WHERE s.PROGRAM = ?"
+)
+
+def codigos(error):
+    return ",".join(sorted(set(re.findall(r"ORA-\d{5}", str(error))))) or type(error).__name__
+
+def filas(cn, sql):
+    rs = cn.createStatement().executeQuery(sql)
+    n = rs.getMetaData().getColumnCount()
+    salida = []
+    while rs.next():
+        salida.append(tuple(rs.getString(i + 1) for i in range(n)))
+    return salida
+
+p = jvm.java.util.Properties()
+p.setProperty("user", c["user"]); p.setProperty("password", c["password"])
+p.setProperty("v$session.program", PROGRAMA)
+p.setProperty("oracle.net.CONNECT_TIMEOUT", "10000"); p.setProperty("oracle.jdbc.ReadTimeout", "30000")
+cn = jvm.oracle.jdbc.OracleDriver().connect(url, p)
+fallas = 0
+print("USUARIO|%s" % filas(cn, "SELECT USER FROM DUAL")[0][0], flush=True)
+for vista in VISTAS:
+    try:
+        filas(cn, "SELECT COUNT(*) FROM %s WHERE ROWNUM = 1" % vista)
+        print("VISTA|%s|OK" % vista, flush=True)
+    except Exception as e:
+        fallas += 1
+        print("VISTA|%s|FALTA|%s" % (vista, codigos(e)), flush=True)
+try:
+    for t, priv, grantor in filas(cn, "SELECT table_name, privilege, grantor FROM user_tab_privs "
+                                      "WHERE table_name IN ('V_$SESSION','V_$SQL','V_$SESSION_LONGOPS') ORDER BY 1"):
+        print("PERMISO_DIRECTO|%s|%s|%s" % (t, priv, grantor), flush=True)
+except Exception as e:
+    print("PERMISO_DIRECTO|no se pudo leer|%s" % codigos(e), flush=True)
+try:
+    st = cn.prepareStatement(CONSULTA_VIGILANTE); st.setQueryTimeout(20); st.setString(1, PROGRAMA)
+    rs = st.executeQuery(); vistas_sesion = 0
+    while rs.next():
+        vistas_sesion += 1
+        print("SESION_VISTA|status=%s|wait_class=%s|minutos=%s|filas=%s|avance=%s" % (
+            rs.getString("STATUS"), rs.getString("WAIT_CLASS"), rs.getString("MINUTOS_CONECTADA"),
+            rs.getString("FILAS"), rs.getString("AVANCE")), flush=True)
+    print("CONSULTA_VIGILANTE|%s|sesiones con PROGRAM=%s: %d" % ("OK" if vistas_sesion > 0 else "FALTA", PROGRAMA, vistas_sesion), flush=True)
+    if vistas_sesion == 0:
+        fallas += 1
+except Exception as e:
+    fallas += 1
+    print("CONSULTA_VIGILANTE|FALTA|%s" % codigos(e), flush=True)
+cn.close()
+print("RESULTADO|%s" % ("OK: el vigilante puede vigilar Oracle" if fallas == 0 else "FALTA: el vigilante se apagaria solo (%d fallas)" % fallas), flush=True)
+PY
+  sed -i "s|__CONN__|$CONN|" "$DIR/prueba.py"
+  SID="validar-vigilante-$AMBIENTE-$(date +%s)"
+  aws glue create-session --id "$SID" --role "$ROLE" --glue-version "$GV" --worker-type G.1X --number-of-workers 2 \
+    --idle-timeout 15 --command Name=glueetl,PythonVersion=3 --connections Connections="$RED" \
+    --query 'Session.Status' --output text || { echo "  FALTA  no se pudo crear la sesion de Glue"; SID=""; exit 1; }
+  LIMITE=$(( $(date +%s) + 600 ))
+  until [ "$(aws glue get-session --id "$SID" --query 'Session.Status' --output text)" = "READY" ]; do
+    [ "$(date +%s)" -gt "$LIMITE" ] && { echo "  FALTA  la sesion no quedo lista en 10 minutos"; exit 1; }
+    sleep 10
+  done
+  echo "Sesion lista: $SID"
+  ST=$(aws glue run-statement --session-id "$SID" --code "file://$DIR/prueba.py" --query Id --output text)
+  LIMITE=$(( $(date +%s) + 600 ))
+  until [[ "$(aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.State' --output text)" =~ AVAILABLE|ERROR|CANCELLED ]]; do
+    [ "$(date +%s)" -gt "$LIMITE" ] && { echo "  FALTA  la prueba no termino en 10 minutos"; break; }
+    sleep 10
+  done
+  aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.Output.[Data.TextPlain,ErrorValue]' --output text \
+    | sed -E 's/(password|pwd)=[^;& ]+/\1=***/Ig'
+  ) 2>&1 | sed -E "$MASCARA" | tee "$DIR/salida.txt"
+  echo "Salida guardada en $DIR/salida.txt"
 }
 
 revertir() {

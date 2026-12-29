@@ -1,11 +1,14 @@
 ---
 tipo: contexto
 estado: vigente
-actualizado: 2026-12-21
+actualizado: 2026-12-29
 ---
 # Traspaso entre sesiones (leer primero en una sesión nueva o remota)
 
 Este es el estado al 2026-11-11 para que otra sesión de Claude (local o remota) siga sin perder contexto. **La memoria local de Claude (`~/.claude/...`) está vacía; todo vive en este repo.** Hay que leer `CLAUDE.md` (el índice), esta nota y la skill `.claude\skills\niif17-alfa\`. **Ojo:** `.claude` está en `.gitignore`, así que la skill solo existe en la máquina del usuario. Una sesión remota no la tiene y se guía por esta nota y por [[est-desarrollo-hexagonal]].
+
+## Sesión 2026-12-29: cifras de Primas Cedidas 202606
+- Código y configuración corregidos y desplegados en DEV; la malla aún no se ejecuta con el código nuevo. Todo en [[cifras-cedidas-202606]]; datos de negocio en [[datos-negocio-pcr]].
 
 ## Sesión 2026-12-21: Emisiones en QA y cierre de Cedidas en DEV
 - Estado completo, comandos y respaldos en [[pendientes]] §Estado del flujo Emisiones + Cedidas (2026-12-21). Tiempos en [[tiempos-flujo-pcr]].

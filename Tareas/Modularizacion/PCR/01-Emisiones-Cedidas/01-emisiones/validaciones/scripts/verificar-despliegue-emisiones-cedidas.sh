@@ -208,7 +208,7 @@ HUELLAS_CNF = {
     ("MALLA#GENERALES", "SCD"): {"columnasCambio": "f0b9cb7e3e581b50"},
     ("MALLA#SATELITES", "CICLO#001"): {"nucleoComun": "5d71455215e825d0", "ciclos": "fae6292577fbabd3", "__quitar": ["ajuste_rrc_iva_comision", "universos"]},
     ("MALLA#SATELITES", "EXTRACCION"): {"controlExtraccion": "b115d5a7798884e8"},
-    ("MALLA#PRIMAS_CEDIDAS", "EXTRACCION"): {"config": "301aa48be11e8624"},
+    ("MALLA#PRIMAS_CEDIDAS", "EXTRACCION"): {"config": "acf2766c22e09fec"},
     ("MALLA#PRIMAS_CEDIDAS", "PREPARACION_REUTILIZABLES"): {"tipoRegistro": "5918449c5a103c96", "activo": "b5bea41b6c623f7c",
                                                            "archivoActivoUri": "4c67b496a25fa29b", "config": "c5bbe9a9d6d38a03"},
     ("MALLA#PRIMAS_CEDIDAS", "SILVER"): {"config": "fa5f6e1e514fe67b"},

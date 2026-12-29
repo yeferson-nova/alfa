@@ -500,6 +500,14 @@ Configuración que dio las 2:09 h en Emisiones (periodo 202606):
 
 Además, 5 tablas se partieron en 4 por su llave numérica. Detalle: `PCR\01-emisiones\optimizaciones-oracle.md`.
 
+**Conexión a Oracle por ambiente (`fuente.connection_name`).** El JSON del repo lleva el marcador `{env}` y la configuradora lo cambia por el ambiente. En PRD la conexión tiene otro nombre (`acsele-prd`, no `acsele-sop`), así que el marcador no alcanza: en la fila de `cnf-mallas` de PRD tiene que quedar el nombre real. Si queda `datalake-prd-acsele-sop-connection`, el job apunta a una conexión que no existe en PRD.
+
+| Ambiente | En el JSON del repo | Queda en DynamoDB `cnf-mallas` |
+|---|---|---|
+| DEV | `datalake-{env}-acsele-sop-connection` | `datalake-dev-acsele-sop-connection` |
+| QA | `datalake-{env}-acsele-sop-connection` | `datalake-qa-acsele-sop-connection` |
+| PRD | `datalake-{env}-acsele-sop-connection` | `datalake-prd-acsele-prd-connection` |
+
 ### 8.4 Cuándo aplica cada uno
 - **Sesiones, paralelo, ritmo, ajustes, reanudar y diagnóstico:** aplican a cualquier job que lea Oracle, sea cual sea su forma de armar la consulta.
 - **Lectura partida:** solo en tablas que traen millones de filas y tienen una llave numérica repartida de forma pareja. En tablas con pocas filas y SQL costosa empeora, porque cada parte repite la consulta. Se prueba tabla por tabla.

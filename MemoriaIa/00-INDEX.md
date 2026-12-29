@@ -92,6 +92,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[modularizacion]]: tarea transversal de modularizar componentes, cerrar deuda y observabilidad (2026-11-20)
 - [[proceso-pcr]]: plan global de PCR (4 mallas): extracción en 1,5 h como máximo, código modular y observabilidad en 3 niveles; carpetas por malla con validaciones
 - [[comandos-verificar-reparar-pcr]]: comandos del script de verificación y reparación de Emisiones y Cedidas (DEV, QA y PRD)
+- [[cifras-cedidas-202606]]: corrección de cifras de Cedidas 202606: causas, commits, configuración, cifra esperada del Gold y estado en DEV (2026-12-29)
 - [[tiempos-flujo-pcr]]: tiempo de punta a punta (extracción a Gold) por malla y por paso: Emisiones 3 h 27 min; Cedidas por fase contra noviembre
 - [[tiempos-pcr-emisiones]]: registro de tiempos (job, caso y tabla) de la línea base y de cada cambio, para el gráfico de la entrega
 - [[optimizacion-pcr-cedidas]]: contexto del paso de tiempo de Cedidas: por qué filtrar en Spark no ayuda, rangos de llave, qué se reutiliza de Emisiones y riesgos
