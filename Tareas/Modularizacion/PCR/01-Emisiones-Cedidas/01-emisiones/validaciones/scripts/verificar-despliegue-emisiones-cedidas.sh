@@ -179,7 +179,7 @@ HUELLAS_PAQUETES = {
     "silver-satelites": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
     "preparacion-reutilizables-emisiones": ("b1164a22d6f08a9e", 24, "e0e81348c3715bc9", 35),
     "extraccion-estandar-primas-cedidas": ("f09aaa5786928d03", 39, "e0e81348c3715bc9", 35),
-    "silver-primas-cedidas": ("5eadf40715ee5975", 22, "e0e81348c3715bc9", 35),
+    "silver-primas-cedidas": ("12ed4d5119ee7f45", 22, "e0e81348c3715bc9", 35),
     "remediacion-estandar": ("c4f82dbd0287b2a6", 23, "e0e81348c3715bc9", 35),
     "scd": ("efb26e4470b7eaeb", 27, "e0e81348c3715bc9", 35),
     "val-tecnica": ("88be8f7ae00a71ac", 24, "e0e81348c3715bc9", 35),
