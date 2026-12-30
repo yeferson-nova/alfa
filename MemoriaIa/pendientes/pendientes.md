@@ -1,11 +1,15 @@
 ---
 tipo: pendiente
 estado: vigente
-actualizado: 2026-12-29
+actualizado: 2026-12-30
 ---
 # Pendientes
 
 > **PAUSA DE LA MIGRACIÓN (2026-11-11, decisión del usuario).** Se detiene la migración de la cadena de notificación y certificación. No se avanza con el roadmap ni se lanza nada en DEV hasta que el usuario lo reanude. El estado congelado y la forma de retomar están en [[traspaso-sesion]] §Pausa.
+
+## Extracción estándar: lotes que se pierden entre mallas (2026-12-30)
+- [ ] **Corregir en código ARQ-70 y ARQ-71 (decisión del usuario, 2026-12-30: no copiar lotes a mano).** Auxilios 202602 falla en QA y cualquier periodo ya extraído de Rentas, Endosos o Auxilios puede fallar igual. Falta diseñar y aprobar el arreglo. Evidencia y alcance en [[inprod-auxilios-lotes-ausentes-qa-20261224]].
+- [ ] RVI 202603 falló en QA el 29-dic 16:00 (hora de Bogotá): falta ver el error.
 
 ## Estado del flujo Emisiones + Cedidas (2026-12-21, horas en Bogotá)
 - [ ] **PRD 202606, paso a PRD del 23 y 24-dic de Emisiones y Cedidas:** todo lo encontrado (vigilante, escrituras y respaldos, recorrido hasta Gold y certificación, SES, destinatarios, conexión de Cedidas, retención) está en [[inprod-pcr-prd-emisiones-cedidas-20261224]]. Abierto: las 7 correcciones de su sección 7 (DEV → QA → PRD); prender el vigilante en PRD (sigue apagado, decisión de la sesión); reenviar la notificación `202606-20261224-1639` (sigue `PENDING`, decisión de la sesión); contar Gold en Athena contra Silver. En PRD borran el `.sh`: se sube de nuevo en cada sesión.

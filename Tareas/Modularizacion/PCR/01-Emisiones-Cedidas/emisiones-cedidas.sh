@@ -47,6 +47,9 @@ Correcciones (por defecto simulan; aplicar guarda respaldo y escribe)
   vigilante <estado|N|apagado> [simular|aplicar]            Emisiones; N = minutos_sin_avance
   vigilante cedidas <estado|N|apagado> [simular|aplicar]    Primas Cedidas; N = minutos_sin_avance
   vigilante permiso                                         Solo lectura en Oracle: permisos del vigilante
+  vigilante medir <cedidas|emisiones> [ID de la ejecucion]  Solo lectura. Ultima ejecucion (o la dada), terminada o en curso:
+      fases, arranque del vigilante, estados y mayor tiempo sin avance por tabla frente a la ventana,
+      cancelaciones, reintentos, cierres verificados y errores. logcedidas y logemisiones lo incluyen.
   revertir <archivo de respaldo .json>                      vuelve a escribir el item del respaldo (pide SI)
 
 cnf-mallas no se carga con este script: DevOps lo carga por el pipeline de db-datalake-niif-upload-dynamo.
@@ -185,19 +188,19 @@ PERMISOS_BRONCE_CEDIDAS = {
     f"niif-{ENV}-remediacion-estandar": ["s3:GetObject"],
     f"niif-{ENV}-silver-primas-cedidas": ["s3:GetObject"],
 }
-FECHA_HUELLAS = "2026-12-29"
+FECHA_HUELLAS = "2026-12-30"
 HUELLAS_PAQUETES = {
-    "extraccion-estandar-emisiones": ("c3024d671e8ad3e3", 45, "650c324d15bb830b", 35),
-    "val-tecnica-emisiones": ("06a7e80c96d0fc80", 21, "650c324d15bb830b", 35),
+    "extraccion-estandar-emisiones": ("c3024d671e8ad3e3", 45, "730acac771fe22d6", 35),
+    "val-tecnica-emisiones": ("06a7e80c96d0fc80", 21, "730acac771fe22d6", 35),
     "silver-vida": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
     "silver-generales": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
     "silver-satelites": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
-    "preparacion-reutilizables-emisiones": ("b1164a22d6f08a9e", 24, "650c324d15bb830b", 35),
-    "extraccion-estandar-primas-cedidas": ("56eb49cb0b692cb6", 39, "650c324d15bb830b", 35),
-    "silver-primas-cedidas": ("12ed4d5119ee7f45", 22, "650c324d15bb830b", 35),
-    "remediacion-estandar": ("c4f82dbd0287b2a6", 23, "650c324d15bb830b", 35),
-    "scd": ("efb26e4470b7eaeb", 27, "650c324d15bb830b", 35),
-    "val-tecnica": ("88be8f7ae00a71ac", 24, "650c324d15bb830b", 35),
+    "preparacion-reutilizables-emisiones": ("b1164a22d6f08a9e", 24, "730acac771fe22d6", 35),
+    "extraccion-estandar-primas-cedidas": ("56eb49cb0b692cb6", 39, "730acac771fe22d6", 35),
+    "silver-primas-cedidas": ("12ed4d5119ee7f45", 22, "730acac771fe22d6", 35),
+    "remediacion-estandar": ("c4f82dbd0287b2a6", 23, "730acac771fe22d6", 35),
+    "scd": ("efb26e4470b7eaeb", 27, "730acac771fe22d6", 35),
+    "val-tecnica": ("88be8f7ae00a71ac", 24, "730acac771fe22d6", 35),
 }
 HUELLAS_SCRIPTS = {
     "extraccion_estandar_emisiones.py": "afd594b05c6ba1f9",
@@ -214,16 +217,16 @@ HUELLAS_SCRIPTS = {
     "validacion_tecnica.py": "4e5bf1512a9d4041",
 }
 CONFIGURADORA = f"niif-{ENV}-configuration-general"
-HUELLAS_CONFIGURADORA = {"niif_configuration": ("d96e65aa668e5228", 31), "niif_glue_common": ("650c324d15bb830b", 35)}
+HUELLAS_CONFIGURADORA = {"niif_configuration": ("d96e65aa668e5228", 31), "niif_glue_common": ("730acac771fe22d6", 35)}
 HUELLAS_CNF = {
     ("MALLA#PCR_VIDA", "CICLO#001"): {"nucleoComun": "5d71455215e825d0", "ciclos": "f4909f2319b4eeed", "__quitar": ["universos"]},
-    ("MALLA#PCR_VIDA", "EXTRACCION"): {"controlExtraccion": "73a0a00c9e014ea4"},
+    ("MALLA#PCR_VIDA", "EXTRACCION"): {"controlExtraccion": "ff38ece60da44a2d"},
     ("MALLA#GENERALES", "CICLO#001"): {"nucleoComun": "97f6fd3b3403a068", "ciclos": "0b86b54abbcf5f71", "__quitar": ["ajuste_rrc_iva_comision", "universos"]},
-    ("MALLA#GENERALES", "EXTRACCION"): {"controlExtraccion": "7d14b4cc49115294"},
+    ("MALLA#GENERALES", "EXTRACCION"): {"controlExtraccion": "168db5f1f1b59097"},
     ("MALLA#GENERALES", "SCD"): {"columnasCambio": "f0b9cb7e3e581b50"},
     ("MALLA#SATELITES", "CICLO#001"): {"nucleoComun": "5d71455215e825d0", "ciclos": "fae6292577fbabd3", "__quitar": ["ajuste_rrc_iva_comision", "universos"]},
-    ("MALLA#SATELITES", "EXTRACCION"): {"controlExtraccion": "0ea3f12b3743bfe5"},
-    ("MALLA#PRIMAS_CEDIDAS", "EXTRACCION"): {"config": "ae656ea01bbde4b9"},
+    ("MALLA#SATELITES", "EXTRACCION"): {"controlExtraccion": "9fea066fe8dbd95a"},
+    ("MALLA#PRIMAS_CEDIDAS", "EXTRACCION"): {"config": "e257dd712ec378c2"},
     ("MALLA#PRIMAS_CEDIDAS", "PREPARACION_REUTILIZABLES"): {"tipoRegistro": "5918449c5a103c96", "activo": "b5bea41b6c623f7c",
                                                            "archivoActivoUri": "4c67b496a25fa29b", "config": "c5bbe9a9d6d38a03"},
     ("MALLA#PRIMAS_CEDIDAS", "SILVER"): {"config": "fa5f6e1e514fe67b"},
@@ -3501,6 +3504,8 @@ logemisiones() {
     exit 1
   fi
   echo "  OK     logs guardados en $ULTIMO_ZIP ($(du -h "$ULTIMO_ZIP" | cut -f1)). Descargarlo (Actions > Download file)."
+  echo
+  vigilante_medir emisiones
 }
 
 logcedidas() {
@@ -3512,6 +3517,8 @@ logcedidas() {
   echo "######## Solo lectura | ambiente $AMBIENTE | Cedidas desde $desde (Bogota), con sus Step Functions hijas | carpeta $D"
   ejecuciones_y_jobs "$AMBIENTE" "$S" "$D" "$desde" primas-cedidas
   find "$D/logs" -type f -exec sed -i -E "$MASCARA" {} +
+  echo
+  vigilante_medir cedidas "" "$D"
   (cd ~ && zip -qr "$(basename "$D").zip" "$(basename "$D")")
   echo
   echo "  OK     ~/$(basename "$D").zip ($(du -h ~/"$(basename "$D").zip" | cut -f1)). Descargarlo (Actions > Download file)."
@@ -3610,6 +3617,7 @@ EOF
 vigilante() {
   [ $# -ge 1 ] || uso
   if [ "$1" = "permiso" ]; then permiso_vigilante; return; fi
+  if [ "$1" = "medir" ]; then shift; vigilante_medir "$@"; return; fi
   if [ "$1" = "cedidas" ]; then shift; vigilante_cedidas "$@"; return; fi
   python3 - "$AMBIENTE" "$1" "${2:-simular}" "$HOME" <<'EOF'
 import json, sys
@@ -3831,6 +3839,135 @@ PY
     | sed -E 's/(password|pwd)=[^;& ]+/\1=***/Ig' | sed -E 's/\tNone$//'
   ) 2>&1 | sed -E "$MASCARA" | tee "$DIR/salida.txt"
   echo "Salida guardada en $DIR/salida.txt"
+}
+
+vigilante_medir() {
+  local FLUJO=${1:-cedidas} ID=${2:-} DESTINO=${3:-$HOME}
+  case "$FLUJO" in cedidas|emisiones) ;; *) echo "uso: bash emisiones-cedidas.sh $AMBIENTE vigilante medir <cedidas|emisiones> [ID de la ejecucion]"; exit 1 ;; esac
+  local OUT="$DESTINO/vigilante-medir-$AMBIENTE-$FLUJO-$MARCA.txt"
+  python3 - "$AMBIENTE" "$FLUJO" "$ID" <<'EOF' 2>&1 | sed -E "$MASCARA" | tee "$OUT"
+import collections, json, re, sys
+from datetime import datetime, timedelta, timezone
+import boto3
+ENV, FLUJO, ID = sys.argv[1:4]
+BOG = timezone(timedelta(hours=-5))
+MAQUINA = {"cedidas": f"niif-{ENV}-primas-cedidas", "emisiones": f"niif-{ENV}-emisiones"}[FLUJO]
+JOB = {"cedidas": f"niif-{ENV}-extraccion-estandar-primas-cedidas", "emisiones": f"niif-{ENV}-extraccion-estandar-emisiones"}[FLUJO]
+EVENTOS = ["VIGILANCIA_ACTIVIDAD_INICIADA", "ACTIVIDAD_TABLA", "ADVERTENCIA_TABLA_CANCELADA_POR_VIGILANTE",
+           "ADVERTENCIA_REINTENTO_CONEXION_ORACLE", "ADVERTENCIA_CONEXION_ORACLE_RECUPERADA",
+           "ADVERTENCIA_CIERRE_SESIONES_ORACLE_VERIFICADO", "ADVERTENCIA_CIERRE_SESIONES_ORACLE_SIN_VERIFICAR",
+           "ERROR_SESIONES_ORACLE_SIN_CERRAR", "ERROR_ORACLE_SIN_RESPUESTA", "ERROR_REINTENTOS_AGOTADOS_ORACLE",
+           "ADVERTENCIA_VIGILANCIA_SIN_CONTADORES_ORACLE", "ADVERTENCIA_VIGILANCIA_ORACLE_DESACTIVADA",
+           "ADVERTENCIA_VIGILANTE_CON_VALORES_POR_DEFECTO", "ADVERTENCIA_VIGILANTE_CLAVES_SIN_EFECTO",
+           "ADVERTENCIA_SESION_ORACLE_NO_UBICADA", "ADVERTENCIA_SESION_CERCA_DEL_LIMITE_DBA"]
+DETALLE = {"ADVERTENCIA_TABLA_CANCELADA_POR_VIGILANTE", "ADVERTENCIA_REINTENTO_CONEXION_ORACLE", "ADVERTENCIA_CONEXION_ORACLE_RECUPERADA",
+           "ADVERTENCIA_CIERRE_SESIONES_ORACLE_SIN_VERIFICAR", "ERROR_SESIONES_ORACLE_SIN_CERRAR", "ERROR_ORACLE_SIN_RESPUESTA",
+           "ERROR_REINTENTOS_AGOTADOS_ORACLE", "ADVERTENCIA_VIGILANCIA_ORACLE_DESACTIVADA", "ADVERTENCIA_VIGILANTE_CON_VALORES_POR_DEFECTO",
+           "ADVERTENCIA_VIGILANTE_CLAVES_SIN_EFECTO"}
+sfn, glue, logs = boto3.client("stepfunctions"), boto3.client("glue"), boto3.client("logs")
+hora = lambda t: t.astimezone(BOG).strftime("%Y-%m-%d %H:%M") if t else "en curso"
+arns = [m["stateMachineArn"] for p in sfn.get_paginator("list_state_machines").paginate() for m in p["stateMachines"] if m["name"] == MAQUINA]
+if not arns:
+    sys.exit(f"FALTA  no existe la Step Function {MAQUINA}")
+if ID:
+    ejecucion = sfn.describe_execution(executionArn=arns[0].replace(":stateMachine:", ":execution:") + ":" + ID)
+else:
+    ultimas = sfn.list_executions(stateMachineArn=arns[0], maxResults=1)["executions"]
+    if not ultimas:
+        sys.exit(f"SIN EJECUCIONES en {MAQUINA}")
+    ejecucion = ultimas[0]
+    ID = ejecucion["name"]
+inicio = ejecucion["startDate"]
+fin = ejecucion.get("stopDate") or datetime.now(timezone.utc)
+print(f"######## Solo lectura | ambiente {ENV} | vigilante medir {FLUJO} | {datetime.now(BOG):%Y-%m-%d %H:%M} Bogota")
+print(f"EJECUCION|{ID}|{ejecucion['status']}|inicio {hora(inicio)}|fin {hora(ejecucion.get('stopDate'))}|{(fin - inicio).total_seconds() / 3600:.1f} h")
+corridas = []
+for p in glue.get_paginator("get_job_runs").paginate(JobName=JOB):
+    for r in p["JobRuns"]:
+        if r.get("Arguments", {}).get("--EJECUCION_ID") == ID or (not r.get("Arguments", {}).get("--EJECUCION_ID") and inicio <= r["StartedOn"] <= fin):
+            corridas.append(r)
+    if p["JobRuns"] and p["JobRuns"][-1]["StartedOn"] < inicio - timedelta(hours=1):
+        break
+if not corridas:
+    sys.exit(f"SIN RUNS de {JOB} para {ID}")
+fase = {r["Id"]: r.get("Arguments", {}).get("--FASE", "extraccion") for r in corridas}
+print("\n-- fases (run de Glue)")
+print("FASE|ESTADO|INICIO|FIN|MINUTOS")
+for r in sorted(corridas, key=lambda r: r["StartedOn"]):
+    print(f"{fase[r['Id']]}|{r['JobRunState']}|{hora(r['StartedOn'])}|{hora(r.get('CompletedOn'))}|{r.get('ExecutionTime', 0) // 60}")
+patron = " ".join(f'?"{e}"' for e in EVENTOS)
+reportes = collections.defaultdict(list)
+conteo, detalle, ventanas, iniciados = collections.Counter(), [], {}, {}
+for p in logs.get_paginator("filter_log_events").paginate(logGroupName="/aws-glue/jobs/output", filterPattern=patron,
+                                                           startTime=int(inicio.timestamp() * 1000), endTime=int(fin.timestamp() * 1000) + 600000):
+    for e in p["events"]:
+        run = next((i for i in fase if i in e["logStreamName"]), None)
+        if not run:
+            continue
+        texto = e["message"]
+        try:
+            d = json.loads(texto[texto.index("{"):])
+        except ValueError:
+            continue
+        nombre = d.get("evento") or ""
+        if nombre not in EVENTOS:
+            continue
+        conteo[(fase[run], nombre)] += 1
+        tabla = "/".join(str(d[k]) for k in ("caso", "caso_uso", "tabla_relativa", "tabla") if d.get(k))
+        cuando = datetime.fromtimestamp(e["timestamp"] / 1000, timezone.utc)
+        if nombre == "VIGILANCIA_ACTIVIDAD_INICIADA":
+            iniciados[fase[run]] = {k: d.get(k) for k in ("minutos_ventana_por_intento", "segundos_entre_revisiones", "vigilancia_oracle", "contadores_oracle", "sesiones_vigilancia", "valores_por_defecto") if k in d}
+            if isinstance(d.get("minutos_ventana_por_intento"), list) and d["minutos_ventana_por_intento"]:
+                ventanas[fase[run]] = d["minutos_ventana_por_intento"]
+        elif nombre == "ACTIVIDAD_TABLA":
+            reportes[(fase[run], tabla)].append((cuando, d.get("estado"), d.get("minutos_sin_avance_actual"), d.get("minutos_ventana"), d.get("intento")))
+        elif nombre in DETALLE and len(detalle) < 60:
+            campos = {k: d.get(k) for k in ("intento", "estado", "minutos_ventana", "minutos_sin_avance_actual", "sesiones_sid_serial", "minutos_espera", "motivo", "efecto", "claves", "valores_por_defecto") if d.get(k) not in (None, "", [])}
+            detalle.append(f"{hora(cuando)}|{fase[run]}|{nombre}|{tabla}|{json.dumps(campos, ensure_ascii=False, default=str)[:500]}")
+print("\n-- arranque del vigilante por fase (valores efectivos)")
+if not iniciados:
+    print("SIN VIGILANCIA_ACTIVIDAD_INICIADA: el vigilante no arranco o esta apagado")
+for f, v in iniciados.items():
+    print(f"{f}|{json.dumps(v, ensure_ascii=False, default=str)}")
+print("\n-- eventos del vigilante y del reintento por fase")
+for (f, n), c in sorted(conteo.items()):
+    print(f"{f}|{n}|{c}")
+print("\n-- por tabla: reportes, estados y mayor tiempo sin avance")
+print("FASE|TABLA|REPORTES|ESTADOS|SIN_AVANCE_MAX_MIN|VENTANA_MIN|MARGEN|FUENTE")
+peor = None
+for (f, tabla), filas in sorted(reportes.items()):
+    filas.sort()
+    estados = collections.Counter(x[1] for x in filas)
+    medidos = [x[2] for x in filas if isinstance(x[2], (int, float))]
+    if medidos:
+        hueco, fuente = max(medidos), "vigilante"
+    else:
+        hueco, ultimo_ok, fuente = 0.0, None, "reportes"
+        for cuando, estado, _, _, _ in filas:
+            if estado == "TRABAJANDO":
+                ultimo_ok = cuando
+            elif ultimo_ok:
+                hueco = max(hueco, (cuando - ultimo_ok).total_seconds() / 60)
+    ventana = next((x[3] for x in filas if isinstance(x[3], (int, float))), None) or (ventanas.get(f) or [None])[0]
+    margen = f"{ventana / hueco:.1f}x" if ventana and hueco else ("sin hueco" if ventana else "-")
+    print(f"{f}|{tabla}|{len(filas)}|{dict(estados)}|{hueco:.0f}|{ventana if ventana else 'sin dato'}|{margen}|{fuente}")
+    if ventana and (peor is None or hueco / ventana > peor[0]):
+        peor = (hueco / ventana, f, tabla, hueco, ventana)
+if detalle:
+    print("\n-- cancelaciones, reintentos, cierres y avisos")
+    for linea in detalle:
+        print(linea)
+cancelaciones = sum(c for (f, n), c in conteo.items() if n == "ADVERTENCIA_TABLA_CANCELADA_POR_VIGILANTE")
+fallas = sum(c for (f, n), c in conteo.items() if n.startswith("ERROR_"))
+print("\nRESUMEN|reportes %d|cancelaciones %d|errores %d" % (sum(len(v) for v in reportes.values()), cancelaciones, fallas))
+if peor:
+    estado = "OK" if peor[0] <= 1 / 3 else "REVISAR"
+    print(f"VENTANA|{estado}|mayor tiempo sin avance {peor[3]:.0f} min en {peor[1]} {peor[2]}, ventana {peor[4]} min ({peor[0] * 100:.0f} % de la ventana)")
+else:
+    print("VENTANA|SIN DATO|no hay reportes ACTIVIDAD_TABLA con ventana; con el codigo anterior el reporte no trae minutos_ventana")
+print("Fuente 'reportes': tiempo entre el ultimo TRABAJANDO y el reporte quieto, cota superior. Con el codigo anterior, un QUIETA puede ser falso: la suma de filas baja cuando termina una particion.")
+EOF
+  echo "  Guardado en $OUT"
 }
 
 revertir() {

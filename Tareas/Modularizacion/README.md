@@ -483,7 +483,7 @@ El job de extracción de Emisiones (`data-datalake-niif-pcr-emisiones-glue-job`)
 | Filtro | `filtro_spark` (`modo`, `consulta_lectura`, `cruces`, `distinct`, `max_filas`) y `contextos_spark` | Tabla y caso | `SOMBRA` | Lee con una SQL más liviana y termina de filtrar en Spark. Primero en `SOMBRA` (compara fila a fila) y solo después `ACTIVO` |
 | Tolerancia | `disponibilidad` (`obligatoria`, `errores_permitidos`) | Tabla | Obligatoria | Una tabla que puede faltar sin tumbar la ejecución |
 | Conexión viva | `segundos_inactividad_sonda_oracle`, `segundos_entre_sondas_oracle`, `sondas_sin_respuesta_oracle` | `control_extraccion` | `300`, `60`, `5` | Sonda TCP del driver para que el firewall no cierre la conexión mientras Oracle trabaja. Ver 8.7 |
-| Conexión viva | `minutos_sin_datos_oracle` | `control_extraccion` | `0` (sin límite) | Minutos sin recibir datos antes de cortar la lectura. Con la sonda activa se deja en `0`. Ver 8.7 |
+| Conexión viva | `minutos_sin_datos_oracle` | `control_extraccion` | `0` (sin límite) | Minutos sin recibir datos antes de cortar la lectura (`oracle.jdbc.ReadTimeout`). Es la capa 4 del vigilante por capas: va por encima de la ventana del tercer intento. Emisiones 120 y Primas Cedidas 90 desde el 2026-12-29. Ver 8.7 |
 | Conexión viva | `intentos_conexion_oracle` | `control_extraccion` | `3` | Intentos de una tabla cuando se pierde la conexión |
 
 Configuración que dio las 2:09 h en Emisiones (periodo 202606):
@@ -767,7 +767,53 @@ Reemplaza la decisión descrita arriba cuando se despliegue. Aplica a todo job q
 - La marca de sesión no cambia (`NIIF` + 12 caracteres de un SHA-256 de la ejecución y la tabla). Es la misma en todos los intentos, así que la verificación por marca alcanza para no duplicar sesiones.
 - Con el vigilante en `true`, si falta una clave se usa el valor por defecto y el arranque emite `ADVERTENCIA_VIGILANTE_CON_VALORES_POR_DEFECTO` (WARN). Una clave que ya no se usa (por ejemplo, `revisiones_sin_avance`) emite `ADVERTENCIA_VIGILANTE_CLAVES_SIN_EFECTO`. `VIGILANCIA_ACTIVIDAD_INICIADA` deja todos los valores efectivos.
 - Los reintentos y las recuperaciones tras reintento son WARN.
-- Solo el job reintenta contra Oracle. Glue queda con `max_retries = 0` y la Step Function reintenta solo `Glue.ConcurrentRunsExceededException`. Así no se suman reintentos de varias capas.
+- Solo el job reintenta contra Oracle. Glue queda con `max_retries = 0`. El `Retry` de las Step Functions solo atiende errores al lanzar el job (`Glue.ConcurrentRunsExceededException`, `Glue.AWSGlueException`, `Glue.OperationTimeoutException`, `Glue.InternalServiceException`); un job que falla llega como `States.TaskFailed`, que no está en ningún `Retry`, y va al `Catch` de la malla. Así no se suman reintentos de varias capas (comprobado en DEV el 2026-12-29 con las definiciones desplegadas de `niif-dev-emisiones`, `niif-dev-primas-cedidas` y `niif-dev-extraccion-primas-cedidas`, y con las 6 últimas ejecuciones fallidas).
+
+**Por qué el avance se mide sesión por sesión (visto en DEV el 2026-12-29, regla para todo flujo nuevo).** En una lectura partida, cada partición es una sesión de Oracle propia y las sesiones terminan en momentos distintos. Si el vigilante suma los contadores de todas y compara la suma con el máximo visto, cada vez que una partición termina bien la suma baja y la tabla parece quieta.
+
+Ejemplo real: Primas Cedidas, fase `03C_DETAIL`, tabla `reinsuranceoperationdetail`, 134 minutos con reportes cada 5 minutos. El vigilante anterior (suma y máximo) marcó `QUIETA` 4 veces:
+
+| Hora (Bogotá) | Tareas activas | Suma de filas en Oracle | Qué pasó de verdad |
+|---|---|---|---|
+| 22:03 a 22:08 | 7 → 6 | 2.330 M → 2.098 M | Terminó una partición y su contador salió de la suma |
+| 22:44 a 22:49 | 6 → 5 | 3.088 M → 2.621 M | Lo mismo |
+| 22:54 a 22:59 | 2 → 1 | 1.314 M → 679 M | Lo mismo |
+| 22:59 a 23:04 | 1 | 679 M → 703 M | La única sesión siguió leyendo, pero quedó por debajo del máximo de 3.088 M |
+
+Oracle o Spark avanzaron en los 26 intervalos; el hueco real más largo fue de menos de 5 minutos. Con una ventana corta, el vigilante anterior habría cancelado una tabla sana.
+
+Cómo lo resuelve el código (`src/niif_glue_common/domain/activity_watch.py` del repo `data-datalake-niif-pcr-cedidas-glue-job`, igual en todos los repos que copian `niif_glue_common`):
+- Guarda los contadores de cada sesión por `SID` y `SERIAL#`, en lugar de sumarlos (`TableWatch._oracle_moved`).
+- Hay avance si sube cualquier contador de cualquier sesión: filas, avance de lectura, lecturas lógicas o lecturas físicas. Una sesión nueva también cuenta como avance.
+- Cuando una sesión termina, sus contadores no restan a las demás.
+- Las tareas terminadas de Spark también cuentan como avance (`TableWatch.observe`). En el ejemplo subieron de 221 a 222, de 222 a 223 y de 226 a 227 justo en esos reportes.
+- Con el código nuevo, el caso de las 22:59 a 23:04 queda `TRABAJANDO`: las filas de la única sesión subieron de 679 M a 703 M.
+
+**Por qué se compara contra la revisión anterior y no contra el máximo (visto en DEV el 2026-12-30, regla para todo flujo nuevo).** El contador de filas que da Oracle (`V$SQL.ROWS_PROCESSED`) no es de la sesión sino del cursor (`SQL_ID`):
+- lo comparten las sesiones que ejecutan la misma consulta (en `04C_PROPERTY`, 9 sesiones con 3 `SQL_ID`);
+- acumula ejecuciones anteriores del mismo cursor (el segundo intento arrancó en 30.252 M filas);
+- puede bajar de golpe sin que la lectura pare.
+
+Ejemplo real: Primas Cedidas, fase `04C_PROPERTY`, tabla `reinsuranceoperationproperty`, ejecución `PRIMAS-CEDIDAS-202606-20261229222131` con el vigilante anterior. La lectura avanzó todo el tiempo y aun así se canceló 3 veces, hasta que el job falló después de 11,2 horas:
+
+| Hora (Bogotá) | Suma de filas en Oracle | Qué pasó de verdad | Qué hizo el vigilante anterior |
+|---|---|---|---|
+| 06:19 a 06:24 | 27.620 M → 24.122 M | Terminó una de las 9 partes y su contador salió de la suma | `QUIETA` |
+| 06:34 a 07:00 | 20.754 M → 21.949 M | Las 7 partes siguieron leyendo, por debajo del máximo | `QUIETA` y canceló a las 07:00 |
+| 07:30 a 07:35 | 31.232 M → 1.536 M | Con las mismas 9 sesiones, el contador del cursor cayó de golpe | `QUIETA` |
+| 07:35 a 10:28 | 1.536 M → 12.663 M | La lectura siguió, unos 350 M cada 5 minutos | `QUIETA` y canceló a las 10:28 |
+| 10:29 | sin sesión | El tercer intento todavía no abría la sesión de Oracle | Canceló al minuto (no reiniciaba la cuenta entre intentos) |
+
+Comparar cada sesión contra su propio máximo no alcanza: después de una caída como la de las 07:35, el contador tarda horas en superar el máximo viejo y la tabla parece quieta aunque esté leyendo.
+
+Cómo lo resuelve el código (mismo archivo):
+- Se guarda la última lectura de cada sesión y se compara contra ella (`TableWatch._oracle_moved`). Una subida cuenta como avance; una bajada solo reinicia la base.
+- Una sesión trabada de verdad no mueve sus contadores, así que se sigue cancelando al cumplir la ventana.
+- Cada intento arranca con su propia cuenta y `SIN_SESION` no cancela (`ActivityWatchdog.retrying`).
+- Límite conocido: como el contador es del cursor, una sesión trabada que comparte `SQL_ID` con otra que avanza se ve en movimiento. La decisión es por tabla, así que el resultado no cambia.
+- Pruebas de estos casos (caída de golpe, sierra, caída a cero, acumulado del intento anterior, 9 sesiones del mismo cursor) en `tests/common/test_vigilante_contadores.py`.
+
+Un flujo nuevo que lea Oracle por particiones usa esta misma librería; no se escribe un vigilante propio que sume contadores ni que compare contra el máximo.
 
 **Claves nuevas** en `control_extraccion.vigilante_actividad`, una configuración por flujo en su fila `EXTRACCION` de `cnf-mallas`:
 
@@ -779,7 +825,9 @@ Reemplaza la decisión descrita arriba cuando se despliegue. Aplica a todo job q
 
 Los intentos siguen en `control_extraccion.intentos_conexion_oracle` (3). La pausa del reintento va en `control_extraccion.segundos_pausa_reintento_oracle` (120 s, fija), junto a las demás claves de la resiliencia.
 
-**Valores por flujo:** lo medido en ejecuciones pasadas más un 30 %. Emisiones usa 59 minutos (59, 71 y 89 por intento) y Primas Cedidas 39 (39, 47 y 59). Un flujo nuevo toma su ventana del mismo modo, con sus propios tiempos medidos.
+**Valores por flujo:** lo medido en ejecuciones pasadas más un 30 %. Emisiones usa 59 minutos (59, 71 y 89 por intento): sale de la tabla más lenta (`oavdeudores`, 45 min 14 s) y se confirma en QA. Primas Cedidas usa 39 (39, 47 y 59): sale de la ventana de 30 minutos con la que se ejecutó en DEV el 2026-12-29 sin cancelar ninguna tabla; en `03C_DETAIL` el hueco real más largo fue de menos de 5 minutos. Un flujo nuevo toma su ventana del mismo modo, con sus propios tiempos medidos.
+
+**Capa 4 encendida (2026-12-29, para probar en QA):** `minutos_sin_datos_oracle` = 120 en las 3 filas `EXTRACCION` de Emisiones y 90 en la de Primas Cedidas, en `cnf-mallas` y en los JSON de `cfg-datalake-niif-config-s3`. Va por encima de la ventana del tercer intento (89 y 59). El corte llega como `Socket read timed out`, que entra al reintento controlado de la capa 3. En Emisiones, si un caso deja `0`, el job toma sin límite para los 3 (`execution_resilience`), así que los 3 casos llevan el mismo valor. Riesgo conocido: corta una lectura sana que pase más de ese tiempo sin mandar datos por la conexión, aunque Oracle esté trabajando; se revisa en QA con `vigilante medir`.
 
 **Permiso adicional en Oracle:** `SELECT` sobre `V_$SESSTAT` y `V_$STATNAME` para el usuario de la conexión del job. No bloquea el despliegue: sin él, el vigilante trabaja sin contadores. No usa `V$SQL_MONITOR`, que exige la licencia Tuning Pack.
 

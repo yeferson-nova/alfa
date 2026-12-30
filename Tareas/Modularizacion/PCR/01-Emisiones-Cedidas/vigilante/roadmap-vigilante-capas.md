@@ -121,7 +121,7 @@ No toca el job en ejecución: usa una sesión de Glue aparte, desde el `.sh` de 
 | 1.4 | Confirmar que Spark expone las filas recibidas por etapa mientras la tarea corre | La misma sesión de Glue | Sí o no; si no, la señal de Spark queda en tareas activas |
 | 1.5 | Emisiones: sin ejecución en DEV, la ventana inicial sale del dato conocido (lectura de más de 60 min antes de la primera fila) y se mide en QA con 1.2 | CloudShell, QA | Valor medido para la fila de Emisiones |
 
-**Regla para los valores (decisión del 2026-12-29):** la fase 0 no bloquea. `minutos_sin_avance` = el valor medido en ejecuciones pasadas más un 30 % (Emisiones 59, Cedidas 39). La medición con contadores (1.2) sirve después para afinar. `minutos_sin_datos_oracle` queda en 0 en esta entrega.
+**Regla para los valores (decisión del 2026-12-29):** la fase 0 no bloquea. `minutos_sin_avance` = el valor medido en ejecuciones pasadas más un 30 % (Emisiones 59, Cedidas 39). La medición con contadores (1.2) sirve después para afinar. `minutos_sin_datos_oracle` (capa 4): Emisiones 120 y Cedidas 90, por encima de la ventana del tercer intento (decisión del usuario, 2026-12-29: encendida para probar en QA).
 
 ### Fase 2. Código y pruebas (local)
 
@@ -221,8 +221,8 @@ El código (F2) avanza mientras llega el permiso; los valores definitivos (F3) e
 | F1 | Sin hacer | Los valores salen de lo medido más un 30 %; `vigilante medir` queda para afinar |
 | F2 | Hecha | Código y pruebas en los 3 repos. Docker: pcr-cedidas 840 pasan (cobertura 96 %), pcr-emisiones 924 (99 %), cedidas Silver `tests/common` 134 |
 | F3 | Hecha | Las 4 filas de `cnf-mallas` y los 4 JSON de S3: `minutos_sin_avance`, `porcentajes_extra_por_intento`, `minutos_espera_cierre` y `segundos_pausa_reintento_oracle`; sin `revisiones_sin_avance`. Vigilante encendido (`habilitado: true`) en los 8 archivos, para probarlo en DEV y QA |
-| F4 | Hecha en parte | Un solo script, `emisiones-cedidas.sh`, reemplaza a los tres anteriores (verificar, preparar y operar). Huellas nuevas; `vigilante N` con `minutos_sin_avance`; `vigilante permiso` con `V$SESSTAT` y `V$STATNAME` (solo aviso). Falta `vigilante medir` |
-| F5 | Pendiente | Carolina |
+| F4 | Hecha | Un solo script, `emisiones-cedidas.sh`, reemplaza a los tres anteriores (verificar, preparar y operar). `vigilante medir <cedidas|emisiones> [ID]` (solo lectura, los 3 ambientes, ejecución terminada o en curso) lee los eventos del propio job: no abre sesión de Glue ni consulta Oracle. `logcedidas` y `logemisiones` cierran con ese resumen. Huellas nuevas; `vigilante N` con `minutos_sin_avance`; `vigilante permiso` con `V$SESSTAT` y `V$STATNAME` (solo aviso). Probado en local con AWS simulado |
+| F5 | Fuera de nuestro alcance por ahora | IaC; en DEV se comprobó que el `Retry` de las Step Functions no relanza un job fallido (`States.TaskFailed`) |
 | F6 | Pendiente | Prueba en QA |
 | F7 | Pendiente | PRD |
 
