@@ -1,55 +1,70 @@
 #!/usr/bin/env bash
-# Verifica el flujo completo Emisiones -> Primas Cedidas y los jobs estandar (remediacion, SCD, validacion) en DEV, QA o PRD.
-# El ambiente es el primer parametro: todo lo que revisa (jobs, paquetes, rutas, configuracion) debe ser de ese ambiente.
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd>                -> verificar: despliegue, antes de ejecutar (solo lectura)
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> flujo          -> flujo: despues de ejecutar Emisiones y Cedidas (solo lectura)
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> estado         -> estado: como van las ultimas ejecuciones de Emisiones y Cedidas (solo lectura)
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> esquemas       -> esquemas: tipos del Silver y del Gold de los 4 casos en el catalogo
-#       (solo lectura; en dev imprime ESQUEMAS_SILVER para el script cuando cambia el codigo del Silver)
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> json           -> json: archivos de cnf-mallas-<ambiente>/ antes de cargarlos (JSON valido,
-#       tabla, filas, ambiente y huellas; no lee DynamoDB ni escribe nada; ejecutar en la carpeta donde se descomprimio el zip)
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa> querytimeout [60]  -> prueba del tope por consulta de Oracle (sesion de Glue, solo DUAL)
-#   bash verificar-despliegue-emisiones-cedidas.sh dev vigentes                -> tiempo de cada consulta de vigentes de Satelites con un solo lote
-#       (sesion de Glue, Oracle solo lectura; necesita cnf-mallas-dev/filas en la carpeta actual)
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> todo [60]      -> los tres (en prd: verificar y flujo, sin sesion de Glue)
-#   bash verificar-despliegue-emisiones-cedidas.sh dev completar <paso>        -> termina la ultima ejecucion fallida de Emisiones sin repetir
-#       la extraccion. Pasos, en orden: estado (solo lectura), remediacion, silver, crawler, gold. Es el unico modo que LANZA jobs
-#   bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar <accion> [simular|aplicar] -> repara lo que verificar marca.
-#       Por defecto simula; con aplicar guarda respaldo en ~ y luego escribe. Acciones:
-#       lote-cedidas        mueve los lotes de Cedidas de niif/ACSELE/acsele_alfa a la ruta de cnf-mallas (copia, compara y borra)
-#       lotes-propios-cedidas respalda en <bucket bronce>/respaldo_lotes_cedidas/ los lotes de ejecuciones anteriores del Bronce propio
-#                           de Cedidas, compara y los borra (la remediacion falla con mas de un lote; preparar lo hace antes de programar)
-#       parametros-cedidas  cambia en primas-cedidas/parametros_extraccion.json las rutas de Bronce a la ruta de cnf-mallas
-#       contrato-emisiones  restaura los parametros_extraccion.json de Emisiones atrasados a la version del ultimo lote con Silver SUCCESS
-#       pymes               quita 55139 de PROGRAMACION#EMISIONES (filtros.generales.productos)
-#       contrato-cedidas    restaura primas-cedidas/parametros_extraccion.json a la version del lote de la ultima ejecucion de Cedidas
-#       gold <caso>         respalda el Gold del caso y su periodo_activo.json en <bucket gold>/respaldo_scd/, compara y vacia el Gold
-#                           (pcr_vida, generales, satelites, primas_cedidas; cuando verificar marca ESQUEMA_INCOMPATIBLE)
-#       gold-revertir <caso> devuelve al Gold vacio el ultimo respaldo de 'gold <caso>'
-#       cedidas <paso>      completa la ultima ejecucion fallida de Primas Cedidas desde un paso, con los argumentos de su Step Function
-#                           (datos, crawler-bronze, validacion, remediacion, silver, crawler-silver, gold, crawler-gold)
-# Se ejecuta en CloudShell de la cuenta del ambiente. En QA y PRD lo ejecuta DevOps.
-# verificar: IaC desplegada (jobs, paquetes, argumentos, Step Functions, lambdas, crawlers, permisos), configuracion
-#   en S3 y en cnf-mallas, configuradora, y que las rutas y el contrato entre componentes encajen.
-#   Cada paquete y script desplegado se compara con la huella del codigo esperado (HUELLAS_PAQUETES y HUELLAS_SCRIPTS),
-#   y cada ruta o nombre de recurso debe ser del ambiente pedido (ningun dev, qa, prd ni prod de otro ambiente).
-# flujo: ultimas ejecuciones de las Step Functions y de los jobs, contrato de Emisiones que lee Cedidas,
-#   READY de reutilizables, Bronce, remediacion, Silver y Gold con datos del periodo.
-# completar y reparar ... aplicar son los unicos que escriben o lanzan; los demas no escriben nada en S3, DynamoDB ni Oracle. No imprime cuentas, URL firmadas, claves ni correos.
-# Salida: verificar-despliegue-<ambiente>-<modo>-<fecha>.txt -> guardarla en ../salidas/
+# Emisiones y Primas Cedidas en DEV, QA o PRD: despliegue, correcciones conocidas, programacion, estado y logs.
+# Se ejecuta en CloudShell de la cuenta del ambiente. Ver la ayuda con: bash emisiones-cedidas.sh
 set -uo pipefail
 export AWS_PAGER=""
 export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
+SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
+uso() {
+  cat <<'TXT'
+Uso: bash emisiones-cedidas.sh <dev|qa|prd> <comando> [opciones]   (todas las fechas en hora de Bogota)
+
+Antes de ejecutar las mallas
+  validar [--periodo AAAAMM --emisiones AAAA-MM-DDTHH:MM --cedidas AAAA-MM-DDTHH:MM]
+      Solo lectura. Despliegue completo (IaC, jobs, codigo, Step Functions, permisos, cnf-mallas, tipos de datos),
+      control de periodo de los Gold, programacion y estado de las ultimas ejecuciones. Junta todo en un zip.
+  preparar [simular|aplicar] [--periodo AAAAMM --emisiones AAAA-MM-DDTHH:MM --cedidas AAAA-MM-DDTHH:MM]
+           [--vaciar-gold] [--sin-programar]
+      Valida y, si el despliegue y cnf-mallas estan bien, corrige lo conocido: lotes de Cedidas en la ruta anterior
+      y en el Bronce propio, Pymes, Gold con tipos incompatibles o con el mismo periodo (solo con --vaciar-gold)
+      y deja programadas Emisiones y Cedidas. Por defecto simula; aplicar escribe con respaldo.
+      En prd, sin opciones: periodo 202606, Emisiones 2026-12-23T22:00 y Cedidas 2026-12-24T19:00.
+  verificar        Solo lectura. Solo el despliegue.
+  esquemas         Solo lectura. Tipos del Silver y del Gold de los 4 casos en el catalogo.
+  querytimeout [60]  (dev, qa) Prueba del tope por consulta de Oracle en una sesion de Glue (solo DUAL).
+  vigentes         (dev) Tiempo de cada consulta de vigentes de Satelites con un solo lote.
+
+Durante y despues de una ejecucion
+  estado           Solo lectura. Como van las ultimas ejecuciones de Emisiones y Cedidas.
+  flujo            Solo lectura. Contrato de Emisiones, READY de reutilizables, Bronce, remediacion, Silver y Gold.
+  todo [60]        verificar y flujo (y querytimeout fuera de prd).
+  ejecucion [desde AAAA-MM-DDTHH:MM]
+                   Solo lectura. Causa, observabilidad, configuradora, cnf-mallas y logs de la ultima ejecucion, en un zip.
+  logemisiones     Solo lectura. Todo el log de la ultima ejecucion de Emisiones, en un zip.
+  logcedidas [desde AAAA-MM-DDTHH:MM]
+                   Solo lectura. Historia, fallos y log de cada job de Cedidas y de sus Step Functions hijas, en un zip.
+
+Correcciones (por defecto simulan; aplicar guarda respaldo y escribe)
+  reparar <accion> [simular|aplicar]
+      lote-cedidas | lotes-propios-cedidas | parametros-cedidas | contrato-emisiones | contrato-cedidas | pymes
+      gold <pcr_vida|generales|satelites|primas_cedidas>          respalda y vacia el Gold del caso
+      gold-revertir <caso>                                        devuelve el ultimo respaldo de 'gold <caso>'
+      cedidas <datos|crawler-bronze|validacion|remediacion|silver|crawler-silver|gold|crawler-gold>
+                                                                  completa la ultima ejecucion fallida de Cedidas
+  completar <estado|remediacion|silver|crawler|gold>   (dev) termina la ultima ejecucion fallida de Emisiones
+  reprogramar <EMISIONES|PRIMAS_CEDIDAS> <AAAA-MM-DDTHH:MM> [simular|aplicar] [periodo]
+  vigilante <estado|N|apagado> [simular|aplicar]            Emisiones; N = minutos_sin_avance
+  vigilante cedidas <estado|N|apagado> [simular|aplicar]    Primas Cedidas; N = minutos_sin_avance
+  vigilante permiso                                         Solo lectura en Oracle: permisos del vigilante
+  revertir <archivo de respaldo .json>                      vuelve a escribir el item del respaldo (pide SI)
+
+cnf-mallas no se carga con este script: DevOps lo carga por el pipeline de db-datalake-niif-upload-dynamo.
+No imprime cuentas, URL firmadas, claves ni correos.
+TXT
+  exit 1
+}
+
+seccion_verificar() {
 AMBIENTE="${1:-}"
 MODO="${2:-verificar}"
 TOPE="${3:-60}"
 case "$AMBIENTE" in
   dev|qa|prd) ;;
-  *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> [verificar | estado | flujo | json | esquemas | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar]]"; exit 1 ;;
+  *) echo "uso: bash emisiones-cedidas.sh <dev|qa|prd> [verificar | estado | flujo | esquemas | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar]]"; exit 1 ;;
 esac
 case "$MODO" in
-  verificar|estado|flujo|json|esquemas|todo) ;;
+  verificar|estado|flujo|esquemas|todo) ;;
   querytimeout)
     [ "$AMBIENTE" != "prd" ] || { echo "querytimeout abre una sesion de Glue contra Oracle: no se usa en prd"; exit 1; } ;;
   vigentes)
@@ -62,7 +77,7 @@ case "$MODO" in
     TOPE=60
     case "$PASO" in
       estado|remediacion|silver|crawler|gold) ;;
-      *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh dev completar <estado | remediacion | silver | crawler | gold>"; exit 1 ;;
+      *) echo "uso: bash emisiones-cedidas.sh dev completar <estado | remediacion | silver | crawler | gold>"; exit 1 ;;
     esac ;;
   reparar)
     ACCION="${3:-}"
@@ -75,22 +90,22 @@ case "$MODO" in
         ACCION_MODO="${5:-simular}"
         case "$CASO" in
           pcr_vida|generales|satelites|primas_cedidas) ACCION="$ACCION:$CASO" ;;
-          *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar $ACCION <pcr_vida | generales | satelites | primas_cedidas> [simular|aplicar]"; exit 1 ;;
+          *) echo "uso: bash emisiones-cedidas.sh <dev|qa|prd> reparar $ACCION <pcr_vida | generales | satelites | primas_cedidas> [simular|aplicar]"; exit 1 ;;
         esac ;;
       cedidas)
         PASO="${4:-}"
         ACCION_MODO="${5:-simular}"
         case "$PASO" in
           datos|crawler-bronze|validacion|remediacion|silver|crawler-silver|gold|crawler-gold) ACCION="cedidas:$PASO" ;;
-          *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar cedidas <datos | crawler-bronze | validacion | remediacion | silver | crawler-silver | gold | crawler-gold> [simular|aplicar]"; exit 1 ;;
+          *) echo "uso: bash emisiones-cedidas.sh <dev|qa|prd> reparar cedidas <datos | crawler-bronze | validacion | remediacion | silver | crawler-silver | gold | crawler-gold> [simular|aplicar]"; exit 1 ;;
         esac ;;
-      *) echo "uso: bash verificar-despliegue-emisiones-cedidas.sh <dev|qa|prd> reparar <lote-cedidas | lotes-propios-cedidas | parametros-cedidas | contrato-emisiones | contrato-cedidas | pymes | gold <caso> | gold-revertir <caso>> [simular|aplicar]"; exit 1 ;;
+      *) echo "uso: bash emisiones-cedidas.sh <dev|qa|prd> reparar <lote-cedidas | lotes-propios-cedidas | parametros-cedidas | contrato-emisiones | contrato-cedidas | pymes | gold <caso> | gold-revertir <caso>> [simular|aplicar]"; exit 1 ;;
     esac
     case "$ACCION_MODO" in
       simular|aplicar) ;;
       *) echo "el ultimo parametro debe ser simular o aplicar"; exit 1 ;;
     esac ;;
-  *) echo "modo desconocido: $MODO (verificar | estado | flujo | json | esquemas | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar])"; exit 1 ;;
+  *) echo "modo desconocido: $MODO (verificar | estado | flujo | esquemas | querytimeout [tope] | vigentes | todo [tope] | completar <paso> | reparar <accion> [simular|aplicar])"; exit 1 ;;
 esac
 [[ "$TOPE" =~ ^[0-9]+$ ]] && [ "$TOPE" -ge 30 ] || { echo "El tope debe ser un entero de 30 segundos o mas"; exit 1; }
 if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
@@ -129,13 +144,13 @@ SILVER_COMO_M1 = ["tipo_asegurado_principal", "conceptos_admitidos", "MISSING_IN
 VENTANA_SILVER_VIEJA = "def _within_window"
 HUELLA_VIEJA = "hashlib.sha1("
 JOBS = [
-    ("EMISIONES", f"niif-{ENV}-extraccion-estandar-emisiones", "emissions_extraction", ["EJECUCION_ID_RESUELTO", "KEY_PROBE_IDLE_SECONDS", "NIIF17/Extraccion", "UNIVERSO_VIGENTE_CARGADO", "VIGENTES_AGREGADAS", "def key_statements", "def key_sessions", "ADVERTENCIA_EXTRACCION_DETENIDA"]),
+    ("EMISIONES", f"niif-{ENV}-extraccion-estandar-emisiones", "emissions_extraction", ["EJECUCION_ID_RESUELTO", "KEY_PROBE_IDLE_SECONDS", "NIIF17/Extraccion", "UNIVERSO_VIGENTE_CARGADO", "VIGENTES_AGREGADAS", "def key_statements", "def key_sessions", "ADVERTENCIA_EXTRACCION_DETENIDA", "segundos_pausa_reintento_oracle"]),
     ("EMISIONES y CEDIDAS", f"niif-{ENV}-val-tecnica-emisiones", "emissions_validation", ["EJECUCION_ID_RESUELTO", "NIIF17/ValidacionTecnica"]),
     ("EMISIONES", f"niif-{ENV}-silver-vida", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
     ("EMISIONES", f"niif-{ENV}-silver-generales", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
     ("EMISIONES", f"niif-{ENV}-silver-satelites", "emissions_silver", ["EJECUCION_ID_RESUELTO", "NIIF17/PreparacionSilver", "def control_uri", "def intermediary_vat"] + SILVER_COMO_M1),
     ("CEDIDAS", f"niif-{ENV}-preparacion-reutilizables-emisiones", "reusables_preparation", ["estado_preparacion_silver", "ruta_silver_preparada", "NIIF17/Reutilizables"]),
-    ("CEDIDAS", f"niif-{ENV}-extraccion-estandar-primas-cedidas", "ceded_extraction", ['SUPPORTED_CONTRACT_VERSION = "4.0"', "max_sesiones_oracle"]),
+    ("CEDIDAS", f"niif-{ENV}-extraccion-estandar-primas-cedidas", "ceded_extraction", ['SUPPORTED_CONTRACT_VERSION = "4.0"', "max_sesiones_oracle", "segundos_pausa_reintento_oracle"]),
     ("CEDIDAS", f"niif-{ENV}-silver-primas-cedidas", "ceded_silver", ["NIIF17/SilverPrimasCedidas"]),
     ("ESTANDAR", f"niif-{ENV}-remediacion-estandar", "standard_remediation", ["NIIF17/RemediacionEstandar", "REASON_FINDINGS"]),
     ("ESTANDAR", f"niif-{ENV}-scd", "standard_scd", ["NIIF17/GoldScd", "ADVERTENCIA_ENTRADA_SILVER_VACIA", "name.lower(): (name, data_type)"]),
@@ -172,17 +187,17 @@ PERMISOS_BRONCE_CEDIDAS = {
 }
 FECHA_HUELLAS = "2026-12-29"
 HUELLAS_PAQUETES = {
-    "extraccion-estandar-emisiones": ("0c4f217d4f7bc31c", 45, "e0e81348c3715bc9", 35),
-    "val-tecnica-emisiones": ("06a7e80c96d0fc80", 21, "e0e81348c3715bc9", 35),
+    "extraccion-estandar-emisiones": ("c3024d671e8ad3e3", 45, "650c324d15bb830b", 35),
+    "val-tecnica-emisiones": ("06a7e80c96d0fc80", 21, "650c324d15bb830b", 35),
     "silver-vida": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
     "silver-generales": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
     "silver-satelites": ("1bda8bf08be0ea36", 34, "81304db7705a5166", 30),
-    "preparacion-reutilizables-emisiones": ("b1164a22d6f08a9e", 24, "e0e81348c3715bc9", 35),
-    "extraccion-estandar-primas-cedidas": ("f09aaa5786928d03", 39, "e0e81348c3715bc9", 35),
-    "silver-primas-cedidas": ("12ed4d5119ee7f45", 22, "e0e81348c3715bc9", 35),
-    "remediacion-estandar": ("c4f82dbd0287b2a6", 23, "e0e81348c3715bc9", 35),
-    "scd": ("efb26e4470b7eaeb", 27, "e0e81348c3715bc9", 35),
-    "val-tecnica": ("88be8f7ae00a71ac", 24, "e0e81348c3715bc9", 35),
+    "preparacion-reutilizables-emisiones": ("b1164a22d6f08a9e", 24, "650c324d15bb830b", 35),
+    "extraccion-estandar-primas-cedidas": ("56eb49cb0b692cb6", 39, "650c324d15bb830b", 35),
+    "silver-primas-cedidas": ("12ed4d5119ee7f45", 22, "650c324d15bb830b", 35),
+    "remediacion-estandar": ("c4f82dbd0287b2a6", 23, "650c324d15bb830b", 35),
+    "scd": ("efb26e4470b7eaeb", 27, "650c324d15bb830b", 35),
+    "val-tecnica": ("88be8f7ae00a71ac", 24, "650c324d15bb830b", 35),
 }
 HUELLAS_SCRIPTS = {
     "extraccion_estandar_emisiones.py": "afd594b05c6ba1f9",
@@ -199,16 +214,16 @@ HUELLAS_SCRIPTS = {
     "validacion_tecnica.py": "4e5bf1512a9d4041",
 }
 CONFIGURADORA = f"niif-{ENV}-configuration-general"
-HUELLAS_CONFIGURADORA = {"niif_configuration": ("d96e65aa668e5228", 31), "niif_glue_common": ("e0e81348c3715bc9", 35)}
+HUELLAS_CONFIGURADORA = {"niif_configuration": ("d96e65aa668e5228", 31), "niif_glue_common": ("650c324d15bb830b", 35)}
 HUELLAS_CNF = {
     ("MALLA#PCR_VIDA", "CICLO#001"): {"nucleoComun": "5d71455215e825d0", "ciclos": "f4909f2319b4eeed", "__quitar": ["universos"]},
-    ("MALLA#PCR_VIDA", "EXTRACCION"): {"controlExtraccion": "04bf2da75bcd8e56"},
+    ("MALLA#PCR_VIDA", "EXTRACCION"): {"controlExtraccion": "73a0a00c9e014ea4"},
     ("MALLA#GENERALES", "CICLO#001"): {"nucleoComun": "97f6fd3b3403a068", "ciclos": "0b86b54abbcf5f71", "__quitar": ["ajuste_rrc_iva_comision", "universos"]},
-    ("MALLA#GENERALES", "EXTRACCION"): {"controlExtraccion": "a3da455030274b0f"},
+    ("MALLA#GENERALES", "EXTRACCION"): {"controlExtraccion": "7d14b4cc49115294"},
     ("MALLA#GENERALES", "SCD"): {"columnasCambio": "f0b9cb7e3e581b50"},
     ("MALLA#SATELITES", "CICLO#001"): {"nucleoComun": "5d71455215e825d0", "ciclos": "fae6292577fbabd3", "__quitar": ["ajuste_rrc_iva_comision", "universos"]},
-    ("MALLA#SATELITES", "EXTRACCION"): {"controlExtraccion": "b115d5a7798884e8"},
-    ("MALLA#PRIMAS_CEDIDAS", "EXTRACCION"): {"config": "acf2766c22e09fec"},
+    ("MALLA#SATELITES", "EXTRACCION"): {"controlExtraccion": "0ea3f12b3743bfe5"},
+    ("MALLA#PRIMAS_CEDIDAS", "EXTRACCION"): {"config": "ae656ea01bbde4b9"},
     ("MALLA#PRIMAS_CEDIDAS", "PREPARACION_REUTILIZABLES"): {"tipoRegistro": "5918449c5a103c96", "activo": "b5bea41b6c623f7c",
                                                            "archivoActivoUri": "4c67b496a25fa29b", "config": "c5bbe9a9d6d38a03"},
     ("MALLA#PRIMAS_CEDIDAS", "SILVER"): {"config": "fa5f6e1e514fe67b"},
@@ -2756,7 +2771,6 @@ case "$MODO" in
   verificar) verificar_py despliegue ;;
   estado) verificar_py estado ;;
   flujo) verificar_py flujo ;;
-  json) verificar_py json ;;
   esquemas) verificar_py esquemas ;;
   querytimeout) querytimeout ;;
   vigentes) vigentes ;;
@@ -2767,3 +2781,1093 @@ case "$MODO" in
     [ "$AMBIENTE" = "prd" ] || { echo; querytimeout; } ;;
 esac
 echo "Salida guardada en $OUT"
+}
+
+seccion_preparar() {
+AMBIENTE="${1:-}"
+MODO="${2:-}"
+shift 2 2>/dev/null || uso
+ESCRIBE="simular"
+if [ "$MODO" = "preparar" ] && [ "${1:-}" = "simular" -o "${1:-}" = "aplicar" ]; then ESCRIBE="$1"; shift; fi
+PERIODO="" FECHA_EMISIONES="" FECHA_CEDIDAS="" VACIAR_GOLD="no" PROGRAMAR="si"
+if [ "$AMBIENTE" = "prd" ]; then PERIODO="202606" FECHA_EMISIONES="2026-12-23T22:00" FECHA_CEDIDAS="2026-12-24T19:00"; fi
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --periodo) PERIODO="${2:-}"; shift 2 ;;
+    --emisiones) FECHA_EMISIONES="${2:-}"; shift 2 ;;
+    --cedidas) FECHA_CEDIDAS="${2:-}"; shift 2 ;;
+    --vaciar-gold) VACIAR_GOLD="si"; shift ;;
+    --sin-programar) PROGRAMAR="no"; shift ;;
+    *) uso ;;
+  esac
+done
+case "$AMBIENTE" in dev|qa|prd) ;; *) uso ;; esac
+case "$MODO" in preparar|validar) ;; *) uso ;; esac
+if [ "$PROGRAMAR" = "si" ] && [ -z "$PERIODO$FECHA_EMISIONES$FECHA_CEDIDAS" ]; then
+  PROGRAMAR="no"
+  echo "Sin --periodo, --emisiones ni --cedidas: no se revisa ni se escribe la programacion"
+fi
+if [ "$PROGRAMAR" = "si" ]; then
+  [[ "$PERIODO" =~ ^20[0-9]{2}(0[1-9]|1[0-2])$ ]] || { echo "Falta --periodo AAAAMM (o usar --sin-programar)"; exit 1; }
+  for f in "$FECHA_EMISIONES" "$FECHA_CEDIDAS"; do
+    [[ "$f" =~ ^20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]$ ]] || { echo "Faltan --emisiones y --cedidas con formato AAAA-MM-DDTHH:MM (o usar --sin-programar)"; exit 1; }
+  done
+fi
+
+BASE="$PWD"
+VERIFICAR="$SCRIPT"
+MARCA=$(date +%Y%m%d-%H%M%S)
+OUT="$BASE/preparar-despliegue-$AMBIENTE-$MODO-$MARCA.txt"
+TMP=$(mktemp -d)
+touch "$TMP/inicio"
+trap 'rm -rf "$TMP"' EXIT
+
+if ! aws glue get-job --job-name "niif-$AMBIENTE-extraccion-estandar-emisiones" --query 'Job.Name' --output text >/dev/null 2>&1; then
+  echo "No existe niif-$AMBIENTE-extraccion-estandar-emisiones en esta cuenta: este CloudShell no es del ambiente $AMBIENTE"
+  exit 1
+fi
+exec > >(sed -u -E 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1************\2/g' | tee "$OUT") 2>&1
+
+FALLAS=()
+fase() { printf '\n======== %s\n' "$1"; }
+ok() { echo "  OK     $1"; }
+falta() { echo "  FALTA  $1"; FALLAS+=("$1"); }
+aviso() { echo "  AVISO  $1"; }
+
+empaquetar() {
+  local zip_salidas="$BASE/despliegue-$AMBIENTE-$MODO-$MARCA.zip"
+  ( cd "$BASE" && find . -maxdepth 1 -newer "$TMP/inicio" \( -name 'verificar-despliegue-*.txt' -o -name 'preparar-despliegue-*.txt' \) -print \
+      | sed 's|^\./||' | zip -q "$zip_salidas" -@ ) && echo "Salidas juntas en $zip_salidas"
+}
+
+terminar() {
+  local codigo="$1" texto="$2"
+  fase "Resultado"
+  echo "  $texto"
+  for f in "${FALLAS[@]}"; do echo "  FALTA  $f"; done
+  echo "Salida guardada en $OUT"
+  sleep 1
+  empaquetar
+  exit "$codigo"
+}
+
+ejecutar_verificar() {
+  local modo="$1" destino="$2"
+  ( cd "$BASE" && bash "$VERIFICAR" "$AMBIENTE" "$modo" ) > "$destino" 2>&1
+  sed -n '/^== Resumen/,$p' "$destino" | grep -v '^Salida guardada' | sed 's/^/  /'
+}
+
+faltas_de() {
+  sed -n '/^== Resumen/,$p' "$1" | grep '^  FALTA  ' | sed 's/^  FALTA  //'
+}
+
+clasificar() {
+  python3 - "$1" <<'EOF'
+import re, sys
+for linea in open(sys.argv[1], encoding="utf-8"):
+    texto = linea.rstrip("\n")
+    if not texto:
+        continue
+    gold = re.search(r"reparar gold (pcr_vida|generales|satelites|primas_cedidas)", texto)
+    if gold:
+        tipo = "GOLD:" + gold.group(1)
+    elif any(marca in texto for marca in ("contratos de Emisiones", "S3 tiene la version", "publicadas en S3", "publicado en S3")):
+        tipo = "EJECUCION"
+    elif "cnf-mallas" in texto:
+        tipo = "CNF"
+    elif "mezcladas" in texto or "Conflicting directory" in texto:
+        tipo = "LOTE"
+    elif "Pymes" in texto:
+        tipo = "PYMES"
+    elif "idEjecucion ni loteCargueId" in texto:
+        tipo = "PROGRAMACION"
+    else:
+        tipo = "DESPLIEGUE"
+    print(f"{tipo}\t{texto}")
+EOF
+}
+
+reparar() {
+  local accion="$1" caso="${2:-}" salida="$TMP/reparar-$1${2:+-$2}.txt"
+  local argumentos=(reparar "$accion")
+  [ -n "$caso" ] && argumentos+=("$caso")
+  ( cd "$BASE" && bash "$VERIFICAR" "$AMBIENTE" "${argumentos[@]}" simular ) > "$salida" 2>&1
+  grep -v '^Salida guardada\|^Verificacion ambiente' "$salida" | sed 's/^/    /'
+  if grep -q 'Nada que reparar' "$salida"; then ok "$accion${caso:+ $caso}: nada que reparar"; return; fi
+  if [ "$ESCRIBE" != "aplicar" ] && grep -q 'cargar cnf-mallas' "$salida"; then aviso "$accion${caso:+ $caso}: se revisa despues de cargar cnf-mallas (con aplicar)"; return; fi
+  if ! grep -q '^Simulacion' "$salida"; then falta "$accion${caso:+ $caso}: la simulacion no termino (ver la salida arriba)"; return; fi
+  if [ "$ESCRIBE" != "aplicar" ]; then aviso "$accion${caso:+ $caso}: se corrige con aplicar"; return; fi
+  ( cd "$BASE" && bash "$VERIFICAR" "$AMBIENTE" "${argumentos[@]}" aplicar ) > "$salida" 2>&1
+  grep -v '^Salida guardada\|^Verificacion ambiente' "$salida" | sed 's/^/    /'
+  if grep -q '^Escrito\|^Copiados y verificados\|Gold vaciado' "$salida"; then ok "$accion${caso:+ $caso}: corregido con respaldo"
+  else falta "$accion${caso:+ $caso}: no se pudo corregir (ver la salida arriba)"; fi
+}
+
+programacion() {
+  python3 - "$AMBIENTE" "$1" "$PERIODO" "$FECHA_EMISIONES" "$FECHA_CEDIDAS" "$BASE" <<'EOF'
+import json, sys, time
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+import boto3
+
+ENV, ACCION, PERIODO, FECHA_EMISIONES, FECHA_CEDIDAS, BASE = sys.argv[1:7]
+ZONA = "America/Bogota"
+TABLA = f"niif-{ENV}-prg-programaciones"
+GRUPO = f"niif-{ENV}-programacion-configuradores"
+CONFIGURADORA = f"niif-{ENV}-configuration-general"
+DURACION_EMISIONES = timedelta(hours=4)
+MALLAS = {"EMISIONES": FECHA_EMISIONES, "PRIMAS_CEDIDAS": FECHA_CEDIDAS}
+tabla = boto3.resource("dynamodb").Table(TABLA)
+horarios = boto3.client("scheduler")
+fallas = []
+
+
+def marca(texto, ok=True, es_aviso=False):
+    print(("  AVISO  " if es_aviso else "  OK     " if ok else "  FALTA  ") + texto)
+    if not ok and not es_aviso:
+        fallas.append(texto)
+
+
+def momento(fecha):
+    return datetime.strptime(fecha, "%Y-%m-%dT%H:%M").replace(tzinfo=ZoneInfo(ZONA))
+
+
+def deseado(malla, fecha):
+    hora = momento(fecha)
+    return {
+        "codigoMalla": malla,
+        "activo": True,
+        "periodoNegocio": PERIODO,
+        "scheduleExpression": f"at({fecha}:00)",
+        "scheduleTimezone": ZONA,
+        "scheduleState": "ENABLED",
+        "scheduleName": f"niif-{ENV}-{malla.lower().replace('_', '-')}-{PERIODO}-{hora:%Y%m%d-%H%M}",
+    }
+
+
+def horarios_de(malla):
+    encontrados = []
+    for pagina in horarios.get_paginator("list_schedules").paginate(GroupName=GRUPO):
+        for resumen in pagina.get("Schedules", []):
+            horario = horarios.get_schedule(GroupName=GRUPO, Name=resumen["Name"])
+            try:
+                entrada = json.loads(horario.get("Target", {}).get("Input") or "{}")
+            except ValueError:
+                entrada = {}
+            if entrada.get("codigoMalla", malla if horario.get("Description", "").endswith(malla) else None) == malla:
+                encontrados.append(horario)
+    return encontrados
+
+
+def revisar_horario(malla, valores):
+    try:
+        horario = horarios.get_schedule(GroupName=GRUPO, Name=valores["scheduleName"])
+    except horarios.exceptions.ResourceNotFoundException:
+        return False, "no existe"
+    objetivo = horario.get("Target", {})
+    entrada = json.loads(objetivo.get("Input") or "{}")
+    problemas = []
+    if horario.get("ScheduleExpression") != valores["scheduleExpression"]:
+        problemas.append(f"expresion {horario.get('ScheduleExpression')}")
+    if horario.get("ScheduleExpressionTimezone") != ZONA:
+        problemas.append(f"zona {horario.get('ScheduleExpressionTimezone')}")
+    if horario.get("State") != "ENABLED":
+        problemas.append(f"estado {horario.get('State')}")
+    if objetivo.get("Arn", "").split(":function:")[-1].split(":")[0] != CONFIGURADORA:
+        problemas.append(f"llama a {objetivo.get('Arn', '').split(':function:')[-1]}")
+    if str(entrada.get("periodoNegocio")) != PERIODO:
+        problemas.append(f"periodo {entrada.get('periodoNegocio')}")
+    return not problemas, ", ".join(problemas) or "bien"
+
+
+ahora = datetime.now(ZoneInfo(ZONA))
+print(f"  Hora actual en Bogota: {ahora:%Y-%m-%d %H:%M}")
+inicio_emisiones, inicio_cedidas = momento(FECHA_EMISIONES), momento(FECHA_CEDIDAS)
+marca(f"Emisiones {FECHA_EMISIONES} y Cedidas {FECHA_CEDIDAS} (hora de Bogota) son futuras", inicio_emisiones > ahora and inicio_cedidas > ahora)
+marca(f"Cedidas arranca al menos {int(DURACION_EMISIONES.total_seconds() // 3600)} h despues de Emisiones (Emisiones tardo cerca de 4 h en QA)",
+      inicio_cedidas >= inicio_emisiones + DURACION_EMISIONES)
+items = {}
+for malla, fecha in MALLAS.items():
+    llave = {"PK": f"PROGRAMACION#{malla}", "SK": "METADATA"}
+    item = tabla.get_item(Key=llave, ConsistentRead=True).get("Item")
+    valores = deseado(malla, fecha)
+    print(f"\n  {malla}: {valores['scheduleExpression']} {ZONA} | periodo {PERIODO} | horario {valores['scheduleName']}")
+    if not item:
+        marca(f"PROGRAMACION#{malla} no existe en {TABLA}: crearla por la programacion habitual", False)
+        continue
+    items[malla] = (llave, item, valores)
+    cambios = {k: (item.get(k), v) for k, v in valores.items() if item.get(k) != v}
+    fijos = [k for k in ("idEjecucion", "loteCargueId") if k in item]
+    for campo, (antes, despues) in cambios.items():
+        print(f"    {campo}: {json.dumps(antes, default=str)} -> {json.dumps(despues)}")
+    for campo in fijos:
+        print(f"    {campo}: {item[campo]} -> (se quita)")
+    print(f"    scheduleEstado: {item.get('scheduleEstado')}")
+    otros = [h for h in horarios_de(malla) if h["Name"] != valores["scheduleName"] and h.get("State") == "ENABLED"]
+    for h in otros:
+        print(f"    horario activo {h['Name']} | {h.get('ScheduleExpression')} {h.get('ScheduleExpressionTimezone')}")
+    marca(f"{malla}: sin otro horario activo en {GRUPO} (si existe, la malla se ejecutaria dos veces)", not otros)
+    if ACCION == "validar":
+        marca(f"{malla}: la programacion tiene la fecha, el periodo y el horario esperados", not cambios and not fijos)
+        marca(f"{malla}: scheduleEstado PROGRAMADO", item.get("scheduleEstado") == "PROGRAMADO")
+        bien, detalle = revisar_horario(malla, valores)
+        marca(f"{malla}: horario {valores['scheduleName']} activo, en {ZONA}, periodo {PERIODO}, llama a {CONFIGURADORA} ({detalle})", bien)
+
+if ACCION in ("simular", "aplicar") and len(items) == len(MALLAS) and not fallas:
+    if ACCION == "simular":
+        print("\n  Simulacion: no se escribio nada en la programacion")
+    else:
+        for malla, (llave, item, valores) in items.items():
+            respaldo = f"{BASE}/respaldo-programacion-{ENV}-{malla.lower()}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
+            with open(respaldo, "w", encoding="utf-8") as archivo:
+                json.dump(item, archivo, default=str, indent=1, ensure_ascii=False)
+            nombres = {f"#{k}": k for k in valores}
+            sets = [f"#{k} = :{k}" for k in valores] + ["#scheduleEstado = :pendiente"]
+            nombres["#scheduleEstado"] = "scheduleEstado"
+            quitar = [k for k in ("idEjecucion", "loteCargueId") if k in item]
+            nombres.update({f"#{k}": k for k in quitar})
+            expresion = "SET " + ", ".join(sets) + (" REMOVE " + ", ".join(f"#{k}" for k in quitar) if quitar else "")
+            tabla.update_item(Key=llave, UpdateExpression=expresion, ConditionExpression="attribute_exists(PK)",
+                              ExpressionAttributeNames=nombres,
+                              ExpressionAttributeValues={**{f":{k}": v for k, v in valores.items()}, ":pendiente": "PENDIENTE"})
+            print(f"  Escrito PROGRAMACION#{malla} (respaldo {respaldo})")
+        time.sleep(5)
+        for malla, (llave, item, valores) in items.items():
+            estado, bien, detalle = None, False, "no existe"
+            for _ in range(24):
+                estado = tabla.get_item(Key=llave, ConsistentRead=True)["Item"].get("scheduleEstado")
+                bien, detalle = revisar_horario(malla, valores)
+                if estado == "PROGRAMADO" and bien:
+                    break
+                time.sleep(5)
+            marca(f"{malla}: niif-{ENV}-manager-configuration lo marco PROGRAMADO ({estado})", estado == "PROGRAMADO")
+            marca(f"{malla}: horario {valores['scheduleName']} activo, en {ZONA}, periodo {PERIODO}, llama a {CONFIGURADORA} ({detalle})", bien)
+elif ACCION in ("simular", "aplicar"):
+    print("\n  No se escribe la programacion: corregir primero lo marcado como FALTA")
+sys.exit(1 if fallas else 0)
+EOF
+}
+
+controles_gold() {
+  python3 - "$AMBIENTE" "$PERIODO" "$1" <<'EOF'
+import json, sys
+import boto3
+ENV, PERIODO, MISMO_PERIODO = sys.argv[1], sys.argv[2], sys.argv[3]
+mismo_periodo = []
+s3 = boto3.client("s3")
+for caso in ("pcr_vida", "generales", "satelites", "primas_cedidas"):
+    key = f"niif/_control_scd/scd_{caso}/periodo_activo.json"
+    try:
+        control = json.loads(s3.get_object(Bucket=f"alfa-datalake-{ENV}-gold", Key=key)["Body"].read())
+    except Exception:
+        print(f"  OK     {caso}: sin control de periodo; el SCD hace primera carga")
+        continue
+    periodo = str(control.get("periodo_negocio"))
+    texto = f"{caso}: el Gold tiene el periodo {periodo}, lote {control.get('lote_cargue_id')}"
+    if PERIODO and periodo == PERIODO:
+        print(f"  FALTA  {texto}: es el mismo periodo que se va a ejecutar; el SCD compararia contra lo ya cargado y se detiene"
+              f" con SCD_APAGADO_MASIVO si la fuente cambio las llaves. Se carga en blanco con --vaciar-gold (respaldo en respaldo_scd/)")
+        mismo_periodo.append(caso)
+    else:
+        print(f"  OK     {texto}: otro periodo, el SCD cambia de periodo sin freno")
+with open(MISMO_PERIODO, "w", encoding="utf-8", newline="\n") as salida:
+    salida.write("".join(f"{caso}\n" for caso in mismo_periodo))
+EOF
+}
+
+echo "Preparacion del ambiente $AMBIENTE, modo $MODO$([ "$MODO" = "preparar" ] && echo " $ESCRIBE"). Hora UTC: $(date -u '+%Y-%m-%d %H:%M:%S')"
+[ "$PROGRAMAR" = "si" ] && echo "Programacion pedida: periodo $PERIODO | Emisiones $FECHA_EMISIONES | Cedidas $FECHA_CEDIDAS (hora de Bogota)"
+
+fase "1. Despliegue completo (IaC, jobs, codigo, Step Functions, permisos, configuracion, tipos)"
+ejecutar_verificar verificar "$TMP/verificar-antes.txt"
+faltas_de "$TMP/verificar-antes.txt" > "$TMP/faltas-antes.txt"
+clasificar "$TMP/faltas-antes.txt" > "$TMP/clases.txt"
+mapfile -t DESPLIEGUE < <(awk -F'\t' '$1=="DESPLIEGUE"{print $2}' "$TMP/clases.txt")
+mapfile -t CNF < <(awk -F'\t' '$1=="CNF"{print $2}' "$TMP/clases.txt")
+mapfile -t GOLDS_TIPOS < <(awk -F'\t' '$1 ~ /^GOLD:/{sub("GOLD:","",$1); print $1}' "$TMP/clases.txt" | sort -u)
+echo
+echo "  Clasificacion de lo marcado (lo que corrige este script y lo que no):"
+if [ -s "$TMP/clases.txt" ]; then sed 's/^/    /' "$TMP/clases.txt"; else echo "    nada marcado"; fi
+fase "1.1 Control de periodo de los Gold (freno del SCD)"
+controles_gold "$TMP/mismo-periodo.txt"
+declare -A MOTIVO_GOLD=()
+for c in "${GOLDS_TIPOS[@]}"; do MOTIVO_GOLD[$c]="tipos incompatibles con el Silver nuevo"; done
+while read -r c; do
+  c="${c%$'\r'}"
+  [ -n "$c" ] || continue
+  previo="${MOTIVO_GOLD[$c]-}"
+  MOTIVO_GOLD[$c]="${previo:+$previo y }periodo $PERIODO ya cargado"
+done < "$TMP/mismo-periodo.txt"
+mapfile -t GOLDS < <(printf '%s\n' "${!MOTIVO_GOLD[@]}" | grep -v '^$' | sort)
+
+if [ "$MODO" = "validar" ]; then
+  for f in "${DESPLIEGUE[@]}"; do FALLAS+=("$f"); done
+  for f in "${CNF[@]}"; do FALLAS+=("$f (se carga por el pipeline de db-datalake-niif-upload-dynamo)"); done
+  for c in "${GOLDS[@]}"; do FALLAS+=("Gold de $c: ${MOTIVO_GOLD[$c]} (se carga en blanco con --vaciar-gold, con aprobacion de negocio)"); done
+  if [ "$PROGRAMAR" = "si" ]; then
+    fase "2. Programacion y horarios"
+    programacion validar || FALLAS+=("programacion o horario distinto a lo pedido (ver seccion 2)")
+  fi
+  fase "3. Estado de las ultimas ejecuciones"
+  ejecutar_verificar estado "$TMP/estado.txt"
+  [ ${#FALLAS[@]} -eq 0 ] && terminar 0 "VALIDACION SIN PUNTOS POR REVISAR" || terminar 4 "VALIDACION CON PUNTOS POR REVISAR"
+fi
+
+if [ ${#DESPLIEGUE[@]} -gt 0 ]; then
+  for f in "${DESPLIEGUE[@]}"; do FALLAS+=("$f"); done
+  terminar 2 "EL DESPLIEGUE NO ES CORRECTO (IaC, jobs, codigo o permisos): lo corrige DevOps. No se escribio nada."
+fi
+if [ ${#CNF[@]} -gt 0 ]; then
+  for f in "${CNF[@]}"; do FALLAS+=("$f"); done
+  terminar 2 "cnf-mallas NO ES IGUAL A LO ENTREGADO: DevOps lo carga por el pipeline de db-datalake-niif-upload-dynamo (DOMAIN=emisiones y DOMAIN=cedidas). No se escribio nada."
+fi
+if [ ${#GOLDS[@]} -gt 0 ] && [ "$VACIAR_GOLD" != "si" ]; then
+  for c in "${GOLDS[@]}"; do FALLAS+=("Gold de $c: ${MOTIVO_GOLD[$c]}"); done
+  terminar 3 "HAY GOLD QUE SE DEBE CARGAR EN BLANCO (tipos incompatibles o mismo periodo ya cargado): vaciarlo requiere aprobacion escrita de negocio. Con la aprobacion, volver a ejecutar con --vaciar-gold. No se escribio nada."
+fi
+
+fase "2. Correcciones conocidas ($ESCRIBE)"
+echo "  Lotes de Cedidas en la ruta anterior (la remediacion de Emisiones falla con Conflicting directory structures):"
+reparar lote-cedidas
+echo "  Lotes de ejecuciones anteriores en el Bronce propio de Cedidas (con mas de un lote la remediacion de Cedidas falla con Conflicting directory structures):"
+reparar lotes-propios-cedidas
+echo "  Pymes (55139) fuera de la programacion de Emisiones:"
+reparar pymes
+for c in "${GOLDS[@]}"; do
+  echo "  Gold de $c, ${MOTIVO_GOLD[$c]} (aprobado con --vaciar-gold; respaldo en respaldo_scd/):"
+  reparar gold "$c"
+done
+
+if [ "$PROGRAMAR" = "si" ]; then
+  fase "3. Programar Emisiones y Cedidas ($ESCRIBE)"
+  if [ ${#FALLAS[@]} -gt 0 ]; then echo "  No se programa: hay puntos sin corregir arriba"
+  else programacion "$ESCRIBE" || FALLAS+=("programacion: ver seccion 3"); fi
+fi
+
+if [ "$ESCRIBE" != "aplicar" ]; then
+  [ ${#FALLAS[@]} -eq 0 ] && terminar 0 "SIMULACION LISTA: nada se escribio. Para corregir y programar, volver a ejecutar con aplicar." \
+                          || terminar 4 "SIMULACION CON PUNTOS POR REVISAR: nada se escribio."
+fi
+
+fase "4. Verificacion final"
+ejecutar_verificar verificar "$TMP/verificar-despues.txt"
+faltas_de "$TMP/verificar-despues.txt" > "$TMP/faltas-despues.txt"
+clasificar "$TMP/faltas-despues.txt" > "$TMP/clases-despues.txt"
+mapfile -t QUEDAN < <(awk -F'\t' '$1!="EJECUCION"{print $2}' "$TMP/clases-despues.txt")
+mapfile -t AL_EJECUTAR < <(awk -F'\t' '$1=="EJECUCION"{print $2}' "$TMP/clases-despues.txt")
+for f in "${AL_EJECUTAR[@]}"; do aviso "se corrige al ejecutar las mallas: $f"; done
+for f in "${QUEDAN[@]}"; do FALLAS+=("$f"); done
+[ ${#FALLAS[@]} -eq 0 ] && terminar 0 "LISTO PARA EJECUTAR: Emisiones y Cedidas quedan programadas como se pidio." \
+                        || terminar 4 "QUEDAN PUNTOS POR REVISAR: enviar el zip de salidas a Desarrollo."
+}
+
+seccion_operar() {
+AMBIENTE=$1
+ACCION=$2
+shift 2
+case "$AMBIENTE" in dev|qa|prd) ;; *) uso ;; esac
+MARCA=$(date -u +%Y%m%dT%H%M%SZ)
+CUENTA=$(aws sts get-caller-identity --query Account --output text 2>/dev/null)
+[[ "$CUENTA" =~ ^[0-9]{12}$ ]] || { echo "No se pudo leer la cuenta (credenciales de CloudShell): recargar la consola"; exit 1; }
+MASCARA="s/(^|[^0-9])${CUENTA}([^0-9]|$)/\\1************\\2/g"
+
+ejecuciones_y_jobs() {
+  local E=$1 S=$2 D=$3 desde=$4 filtro=$5
+  {
+    echo "== 2b. Ejecuciones de Emisiones y Cedidas desde $desde: pasos, fallos y log completo de cada job"
+    python3 - "$E" "$S" "$D" "$filtro" <<'EOF'
+import json, re, sys
+from datetime import datetime, timezone
+import boto3
+E, desde_ms, D, filtro = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+sfn, glue, logs = boto3.client("stepfunctions"), boto3.client("glue"), boto3.client("logs")
+desde = datetime.fromtimestamp(desde_ms / 1000, timezone.utc)
+MALLAS = {k: v for k, v in {"emisiones": "EMISIONES", "primas-cedidas": "PRIMAS_CEDIDAS"}.items() if not filtro or k == filtro}
+
+def bajar_stream(archivo, grupo, stream):
+    n, token = 0, None
+    while True:
+        pedido = dict(logGroupName=grupo, logStreamName=stream, startFromHead=True, limit=10000)
+        if token:
+            pedido["nextToken"] = token
+        r = logs.get_log_events(**pedido)
+        for e in r["events"]:
+            archivo.write(f"{grupo.split('/')[-1]} {e['timestamp']}\t{e['message'].rstrip()}\n")
+        n += len(r["events"])
+        if r["nextForwardToken"] == token:
+            return n
+        token = r["nextForwardToken"]
+
+def streams(grupo, prefijo):
+    try:
+        return [s["logStreamName"] for p in logs.get_paginator("describe_log_streams").paginate(logGroupName=grupo, logStreamNamePrefix=prefijo) for s in p["logStreams"]]
+    except logs.exceptions.ResourceNotFoundException:
+        return []
+
+def procesar(x, corto, malla, vistos):
+    if x["executionArn"] in vistos:
+        return
+    vistos.add(x["executionArn"])
+    print(f"\n-- ejecucion {x['name']} | {x['status']} | inicio {x['startDate']:%Y-%m-%d %H:%M:%S} UTC | fin {x.get('stopDate') or '-'}")
+    detalle = sfn.describe_execution(executionArn=x["executionArn"])
+    historia = [e for p in sfn.get_paginator("get_execution_history").paginate(executionArn=x["executionArn"]) for e in p["events"]]
+    with open(f"{D}/logs/{corto}-{x['name']}-historia.json", "w", encoding="utf-8") as f:
+        json.dump({"ejecucion": detalle, "historia": historia}, f, default=str, indent=1)
+    if detalle.get("error") or detalle.get("cause"):
+        print(f"   error: {detalle.get('error')} | causa: {str(detalle.get('cause'))[:3000]}")
+    for e in historia:
+        tipo = e["type"]
+        if tipo.endswith("StateEntered"):
+            print(f"   {e['timestamp']:%H:%M:%S} entra  {e['stateEnteredEventDetails']['name']}")
+        elif tipo.endswith("Failed") or tipo.endswith("TimedOut") or tipo.endswith("Aborted"):
+            det = next((v for k, v in e.items() if k.endswith("EventDetails")), {}) or {}
+            print(f"   {e['timestamp']:%H:%M:%S} {tipo} | {det.get('error')} | {str(det.get('cause'))[:2500]}")
+    texto = json.dumps(historia, default=str)
+    ids = set(re.findall(r"jr_[0-9a-f]{64}", texto))
+    jobs = set()
+    for e in historia:
+        par = (e.get("taskScheduledEventDetails") or {}).get("parameters")
+        if par:
+            jobs.update(re.findall(r'"JobName"\s*:\s*"([^"]+)"', par))
+    print(f"   jobs lanzados: {', '.join(sorted(jobs)) or '-'} | runs: {len(ids)}")
+    for job in sorted(jobs):
+        runs = [r for p in glue.get_paginator("get_job_runs").paginate(JobName=job, PaginationConfig={"MaxItems": 50}) for r in p["JobRuns"] if r["Id"] in ids]
+        for r in runs:
+            run = r["Id"]
+            print(f"   ---- {job} {run[:16]} | {r['JobRunState']} | {r.get('StartedOn')} | {r.get('ExecutionTime')} s | {r.get('WorkerType')} x{r.get('NumberOfWorkers')} | DPUSeconds {r.get('DPUSeconds')}")
+            if r.get("ErrorMessage"):
+                print(f"        error: {r['ErrorMessage'][:3000]}")
+            with open(f"{D}/logs/{corto}-{job}-{run[:16]}-run.json", "w", encoding="utf-8") as f:
+                json.dump(r, f, default=str, indent=1)
+            destino = f"{D}/logs/{corto}-{job}-{run[:16]}.txt"
+            total = 0
+            with open(destino, "w", encoding="utf-8") as archivo:
+                for grupo, prefijo in (("/aws-glue/jobs/output", f"eventos/{malla}/{job}/{run}"), ("/aws-glue/jobs/output", run), ("/aws-glue/jobs/error", run), ("/aws-glue/jobs/logs-v2", run)):
+                    for s in streams(grupo, prefijo):
+                        total += bajar_stream(archivo, grupo, s)
+            print(f"        log: {total} lineas en {destino.split('/')[-1]}", flush=True)
+            eventos, errores = {}, []
+            with open(destino, encoding="utf-8") as archivo:
+                for linea in archivo:
+                    m = re.search(r'"evento": ?"([A-Z_]+)"', linea)
+                    if m:
+                        eventos[m.group(1)] = eventos.get(m.group(1), 0) + 1
+                        if re.search(r'ERROR|ADVERTENCIA|CANCELADA|REINTENTO|AGOTADOS|SIN_SESION|NO_UBICADA', m.group(1)):
+                            errores.append(linea[:900].rstrip())
+                    elif re.search(r'ORA-[0-9]+|Traceback|Caused by|AccessDenied|EntityNotFound|cancelled', linea) and len(errores) < 80:
+                        errores.append(linea[:700].rstrip())
+            if eventos:
+                print("        eventos: " + ", ".join(f"{k} {v}" for k, v in sorted(eventos.items(), key=lambda i: -i[1])))
+            for linea in errores[:60]:
+                print(f"        ! {linea}")
+    propia = x["executionArn"].split(":execution:")[1].split(":")[0]
+    for hija in sorted(set(re.findall(r"arn:aws:states:[a-z0-9-]+:[0-9]{12}:execution:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+", texto))):
+        if hija.split(":execution:")[1].split(":")[0] != propia and hija not in vistos:
+            print(f"\n   >> ejecucion hija de {x['name']}")
+            procesar(sfn.describe_execution(executionArn=hija), corto, malla, vistos)
+
+for corto, malla in MALLAS.items():
+    nombre = f"niif-{E}-{corto}"
+    arns = [m["stateMachineArn"] for p in sfn.get_paginator("list_state_machines").paginate() for m in p["stateMachines"] if m["name"] == nombre]
+    print(f"\n######## {nombre}")
+    if not arns:
+        print("  FALTA  no existe la Step Function")
+        continue
+    ejecuciones = []
+    for p in sfn.get_paginator("list_executions").paginate(stateMachineArn=arns[0]):
+        for x in p["executions"]:
+            if x["startDate"] >= desde:
+                ejecuciones.append(x)
+        if p["executions"] and p["executions"][-1]["startDate"] < desde:
+            break
+    if not ejecuciones:
+        print(f"  SIN EJECUCIONES desde {desde:%Y-%m-%dT%H:%M}Z")
+    for x in reversed(ejecuciones):
+        procesar(x, corto, malla, set())
+EOF
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/02b-ejecuciones-y-jobs.txt"
+}
+
+validar() {
+  local desde=${1:-2026-12-23T18:00}
+  local E=$AMBIENTE
+  local D=~/val-$E-$MARCA
+  mkdir -p "$D/dynamo" "$D/s3" "$D/logs"
+  local S
+  S=$(date -d "${desde}:00-05:00" +%s000)
+  echo "Validacion de solo lectura | ambiente $E | desde $desde (Bogota) | carpeta $D"
+
+  {
+    echo "== 0. Identidad"
+    aws sts get-caller-identity --query Arn --output text | awk -F/ '{print "rol " $(NF-1)}'
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/00-identidad.txt"
+
+  {
+    echo "== 1. Causa de la ultima ejecucion de Emisiones"
+    J=niif-$E-extraccion-estandar-emisiones
+    aws glue get-job-runs --job-name $J --max-results 5 --query 'JobRuns[].[Id,JobRunState,StartedOn,CompletedOn,ExecutionTime,Attempt,WorkerType,NumberOfWorkers,DPUSeconds]' --output text
+    echo "-- mensaje de error"
+    aws glue get-job-runs --job-name $J --max-results 3 --query 'JobRuns[].[Id,ErrorMessage]' --output text | cut -c1-3000
+    echo "-- argumentos de la ultima ejecucion"
+    aws glue get-job-runs --job-name $J --max-results 1 --query 'JobRuns[0].Arguments' --output json | cut -c1-3000
+    ARN=$(aws stepfunctions list-state-machines --query "stateMachines[?name=='niif-$E-emisiones'].stateMachineArn" --output text)
+    echo "-- ultimas ejecuciones de niif-$E-emisiones"
+    aws stepfunctions list-executions --state-machine-arn "$ARN" --max-results 5 --query 'executions[].[name,status,startDate,stopDate]' --output text
+    EX=$(aws stepfunctions list-executions --state-machine-arn "$ARN" --max-results 1 --query 'executions[0].executionArn' --output text)
+    echo "-- historia de la ultima ejecucion"
+    aws stepfunctions get-execution-history --execution-arn "$EX" --query 'events[].[timestamp,type,stateEnteredEventDetails.name,taskFailedEventDetails.error,taskFailedEventDetails.cause]' --output text | cut -c1-4000
+    aws stepfunctions get-execution-history --execution-arn "$EX" --output json > "$D/logs/step-function-emisiones-historia.json"
+    aws stepfunctions describe-execution --execution-arn "$EX" --output json > "$D/logs/step-function-emisiones-ejecucion.json"
+    aws glue get-job-runs --job-name $J --max-results 5 --output json > "$D/logs/extraccion-emisiones-job-runs.json"
+    GL=$(aws stepfunctions describe-state-machine --state-machine-arn "$ARN" --query 'loggingConfiguration.destinations[0].cloudWatchLogsLogGroup.logGroupArn' --output text | sed -E 's/^arn:aws:logs:[^:]+:[^:]+:log-group://; s/:\*$//')
+    if [ -n "$GL" ] && [ "$GL" != "None" ]; then
+      INI=$(aws stepfunctions describe-execution --execution-arn "$EX" --query 'startDate' --output text)
+      aws logs filter-log-events --log-group-name "$GL" --start-time "$(date -d "$INI" +%s000)" --query 'events[].[timestamp,message]' --output text > "$D/logs/step-function-emisiones-cloudwatch.txt" 2>&1
+      echo "-- log de la Step Function ($GL): $(wc -l < "$D/logs/step-function-emisiones-cloudwatch.txt") lineas"
+    fi
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/01-causa-emisiones.txt"
+
+  {
+    echo "== 2. Observabilidad de la extraccion de Emisiones (Oracle, reintentos, vigilante, V\$, sesiones, errores)"
+    J=niif-$E-extraccion-estandar-emisiones
+    R=$(aws glue get-job-runs --job-name $J --max-results 1 --query 'JobRuns[0].Id' --output text)
+    F=$D/logs/extraccion-emisiones-$R.txt
+    python3 - "$R" "$F" "$J" <<'EOF'
+import sys
+import boto3
+run, destino, job = sys.argv[1], sys.argv[2], sys.argv[3]
+logs = boto3.client("logs")
+prefijos = {"/aws-glue/jobs/output": [f"eventos/EMISIONES/{job}/{run}", run], "/aws-glue/jobs/logs-v2": [run], "/aws-glue/jobs/error": [run]}
+with open(destino, "w", encoding="utf-8") as archivo:
+    for grupo, lista in prefijos.items():
+        try:
+            streams = [s["logStreamName"] for prefijo in lista for p in logs.get_paginator("describe_log_streams").paginate(logGroupName=grupo, logStreamNamePrefix=prefijo) for s in p["logStreams"]]
+        except logs.exceptions.ResourceNotFoundException:
+            continue
+        print(f"{grupo}: {len(streams)} streams", file=sys.stderr, flush=True)
+        for stream in streams:
+            n, token = 0, None
+            while True:
+                pedido = dict(logGroupName=grupo, logStreamName=stream, startFromHead=True, limit=10000)
+                if token:
+                    pedido["nextToken"] = token
+                respuesta = logs.get_log_events(**pedido)
+                for evento in respuesta["events"]:
+                    archivo.write(f"{grupo.split('/')[-1]} {evento['timestamp']}\t{evento['message'].rstrip()}\n")
+                n += len(respuesta["events"])
+                if respuesta["nextForwardToken"] == token:
+                    break
+                token = respuesta["nextForwardToken"]
+            print(f"  {stream}: {n} lineas", file=sys.stderr, flush=True)
+EOF
+    echo "run $R | lineas de log: $(wc -l < "$F")"
+    echo "-- eventos por nombre"
+    grep -oE '"evento": ?"[A-Z_]+"' "$F" | sort | uniq -c | sort -rn
+    echo "-- tablas canceladas por el vigilante"
+    grep 'TABLA_CANCELADA_POR_VIGILANTE' "$F" | cut -c1-900 | head -20
+    echo "-- Oracle, reintentos, vigilante, sesiones y concurrencia"
+    grep -E 'CONEXION_ORACLE|REINTENTO|AGOTADOS|RECUPERADA|SESION|VIGILAN|SIN_VIGILANCIA|ORACLE_SIN_RESPUESTA|CONCURRENCIA|EJECUCION_ID_RESUELTO|CASO_EXTRACCION_OK|EMISIONES_EXTRACCION_OK' "$F" | cut -c1-900 | head -150
+    echo "-- tablas terminadas por caso"
+    grep '"TABLA_FIN"' "$F" | grep -oE '"caso(_uso)?": ?"[a-z_]+"' | sort | uniq -c
+    echo "-- ultimos 25 eventos"
+    grep '"evento"' "$F" | sort -k2,2n | tail -25 | cut -c1-600
+    echo "-- errores de Oracle, Spark y Python"
+    grep -nE 'ORA-[0-9]+|Exception|Traceback|Caused by|cancelled|AccessDenied' "$F" | cut -c1-700 | head -60
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/02-observabilidad-extraccion.txt"
+
+  ejecuciones_y_jobs "$E" "$S" "$D" "$desde" ""
+
+  {
+    echo "== 3. Configuradora y programador desde $desde"
+    for F in niif-$E-configuration-general niif-$E-manager-configuration; do
+      echo "-- $F"
+      aws lambda get-function-configuration --function-name $F --query '[LastModified,CodeSha256,Runtime,Timeout]' --output text
+      aws logs filter-log-events --log-group-name /aws/lambda/$F --start-time "$S" --query 'events[].[timestamp,message]' --output text > "$D/logs/$F.txt" 2>&1
+      echo "lineas: $(wc -l < "$D/logs/$F.txt") | invocaciones: $(grep -c 'START RequestId' "$D/logs/$F.txt")"
+      grep -nE 'ERROR|Error|Exception|Traceback|FALLA|fallo|Faltan|codigoMalla|periodo' "$D/logs/$F.txt" | cut -c1-600 | head -40
+    done
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/03-configuradora-programador.txt"
+
+  {
+    echo "== 4. Conexiones de Glue (solo nombres) y las que adjuntan los jobs"
+    aws glue get-connections --hide-password --query 'ConnectionList[].[Name,ConnectionType]' --output text
+    for J in niif-$E-extraccion-estandar-emisiones niif-$E-extraccion-primas-cedidas niif-$E-extraccion-estandar-primas-cedidas; do
+      echo "-- $J"
+      aws glue get-job --job-name $J --query 'Job.[Role,Connections.Connections,WorkerType,NumberOfWorkers,Timeout,GlueVersion]' --output text 2>&1 | head -5
+    done
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/04-conexiones.txt"
+
+  {
+    echo "== 5. cnf-mallas, programaciones y horarios tal como estan"
+    for M in PCR_VIDA GENERALES SATELITES PRIMAS_CEDIDAS; do
+      aws dynamodb query --table-name niif-$E-cnf-mallas --key-condition-expression 'PK = :p' --expression-attribute-values "{\":p\":{\"S\":\"MALLA#$M\"}}" --output json > "$D/dynamo/cnf-mallas-$M.json"
+    done
+    for M in EMISIONES PRIMAS_CEDIDAS; do
+      aws dynamodb get-item --table-name niif-$E-prg-programaciones --key "{\"PK\":{\"S\":\"PROGRAMACION#$M\"},\"SK\":{\"S\":\"METADATA\"}}" --output json > "$D/dynamo/prg-programaciones-$M.json"
+    done
+    python3 - "$D" <<'EOF'
+import json, glob, os, sys
+from boto3.dynamodb.types import TypeDeserializer
+t = TypeDeserializer()
+D = sys.argv[1]
+def plano(i): return {k: t.deserialize(v) for k, v in i.items()}
+def conexion(i):
+    for ruta in (("fuente",), ("config", "fuente"), ("config", "conexion")):
+        n = i
+        for c in ruta: n = n.get(c, {}) if isinstance(n, dict) else {}
+        if isinstance(n, dict) and n.get("connection_name"): return ".".join(ruta) + "=" + n["connection_name"]
+    return "-"
+for f in sorted(glob.glob(f"{D}/dynamo/cnf-mallas-*.json")):
+    items = [plano(i) for i in json.load(open(f))["Items"]]
+    print("--", os.path.basename(f), len(items), "filas")
+    for i in items:
+        cfg = i.get("config") or {}
+        ctl = i.get("controlExtraccion") or cfg.get("control_extraccion") or {}
+        vig = ctl.get("vigilante_actividad", "(por defecto)") if ctl else "-"
+        print("  ", i["SK"], "| actualizado", i.get("fechaActualizacion", "-"), "| version", i.get("version", cfg.get("version", "-")), "|", conexion(i),
+              "| max_sesiones_oracle", ctl.get("max_sesiones_oracle", "-") if ctl else "-", "| vigilante", json.dumps(vig, default=str))
+for f in sorted(glob.glob(f"{D}/dynamo/prg-programaciones-*.json")):
+    i = plano(json.load(open(f)).get("Item", {}))
+    print("--", os.path.basename(f), {k: str(i.get(k)) for k in ("activo", "codigoMalla", "periodoNegocio", "scheduleName", "scheduleExpression", "scheduleTimezone", "scheduleEstado", "fechaActualizacion")})
+EOF
+    echo "-- horarios"
+    for N in $(aws scheduler list-schedules --group-name niif-$E-programacion-configuradores --query 'Schedules[].Name' --output text); do
+      aws scheduler get-schedule --group-name niif-$E-programacion-configuradores --name "$N" --query '[Name,State,ScheduleExpression,ScheduleExpressionTimezone,Target.Input]' --output text
+    done
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/05-cnf-mallas-programacion.txt"
+
+  {
+    echo "== 6. Configuracion publicada en S3 y contratos parametros_extraccion"
+    for C in pcr-vida generales satelites primas-cedidas; do
+      echo "-- s3://niif-$E-assets/$C/"
+      aws s3 ls "s3://niif-$E-assets/$C/" | grep '\.json'
+      aws s3 cp "s3://niif-$E-assets/$C/" "$D/s3/$C/" --recursive --exclude '*' --include 'config_*.json' --include 'parametros_extraccion*.json' --only-show-errors
+    done
+    python3 - "$D" <<'EOF'
+import json, glob, sys
+D = sys.argv[1]
+for f in sorted(glob.glob(f"{D}/s3/*/*.json")):
+    nombre = f.split("/s3/")[1]
+    try: d = json.load(open(f))
+    except Exception as e: print(nombre, "no es JSON", e); continue
+    if "parametros_extraccion" in nombre:
+        print(nombre, "| estado", d.get("estado"), "| lote", d.get("lote_cargue_id"), "| id", d.get("id_ejecucion"), "| periodo", d.get("periodo_negocio"), "| tablas", len(d.get("datasets_extraidos") or []))
+    elif "config_extraccion" in nombre:
+        f2 = d.get("fuente") or d.get("conexion") or {}
+        ctl = d.get("control_extraccion") or {}
+        print(nombre, "| conexion", f2.get("connection_name"), "| id", d.get("id_ejecucion"), "| periodo", d.get("periodo_negocio"), "| lote", d.get("lote_cargue_id"), "| vigilante", json.dumps(ctl.get("vigilante_actividad", "(por defecto)")))
+EOF
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/06-s3-publicado.txt"
+
+  {
+    echo "== 7. Lotes del periodo 202606 en Bronce"
+    for B in niif/ACSELE/acsele_alfa niif/primas_cedidas/acsele_alfa; do
+      echo "-- s3://alfa-datalake-$E-bronce/$B/"
+      for T in $(aws s3 ls "s3://alfa-datalake-$E-bronce/$B/" | awk '/PRE/{print $2}'); do
+        L=$(aws s3 ls "s3://alfa-datalake-$E-bronce/$B/${T}periodo_negocio=202606/" 2>/dev/null | awk '/PRE/{print $2}' | tr '\n' ' ')
+        [ -n "$L" ] && echo "  $T $L"
+      done
+    done
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/07-lotes-bronce.txt"
+
+  {
+    echo "== 8. Cedidas: Step Function y jobs"
+    ARN=$(aws stepfunctions list-state-machines --query "stateMachines[?name=='niif-$E-primas-cedidas'].stateMachineArn" --output text)
+    aws stepfunctions list-executions --state-machine-arn "$ARN" --max-results 5 --query 'executions[].[name,status,startDate,stopDate]' --output text
+    for J in $(aws stepfunctions describe-state-machine --state-machine-arn "$ARN" --query definition --output text | grep -oE '"JobName" *: *"[^"]+"' | cut -d'"' -f4 | sort -u); do
+      echo "-- $J"
+      aws glue get-job-runs --job-name "$J" --max-results 2 --query 'JobRuns[].[Id,JobRunState,StartedOn,ExecutionTime,ErrorMessage]' --output text 2>&1 | cut -c1-800
+    done
+  } 2>&1 | sed -E "$MASCARA" | tee "$D/08-cedidas.txt"
+
+  find "$D/logs" -type f -exec sed -i -E "$MASCARA" {} +
+  find "$D/dynamo" "$D/s3" -type f -exec sed -i -E "$MASCARA" {} +
+  (cd ~ && zip -qr "$(basename "$D").zip" "$(basename "$D")")
+  echo
+  echo "== 9. Todo junto: ~/$(basename "$D").zip (Actions > Download file)"
+  ULTIMO_ZIP=~/$(basename "$D").zip
+}
+
+logemisiones() {
+  if [ $# -gt 0 ]; then
+    echo "logemisiones no recibe fecha: solo baja los logs. Para programar: bash emisiones-cedidas.sh $AMBIENTE reprogramar EMISIONES <AAAA-MM-DDTHH:MM>"
+    exit 1
+  fi
+  echo "######## Bajar todo el log de la ultima ejecucion de Emisiones (solo lectura; no programa nada)"
+  ULTIMO_ZIP=""
+  validar
+  if [ -z "$ULTIMO_ZIP" ] || [ ! -s "$ULTIMO_ZIP" ]; then
+    echo "  FALTA  no quedo el zip con los logs"
+    exit 1
+  fi
+  echo "  OK     logs guardados en $ULTIMO_ZIP ($(du -h "$ULTIMO_ZIP" | cut -f1)). Descargarlo (Actions > Download file)."
+}
+
+logcedidas() {
+  local desde=${1:-2026-12-24T12:00}
+  local D=~/logcedidas-$AMBIENTE-$MARCA
+  mkdir -p "$D/logs"
+  local S
+  S=$(date -d "${desde}:00-05:00" +%s000) || { echo "Fecha invalida: AAAA-MM-DDTHH:MM (Bogota)"; exit 1; }
+  echo "######## Solo lectura | ambiente $AMBIENTE | Cedidas desde $desde (Bogota), con sus Step Functions hijas | carpeta $D"
+  ejecuciones_y_jobs "$AMBIENTE" "$S" "$D" "$desde" primas-cedidas
+  find "$D/logs" -type f -exec sed -i -E "$MASCARA" {} +
+  (cd ~ && zip -qr "$(basename "$D").zip" "$(basename "$D")")
+  echo
+  echo "  OK     ~/$(basename "$D").zip ($(du -h ~/"$(basename "$D").zip" | cut -f1)). Descargarlo (Actions > Download file)."
+}
+
+reprogramar() {
+  [ $# -ge 2 ] || uso
+  python3 - "$AMBIENTE" "$1" "$2" "${3:-simular}" "${4:-202606}" "$HOME" <<'EOF'
+import json, sys, time
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+import boto3
+
+ENV, MALLA, FECHA, MODO, PERIODO, BASE = sys.argv[1:7]
+ZONA = "America/Bogota"
+TABLA = f"niif-{ENV}-prg-programaciones"
+GRUPO = f"niif-{ENV}-programacion-configuradores"
+if MALLA not in ("EMISIONES", "PRIMAS_CEDIDAS") or MODO not in ("simular", "aplicar"):
+    sys.exit("Malla EMISIONES o PRIMAS_CEDIDAS y modo simular o aplicar")
+cliente = boto3.client("dynamodb")
+tabla = boto3.resource("dynamodb").Table(TABLA)
+horarios = boto3.client("scheduler")
+ahora = datetime.now(ZoneInfo(ZONA))
+inicio = datetime.strptime(FECHA, "%Y-%m-%dT%H:%M").replace(tzinfo=ZoneInfo(ZONA))
+print(f"Hora actual en Bogota {ahora:%Y-%m-%d %H:%M} | {MALLA} -> {FECHA} | periodo {PERIODO} | modo {MODO}")
+if inicio <= ahora:
+    sys.exit("  FALTA  la fecha tiene que ser futura (hora de Bogota)")
+valores = {
+    "codigoMalla": MALLA,
+    "activo": True,
+    "periodoNegocio": PERIODO,
+    "scheduleExpression": f"at({FECHA}:00)",
+    "scheduleTimezone": ZONA,
+    "scheduleState": "ENABLED",
+    "scheduleName": f"niif-{ENV}-{MALLA.lower().replace('_', '-')}-{PERIODO}-{inicio:%Y%m%d-%H%M}",
+}
+llave = {"PK": f"PROGRAMACION#{MALLA}", "SK": "METADATA"}
+crudo = cliente.get_item(TableName=TABLA, Key={k: {"S": v} for k, v in llave.items()}, ConsistentRead=True).get("Item")
+if not crudo:
+    sys.exit(f"  FALTA  PROGRAMACION#{MALLA} no existe en {TABLA}")
+item = tabla.get_item(Key=llave, ConsistentRead=True)["Item"]
+for campo, valor in valores.items():
+    if item.get(campo) != valor:
+        print(f"  {campo}: {json.dumps(item.get(campo), default=str)} -> {json.dumps(valor)}")
+quitar = [k for k in ("idEjecucion", "loteCargueId") if k in item]
+for campo in quitar:
+    print(f"  {campo}: {item[campo]} -> (se quita)")
+print(f"  scheduleEstado: {item.get('scheduleEstado')} -> PENDIENTE")
+futuros = []
+for pagina in horarios.get_paginator("list_schedules").paginate(GroupName=GRUPO):
+    for resumen in pagina.get("Schedules", []):
+        h = horarios.get_schedule(GroupName=GRUPO, Name=resumen["Name"])
+        expresion = h.get("ScheduleExpression", "")
+        cuando = None
+        if expresion.startswith("at("):
+            cuando = datetime.strptime(expresion[3:-1], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=ZoneInfo(h.get("ScheduleExpressionTimezone") or "UTC"))
+        es_de_la_malla = MALLA.lower().replace("_", "-") in h["Name"]
+        print(f"  horario {h['Name']}: {h.get('State')} {expresion} {h.get('ScheduleExpressionTimezone')}" + ("  (ya paso)" if cuando and cuando <= ahora else ""))
+        if es_de_la_malla and h.get("State") == "ENABLED" and h["Name"] != valores["scheduleName"] and (cuando is None or cuando > ahora):
+            futuros.append(h["Name"])
+        if MALLA == "EMISIONES" and "primas-cedidas" in h["Name"] and cuando and cuando > ahora and (cuando - inicio).total_seconds() < 4 * 3600:
+            print(f"  AVISO  Cedidas ({h['Name']}) arranca antes o menos de 4 h despues de la nueva hora de Emisiones; Cedidas necesita los contratos de Emisiones (reprogramarla con: reprogramar PRIMAS_CEDIDAS <fecha>)")
+if futuros:
+    sys.exit(f"  FALTA  {MALLA} ya tiene otro horario futuro activo {futuros}: la malla se ejecutaria dos veces")
+if MODO == "simular":
+    sys.exit("  Simulacion: no se escribio nada. Para escribir, repetir con 'aplicar'.")
+respaldo = f"{BASE}/respaldo-prg-programaciones-{ENV}-{MALLA.lower()}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
+with open(respaldo, "w", encoding="utf-8") as archivo:
+    json.dump({"tabla": TABLA, "item": crudo}, archivo, indent=1, ensure_ascii=False)
+nombres = {f"#{k}": k for k in list(valores) + quitar + ["scheduleEstado"]}
+expresion = "SET " + ", ".join([f"#{k} = :{k}" for k in valores] + ["#scheduleEstado = :pendiente"])
+if quitar:
+    expresion += " REMOVE " + ", ".join(f"#{k}" for k in quitar)
+tabla.update_item(Key=llave, UpdateExpression=expresion, ConditionExpression="attribute_exists(PK)", ExpressionAttributeNames=nombres,
+                  ExpressionAttributeValues={**{f":{k}": v for k, v in valores.items()}, ":pendiente": "PENDIENTE"})
+print(f"  Escrito PROGRAMACION#{MALLA} | respaldo {respaldo}")
+estado, horario = None, None
+for _ in range(24):
+    time.sleep(5)
+    estado = tabla.get_item(Key=llave, ConsistentRead=True)["Item"].get("scheduleEstado")
+    try:
+        horario = horarios.get_schedule(GroupName=GRUPO, Name=valores["scheduleName"])
+    except horarios.exceptions.ResourceNotFoundException:
+        horario = None
+    if estado == "PROGRAMADO" and horario:
+        break
+print(f"  {'OK    ' if estado == 'PROGRAMADO' else 'FALTA '} scheduleEstado {estado}")
+if horario:
+    print(f"  {'OK    ' if horario.get('State') == 'ENABLED' else 'FALTA '} horario {horario['Name']} {horario.get('State')} {horario.get('ScheduleExpression')} {horario.get('ScheduleExpressionTimezone')}")
+    print(f"         Input {horario.get('Target', {}).get('Input')}")
+else:
+    print(f"  FALTA  no aparecio el horario {valores['scheduleName']} en {GRUPO}")
+EOF
+}
+
+vigilante() {
+  [ $# -ge 1 ] || uso
+  if [ "$1" = "permiso" ]; then permiso_vigilante; return; fi
+  if [ "$1" = "cedidas" ]; then shift; vigilante_cedidas "$@"; return; fi
+  python3 - "$AMBIENTE" "$1" "${2:-simular}" "$HOME" <<'EOF'
+import json, sys
+from datetime import datetime, timezone
+import boto3
+from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
+
+ENV, VALOR, MODO, BASE = sys.argv[1:5]
+TABLA = f"niif-{ENV}-cnf-mallas"
+CASOS = ("PCR_VIDA", "GENERALES", "SATELITES")
+cliente = boto3.client("dynamodb")
+t, s = TypeDeserializer(), TypeSerializer()
+if VALOR != "estado" and MODO not in ("simular", "aplicar"):
+    sys.exit("Modo simular o aplicar")
+if VALOR not in ("estado", "apagado") and not (VALOR.isdigit() and int(VALOR) >= 1):
+    sys.exit("Valor: estado, apagado o un entero >= 1 (minutos_sin_avance)")
+filas = {}
+for caso in CASOS:
+    llave = {"PK": {"S": f"MALLA#{caso}"}, "SK": {"S": "EXTRACCION"}}
+    crudo = cliente.get_item(TableName=TABLA, Key=llave, ConsistentRead=True).get("Item")
+    if not crudo or "controlExtraccion" not in crudo:
+        sys.exit(f"  FALTA  MALLA#{caso}/EXTRACCION no existe o no tiene controlExtraccion")
+    control = t.deserialize(crudo["controlExtraccion"])
+    actual = control.get("vigilante_actividad", {})
+    nuevo = dict(actual)
+    if VALOR == "apagado":
+        nuevo["habilitado"] = False
+    elif VALOR != "estado":
+        nuevo.pop("revisiones_sin_avance", None)
+        nuevo["minutos_sin_avance"] = int(VALOR)
+    filas[caso] = (llave, crudo, actual, nuevo)
+    print(f"  MALLA#{caso}/EXTRACCION vigilante_actividad: {json.dumps(actual, default=str) if actual else '(sin la clave: habilitado, 59 minutos sin avance)'}" + ("" if VALOR == "estado" else f" -> {json.dumps(nuevo, default=str)}"))
+if VALOR == "estado":
+    sys.exit(0)
+print("  El job usa: habilitado solo si los 3 casos lo tienen; minutos_sin_avance = la mayor de los 3 (activity_settings.execution_watch).")
+print("  La configuradora copia controlExtraccion al JSON de S3 cuando arranca la malla: el cambio vale para la proxima ejecucion.")
+if MODO == "simular":
+    sys.exit("  Simulacion: no se escribio nada. Para escribir, repetir con 'aplicar'.")
+for caso, (llave, crudo, actual, nuevo) in filas.items():
+    respaldo = f"{BASE}/respaldo-cnf-mallas-{ENV}-{caso.lower()}-extraccion-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
+    with open(respaldo, "w", encoding="utf-8") as archivo:
+        json.dump({"tabla": TABLA, "item": crudo}, archivo, indent=1, ensure_ascii=False)
+    cliente.update_item(TableName=TABLA, Key=llave, UpdateExpression="SET #c.#v = :v",
+                        ConditionExpression="attribute_exists(#c)",
+                        ExpressionAttributeNames={"#c": "controlExtraccion", "#v": "vigilante_actividad"},
+                        ExpressionAttributeValues={":v": s.serialize(nuevo)})
+    escrito = t.deserialize(cliente.get_item(TableName=TABLA, Key=llave, ConsistentRead=True)["Item"]["controlExtraccion"]).get("vigilante_actividad")
+    print(f"  {'OK    ' if escrito == nuevo else 'FALTA '} MALLA#{caso}/EXTRACCION -> {json.dumps(escrito, default=str)} | respaldo {respaldo}")
+EOF
+}
+
+vigilante_cedidas() {
+  [ $# -ge 1 ] || uso
+  python3 - "$AMBIENTE" "$1" "${2:-simular}" "$HOME" <<'EOF'
+import json, sys
+from datetime import datetime, timezone
+import boto3
+from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
+
+ENV, VALOR, MODO, BASE = sys.argv[1:5]
+TABLA = f"niif-{ENV}-cnf-mallas"
+llave = {"PK": {"S": "MALLA#PRIMAS_CEDIDAS"}, "SK": {"S": "EXTRACCION"}}
+cliente = boto3.client("dynamodb")
+t, s = TypeDeserializer(), TypeSerializer()
+if VALOR != "estado" and MODO not in ("simular", "aplicar"):
+    sys.exit("Modo simular o aplicar")
+if VALOR not in ("estado", "apagado") and not (VALOR.isdigit() and int(VALOR) >= 1):
+    sys.exit("Valor: estado, apagado o un entero >= 1 (minutos_sin_avance, prende el vigilante)")
+crudo = cliente.get_item(TableName=TABLA, Key=llave, ConsistentRead=True).get("Item")
+if not crudo or "config" not in crudo:
+    sys.exit("  FALTA  MALLA#PRIMAS_CEDIDAS/EXTRACCION no existe o no tiene config")
+config = t.deserialize(crudo["config"])
+if "control_extraccion" not in config:
+    sys.exit("  FALTA  MALLA#PRIMAS_CEDIDAS/EXTRACCION no tiene config.control_extraccion")
+actual = config["control_extraccion"].get("vigilante_actividad", {})
+nuevo = dict(actual)
+if VALOR == "apagado":
+    nuevo["habilitado"] = False
+elif VALOR != "estado":
+    nuevo["habilitado"] = True
+    nuevo.pop("revisiones_sin_avance", None)
+    nuevo["minutos_sin_avance"] = int(VALOR)
+print(f"  MALLA#PRIMAS_CEDIDAS/EXTRACCION vigilante_actividad: {json.dumps(actual, default=str) if actual else '(sin la clave)'}"
+      + ("" if VALOR == "estado" else f" -> {json.dumps(nuevo, default=str)}"))
+if VALOR == "estado":
+    sys.exit(0)
+print("  La configuradora publica config completo en S3 cuando arranca la malla: el cambio vale para la proxima ejecucion.")
+print("  El repo de DynamoDB no cambia: la siguiente carga por el pipeline deja el valor del repo.")
+if MODO == "simular":
+    sys.exit("  Simulacion: no se escribio nada. Para escribir, repetir con 'aplicar'.")
+respaldo = f"{BASE}/respaldo-cnf-mallas-{ENV}-primas_cedidas-extraccion-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
+with open(respaldo, "w", encoding="utf-8") as archivo:
+    json.dump({"tabla": TABLA, "item": crudo}, archivo, indent=1, ensure_ascii=False)
+cliente.update_item(TableName=TABLA, Key=llave, UpdateExpression="SET #c.#ce.#v = :v",
+                    ConditionExpression="attribute_exists(#c.#ce)",
+                    ExpressionAttributeNames={"#c": "config", "#ce": "control_extraccion", "#v": "vigilante_actividad"},
+                    ExpressionAttributeValues={":v": s.serialize(nuevo)})
+escrito = t.deserialize(cliente.get_item(TableName=TABLA, Key=llave, ConsistentRead=True)["Item"]["config"])["control_extraccion"].get("vigilante_actividad")
+print(f"  {'OK    ' if escrito == nuevo else 'FALTA '} MALLA#PRIMAS_CEDIDAS/EXTRACCION -> {json.dumps(escrito, default=str)} | respaldo {respaldo}")
+EOF
+}
+
+permiso_vigilante() {
+  local JOB="niif-$AMBIENTE-extraccion-estandar-primas-cedidas" ROLE RED GV CONN VIG ST LIMITE
+  local DIR="$HOME/vigilante-$AMBIENTE-$MARCA"
+  mkdir -p "$DIR"
+  (
+  SID=""
+  trap 'if [ -n "$SID" ]; then aws glue delete-session --id "$SID" >/dev/null 2>&1 && echo "Sesion $SID borrada"; fi' EXIT
+  echo "######## Solo lectura en Oracle | ambiente $AMBIENTE | permiso del vigilante | $(TZ=America/Bogota date '+%Y-%m-%d %H:%M') Bogota"
+  ROLE=$(aws glue get-job --job-name "$JOB" --query 'Job.Role' --output text) || { echo "  FALTA  no existe el job $JOB"; exit 1; }
+  RED=$(aws glue get-job --job-name "$JOB" --query 'Job.Connections.Connections[0]' --output text)
+  GV=$(aws glue get-job --job-name "$JOB" --query 'Job.GlueVersion' --output text)
+  CONN=$(aws dynamodb get-item --table-name "niif-$AMBIENTE-cnf-mallas" \
+    --key '{"PK":{"S":"MALLA#PRIMAS_CEDIDAS"},"SK":{"S":"EXTRACCION"}}' \
+    --query 'Item.config.M.fuente.M.connection_name.S' --output text)
+  [[ "$CONN" == *connection* ]] || { echo "  FALTA  no se pudo leer config.fuente.connection_name de MALLA#PRIMAS_CEDIDAS/EXTRACCION"; exit 1; }
+  VIG=$(aws dynamodb get-item --table-name "niif-$AMBIENTE-cnf-mallas" \
+    --key '{"PK":{"S":"MALLA#PRIMAS_CEDIDAS"},"SK":{"S":"EXTRACCION"}}' \
+    --query 'Item.config.M.control_extraccion.M.vigilante_actividad.M.[habilitado.BOOL,vigilar_sesion_oracle.BOOL,vistas_globales_oracle.BOOL,minutos_sin_avance.N]' --output text)
+  echo "Job de referencia: $JOB | Glue $GV | red adjunta: $RED"
+  echo "Conexion de Oracle de cnf-mallas: $CONN"
+  echo "Vigilante de Cedidas en cnf-mallas (habilitado, vigilar_sesion_oracle, vistas_globales_oracle, minutos_sin_avance): $VIG"
+  cat > "$DIR/prueba.py" <<'PY'
+from pyspark.context import SparkContext
+from awsglue.context import GlueContext
+import re
+sc = SparkContext.getOrCreate(); gc = GlueContext(sc); jvm = sc._jvm
+c = gc.extract_jdbc_conf("__CONN__"); url = c.get("fullUrl") or c["url"]
+jvm.java.lang.Class.forName("oracle.jdbc.OracleDriver")
+PROGRAMA = "NIIF-VIGILANTE"
+VISTAS = ("V$SESSION", "V$SQL", "V$SESSION_LONGOPS")
+CONSULTA_VIGILANTE = (
+    "SELECT s.STATUS, s.WAIT_CLASS, s.EVENT, s.SQL_ID, "
+    "TRUNC((SYSDATE - s.LOGON_TIME) * 1440) AS MINUTOS_CONECTADA, "
+    "NVL((SELECT SUM(q.ROWS_PROCESSED) FROM V$SQL q WHERE q.SQL_ID = s.SQL_ID "
+    "AND q.CHILD_NUMBER = s.SQL_CHILD_NUMBER), 0) AS FILAS, "
+    "NVL((SELECT SUM(l.SOFAR) FROM V$SESSION_LONGOPS l WHERE l.SID = s.SID "
+    "AND l.SERIAL# = s.SERIAL#), 0) AS AVANCE "
+    "FROM V$SESSION s WHERE s.PROGRAM = ?"
+)
+CONSULTA_CONTADORES = (
+    "SELECT n.NAME, t.VALUE FROM V$SESSTAT t JOIN V$STATNAME n ON n.STATISTIC# = t.STATISTIC# "
+    "WHERE t.SID = SYS_CONTEXT('USERENV', 'SID') AND n.NAME IN "
+    "('session logical reads', 'physical reads', 'bytes sent via SQL*Net to client')"
+)
+
+def codigos(error):
+    return ",".join(sorted(set(re.findall(r"ORA-\d{5}", str(error))))) or type(error).__name__
+
+def filas(cn, sql):
+    rs = cn.createStatement().executeQuery(sql)
+    n = rs.getMetaData().getColumnCount()
+    salida = []
+    while rs.next():
+        salida.append(tuple(rs.getString(i + 1) for i in range(n)))
+    return salida
+
+p = jvm.java.util.Properties()
+p.setProperty("user", c["user"]); p.setProperty("password", c["password"])
+p.setProperty("v$session.program", PROGRAMA)
+p.setProperty("oracle.net.CONNECT_TIMEOUT", "10000"); p.setProperty("oracle.jdbc.ReadTimeout", "30000")
+cn = jvm.oracle.jdbc.OracleDriver().connect(url, p)
+fallas = 0
+print("USUARIO|%s" % filas(cn, "SELECT USER FROM DUAL")[0][0], flush=True)
+for vista in VISTAS:
+    try:
+        filas(cn, "SELECT COUNT(*) FROM %s WHERE ROWNUM = 1" % vista)
+        print("VISTA|%s|OK" % vista, flush=True)
+    except Exception as e:
+        fallas += 1
+        print("VISTA|%s|FALTA|%s" % (vista, codigos(e)), flush=True)
+try:
+    for t, priv, grantor in filas(cn, "SELECT table_name, privilege, grantor FROM user_tab_privs "
+                                      "WHERE table_name IN ('V_$SESSION','V_$SQL','V_$SESSION_LONGOPS','V_$SESSTAT','V_$STATNAME') ORDER BY 1"):
+        print("PERMISO_DIRECTO|%s|%s|%s" % (t, priv, grantor), flush=True)
+except Exception as e:
+    print("PERMISO_DIRECTO|no se pudo leer|%s" % codigos(e), flush=True)
+try:
+    st = cn.prepareStatement(CONSULTA_VIGILANTE); st.setQueryTimeout(20); st.setString(1, PROGRAMA)
+    rs = st.executeQuery(); vistas_sesion = 0
+    while rs.next():
+        vistas_sesion += 1
+        print("SESION_VISTA|status=%s|wait_class=%s|minutos=%s|filas=%s|avance=%s" % (
+            rs.getString("STATUS"), rs.getString("WAIT_CLASS"), rs.getString("MINUTOS_CONECTADA"),
+            rs.getString("FILAS"), rs.getString("AVANCE")), flush=True)
+    print("CONSULTA_VIGILANTE|%s|sesiones con PROGRAM=%s: %d" % ("OK" if vistas_sesion > 0 else "FALTA", PROGRAMA, vistas_sesion), flush=True)
+    if vistas_sesion == 0:
+        fallas += 1
+except Exception as e:
+    fallas += 1
+    print("CONSULTA_VIGILANTE|FALTA|%s" % codigos(e), flush=True)
+try:
+    contadores = filas(cn, CONSULTA_CONTADORES)
+    print("CONTADORES|OK|%s" % ",".join(nombre for nombre, _ in contadores), flush=True)
+except Exception as e:
+    print("CONTADORES|SIN_PERMISO|%s|el vigilante sigue y cuenta como trabajo la CPU y la espera de I/O" % codigos(e), flush=True)
+cn.close()
+print("RESULTADO|%s" % ("OK: el vigilante puede vigilar Oracle" if fallas == 0 else "FALTA: el vigilante se apagaria solo (%d fallas)" % fallas), flush=True)
+PY
+  sed -i "s|__CONN__|$CONN|" "$DIR/prueba.py"
+  SID="validar-vigilante-$AMBIENTE-$(date +%s)"
+  aws glue create-session --id "$SID" --role "$ROLE" --glue-version "$GV" --worker-type G.1X --number-of-workers 2 \
+    --idle-timeout 15 --command Name=glueetl,PythonVersion=3 --connections Connections="$RED" \
+    --query 'Session.Status' --output text || { echo "  FALTA  no se pudo crear la sesion de Glue"; SID=""; exit 1; }
+  LIMITE=$(( $(date +%s) + 600 ))
+  until [ "$(aws glue get-session --id "$SID" --query 'Session.Status' --output text)" = "READY" ]; do
+    [ "$(date +%s)" -gt "$LIMITE" ] && { echo "  FALTA  la sesion no quedo lista en 10 minutos"; exit 1; }
+    sleep 10
+  done
+  echo "Sesion lista: $SID"
+  ST=$(aws glue run-statement --session-id "$SID" --code "file://$DIR/prueba.py" --query Id --output text)
+  LIMITE=$(( $(date +%s) + 600 ))
+  until [[ "$(aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.State' --output text)" =~ AVAILABLE|ERROR|CANCELLED ]]; do
+    [ "$(date +%s)" -gt "$LIMITE" ] && { echo "  FALTA  la prueba no termino en 10 minutos"; break; }
+    sleep 10
+  done
+  aws glue get-statement --session-id "$SID" --id "$ST" --query 'Statement.Output.[Data.TextPlain,ErrorValue]' --output text \
+    | sed -E 's/(password|pwd)=[^;& ]+/\1=***/Ig' | sed -E 's/\tNone$//'
+  ) 2>&1 | sed -E "$MASCARA" | tee "$DIR/salida.txt"
+  echo "Salida guardada en $DIR/salida.txt"
+}
+
+revertir() {
+  [ $# -ge 1 ] || uso
+  [ -f "$1" ] || { echo "No existe $1"; exit 1; }
+  python3 - "$AMBIENTE" "$1" <<'EOF'
+import json, sys
+import boto3
+ENV, ARCHIVO = sys.argv[1:3]
+datos = json.load(open(ARCHIVO, encoding="utf-8"))
+tabla, item = datos["tabla"], datos["item"]
+if f"niif-{ENV}-" not in tabla:
+    sys.exit(f"El respaldo es de {tabla}, no del ambiente {ENV}")
+print(f"Se va a escribir en {tabla} el item {item['PK']['S']} / {item['SK']['S']} tal como esta en {ARCHIVO}")
+print("Escriba SI para continuar: ", end="", flush=True)
+if open("/dev/tty", encoding="utf-8").readline().strip() != "SI":
+    sys.exit("Cancelado: no se escribio nada")
+boto3.client("dynamodb").put_item(TableName=tabla, Item=item)
+print("Escrito. Si es una programacion, el manager vuelve a procesarla solo si scheduleEstado es PENDIENTE.")
+EOF
+}
+
+case "$ACCION" in
+  ejecucion) validar "$@" ;;
+  logemisiones|logemociones) logemisiones "$@" ;;
+  logcedidas) logcedidas "$@" ;;
+  reprogramar) reprogramar "$@" ;;
+  vigilante) vigilante "$@" ;;
+  revertir) revertir "$@" ;;
+  *) uso ;;
+esac
+}
+
+[ $# -ge 2 ] || uso
+case "$2" in
+  verificar|estado|flujo|esquemas|querytimeout|vigentes|todo|completar|reparar) seccion_verificar "$@" ;;
+  preparar|validar) seccion_preparar "$@" ;;
+  ejecucion|logemisiones|logemociones|logcedidas|reprogramar|vigilante|revertir) seccion_operar "$@" ;;
+  *) uso ;;
+esac

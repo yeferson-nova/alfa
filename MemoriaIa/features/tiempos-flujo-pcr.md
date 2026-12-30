@@ -1,14 +1,14 @@
 ---
 tipo: feature
 estado: vigente
-actualizado: 2026-12-21
+actualizado: 2026-12-29
 ---
 # Tiempos del flujo completo de PCR por malla
 
 > Tiempo de punta a punta (extracción → Bronce → validación → remediación → Silver → Gold) de cada malla PCR en DEV, por paso, para comparar entre mallas y versiones. Emisiones (19-dic) completa; Cedidas (19-20 dic) en curso. Agregar aquí cada malla nueva (Reaseguros, Primas PCR).
 
 ## Cómo se registra
-- Fuente: `verificar-despliegue-emisiones-cedidas.sh dev estado` (CloudShell) y los eventos `niif17-log/1` de `/aws-glue/jobs/output`. Horas en Bogotá.
+- Fuente: `emisiones-cedidas.sh dev estado` (CloudShell) y los eventos `niif17-log/1` de `/aws-glue/jobs/output`. Horas en Bogotá.
 - Tiempo "sin esperas": se descuenta lo manual (revisión del freno del 20 %, relanzamientos). Si los casos corren en paralelo, cuenta el más lento.
 - El detalle por tabla de la extracción de Emisiones sigue en [[tiempos-pcr-emisiones]]; la línea base de Cedidas en `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\02-primas-cedidas\README.md` (línea base) y [[optimizacion-pcr-cedidas]].
 
@@ -164,6 +164,20 @@ Las 15 fases van en serie. Noviembre = línea base del lote `20261126000946` (c�
 - Del Bronce al Gold, QA y DEV tardan casi igual (~55 min en QA desde la validación). La diferencia de Cedidas está toda en la extracción.
 
 - QA llegó a `04C` 5 h 50 min después del inicio, ~30 min antes que DEV. `qa estado` 12:40: `06A` a las 15 h 14 min del inicio. Estimado (propuesta): `06A` hasta ~13:30; `06B` sin tiempo de DEV registrado; con noviembre (5 h 51 min) la extracción iría hasta ~19:30 y la malla hasta ~20:20 del 22-dic. `qa estado` 14:20: `06B` desde 13:38:45; con noviembre, hasta ~19:30.
+
+### Cedidas en DEV con el código nuevo (desde 29-dic 17:21, hora de Bogotá)
+`PRIMAS-CEDIDAS-202606-20261229222131`. `logcedidas` del 29-dic 23:05, 5 h 44 min, `RUNNING`. Contexto en [[cifras-cedidas-202606]].
+
+| Fase | 29-dic | DEV 19-20 dic |
+|---|---|---|
+| Preparación de reutilizables | 2 min 58 s | 2 min 50 s |
+| `01_UNIVERSO` | 1 min 40 s | 2 min 21 s |
+| `02_OPERACIONES` | 1 h 23 min | 1 h 15 min |
+| `03A_GROUPINFO` | 36 min 43 s | 41 min 36 s |
+| `03B_COMPONENT` | 1 h 19 min 41 s | 1 h 50 min |
+| `03C_DETAIL` | en curso, 2 h 09 min (desde 20:55:47) | 2 h 30 min |
+
+- 22:25: `ADVERTENCIA_SESION_CERCA_DEL_LIMITE_DBA` en `03C_DETAIL` (87,7 min, `TRABAJANDO`); a las 23:05 no hay corte ni reintento en los eventos.
 
 ## Propuestas para bajar Cedidas (sin aprobar)
 1. Límites fijos de `lectura_paralela` en la configuración: quita el cálculo de mínimo y máximo (~46 min en `04C`; medir en `03A`-`06B`).

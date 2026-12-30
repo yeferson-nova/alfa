@@ -19,10 +19,10 @@ Fecha: 2026-12-17. Ambiente: DEV. Qué hacer, en orden, para llevar a DEV el có
 
 **Para qué:** la DBA mata las sesiones de Oracle de más de 2 horas (Víctor, reunión del 2026-12-14). El diseño de entregas parciales (`01-emisiones/diseno-entregas-parciales.md`) se apoya en que el job corte antes cada consulta con `queryTimeout`. Si el driver no la corta mientras trae filas, el diseño cambia. Por eso se prueba antes de escribir el código.
 
-**Script:** `01-emisiones/validaciones/scripts/verificar-despliegue-emisiones-cedidas.sh`, modo `querytimeout`. Es el mismo script de los pasos 6 y 9. Sirve para DEV y QA: el primer argumento es el ambiente. En CloudShell de DEV:
+**Script:** `emisiones-cedidas.sh` (en la carpeta de Emisiones y Cedidas), comando `querytimeout`. Es el mismo script de los pasos 6 y 9. Sirve para DEV y QA: el primer argumento es el ambiente. En CloudShell de DEV:
 
 ```bash
-bash verificar-despliegue-emisiones-cedidas.sh dev querytimeout        # tope de 60 segundos
+bash emisiones-cedidas.sh dev querytimeout        # tope de 60 segundos
 ```
 
 - Abre una sesión interactiva de Glue con el rol, la conexión y la versión de Glue del job `niif-<ambiente>-extraccion-estandar-emisiones`, y la borra al terminar.
@@ -40,7 +40,7 @@ Cómo leer el veredicto de cada línea que empieza con `PRUEBA|`:
 - `CORTA_A_TIEMPO`: el tope cortó, con `ORA-01013`, a menos de 30 s del tope.
 - `CORTA_TARDE`: cortó, pero mucho después del tope.
 - `NO_CORTA`: la consulta pasó el tope y terminó sin corte.
-- `INVALIDA_TERMINO_ANTES_DEL_TOPE`: la consulta fue muy rápida para probar; volver a ejecutar con un tope menor (`bash verificar-despliegue-emisiones-cedidas.sh dev querytimeout 30`).
+- `INVALIDA_TERMINO_ANTES_DEL_TOPE`: la consulta fue muy rápida para probar; volver a ejecutar con un tope menor (`bash emisiones-cedidas.sh dev querytimeout 30`).
 - `ERROR_DISTINTO`: otro error; mirar la línea `DETALLE`.
 - `conexion_sigue_viva`: si la conexión sirve después del corte. El diseño abre una conexión nueva por parte, así que no bloquea.
 - Si `intentos_de_spark` es mayor que 1, una parte cortada se repite varias veces: el job tendrá que manejar el corte por fuera de los reintentos de Spark.
@@ -124,7 +124,7 @@ Se carga cuando llegue el repo que versiona `cnf-mallas` (esperado el 2026-12-17
 ## 6. Verificación previa (solo lectura)
 
 ```bash
-bash verificar-despliegue-emisiones-cedidas.sh dev            # en QA: qa (lo ejecuta DevOps)
+bash emisiones-cedidas.sh dev            # en QA: qa (lo ejecuta DevOps)
 ```
 
 Debe salir sin `FALTA`. Los `AVISO` no bloquean. Revisa, en solo lectura:
@@ -159,10 +159,10 @@ Revisar:
 ## 9. Verificación del flujo (después de los pasos 7 y 8)
 
 ```bash
-bash verificar-despliegue-emisiones-cedidas.sh dev flujo
+bash emisiones-cedidas.sh dev flujo
 ```
 
-Revisa la última ejecución de las 3 Step Functions (con el error si falló) y la de cada job. Revisa también el contrato de cada caso de Emisiones: periodo, lote e ID iguales, `estado_preparacion_silver = SUCCESS`, `ruta_silver_preparada` con datos y las tablas que lee reutilizables con datos. Después, en Cedidas: el `READY.json` de reutilizables del mismo periodo, los parámetros y el Bronce, el Silver con datos y Gold escrito por la última ejecución. `bash verificar-despliegue-emisiones-cedidas.sh dev todo` ejecuta los tres modos seguidos.
+Revisa la última ejecución de las 3 Step Functions (con el error si falló) y la de cada job. Revisa también el contrato de cada caso de Emisiones: periodo, lote e ID iguales, `estado_preparacion_silver = SUCCESS`, `ruta_silver_preparada` con datos y las tablas que lee reutilizables con datos. Después, en Cedidas: el `READY.json` de reutilizables del mismo periodo, los parámetros y el Bronce, el Silver con datos y Gold escrito por la última ejecución. `bash emisiones-cedidas.sh dev todo` ejecuta los tres modos seguidos.
 
 ## 10. Promoción
 

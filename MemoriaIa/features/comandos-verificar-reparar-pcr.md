@@ -7,7 +7,7 @@ actualizado: 2026-12-29
 
 > Comandos listos para copiar del único script de validación del flujo PCR (Emisiones + Primas Cedidas), en DEV, QA o PRD. Sirve para verificar el despliegue y reparar lo que falló en DEV sin cambiar el script en PRD.
 
-Script: `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\01-emisiones\validaciones\scripts\verificar-despliegue-emisiones-cedidas.sh` (se sube a CloudShell del ambiente; en QA y PRD lo ejecuta DevOps). Salidas en `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\01-emisiones\validaciones\salidas\`. Estado y contexto en [[pendientes]] §Estado del flujo Emisiones + Cedidas.
+Script único (desde 2026-12-29): `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\emisiones-cedidas.sh` (se sube a CloudShell del ambiente; en QA y PRD lo ejecuta DevOps). Reemplaza a `verificar-despliegue-emisiones-cedidas.sh`, `preparar-despliegue-emisiones-cedidas.sh` y `operar-emisiones-cedidas.sh`, que se retiraron (quedan en el historial de Git). Ayuda: `bash emisiones-cedidas.sh` sin argumentos. Salidas en `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\01-emisiones\validaciones\salidas\`. Estado y contexto en [[pendientes]] §Estado del flujo Emisiones + Cedidas.
 
 ## Encabezado de cada bloque en CloudShell
 ```bash
@@ -16,15 +16,17 @@ export AWS_PAGER="" AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 && cd ~
 
 ## Comandos para PRD (guardados por pedido del usuario, 2026-12-21)
 ```bash
-bash verificar-despliegue-emisiones-cedidas.sh prd verificar
-bash verificar-despliegue-emisiones-cedidas.sh prd reparar contrato-emisiones            # simula
-bash verificar-despliegue-emisiones-cedidas.sh prd reparar contrato-emisiones aplicar    # respaldo en ~ y escribe
-bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas datos                 # muestra la ejecucion y los argumentos
-bash verificar-despliegue-emisiones-cedidas.sh prd reparar cedidas remediacion aplicar
+bash emisiones-cedidas.sh prd verificar
+bash emisiones-cedidas.sh prd reparar contrato-emisiones            # simula
+bash emisiones-cedidas.sh prd reparar contrato-emisiones aplicar    # respaldo en ~ y escribe
+bash emisiones-cedidas.sh prd reparar cedidas datos                 # muestra la ejecucion y los argumentos
+bash emisiones-cedidas.sh prd reparar cedidas remediacion aplicar
 ```
 Para DEV o QA, cambiar `prd` por `dev` o `qa`. **Paso a paso completo para Caro (9 pasos, todos los comandos en una línea, con huellas del `.sh` y de `cnf-mallas-prd.zip`):** `Tareas\Modularizacion\PCR\01-Emisiones-Cedidas\comandos-prd-emisiones-cedidas.txt`. Si cambia el `.sh` o el zip, actualizar ahí sus `sha256`.
 
-**Desde el 2026-12-29 ya no hay `cnf-mallas-<amb>\filas` ni sus zips** (la configuración va en [[db-datalake-niif-upload-dynamo]]). El `.sh` aún los pide en `json`, `vigentes` y en `preparar-despliegue-emisiones-cedidas.sh`: no sirven así (`preparar` se detiene en la fase 1, en sus dos modos). El usuario pidió no tocar los `.sh` de validar despliegues. `comandos-prd-emisiones-cedidas.txt` se borró; queda en el historial de Git.
+**Desde el 2026-12-29 ya no hay `cnf-mallas-<amb>\filas` ni sus zips** (la configuración va en [[db-datalake-niif-upload-dynamo]]). En el script único salió el modo `json`; `preparar` ya no carga `cnf-mallas`: si no es igual a lo entregado se detiene y pide la carga por el pipeline (`DOMAIN=emisiones` y `DOMAIN=cedidas`). `vigentes` aún pide `cnf-mallas-dev\filas\32-satelites-extraccion.json` y no sirve así.
+
+**Comandos del script único:** `validar` y `preparar [simular|aplicar]` (antes en preparar); `verificar`, `estado`, `flujo`, `esquemas`, `querytimeout`, `vigentes`, `todo`, `completar` y `reparar` (antes en verificar); `ejecucion` (antes `validar` de operar), `logemisiones`, `logcedidas`, `reprogramar`, `vigilante` y `revertir` (antes en operar). `preparar` se llama a sí mismo para `verificar` y `reparar`, así que no valida huellas de otro `.sh`. Fases de `preparar`: 1 despliegue, 1.1 Gold, 2 correcciones o programación, 3 programar o estado, 4 verificación final. `comandos-prd-emisiones-cedidas.txt` se borró; queda en el historial de Git.
 
 ## Modos de solo lectura
 - `verificar`: código desplegado (huellas de 11 paquetes, 12 scripts y la configuradora), Step Functions, `cnf-mallas` igual a lo entregado, timeout de extracción ≥ 2880, conexiones, horarios del manager, permisos, Bronce separado, contratos de Emisiones del mismo lote, Pymes.

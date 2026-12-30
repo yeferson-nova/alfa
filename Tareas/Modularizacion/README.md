@@ -726,6 +726,63 @@ DynamoDB cnf-mallas  ──(lambda configuradora)──►  S3: config_extraccio
   3. Ejecutar la configuradora para que publique el JSON en S3.
   4. El job toma el valor en su siguiente ejecución. Se confirma en el log con `VIGILANCIA_ACTIVIDAD_INICIADA` (`vigilancia_oracle` y `sesiones_vigilancia`) o con `ADVERTENCIA_VIGILANCIA_ORACLE_DESACTIVADA`.
 
+#### Vigilante por capas (diseño aprobado el 2026-12-29; código y configuración listos, por probar en QA)
+
+Reemplaza la decisión descrita arriba cuando se despliegue. Aplica a todo job que lea Oracle: Emisiones, Primas Cedidas y los flujos que vienen. El roadmap, con archivos, pruebas y orden, está en [roadmap-vigilante-capas.md](PCR/01-Emisiones-Cedidas/vigilante/roadmap-vigilante-capas.md). No toca cifras: solo la vigilancia de las sesiones, el reintento de una tabla y sus claves.
+
+**Por qué cambia (comprobado en las pruebas de escenarios del código actual):**
+- Si la consulta del vigilante a Oracle falla 3 veces, el vigilante pasa a solo Spark y nunca cancela.
+- Una sesión `ACTIVE` en espera cuenta como trabajo aunque nada avance.
+- Suma las filas de todas las sesiones: cuando termina una partición, la suma baja y las que siguen leyendo parecen quietas.
+- El reintento usa el mismo vigilante del intento anterior y relanza a los 30 s sin verificar que Oracle cerró la sesión.
+- Cancela cuando la sesión desaparece (`SIN_SESION`), que también pasa cuando una partición termina bien.
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│ CAPA 1 · Sonda TCP_KEEPIDLE (por el session-ttl 3600 del firewall)  │
+├─────────────────────────────────────────────────────────────────────┤
+│ CAPA 2 · Vigilante: ¿Oracle sigue haciendo la tarea?                │
+│   Contadores por sesión: lecturas lógicas, lecturas físicas y bytes │
+│   enviados (V$SESSTAT), SOFAR (V$SESSION_LONGOPS), filas en Spark.  │
+│   Si algo sube, sigue esperando, sin tope. Si nada sube durante     │
+│   minutos_sin_avance (por flujo), la lectura está trabada.          │
+├─────────────────────────────────────────────────────────────────────┤
+│ CAPA 3 · Reintento controlado (intentos_conexion_oracle, def. 3)    │
+│   cancelar → pausa 120 s → verificar cierre en V$SESSION           │
+│   (Oracle tiene que responder) → relanzar solo esa tabla            │
+│   intento 2: ventana +20 %  ·  intento 3: ventana +50 %  ·  WARN    │
+├─────────────────────────────────────────────────────────────────────┤
+│ CAPA 4 · Timeout de lectura (minutos_sin_datos_oracle)              │
+│   Respaldo si la cancelación no llega a Oracle.                     │
+├─────────────────────────────────────────────────────────────────────┤
+│ CAPA 5 · Tope de Glue por ejecución de fase (Timeout de StartJobRun)│
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+**Reglas:**
+- El avance se compara sesión por sesión (`SID`, `SERIAL#`), contra la revisión anterior de esa misma sesión. Una sesión nueva cuenta como avance.
+- Solo se cancela una sesión `TRABADA`: existe y nada subió durante la ventana del intento. Se cancela una vez por intento. `SIN_SESION`, `SESION_NO_UBICADA` y `SIN_VIGILANCIA_ORACLE` solo avisan.
+- Sin permiso a `V$SESSTAT`, el vigilante sigue con la consulta sin contadores y lo avisa (`ADVERTENCIA_VIGILANCIA_SIN_CONTADORES_ORACLE`). En ese modo cuenta como trabajo una sesión `ACTIVE` en CPU o esperando I/O; una sesión bloqueada no cuenta.
+- Si las sesiones no cierran dentro de `minutos_espera_cierre`, el job no relanza: falla con `ERROR_SESIONES_ORACLE_SIN_CERRAR` (con `SID` y `SERIAL#`). Si Oracle no responde la consulta de cierre, falla con `ERROR_ORACLE_SIN_RESPUESTA`. Nunca quedan sesiones de más.
+- La marca de sesión no cambia (`NIIF` + 12 caracteres de un SHA-256 de la ejecución y la tabla). Es la misma en todos los intentos, así que la verificación por marca alcanza para no duplicar sesiones.
+- Con el vigilante en `true`, si falta una clave se usa el valor por defecto y el arranque emite `ADVERTENCIA_VIGILANTE_CON_VALORES_POR_DEFECTO` (WARN). Una clave que ya no se usa (por ejemplo, `revisiones_sin_avance`) emite `ADVERTENCIA_VIGILANTE_CLAVES_SIN_EFECTO`. `VIGILANCIA_ACTIVIDAD_INICIADA` deja todos los valores efectivos.
+- Los reintentos y las recuperaciones tras reintento son WARN.
+- Solo el job reintenta contra Oracle. Glue queda con `max_retries = 0` y la Step Function reintenta solo `Glue.ConcurrentRunsExceededException`. Así no se suman reintentos de varias capas.
+
+**Claves nuevas** en `control_extraccion.vigilante_actividad`, una configuración por flujo en su fila `EXTRACCION` de `cnf-mallas`:
+
+| Clave | Por defecto |
+|---|---|
+| `minutos_sin_avance` (reemplaza a `revisiones_sin_avance`) | `59` |
+| `porcentajes_extra_por_intento` | `[0, 20, 50]` |
+| `minutos_espera_cierre` | `10` |
+
+Los intentos siguen en `control_extraccion.intentos_conexion_oracle` (3). La pausa del reintento va en `control_extraccion.segundos_pausa_reintento_oracle` (120 s, fija), junto a las demás claves de la resiliencia.
+
+**Valores por flujo:** lo medido en ejecuciones pasadas más un 30 %. Emisiones usa 59 minutos (59, 71 y 89 por intento) y Primas Cedidas 39 (39, 47 y 59). Un flujo nuevo toma su ventana del mismo modo, con sus propios tiempos medidos.
+
+**Permiso adicional en Oracle:** `SELECT` sobre `V_$SESSTAT` y `V_$STATNAME` para el usuario de la conexión del job. No bloquea el despliegue: sin él, el vigilante trabaja sin contadores. No usa `V$SQL_MONITOR`, que exige la licencia Tuning Pack.
+
 ---
 
 ## 9. Lista de verificación de cada componente

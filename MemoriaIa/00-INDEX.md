@@ -95,6 +95,7 @@ Cada nota empieza con `tipo`, `estado` (`vigente`, `en-pausa` u `obsoleto`) y `a
 - [[cifras-cedidas-202606]]: corrección de cifras de Cedidas 202606: causas, commits, configuración, cifra esperada del Gold y estado en DEV (2026-12-29)
 - [[tiempos-flujo-pcr]]: tiempo de punta a punta (extracción a Gold) por malla y por paso: Emisiones 3 h 27 min; Cedidas por fase contra noviembre
 - [[tiempos-pcr-emisiones]]: registro de tiempos (job, caso y tabla) de la línea base y de cada cambio, para el gráfico de la entrega
+- [[vigilante-oracle-capas]]: diseño aprobado del vigilante por capas (sonda, vigilante por sesión, reintento con verificación de cierre, timeouts), hallazgos en el código y estado (2026-12-29)
 - [[optimizacion-pcr-cedidas]]: contexto del paso de tiempo de Cedidas: por qué filtrar en Spark no ayuda, rangos de llave, qué se reutiliza de Emisiones y riesgos
 - [[modularizacion-extraccion]]: modelo de ciclos de Víctor y lectura de dependencias por rangos (opción D, en diseño)
 - [[productos-genericos-emisiones]]: productos como dato (catálogo, mapa de conceptos y controles), piloto Pymes; sin tocar la Oracle ni hacerle espejo (propuesta, 2026-11-25)
