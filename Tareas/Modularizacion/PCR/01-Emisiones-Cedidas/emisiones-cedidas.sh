@@ -3890,16 +3890,22 @@ for p in glue.get_paginator("get_job_runs").paginate(JobName=JOB):
         break
 if not corridas:
     sys.exit(f"SIN RUNS de {JOB} para {ID}")
-fase = {r["Id"]: r.get("Arguments", {}).get("--FASE", "extraccion") for r in corridas}
-print("\n-- fases (run de Glue)")
-print("FASE|ESTADO|INICIO|FIN|MINUTOS")
+por_fase = collections.Counter(r.get("Arguments", {}).get("--FASE", "extraccion") for r in corridas)
+fase, orden = {}, collections.Counter()
 for r in sorted(corridas, key=lambda r: r["StartedOn"]):
-    print(f"{fase[r['Id']]}|{r['JobRunState']}|{hora(r['StartedOn'])}|{hora(r.get('CompletedOn'))}|{r.get('ExecutionTime', 0) // 60}")
+    nombre_fase = r.get("Arguments", {}).get("--FASE", "extraccion")
+    orden[nombre_fase] += 1
+    fase[r["Id"]] = nombre_fase if por_fase[nombre_fase] == 1 else f"{nombre_fase}#{orden[nombre_fase]}"
+fin_logs = max([fin] + [r.get("CompletedOn") or datetime.now(timezone.utc) for r in corridas])
+print("\n-- fases (run de Glue)")
+print("FASE|ESTADO|INICIO|FIN|MINUTOS|RUN")
+for r in sorted(corridas, key=lambda r: r["StartedOn"]):
+    print(f"{fase[r['Id']]}|{r['JobRunState']}|{hora(r['StartedOn'])}|{hora(r.get('CompletedOn'))}|{r.get('ExecutionTime', 0) // 60}|{r['Id'][:16]}")
 patron = " ".join(f'?"{e}"' for e in EVENTOS)
 reportes = collections.defaultdict(list)
 conteo, detalle, ventanas, iniciados = collections.Counter(), [], {}, {}
 for p in logs.get_paginator("filter_log_events").paginate(logGroupName="/aws-glue/jobs/output", filterPattern=patron,
-                                                           startTime=int(inicio.timestamp() * 1000), endTime=int(fin.timestamp() * 1000) + 600000):
+                                                           startTime=int(inicio.timestamp() * 1000), endTime=int(fin_logs.timestamp() * 1000) + 600000):
     for e in p["events"]:
         run = next((i for i in fase if i in e["logStreamName"]), None)
         if not run:
